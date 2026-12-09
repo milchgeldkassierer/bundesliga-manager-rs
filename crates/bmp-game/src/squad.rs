@@ -516,6 +516,10 @@ pub fn squad_insert_player(
         let team = state.managers[g].team;
         let player = &mut state.players[pid as usize];
         player.counters = [0, 0];
+        // MOD2026: his assists start again like his goals (PRD R15).
+        if crate::league_layout::is_mod2026() {
+            crate::match_stats::clear_assists(player);
+        }
         player.team = team;
     }
     Ok(idx as u8)

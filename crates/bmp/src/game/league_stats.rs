@@ -1,12 +1,14 @@
 //! MOD2026: the league statistics screen (PRD R10), Info entry 7 of the office in a mod game:
 //! the cross table, the tables of the first and the second half of the season, the form table,
 //! the season's records and the crowd table (PRD R13) of each league, computed by
-//! [`bmp_game::league_stats`] from the saved results. Not part of the original.
+//! [`bmp_game::league_stats`] from the saved results, and the assist list and the fairness
+//! table of [`bmp_game::match_stats`] (PRD R15). Not part of the original.
 
 use bmp_game::league_layout::layout;
 use bmp_game::league_stats::{
     ClubCount, FORM_MATCHES, Facts, Match, Row, TableView, cross_table, crowd_table, facts, table,
 };
+use bmp_game::match_stats::{assist_table, assists, card_table};
 use bmp_game::rng::NumberFormat;
 use bmp_game::state::GameState;
 
@@ -28,37 +30,46 @@ pub enum Page {
     Form,
     Records,
     Crowd,
+    Assists,
+    Cards,
 }
 
-const PAGES: [Page; 6] = [
+const PAGES: [Page; 8] = [
     Page::Cross,
     Page::FirstHalf,
     Page::SecondHalf,
     Page::Form,
     Page::Records,
     Page::Crowd,
+    Page::Assists,
+    Page::Cards,
 ];
 /// Button labels of the pages (game font: `]` = Ü).
-const PAGE_BUTTONS: [&[u8]; 6] = [
+const PAGE_BUTTONS: [&[u8]; 8] = [
     b"KREUZTAB.",
     b"HINRUNDE",
     b"R]CKRUNDE",
     b"FORM",
     b"REKORDE",
     b"ZUSCHAUER",
+    b"VORLAGEN",
+    b"KARTEN",
 ];
 /// Page titles.
-const PAGE_TITLES: [&[u8]; 6] = [
+const PAGE_TITLES: [&[u8]; 8] = [
     b"Kreuztabelle",
     b"Hinrunde",
     b"R}ckrunde",
     b"Formtabelle (letzte 6 Spiele)",
     b"Rekorde der Saison",
     b"Zuschauer der Heimspiele",
+    b"Vorlagen",
+    b"Fairnesstabelle",
 ];
 /// Button labels of the leagues.
 const LEAGUE_BUTTONS: [&[u8]; 3] = [b"BUNDESLIGA", b"2. LIGA", b"3. LIGA"];
 const NO_MATCHES: &[u8] = b"NOCH KEINE SPIELE";
+const NO_ASSISTS: &[u8] = b"NOCH KEINE VORLAGEN";
 const TABLE_HEAD: &[u8] = b"PL. VEREIN";
 
 /// Panel of the screen.
@@ -140,8 +151,8 @@ pub fn screen_league_stats(
     }
 }
 
-/// Draws the panel, the page of `league` and the buttons; returns the buttons (pages 1..6,
-/// leagues 7..9).
+/// Draws the panel, the page of `league` and the buttons; returns the buttons (pages 1..8,
+/// leagues 9..11).
 fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextButtons {
     let (x, y, w, h) = PANEL;
     panel(host, x, y, w, h, false);
@@ -161,6 +172,8 @@ fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextBu
         Page::Form => draw_table(host, state, league, TableView::Form),
         Page::Records => draw_records(host, state, league),
         Page::Crowd => draw_crowd(host, state, league),
+        Page::Assists => draw_assists(host, state, league),
+        Page::Cards => draw_cards(host, state, league),
     }
     fill(host, 0, 0xc0, 0x109, 0xef, 0);
     let mut buttons = TextButtons::default();
@@ -219,6 +232,93 @@ fn draw_crowd(host: &mut Host, state: &GameState, league: usize) {
             r.share(),
         ];
         for (x, v) in CROWD_COLS.iter().zip(values) {
+            text_at(host, &num(fmt, v), *x, y, color);
+        }
+    }
+}
+
+/// "No entries yet" in the middle of the panel.
+fn draw_empty(host: &mut Host, text: &[u8]) {
+    centered(host, text, PANEL.0, PANEL.0 + PANEL.2, 0x60, TEXT, 0xff);
+}
+
+/// Column x positions of the assist list: club, assists, goals, games.
+const ASSIST_COLS: [i16; 4] = [0x78, 0xe6, 0x106, 0x122];
+
+/// The assist list: the league's players by their assists, with their league goals and
+/// games.
+fn draw_assists(host: &mut Host, state: &GameState, league: usize) {
+    let rows = assist_table(state, league);
+    text_at(host, b"PL. SPIELER", 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 4] = [b"VEREIN", b"VORL.", b"TORE", b"SP"];
+    for (x, head) in ASSIST_COLS.iter().zip(heads) {
+        text_at(host, head, *x, TOP - 4, HEAD);
+    }
+    if rows.is_empty() {
+        draw_empty(host, NO_ASSISTS);
+        return;
+    }
+    let fmt = host.number_format();
+    for (i, r) in rows.iter().enumerate() {
+        let y = TOP + 3 + i as i16 * ROW;
+        let player = &state.players[usize::from(r.player)];
+        let color = color_of(state, player.team);
+        let mut label = num(fmt, i32::from(r.rank));
+        cat(&mut label, b". ");
+        text_at(host, &label, 4, y, color);
+        let name = fit(
+            host,
+            &text_to_upper_de(player.name()),
+            ASSIST_COLS[0] - 0x16,
+        );
+        text_at(host, &name, 0x12, y, color);
+        let club = short_name(
+            host,
+            state,
+            player.team,
+            ASSIST_COLS[1] - ASSIST_COLS[0] - 4,
+        );
+        text_at(host, &club, ASSIST_COLS[0], y, color);
+        let values = [assists(player), player.counters[0], player.counters[1]];
+        for (x, v) in ASSIST_COLS[1..].iter().zip(values) {
+            text_at(host, &num(fmt, i32::from(v)), *x, y, color);
+        }
+    }
+}
+
+/// Column x positions of the fairness table: matches, yellow, yellow-red and red cards,
+/// fairness points.
+const CARD_COLS: [i16; 5] = [0x98, 0xb0, 0xd0, 0xfa, 0x116];
+
+/// The fairness table: the clubs by their cards, the fairest first.
+fn draw_cards(host: &mut Host, state: &GameState, league: usize) {
+    let rows = card_table(state, league);
+    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 5] = [b"SP", b"GELB", b"GELB-ROT", b"ROT", b"PUNKTE"];
+    for (x, head) in CARD_COLS.iter().zip(heads) {
+        text_at(host, head, *x, TOP - 4, HEAD);
+    }
+    if rows.iter().all(|r| r.matches == 0) {
+        draw_empty(host, NO_MATCHES);
+        return;
+    }
+    let fmt = host.number_format();
+    for (i, r) in rows.iter().enumerate() {
+        let y = TOP + 3 + i as i16 * ROW;
+        let color = color_of(state, r.team);
+        let mut label = num(fmt, i as i32 + 1);
+        cat(&mut label, b". ");
+        text_at(host, &label, 4, y, color);
+        let name = short_name(host, state, r.team, CARD_COLS[0] - 0x16);
+        text_at(host, &name, 0x12, y, color);
+        let values = [
+            i32::from(r.matches),
+            i32::from(r.cards.yellow),
+            i32::from(r.cards.yellow_red),
+            i32::from(r.cards.red),
+            i32::from(r.cards.points()),
+        ];
+        for (x, v) in CARD_COLS.iter().zip(values) {
             text_at(host, &num(fmt, v), *x, y, color);
         }
     }

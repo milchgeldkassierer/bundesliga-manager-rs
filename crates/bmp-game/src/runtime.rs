@@ -10,6 +10,7 @@ use bmp_formats::savegame::HighScoreEntry;
 
 use crate::league_layout::{is_mod2026, layout};
 use crate::matchsim::CUP_ROW_CELLS;
+use crate::opponent::OpponentMatch;
 use crate::squad::LineupRules;
 use crate::state::{Layout, MANAGER_SLOTS, NewsRecord};
 
@@ -85,6 +86,10 @@ pub struct Runtime {
     /// FAR:0179 + 2 * m: a red card is still possible for manager `m`'s team. Reset by
     /// `matchday_play`, set by 2a58:20b2, used and cleared by 1310:2ee5.
     pub red_card_possible: [u8; MANAGER_SLOTS],
+    /// MOD2026: the cards and injuries of the computer club in manager `m`'s match (PRD R14).
+    /// Reset by `matchday_play`, set at kick-off with the manager's card limits. Not part of
+    /// the original.
+    pub opponent_match: [OpponentMatch; MANAGER_SLOTS],
     /// FAR:1d1c + 6 * m: squad indices of manager `m`'s booked players, [`NO_BOOKING`] =
     /// free. Filled with [`NO_BOOKING`] by 2a58:20b2, used by 1310:2ee5.
     pub booked_players: [[i8; 6]; MANAGER_SLOTS],
@@ -170,6 +175,7 @@ impl Default for Runtime {
             forfeits: Vec::new(),
             yellow_cards_left: [0; MANAGER_SLOTS],
             red_card_possible: [0; MANAGER_SLOTS],
+            opponent_match: [OpponentMatch::default(); MANAGER_SLOTS],
             booked_players: [[NO_BOOKING; 6]; MANAGER_SLOTS],
             goal_message_flags: [0; MANAGER_SLOTS],
             players_on_pitch: [0; MANAGER_SLOTS],

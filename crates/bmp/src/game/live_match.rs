@@ -4,10 +4,13 @@
 //! itself is played by [`bmp_game::matchsim`]; these functions are its display hooks.
 //! Spec: `docs/re/logic/match.md` §2 and `docs/re/logic/season.md` §3.7-3.10.
 
+use bmp_formats::mana::ManaDat;
 use bmp_game::crowd::{home_crowd, stadium_capacity};
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::TickerEvent;
+use bmp_game::newgame::mana_team_player_name_ptr;
 use bmp_game::news::{EVENT_CHANCE, EVENT_GOAL, EVENT_RED_CARD, EVENT_YELLOW_CARD, OPPONENT};
+use bmp_game::opponent::{OpponentEvent, OpponentEventKind};
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
 use bmp_game::runtime::Runtime;
 use bmp_game::squad::squad_count_starters;
@@ -68,9 +71,10 @@ const SCENE_AUTHOR: [&[u8]; 3] = [b"Der Erbauer der", b"letzten gespielten", b"T
 const FAST_SPEED: u16 = 0x47;
 /// [`TickerEvent::kind`] of an injury.
 const EVENT_INJURY: u8 = 4;
-/// MOD2026: the players of a computer club on the pitch. The match engine gives a computer
-/// club no cards and no injuries, so it always plays with eleven.
-const COMPUTER_PLAYERS: u8 = 11;
+/// MOD2026: the name of a computer club's player whom MANA.DAT does not hold.
+const UNKNOWN_PLAYER: &[u8] = b"Ein Spieler";
+/// MOD2026: appended to the injury text of a computer club's player who is replaced.
+const SUBSTITUTED: &[u8] = b" (Wechsel)";
 /// `DS:05fe[3 * L + k]`: the option rows of league tier `L` (half-time, full-time fixtures,
 /// table), `DS:0608..060a` the cup and rescheduled-games rows.
 const OPTION_HALF_TIME: usize = 0;
@@ -117,6 +121,9 @@ pub struct LiveView {
     event_y: i16,
     /// The injury whose panel waits for its text ([`injury_and_substitution`]).
     pending_injury: Option<TickerEvent>,
+    /// MOD2026: MANA.DAT, read at the first card or injury of a computer club for the
+    /// player's name ([`opponent_event`]).
+    mana: Option<ManaDat>,
 }
 
 impl LiveView {
@@ -320,11 +327,16 @@ fn match_draw_manager_bar_stats(
 
 /// MOD2026: the counters of the computer club that plays a manager's club in panel `row`
 /// (PRD R13), as (side, values): its side (0 home, 1 away) and yellow cards, red cards,
-/// injured players, players on the pitch and chances. The match engine books cards and
-/// injuries only for a manager's players, so a computer club has none and keeps
-/// [`COMPUTER_PLAYERS`]; its chances are the ones the manager's panel counts for the other
-/// side. `None` when the panel has no computer club or no manager's club.
-fn opponent_bar_stats(live: &LiveView, state: &GameState, row: usize) -> Option<(u8, [u8; 5])> {
+/// injured players, players on the pitch and chances. The cards, the injured and the players
+/// are those of [`Runtime::opponent_match`] (PRD R14); its chances are the ones the
+/// manager's panel counts for the other side. `None` when the panel has no computer club or
+/// no manager's club.
+fn opponent_bar_stats(
+    live: &LiveView,
+    state: &GameState,
+    rt: &Runtime,
+    row: usize,
+) -> Option<(u8, [u8; 5])> {
     let [home, away] = *live.panel_teams.get(row)?;
     for (side, team, other) in [(0u8, home, away), (1, away, home)] {
         if managers_of(state, team).next().is_some() {
@@ -335,18 +347,26 @@ fn opponent_bar_stats(live: &LiveView, state: &GameState, row: usize) -> Option<
             continue;
         };
         let chances = live.counters[m & 3][if side != 0 { 5 } else { 4 }];
-        return Some((side, [0, 0, 0, COMPUTER_PLAYERS, chances]));
+        let o = &rt.opponent_match[m & 3];
+        let values = [o.yellow_cards, o.red_cards, o.injured, o.players(), chances];
+        return Some((side, values));
     }
     None
 }
 
 /// MOD2026: draws [`opponent_bar_stats`] of panel `row` in the column under the computer
 /// club's crest, which the original leaves empty.
-fn match_draw_opponent_bar_stats(host: &mut Host, live: &LiveView, state: &GameState, row: usize) {
+fn match_draw_opponent_bar_stats(
+    host: &mut Host,
+    live: &LiveView,
+    state: &GameState,
+    rt: &Runtime,
+    row: usize,
+) {
     if !is_mod2026() {
         return;
     }
-    let Some((side, values)) = opponent_bar_stats(live, state, row) else {
+    let Some((side, values)) = opponent_bar_stats(live, state, rt, row) else {
         return;
     };
     let (px, py) = (PANEL_X[row & 3], PANEL_Y[row & 3]);
@@ -546,7 +566,7 @@ fn match_draw_live_screen_slots(
         for j in managers_of(state, a).collect::<Vec<_>>() {
             match_draw_manager_bar_stats(host, live, state, i, Some(j), 1);
         }
-        match_draw_opponent_bar_stats(host, live, state, i);
+        match_draw_opponent_bar_stats(host, live, state, rt, i);
         match_draw_score_digit_pair(host, live, state, rt, i, cup_mode);
     }
     live.badges_valid = true;
@@ -1235,13 +1255,27 @@ pub fn ticker_event_end(
     let live = &mut ui.live;
     host.set_font(2);
     match_draw_manager_bar_stats(host, live, state, k, hm, e.side);
-    match_draw_opponent_bar_stats(host, live, state, k);
-    // match_event_redraw 1310:322c: clear the event panel (or redraw everything with three
-    // or more panels), then the time bar; after a chance the score.
+    match_draw_opponent_bar_stats(host, live, state, rt, k);
+    event_redraw(ui, state, rt, k, e.comp >= 10, e.kind <= EVENT_GOAL)
+}
+
+/// Closes the event panel of score panel `k`: clears it (or redraws everything with three
+/// or more panels), then the time bar; with `score` (after a chance) the score digits too.
+///
+/// Origin: BMMAIN.EXE 1310:322c (match_event_redraw) and 2a58:009d after a chance
+fn event_redraw(
+    ui: &mut ScreenSeason<'_>,
+    state: &GameState,
+    rt: &Runtime,
+    k: usize,
+    cup_mode: bool,
+    score: bool,
+) -> Run<()> {
+    let host = &mut *ui.host;
+    let live = &mut ui.live;
     let ev = live.event_y;
     live.event_y = 0;
     let panels = live.slots.iter().take_while(|&&s| s != 0xff).count();
-    let cup_mode = e.comp >= 10;
     if panels < 3 {
         fill(host, 0, ev - 1, 0x13f, ev + 0x7d, 0);
     } else {
@@ -1249,12 +1283,98 @@ pub fn ticker_event_end(
     }
     let host = &mut *ui.host;
     let live = &ui.live;
-    if e.kind <= EVENT_GOAL && k < 4 {
+    if score && k < 4 {
         match_draw_score_digit_pair(host, live, state, rt, k, cup_mode);
     }
     let minute = live.minute;
     match_draw_time_bar(host, live, minute);
     Ok(())
+}
+
+/// MOD2026: the text of a computer club's card or injury (PRD R14): the event and the
+/// player's `name`.
+fn opponent_event_text(kind: OpponentEventKind, name: &[u8]) -> Vec<u8> {
+    let mut buf = match kind {
+        OpponentEventKind::YellowCard => YELLOW_CARD.to_vec(),
+        OpponentEventKind::YellowRedCard => YELLOW_RED_CARD.to_vec(),
+        OpponentEventKind::RedCard => RED_CARD.to_vec(),
+        OpponentEventKind::Injury { .. } => INJURED.to_vec(),
+    };
+    buf.extend_from_slice(if name.is_empty() {
+        UNKNOWN_PLAYER
+    } else {
+        name
+    });
+    if kind == (OpponentEventKind::Injury { substituted: true }) {
+        buf.extend_from_slice(SUBSTITUTED);
+    }
+    buf
+}
+
+/// MOD2026: the event panel of a card or an injury of the computer club in a manager's
+/// match (PRD R14): the panel, sound, sprite and text of the manager's own event
+/// ([`ticker_event_start`], [`ticker_event_end`]) with the player's MANA.DAT name, then the
+/// club's counters and the panel is cleared again. A computer club's injured player needs no
+/// substitution screen.
+pub fn opponent_event(
+    ui: &mut ScreenSeason<'_>,
+    state: &GameState,
+    rt: &Runtime,
+    e: &OpponentEvent,
+) -> Run<()> {
+    let side = u8::from(e.club == e.away);
+    let (kind, sprite_x, color, shadow) = match e.kind {
+        OpponentEventKind::YellowCard => (EVENT_YELLOW_CARD, 0x01, 0x17, 0),
+        OpponentEventKind::YellowRedCard | OpponentEventKind::RedCard => {
+            (EVENT_RED_CARD, 0x2a, 0x12, 0x10)
+        }
+        OpponentEventKind::Injury { .. } => (EVENT_INJURY, 0x53, 0x12, 0x10),
+    };
+    let start = TickerEvent {
+        kind,
+        comp: 0,
+        slot: 0,
+        home: e.home,
+        away: e.away,
+        arg6: 0,
+        player_or_minute: e.player,
+        manager_or_kind: e.manager,
+        side,
+        arg10: u8::from(e.kind == OpponentEventKind::YellowRedCard),
+    };
+    ticker_event_start(ui, state, rt, &start)?;
+    ui.live.pending_injury = None;
+    if ui.live.event_y == 0 {
+        return Ok(());
+    }
+    if ui.live.mana.is_none() {
+        ui.live.mana = super::load_mana(ui.host).ok();
+    }
+    let name = ui.live.mana.as_ref().map_or(&[][..], |mana| {
+        mana_team_player_name_ptr(mana, state, e.club, usize::from(e.player))
+    });
+    // A player of that name who plays elsewhere by now (bought by a manager) is not named.
+    let moved = state.players[1..]
+        .iter()
+        .any(|p| p.name() == name && p.team != e.club);
+    let name = if moved { &[][..] } else { name };
+    let text = opponent_event_text(e.kind, name);
+    let auto = ui.session.auto_play;
+    let speed = i32::from(state.match_options);
+    let (k, yb) = event_panel(&ui.live, e.home);
+    let host = &mut *ui.host;
+    let live = &ui.live;
+    let x = 0xf1 * i16::from(side) + 0x14;
+    blit(host, live.sprites, sprite_x, 0x66, x, yb + 0x3d, 0x28, 0x28);
+    host.set_font(1);
+    fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x79, 0);
+    centered(host, &text, 0, 0x13f, yb + 0x75, color, shadow);
+    delay(host, auto, 0x82 - speed)?;
+    host.set_font(2);
+    if k < 4 {
+        match_draw_opponent_bar_stats(host, live, state, rt, k);
+    }
+    event_redraw(ui, state, rt, k, e.cup, false)
 }
 
 /// The injury text of a ticker event ("Verletzt: <name> (<injury>)").
@@ -1556,11 +1676,40 @@ mod tests {
         assert_eq!(panel_click_manager(&s, &none, 0x30, 0x30, 7, 8), None);
     }
 
-    /// MOD2026: the computer club's column shows no cards, no injuries, eleven players and
-    /// the chances the manager's panel counted for the other side.
+    /// MOD2026: the text of a computer club's event names the player.
+    #[test]
+    fn the_event_text_of_a_computer_club_names_the_player() {
+        use OpponentEventKind::*;
+        assert_eq!(
+            opponent_event_text(YellowCard, b"KIMMICH"),
+            b"Gelbe Karte: KIMMICH"
+        );
+        assert_eq!(opponent_event_text(RedCard, b"TAH"), b"Rote Karte: TAH");
+        assert_eq!(
+            opponent_event_text(YellowRedCard, b"TAH"),
+            b"Gelb-Rote Karte: TAH"
+        );
+        assert_eq!(
+            opponent_event_text(Injury { substituted: true }, b"NEUER"),
+            b"Verletzt: NEUER (Wechsel)"
+        );
+        assert_eq!(
+            opponent_event_text(Injury { substituted: false }, b""),
+            b"Verletzt: Ein Spieler"
+        );
+    }
+
+    /// MOD2026: the computer club's column shows its cards, injured players and players of
+    /// the match and the chances the manager's panel counted for the other side.
     #[test]
     fn the_computer_club_of_a_panel_shows_its_chances() {
         let (s, teams) = panel_state();
+        let mut rt = Runtime::default();
+        rt.opponent_match[0].yellow_cards = 2;
+        rt.opponent_match[1].red_cards = 1;
+        rt.opponent_match[1].injured = 4;
+        rt.opponent_match[1].missing = 2;
+        let rt = &rt;
         let mut live = LiveView {
             panel_teams: teams,
             ..LiveView::default()
@@ -1570,21 +1719,21 @@ mod tests {
         // Manager 1 (away of panel 1): 4 chances of the home club, 5 own.
         live.counters[1] = [0, 1, 0, 10, 4, 5];
         assert_eq!(
-            opponent_bar_stats(&live, &s, 0),
-            Some((1, [0, 0, 0, 11, 2]))
+            opponent_bar_stats(&live, &s, rt, 0),
+            Some((1, [2, 0, 0, 11, 2]))
         );
         assert_eq!(
-            opponent_bar_stats(&live, &s, 1),
-            Some((0, [0, 0, 0, 11, 4]))
+            opponent_bar_stats(&live, &s, rt, 1),
+            Some((0, [0, 1, 4, 9, 4]))
         );
         // No panel, and a panel of two computer clubs.
-        assert_eq!(opponent_bar_stats(&live, &s, 2), None);
-        assert_eq!(opponent_bar_stats(&live, &s, 4), None);
+        assert_eq!(opponent_bar_stats(&live, &s, rt, 2), None);
+        assert_eq!(opponent_bar_stats(&live, &s, rt, 4), None);
         live.panel_teams[2] = [20, 21];
-        assert_eq!(opponent_bar_stats(&live, &s, 2), None);
+        assert_eq!(opponent_bar_stats(&live, &s, rt, 2), None);
         // Two managers' clubs against each other: both columns are the managers' own.
         live.panel_teams[3] = [7, 12];
-        assert_eq!(opponent_bar_stats(&live, &s, 3), None);
+        assert_eq!(opponent_bar_stats(&live, &s, rt, 3), None);
     }
 
     #[test]

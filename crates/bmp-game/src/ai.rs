@@ -374,6 +374,9 @@ pub fn match_simulate_quick_result(
     let mut ga: i16 = 0;
     let sh = team_strength_value(state, home, 1, t0);
     let sa = team_strength_value(state, away, 1, t0);
+    // MOD2026: a computer club that lost players in a manager's match is weaker (PRD R14).
+    let sh = crate::opponent::match_strength(state, rt, home, away, sh);
+    let sa = crate::opponent::match_strength(state, rt, away, home, sa);
     let d = (sa / -3).wrapping_add(sh / 3);
     if d > 0 {
         let max = quick_goal_max(d);
@@ -516,10 +519,15 @@ pub fn match_goal_chance(
     side: u8,
     minute: i16,
 ) -> GoalChance {
-    let home_defence = team_strength_value(state, home, 0, minute);
-    let away_advantage = team_strength_value(state, away, 2, minute).wrapping_sub(home_defence) / 3;
-    let away_defence = team_strength_value(state, away, 0, minute);
-    let home_advantage = team_strength_value(state, home, 2, minute).wrapping_sub(away_defence) / 3;
+    // MOD2026: a computer club that lost players in a manager's match is weaker (PRD R14).
+    let strength = |club: u8, other: u8, kind: i16| {
+        let value = team_strength_value(state, club, kind, minute);
+        crate::opponent::match_strength(state, rt, club, other, value)
+    };
+    let home_defence = strength(home, away, 0);
+    let away_advantage = strength(away, home, 2).wrapping_sub(home_defence) / 3;
+    let away_defence = strength(away, home, 0);
+    let home_advantage = strength(home, away, 2).wrapping_sub(away_defence) / 3;
 
     let cell = if comp < 10 {
         league_result_index(state, comp, slot)

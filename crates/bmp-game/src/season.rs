@@ -25,6 +25,7 @@ use crate::cups::{self, NOT_IN_CUP};
 use crate::finance::{DAYS_IN_MONTH, FinanceEvent, finance_daily_processing, message_queue_add};
 use crate::highscore::{highscore_build_entry, highscore_game_end_insert};
 use crate::league_layout::layout;
+use crate::match_stats::{self, Card};
 use crate::matchsim::{
     MATCH_DAY_MANAGER, MatchHooks, TickerEvent, has_rescheduled_match_today,
     league_postpone_matches_weather, match_pick_scorer, matchday_play, matchday_play_rescheduled,
@@ -35,6 +36,7 @@ use crate::news::{
     self, EVENT_CHANCE, EVENT_GOAL, EVENT_RED_CARD, EVENT_YELLOW_CARD, MessageArg, NO_FREE_SLOT,
     NewsEnv, Newspaper, OPPONENT, message_delete, message_post, team_slot_free_index,
 };
+use crate::opponent::{OpponentEvent, OpponentMatch};
 use crate::rng::{
     NumberFormat, Rng, clamp_int, format_long_thousands, ldiv, lmul, long_abs_diff, lrem, uldiv,
 };
@@ -1100,6 +1102,13 @@ fn match_aftermath(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng, m: us
     };
     rt.yellow_cards_left[m] = yellow;
     rt.red_card_possible[m] = red;
+    // MOD2026: the computer club of this match starts with the card limits of a manager's
+    // club (PRD R14).
+    rt.opponent_match[m] = if rt.mod2026 {
+        OpponentMatch::kick_off(league_day)
+    } else {
+        OpponentMatch::default()
+    };
     rt.substitutions_left[m] = [1, 2];
     rt.booked_players[m] = [NO_BOOKING; 6];
     rt.live_match_shown = 1;
@@ -1205,6 +1214,16 @@ pub fn match_ticker_events<U: SeasonUi + ?Sized>(
             s.status |= 1;
             s.suspended = rng.random_range(1, 7 - 6 * i16::from(e.arg10)) as u8;
             s.match_rating = s.match_rating.wrapping_sub(10);
+            // MOD2026: the club's cards of the league season (PRD R15); a cup match has
+            // no cards.
+            if rt.mod2026 {
+                let card = if e.arg10 != 0 {
+                    Card::YellowRed
+                } else {
+                    Card::Red
+                };
+                match_stats::add_card(state, side_team, card);
+            }
             news::news_record_match_event(rt, e.manager_or_kind, EVENT_RED_CARD, pl as u8, 0, 0);
             rt.players_on_pitch[m] = rt.players_on_pitch[m].wrapping_sub(1);
             squad_recalc_team_strength(state, rt, rng, e.manager_or_kind, true);
@@ -1213,6 +1232,11 @@ pub fn match_ticker_events<U: SeasonUi + ?Sized>(
             let s = &mut state.squads[m][pl];
             s.match_rating = s.match_rating.wrapping_sub(10);
             s.cards[1] = s.cards[1].wrapping_add(1);
+            // MOD2026: the club's cards of the league season (PRD R15); a cup match has
+            // no cards.
+            if rt.mod2026 {
+                match_stats::add_card(state, side_team, Card::Yellow);
+            }
             news::news_record_match_event(rt, e.manager_or_kind, EVENT_YELLOW_CARD, pl as u8, 0, 0);
         }
         EVENT_INJURY => {
@@ -1311,6 +1335,11 @@ fn ticker_chance<U: SeasonUi + ?Sized>(
         {
             let a = &mut state.squads[m][usize::from(assist)];
             a.match_rating = a.match_rating.wrapping_add(10);
+            // MOD2026: the assist of a league goal counts for the season (PRD R15).
+            if rt.mod2026 && e.kind == EVENT_GOAL && comp == 0 {
+                let id = usize::from(a.player_id);
+                match_stats::add_assist(&mut state.players[id]);
+            }
         }
     }
     if human {
@@ -1526,6 +1555,10 @@ pub trait SeasonUi {
 
     /// Display: [`MatchHooks::period_minute`].
     fn period_minute(&mut self, _state: &GameState, _rt: &Runtime, _to: u8, _minute: u8) {}
+
+    /// MOD2026, display: [`MatchHooks::opponent_event`], the event panel of a computer club's
+    /// card or injury.
+    fn opponent_event(&mut self, _state: &GameState, _rt: &Runtime, _event: &OpponentEvent) {}
 
     /// [`MatchHooks::pause_requested`]: the settings key or the pause click.
     fn pause_requested(
@@ -1754,6 +1787,10 @@ impl<U: SeasonUi + ?Sized> MatchHooks for SeasonHooks<'_, U> {
 
     fn period_minute(&mut self, state: &GameState, rt: &Runtime, to: u8, minute: u8) {
         self.0.period_minute(state, rt, to, minute);
+    }
+
+    fn opponent_event(&mut self, state: &GameState, rt: &Runtime, event: &OpponentEvent) {
+        self.0.opponent_event(state, rt, event);
     }
 
     fn period_end(
@@ -2173,9 +2210,11 @@ fn season_final<U: SeasonUi + ?Sized>(
     }
     ui.title(state, Title::SeasonEnd)?;
     season_end_eternal_points(state, rt);
-    // MOD2026: the season's table places and cups move every club's reputation.
+    // MOD2026: the season's table places and cups move every club's reputation; the cards
+    // and assists of the season are over (PRD R15).
     if rt.mod2026 {
         crate::reputation::season_end_update(state);
+        crate::match_stats::season_reset(state);
     }
     let v = board_verdict(state, &old_points[..n]);
     for t in &mut state.team_tables {
@@ -3950,6 +3989,57 @@ mod tests {
             assert_eq!(rt.news_records[0].goals_own, 1);
             assert_eq!(rt.news_records[0].goal_minute[0], 30);
             assert!(ui.scenes.is_empty(), "goal scenes are off");
+        }
+    }
+
+    /// MOD2026: the assist of a league goal and the cards of a manager's club count for the
+    /// season's statistics (PRD R15); the original data counts nothing.
+    #[test]
+    fn mod_books_the_assists_and_cards_of_a_managers_club() {
+        use crate::match_stats::{ClubCards, assists, club_cards};
+        for (mod2026, comp) in [(true, 0u8), (true, 2), (false, 0)] {
+            let mut s = ticker_state();
+            let mut rt = Runtime {
+                mod2026,
+                ..Runtime::default()
+            };
+            let mut rng = Rng::new(31);
+            let mut want = rng;
+            let (_, assist) = scorer_and_assist(&s, &mut want, EVENT_GOAL);
+            let mut ui = Headless::new(&s);
+            let goal = ticker(EVENT_GOAL, 0, 30, comp, 0);
+            match_ticker_events(&mut s, &mut rt, &mut rng, goal, &mut ui);
+            assert_eq!(rng, want, "no draw more");
+            let id = usize::from(s.squads[0][usize::from(assist)].player_id);
+            let counted = u8::from(mod2026 && comp == 0);
+            assert_eq!(assists(&s.players[id]), counted, "{mod2026} {comp}");
+            let others: u32 = (1..crate::state::PLAYER_COUNT)
+                .filter(|&p| p != id)
+                .map(|p| u32::from(assists(&s.players[p])))
+                .sum();
+            assert_eq!(others, 0);
+
+            // A yellow card, the same player's second one and a red card of another player.
+            for (kind, player, arg10) in [
+                (EVENT_YELLOW_CARD, 2, 0),
+                (EVENT_YELLOW_CARD, 3, 0),
+                (EVENT_RED_CARD, 2, 1),
+                (EVENT_RED_CARD, 5, 0),
+            ] {
+                let card = ticker(kind, 0, player, 0, arg10);
+                match_ticker_events(&mut s, &mut rt, &mut rng, card, &mut ui);
+            }
+            let want = if mod2026 {
+                ClubCards {
+                    yellow: 1,
+                    yellow_red: 1,
+                    red: 1,
+                }
+            } else {
+                ClubCards::default()
+            };
+            assert_eq!(club_cards(&s, 3), want);
+            assert_eq!(club_cards(&s, 5), ClubCards::default());
         }
     }
 

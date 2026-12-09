@@ -411,8 +411,8 @@ in `crates/bmp/src/game/league_stats.rs`, both mod-only.
   6 matches with their results, records (`league_stats::facts`). The tables rank by points
   (the layout's points per win), goal difference, goals scored; the records' ties go to the
   earlier match or the better-ranked club.
-- **Buttons**: 9 text buttons below the panel in three rows (6 pages in two rows, the 3
-  leagues in the third; 8 buttons in two rows before PRD R13), the selected ones in colour
+- **Buttons**: 11 text buttons below the panel in three rows (8 pages in two rows, the 3
+  leagues in the third; 6 pages since PRD R13, 8 since R15), the selected ones in colour
   0xb; the exit icon closes the screen. It opens on the current manager's league.
 
 ## Club reputation
@@ -476,10 +476,11 @@ PRD R13 (owner request 2026-12-10), mod-only. Logic in `crates/bmp-game/src/crow
 
 - **Opponent's column** (`live_match::opponent_bar_stats`, `match_draw_opponent_bar_stats`):
   the score panel has a counter column under each crest, which the original fills only for
-  a manager's club. A mod game fills the other column for a computer club: 0, 0, 0, 11 and
-  the chances that the manager's own counters hold for the other side (`counters[m][5]` of a
-  home manager, `[4]` of an away manager). It is drawn with the live screen and after every
-  ticker event.
+  a manager's club. A mod game fills the other column for a computer club: its cards,
+  injured players and players of `Runtime::opponent_match` (PRD R14; 0, 0, 0 and 11 before
+  it) and the chances that the manager's own counters hold for the other side
+  (`counters[m][5]` of a home manager, `[4]` of an away manager). It is drawn with the live
+  screen and after every ticker event.
 - **Stadiums** (`mod2026::stadium_capacity`): the `stadium.capacity` of `data/clubs.json`
   (embedded in the program) by club identity.
 - **Crowd** (`crowd::home_crowd`): capacity * share / 100 with share = `BASE_SHARE` of the
@@ -494,6 +495,66 @@ PRD R13 (owner request 2026-12-10), mod-only. Logic in `crates/bmp-game/src/crow
   sums `home_crowd` over its played home matches (`played_matches`); a manager's club takes
   `values_13a[0]` (home matches), `records[0]` (spectators of the season's league home
   matches) and the manager's stadium. Ordered by the average, then the club id.
+
+## Cards and injuries of the computer opponent
+
+PRD R14 (owner decision 2026-12-10), mod-only. Logic in `crates/bmp-game/src/opponent.rs`,
+screen in `crates/bmp/src/game/live_match.rs`.
+
+- **State** (`Runtime::opponent_match`, one `OpponentMatch` per manager): yellow cards left,
+  red card possible, substitutions left, the booked players and the players off the pitch
+  (bit masks over the club's 20 MANA.DAT name slots), the three counters and the missing
+  players. `matchday_play` clears it, the kick-off of a manager's match
+  (`season::match_aftermath`) sets it with `OpponentMatch::kick_off` (6 yellow cards and a
+  red card in a league match, none in a cup match, 3 substitutions). Not saved.
+- **Draws** (`opponent::minute_draws`, called by `minute_events` from
+  `matchsim::match_minute_card_injury_events` after the manager's own events): red
+  `random_range(0, (level + 5) * 50 + 70 * 20) == 0`, yellow `random_range(0, 5 * level +
+  2 * 20 + 37) == 0`, injury `random_range(0, 55 * 20 + 60 * level + 200) == 0`, each followed
+  by the draw of a player still on the pitch. A booked player is only drawn again while a red
+  card is possible and then gets yellow-red. Nothing is drawn below four players. These
+  draws are new: a mod match runs on other random numbers than before R14.
+- **Strength** (`opponent::match_strength`, used by `ai::match_simulate_quick_result` and
+  `ai::match_goal_chance`): the strength value of a computer club in its running match
+  against a manager's club is multiplied by (11 - missing) / 11. `minute_events` returns
+  true when a player was lost, and the caller plans the rest of the period again
+  (`match_reschedule_chances`), as after a manager's red card or injury.
+- **Screen** (`MatchHooks::opponent_event` / `SeasonUi::opponent_event` with empty default
+  bodies, `live_match::opponent_event`): the event panel, sound and sprite of the manager's
+  event on the computer club's side, the text of `opponent_event_text` with the name of
+  `newgame::mana_team_player_name_ptr` (MANA.DAT is read at the first event of a program
+  run), then the opponent's column and the panel is cleared (`event_redraw`, split from
+  `ticker_event_end`). No substitution screen.
+
+## Assists and cards of the season
+
+PRD R15 (owner request 2026-12-10), mod-only. Logic in `crates/bmp-game/src/match_stats.rs`,
+pages in `crates/bmp/src/game/league_stats.rs`.
+
+- **Storage:** a club's cards are bytes 1..=3 of `TeamTable::unknown_22` (yellow, yellow-red,
+  red; byte 0 is the cup slot of PRD R9), a player's assists are byte 25 of `Player::name`
+  (`ASSISTS_BYTE`; only used while the name ends before it, the longest name has 13
+  letters). The original's goal minute probe of the cup rows reads past its table into the
+  player records (kept by the port); a mod game's probe can read an assist byte there as it
+  reads the letters of a name.
+- **Cards of a manager's club** (`season::match_ticker_events`): the yellow and the red card
+  events also call `match_stats::add_card` for the manager's club.
+- **Cards of the computer opponent** (`opponent::minute_events`): every card of a league
+  match is counted for the club.
+- **Cards of the other matches** (`match_stats::matchday_computer_cards`, called by
+  `matchday_play` after `matchday_assign_ai_scorers` of a league's round): each club of a
+  match without a manager plays 90 minutes of `opponent::minute_draws` on a fresh
+  `OpponentMatch` and counts its cards. New draws, so the season's random numbers change.
+- **Assists** (`season::ticker_chance`: the assistant of a manager's league goal, where the
+  original adds 10 to his match rating; `stats::match_assign_ai_scorers` →
+  `match_stats::ai_assist`: after a computer club's goal `random_range(0, 2) != 0` gives
+  another candidate of the match the assist). `squad::squad_insert_player` clears a
+  player's assists with his goals when he joins a manager's club.
+- **Season end** (`match_stats::season_reset`, in `season::season_final` next to the
+  reputation's update): all cards and assists are cleared.
+- **Pages** (`Page::Assists`, `Page::Cards`): `match_stats::assist_table` (assists, then
+  goals, fewer games, pool index; 20 rows; equal assists share a rank) and `card_table`
+  (fairness points 1 / 3 / 5, then fewer red and yellow-red cards, then the club id).
 
 ## Advertising contracts
 

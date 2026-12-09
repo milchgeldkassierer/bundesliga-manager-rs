@@ -6,6 +6,7 @@ use bmp_formats::savegame::HighScoreTable;
 use bmp_game::finance::FinanceEvent;
 use bmp_game::matchsim::TickerEvent;
 use bmp_game::news::{NewsEnv, Newspaper};
+use bmp_game::opponent::OpponentEvent;
 use bmp_game::rng::{NumberFormat, Rng};
 use bmp_game::runtime::Runtime;
 use bmp_game::season::{GameOver, SeasonEndEvent, SeasonUi, SpecialDate, Title};
@@ -573,6 +574,14 @@ impl SeasonUi for ScreenSeason<'_> {
         self.sync_format();
         if !self.quitting() {
             let r = super::live_match::ticker_event_end(self, state, rt, event);
+            self.keep(r);
+        }
+    }
+
+    fn opponent_event(&mut self, state: &GameState, rt: &Runtime, event: &OpponentEvent) {
+        self.sync_format();
+        if !self.quitting() {
+            let r = super::live_match::opponent_event(self, state, rt, event);
             self.keep(r);
         }
     }

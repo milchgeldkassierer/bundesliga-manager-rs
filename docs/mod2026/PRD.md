@@ -411,8 +411,8 @@ possible, and a crowd table in the statistics menu.
 - **Opponent's counters:** the column under a computer club's crest shows its five counters.
   The match engine gives cards and injuries only to a human manager's players, so a computer
   club shows 0 cards, 0 injured and 11 players; its chances are counted as the match runs.
-  Cards and injuries of computer clubs would be a change of the match engine and are not
-  part of R13.
+  Cards and injuries of computer clubs are a change of the match engine: R14, which fills
+  these counters.
 - **Stadiums:** `docs/mod2026/data/clubs.json` names the real stadium and its capacity of
   each of the 64 German clubs (Transfermarkt, fetched 2026-12-09).
 - **Crowd of a computer club's home match:** the capacity of its stadium times a share: 96 %
@@ -433,6 +433,63 @@ possible, and a crowd table in the statistics menu.
   six pages in two, the leagues in the third.
 - **Save format:** unchanged.
 
+### R14 Cards and injuries of the computer opponent (mod data only, owner decision 2026-12-10)
+
+The original books cards and injuries only for a human manager's players; the computer club
+on the other side always keeps eleven. Owner decision: the computer opponent gets them too,
+as a real part of the match.
+
+- **Events:** in a manager's live match the computer club draws the manager's three events
+  each minute: a red card, a yellow card and an injury, with the manager's bounds for the
+  aggression 20 (the middle of a manager's 0..=40): at level 2 about one yellow card a match,
+  a red card in one match of 20 and an injury in one of 16. As for a manager's club, cards
+  exist in league matches only (six yellow cards at most, the second one of a player is
+  yellow-red, one red or yellow-red card a match); injuries happen in every competition.
+- **Effect:** a player sent off leaves the club with one player fewer. An injured player is
+  replaced while one of three substitutions is left, after that the club plays on without
+  him. Each player fewer takes an eleventh of the club's strength (overall, attack and
+  defence) for the rest of the match, and the rest of the period is planned again with it,
+  as after a manager's own red card. The club's stored strength is not touched.
+- **Display:** the event panel of the live match shows the card or the stretcher on the
+  computer club's side with the event and the player's name ("Gelbe Karte: ...", "Gelb-Rote
+  Karte: ...", "Rote Karte: ...", "Verletzt: ... (Wechsel)" when a substitute comes on). The
+  name is one of the club's 20 players of MANA.DAT; "Ein Spieler" when the player of that
+  name plays for another club by now. The opponent's column (R13) counts the cards, the
+  injured and the players on the pitch.
+- **Not part of it:** a computer club's player is not suspended or injured beyond the match
+  and gets no newspaper entry; the results of matches between two computer clubs do not
+  change (their cards are statistics, R15).
+- **Save format:** unchanged. Everything lives for the one match in the program's memory.
+
+### R15 Assists and cards of the season (mod data only, owner request 2026-12-10)
+
+Owner request: record assists and card statistics, also in the leagues the manager does not
+play in.
+
+- **Cards:** every German club counts the yellow, yellow-red and red cards of its league
+  matches of the season. A manager's club takes them from its live match, the computer club
+  it plays from its own events (R14). The two computer clubs of every other league match draw
+  the same events for 90 minutes when the round is booked; these cards are statistics and
+  do not change the result. A yellow-red card replaces the player's first yellow card, as in
+  the original's squad records. Cup matches have no cards.
+- **Assists:** every player of the player pool counts the assists of his league goals of the
+  season. A manager's player gets one when the ticker names him as the assistant of a
+  league goal (the original draws the assistant for the newspaper and the match rating but
+  does not count him). A computer club's pool player gets one for two of three goals of a
+  team-mate. A player who joins a manager's club starts again at 0, like his goals.
+- **Pages:** the league statistics (R10) get a seventh page "Vorlagen" (the 20 players of a
+  league with the most assists, with their club, league goals and games; equal assists share
+  a rank) and an eighth page "Karten", the fairness table (the clubs with their matches,
+  yellow, yellow-red and red cards and fairness points: 1, 3 and 5 a card; the fewest points
+  first). The eight pages fill the first two rows of buttons.
+- **Limits:** a computer club's players in the assist list are its players of the player
+  pool (about two a club), as in the original's top scorer list; cards are counted per club,
+  not per player.
+- **Save format:** unchanged. The three card counters of a club use three bytes of its table
+  record that the original never reads or writes (next to the cup slot of R9); a player's
+  assists use the last byte of his 26-byte name field, behind the end of every name. All of
+  them are cleared at the season end. A save from before R15 holds 0 there.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -444,7 +501,7 @@ possible, and a crowd table in the statistics menu.
 ## Out of scope for now
 
 - Foreign UEFA clubs (they keep the 1992 data).
-- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12 and R13, unless the owner
-  asks for them.
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14 and R15, unless
+  the owner asks for them.
 - The format of the European cups (only their names change, R1c).
 - The English edition (#118).

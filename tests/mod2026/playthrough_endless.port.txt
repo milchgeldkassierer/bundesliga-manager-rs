@@ -102,7 +102,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1567000
+wait 1620000
 move 0 0
 wait 120000
 move 160 120

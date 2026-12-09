@@ -26,6 +26,7 @@ use crate::cups::round_slots;
 use crate::league::{
     NO_MATCH, NOT_PLAYED, RoundMode, fixtures_build_round_pairings, league_apply_round_and_sort,
 };
+use crate::opponent::OpponentEvent;
 use crate::rng::{Rng, clamp_int, ldiv, long_abs_diff};
 use crate::runtime::{Forfeit, LiveMatch, NO_BOOKING, Runtime};
 use crate::squad::{squad_count_listed, squad_count_starters};
@@ -490,6 +491,10 @@ pub trait MatchHooks {
     /// Origin: BMMAIN.EXE 1310:2303 (match_live_period, 1310:24f9..2550)
     fn period_minute(&mut self, _state: &GameState, _rt: &Runtime, _to: u8, _minute: u8) {}
 
+    /// MOD2026, display: a card or an injury of the computer club in a manager's match
+    /// ([`crate::opponent::minute_events`]), after it was applied. Not part of the original.
+    fn opponent_event(&mut self, _state: &GameState, _rt: &Runtime, _event: &OpponentEvent) {}
+
     /// Display: a period ended. On a league day it is called for every played `tier` right
     /// after that tier's results (after minute 90 its table update and computer scorers),
     /// where the option-selected fixture screen of the tier follows; then once with `None`
@@ -685,6 +690,27 @@ pub fn match_minute_card_injury_events<H: MatchHooks + ?Sized>(
             let player = match_pick_event_player(state, rng, m);
             ret = m + 1;
             hooks.match_ticker_events(state, rt, rng, event(4, is_cup, player, 0));
+        }
+        // MOD2026: the computer club on the other side gets cards and injuries too
+        // (PRD R14); a player it loses re-plans the manager's match like the manager's own.
+        if rt.mod2026 {
+            let club = if team == home { away } else { home };
+            let mut report = |s: &GameState, r: &Runtime, e: &OpponentEvent| {
+                hooks.opponent_event(s, r, e);
+            };
+            if crate::opponent::minute_events(
+                state,
+                rt,
+                rng,
+                m,
+                club,
+                home,
+                away,
+                is_cup != 0,
+                &mut report,
+            ) {
+                ret = m + 1;
+            }
         }
         // UI: 1310:322c redraws the event panel here.
     }
@@ -1117,6 +1143,10 @@ pub fn match_live_period<H: MatchHooks + ?Sized>(
                 if to == 90 {
                     league_apply_round_and_sort(state, rng, tier, RoundMode::Apply, 1, false);
                     matchday_assign_ai_scorers(state, rng, tier);
+                    // MOD2026: the cards of the matches between computer clubs (PRD R15).
+                    if rt.mod2026 {
+                        crate::match_stats::matchday_computer_cards(state, rng, tier);
+                    }
                 }
                 hooks.period_end(state, rt, rng, league_mask, cup_mask, Some(tier as u8), to);
             }
@@ -1152,6 +1182,8 @@ pub fn matchday_play<H: MatchHooks + ?Sized>(
     rt.live_matches.clear();
     rt.yellow_cards_left = [0; MANAGER_SLOTS];
     rt.red_card_possible = [0; MANAGER_SLOTS];
+    // MOD2026: no computer club carries cards or missing players into this match day.
+    rt.opponent_match = Default::default();
     // not kept: FAR:3052 (live managers), FAR:4bf1 and FAR:5140 (event counters of the panel).
     let managers = usize::from(state.manager_count).min(MANAGER_SLOTS);
     rt.period_chances_used[..managers].fill([0; 2]);
@@ -1905,6 +1937,38 @@ mod tests {
 
     fn card_events(s: &mut GameState, rt: &mut Runtime, rng: &mut Rng, hooks: &mut Recorder) -> u8 {
         match_minute_card_injury_events(s, rt, rng, hooks, 0, 2, HOME, AWAY, 0)
+    }
+
+    /// MOD2026: the computer club of a manager's match draws its own cards and injuries,
+    /// and a player it loses re-plans the manager's match; the original data draws nothing.
+    #[test]
+    fn mod_computer_club_gets_cards_and_injuries() {
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::opponent::OpponentMatch;
+        let minutes = |s: &mut GameState, rt: &mut Runtime| -> u32 {
+            rt.opponent_match[0] = OpponentMatch::kick_off(true);
+            let mut hooks = Recorder::default();
+            let mut rng = Rng::new(1);
+            (0..3000)
+                .filter(|_| card_events(s, rt, &mut rng, &mut hooks) != 0)
+                .count() as u32
+        };
+        with_layout(&MOD2026, || {
+            // Aggression 100 would stop every event; 20 keeps the manager's own events rare.
+            let (mut s, mut rt) = card_state(2, 20);
+            assert!(rt.mod2026);
+            let replans = minutes(&mut s, &mut rt);
+            let o = rt.opponent_match[0];
+            assert_eq!(o.yellow_cards_left, 0);
+            assert!(!o.red_card_possible);
+            assert_eq!(o.red_cards, 1);
+            assert!(o.injured >= 1 && o.missing >= 1, "{o:?}");
+            assert!(replans >= u32::from(o.missing), "{replans} {o:?}");
+        });
+        let (mut s, mut rt) = card_state(2, 20);
+        assert!(!rt.mod2026);
+        minutes(&mut s, &mut rt);
+        assert_eq!(rt.opponent_match[0], OpponentMatch::kick_off(true));
     }
 
     #[test]

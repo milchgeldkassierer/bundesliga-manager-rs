@@ -10,7 +10,7 @@ use bmp_formats::mana::ManaDat;
 use bmp_formats::savegame::{BLOCK_PLAYERS, BLOCK_SQUADS, BLOCKS};
 
 use crate::league::{NO_MATCH, NOT_PLAYED, round_results};
-use crate::league_layout::layout;
+use crate::league_layout::{is_mod2026, layout};
 use crate::rng::{Rng, clamp_int, ldiv, lmul};
 use crate::runtime::Runtime;
 use crate::sponsors;
@@ -118,6 +118,11 @@ pub fn match_assign_ai_scorers(state: &mut GameState, rng: &mut Rng, team: u8, g
                 let idx = rng.random_range(0, n as i16 - 1) as u8;
                 let scorer = &mut state.players[cand[idx as usize] as usize];
                 scorer.counters[0] = scorer.counters[0].wrapping_add(1);
+                // MOD2026: a team-mate gets the assist of most goals (PRD R15).
+                if is_mod2026() {
+                    let scorer = cand[idx as usize];
+                    crate::match_stats::ai_assist(state, rng, &cand[..n as usize], scorer);
+                }
                 break;
             }
             if rng.random_range(0, 1) + 2 >= n as i16 {
@@ -952,6 +957,45 @@ mod tests {
         s.league_results[0][0] = [NOT_PLAYED; 20];
         matchday_assign_ai_scorers(&mut s, &mut rng, 0);
         assert_eq!(rng, expect);
+    }
+
+    /// MOD2026: a computer club's goals bring assists for the scorers' team-mates; the
+    /// original data draws nothing more.
+    #[test]
+    fn mod_computer_goals_bring_assists() {
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::match_stats::assists;
+        let squad = || {
+            let mut s = GameState::zeroed();
+            for p in 30..36 {
+                s.players[p].team = 9;
+                s.players[p].position_value = 90;
+                s.players[p].name[0] = b'A';
+            }
+            s
+        };
+        let play = |s: &mut GameState, rng: &mut Rng| {
+            for _ in 0..50 {
+                match_assign_ai_scorers(s, rng, 9, 3);
+            }
+        };
+        let mut plain = squad();
+        let mut plain_rng = Rng::new(5);
+        play(&mut plain, &mut plain_rng);
+        assert!((1..PLAYER_COUNT).all(|p| assists(&plain.players[p]) == 0));
+        with_layout(&MOD2026, || {
+            let mut s = squad();
+            let mut rng = Rng::new(5);
+            play(&mut s, &mut rng);
+            let goals: u32 = (30..36).map(|p| u32::from(s.players[p].counters[0])).sum();
+            let given: u32 = (30..36).map(|p| u32::from(assists(&s.players[p]))).sum();
+            assert!(goals > 60, "{goals}");
+            assert!(given * 2 > goals && given < goals, "{given} of {goals}");
+            assert!(
+                (1..PLAYER_COUNT).all(|p| (30..36).contains(&p) || assists(&s.players[p]) == 0)
+            );
+            assert_ne!(rng, plain_rng);
+        });
     }
 
     #[test]
