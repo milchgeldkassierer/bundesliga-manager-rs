@@ -6,8 +6,9 @@
 # through the season; the pointer on (0, 0) stops it in the office of 13 June 2027. From there
 # turn by turn: both relegation play-offs (first legs, then return legs: Bundesliga 16th
 # against the 2. Bundesliga's 3rd, 2. Bundesliga 16th against the 3. Liga's 3rd), the office
-# of the season end, the "Saisonende" report with its notices, the DFB-Pokal and the three
-# European cup draw questions ("KEIN GEDANKE") and the first office of 2027/28, where the game
+# of the season end, the "Saisonende" report with its notices (its second click is already
+# pending when the DFB-Pokal draw question opens and answers it), the three European cup draw
+# questions ("KEIN GEDANKE") and the first office of 2027/28, where the game
 # is saved as PLAYTHRU.MAN. The second play-off's return leg goes to extra time (two more
 # "WEITER").
 # Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
@@ -101,7 +102,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1350000
+wait 1245000
 move 0 0
 wait 120000
 move 160 120
@@ -172,14 +173,6 @@ move 160 120
 wait 100
 click 160 120
 wait 2000
-click 187 166
-wait 4000
-click 187 166
-wait 4000
-click 187 166
-wait 4000
-click 187 166
-wait 4000
 click 187 166
 wait 4000
 click 187 166

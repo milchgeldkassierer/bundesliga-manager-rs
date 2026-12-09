@@ -7,6 +7,7 @@ pub mod cup_screens;
 pub mod disk;
 pub mod fatal;
 pub mod goal_scene;
+pub mod league_stats;
 pub mod live_match;
 pub mod load_game;
 pub mod messages;

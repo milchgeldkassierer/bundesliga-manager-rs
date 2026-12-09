@@ -1,0 +1,371 @@
+//! MOD2026: the league statistics screen (PRD R10), Info entry 7 of the office in a mod game:
+//! the cross table, the tables of the first and the second half of the season, the form table
+//! and the season's records of each league, computed by [`bmp_game::league_stats`] from the
+//! saved results. Not part of the original.
+
+use bmp_game::league_layout::layout;
+use bmp_game::league_stats::{
+    ClubCount, FORM_MATCHES, Facts, Match, Row, TableView, cross_table, facts, table,
+};
+use bmp_game::state::GameState;
+
+use super::Session;
+use super::tables::{
+    cat, centered, club_name, fill, icon, league_names, line, num, panel, text_at,
+};
+use super::text_to_upper_de;
+use super::widgets::{TextButtons, ui_wait_right_click_button};
+use crate::gfx::Ui;
+use crate::host::{Host, LEFT_DOWN, Run};
+
+/// The pages of the screen, in the order of their buttons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Cross,
+    FirstHalf,
+    SecondHalf,
+    Form,
+    Records,
+}
+
+const PAGES: [Page; 5] = [
+    Page::Cross,
+    Page::FirstHalf,
+    Page::SecondHalf,
+    Page::Form,
+    Page::Records,
+];
+/// Button labels of the pages (game font: `]` = Ü).
+const PAGE_BUTTONS: [&[u8]; 5] = [b"KREUZTAB.", b"HINRUNDE", b"R]CKRUNDE", b"FORM", b"REKORDE"];
+/// Page titles.
+const PAGE_TITLES: [&[u8]; 5] = [
+    b"Kreuztabelle",
+    b"Hinrunde",
+    b"R}ckrunde",
+    b"Formtabelle (letzte 6 Spiele)",
+    b"Rekorde der Saison",
+];
+/// Button labels of the leagues.
+const LEAGUE_BUTTONS: [&[u8]; 3] = [b"BUNDESLIGA", b"2. LIGA", b"3. LIGA"];
+const NO_MATCHES: &[u8] = b"NOCH KEINE SPIELE";
+const TABLE_HEAD: &[u8] = b"PL. VEREIN";
+
+/// Panel of the screen.
+const PANEL: (i16, i16, i16, i16) = (1, 2, 0x13a, 0xb9);
+/// First text row of the panel and the row height (font 2).
+const TOP: i16 = 0x1c;
+const ROW: i16 = 7;
+/// Text buttons: four per row from x 4, rows at these y.
+const BUTTON_X: [i16; 4] = [4, 0x40, 0x7c, 0xb8];
+const BUTTON_Y: [i16; 2] = [0xc6, 0xd8];
+/// Colours: normal text, the human managers' clubs, headings, the selected button.
+const TEXT: u8 = 1;
+const HUMAN: u8 = 0xb;
+const HEAD: u8 = 4;
+const SELECTED: u8 = 0xb;
+/// Colour of the odd columns of the cross table.
+const CROSS_ODD: u8 = HEAD;
+
+/// True when one of the human managers runs club `t`.
+fn is_human_team(state: &GameState, t: u8) -> bool {
+    let n = usize::from(state.manager_count).min(4);
+    state.managers[..n].iter().any(|m| m.team == t)
+}
+
+fn color_of(state: &GameState, t: u8) -> u8 {
+    if is_human_team(state, t) { HUMAN } else { TEXT }
+}
+
+/// `text` cut to at most `width` pixels in the current font.
+fn fit(host: &Host, text: &[u8], width: i16) -> Vec<u8> {
+    let mut t = text.to_vec();
+    while !t.is_empty() && host.g.rastport_text_width(&host.rp, &t) > width {
+        t.pop();
+    }
+    t
+}
+
+/// A club's name in capitals, cut to `width` pixels.
+fn short_name(host: &Host, state: &GameState, t: u8, width: i16) -> Vec<u8> {
+    fit(host, &text_to_upper_de(&club_name(state, t)), width)
+}
+
+/// The league statistics of the current manager's league; buttons switch the page and the
+/// league, the exit icon closes the screen.
+pub fn screen_league_stats(
+    host: &mut Host,
+    session: &mut Session,
+    state: &mut GameState,
+) -> Run<()> {
+    let cur = (state.current_manager as usize).min(3);
+    let mut league = usize::from(state.managers[cur].league).min(2);
+    let mut page = Page::Cross;
+    let exit = icon(host, 0x10c, 0xc1, 0x22);
+    let rects = [exit];
+    loop {
+        let buttons = draw(host, state, league, page);
+        host.screen_fade(1)?;
+        loop {
+            let ev = host.input_poll_mouse()?;
+            let (mx, my) = host.mouse_xy();
+            if Ui::hit_test_buttons(&rects, 1, mx, my, Some(ev as i16)) == 1 || session.auto_play {
+                ui_wait_right_click_button(host, 0x10c, 0xc1, session.auto_play)?;
+                return Ok(());
+            }
+            if ev != LEFT_DOWN {
+                continue;
+            }
+            match buttons.hit(mx, my) {
+                0 => continue,
+                b @ 1..=5 => page = PAGES[b - 1],
+                b => league = b - 6,
+            }
+            host.input_wait_release()?;
+            break;
+        }
+    }
+}
+
+/// Draws the panel, the page of `league` and the buttons; returns the buttons (pages 1..5,
+/// leagues 6..8).
+fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextButtons {
+    let (x, y, w, h) = PANEL;
+    panel(host, x, y, w, h, false);
+    fill(host, 6, 3, 0x13a, 0xd, 8);
+    line(host, 3, 0xe, 0x139, 0xe, 0xb);
+    host.set_font(1);
+    let p = PAGES.iter().position(|&q| q == page).unwrap_or(0);
+    let mut head = league_names()[league].to_vec();
+    cat(&mut head, b" - ");
+    cat(&mut head, PAGE_TITLES[p]);
+    centered(host, &head, 6, 0x139, 0xb, 0xb, 7);
+    host.set_font(2);
+    match page {
+        Page::Cross => draw_cross(host, state, league),
+        Page::FirstHalf => draw_table(host, state, league, TableView::FirstHalf),
+        Page::SecondHalf => draw_table(host, state, league, TableView::SecondHalf),
+        Page::Form => draw_table(host, state, league, TableView::Form),
+        Page::Records => draw_records(host, state, league),
+    }
+    fill(host, 0, 0xc0, 0x109, 0xef, 0);
+    let mut buttons = TextButtons::default();
+    let labels = PAGE_BUTTONS.iter().copied().chain(LEAGUE_BUTTONS);
+    for (i, label) in labels.enumerate() {
+        let selected = if i < 5 { i == p } else { i - 5 == league };
+        let color = if selected { SELECTED } else { TEXT };
+        buttons.register(host, BUTTON_X[i % 4], BUTTON_Y[i / 4], label, color);
+    }
+    buttons
+}
+
+/// The cross table: a row per home club in table order, a column per away club.
+fn draw_cross(host: &mut Host, state: &GameState, league: usize) {
+    let (order, cells) = cross_table(state, league);
+    let n = order.len() as i16;
+    // "2:0" is 13 pixels wide in font 2: 14 per column for 20 clubs, 15 for 18.
+    let cw: i16 = if n > 18 { 14 } else { 15 };
+    let x0: i16 = 0x139 - n * cw;
+    let fmt = host.number_format();
+    for j in 0..n {
+        centered(
+            host,
+            &num(fmt, i32::from(j) + 1),
+            x0 + j * cw,
+            x0 + (j + 1) * cw,
+            TOP - 4,
+            if j % 2 == 0 { TEXT } else { CROSS_ODD },
+            0xff,
+        );
+    }
+    for (i, &t) in order.iter().enumerate() {
+        let y = TOP + 3 + i as i16 * ROW;
+        let mut label = num(fmt, i as i32 + 1);
+        cat(&mut label, b" ");
+        let room = x0 - 6 - host.g.rastport_text_width(&host.rp, &label);
+        cat(&mut label, &short_name(host, state, t, room));
+        text_at(host, &label, 4, y, color_of(state, t));
+        for (j, cell) in cells[i].iter().enumerate() {
+            let (a, b) = (x0 + j as i16 * cw, x0 + (j as i16 + 1) * cw);
+            let text = if i == j {
+                b"-".to_vec()
+            } else if let Some([h, g]) = cell {
+                let mut s = num(fmt, i32::from(*h));
+                cat(&mut s, b":");
+                cat(&mut s, &num(fmt, i32::from(*g)));
+                s
+            } else {
+                continue;
+            };
+            // Neighbouring columns differ in colour, so touching results stay apart.
+            let color = if j % 2 == 0 { TEXT } else { CROSS_ODD };
+            centered(host, &text, a, b, y, color, 0xff);
+        }
+    }
+}
+
+/// Column x positions of a table: played, won, drawn, lost (or the form), goals, difference,
+/// points.
+const COLS: [i16; 7] = [0x98, 0xaa, 0xb8, 0xc6, 0xd8, 0xfc, 0x118];
+
+/// A table of the season part `view`.
+fn draw_table(host: &mut Host, state: &GameState, league: usize, view: TableView) {
+    let rows: Vec<Row> = table(state, league, view);
+    let form = view == TableView::Form;
+    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 7] = if form {
+        [b"SP", b"FORM", b"", b"", b"TORE", b"DIFF", b"PKT"]
+    } else {
+        [b"SP", b"S", b"U", b"N", b"TORE", b"DIFF", b"PKT"]
+    };
+    for (x, head) in COLS.iter().zip(heads) {
+        text_at(host, head, *x, TOP - 4, HEAD);
+    }
+    if rows.iter().all(|r| r.played == 0) {
+        centered(
+            host,
+            NO_MATCHES,
+            PANEL.0,
+            PANEL.0 + PANEL.2,
+            0x60,
+            TEXT,
+            0xff,
+        );
+        return;
+    }
+    let fmt = host.number_format();
+    for (i, r) in rows.iter().enumerate() {
+        let y = TOP + 3 + i as i16 * ROW;
+        let color = color_of(state, r.team);
+        let mut label = num(fmt, i as i32 + 1);
+        cat(&mut label, b". ");
+        text_at(host, &label, 4, y, color);
+        let name = short_name(host, state, r.team, COLS[0] - 0x16);
+        text_at(host, &name, 0x12, y, color);
+        text_at(host, &num(fmt, i32::from(r.played)), COLS[0], y, color);
+        if form {
+            text_at(host, &r.results, COLS[1], y, color);
+        } else {
+            text_at(host, &num(fmt, i32::from(r.won)), COLS[1], y, color);
+            text_at(host, &num(fmt, i32::from(r.drawn)), COLS[2], y, color);
+            text_at(host, &num(fmt, i32::from(r.lost)), COLS[3], y, color);
+        }
+        let mut goals = num(fmt, i32::from(r.goals_for));
+        cat(&mut goals, b":");
+        cat(&mut goals, &num(fmt, i32::from(r.goals_against)));
+        text_at(host, &goals, COLS[4], y, color);
+        let d = r.goal_difference();
+        let mut diff = if d > 0 { b"+".to_vec() } else { Vec::new() };
+        cat(&mut diff, &num(fmt, i32::from(d)));
+        text_at(host, &diff, COLS[5], y, color);
+        text_at(host, &num(fmt, i32::from(r.points)), COLS[6], y, color);
+    }
+    debug_assert!(
+        rows.iter()
+            .all(|r| !form || r.results.len() <= FORM_MATCHES)
+    );
+}
+
+/// `"6:0 HEIM - GAST (12.)"`: a match with its round.
+fn match_text(host: &Host, state: &GameState, m: &Match) -> Vec<u8> {
+    let fmt = host.number_format();
+    let mut s = num(fmt, i32::from(m.goals[0]));
+    cat(&mut s, b":");
+    cat(&mut s, &num(fmt, i32::from(m.goals[1])));
+    cat(&mut s, b"  ");
+    cat(&mut s, &short_name(host, state, m.home, 0x48));
+    cat(&mut s, b" - ");
+    cat(&mut s, &short_name(host, state, m.away, 0x48));
+    cat(&mut s, b" (");
+    cat(&mut s, &num(fmt, i32::from(m.round)));
+    cat(&mut s, b".)");
+    s
+}
+
+/// `"BAYERN MÜNCHEN (78)"`: a club with its count.
+fn club_text(host: &Host, state: &GameState, c: &ClubCount) -> Vec<u8> {
+    let mut s = short_name(host, state, c.team, 0x70);
+    cat(&mut s, b" (");
+    cat(&mut s, &num(host.number_format(), i32::from(c.count)));
+    cat(&mut s, b")");
+    s
+}
+
+/// `"70 (46 %)"`.
+fn share(host: &Host, n: u16, of: u16) -> Vec<u8> {
+    let fmt = host.number_format();
+    let mut s = num(fmt, i32::from(n));
+    cat(&mut s, b" (");
+    cat(&mut s, &num(fmt, i32::from(n) * 100 / i32::from(of.max(1))));
+    cat(&mut s, b" %)");
+    s
+}
+
+/// The lines `(label, value)` of the records page.
+fn record_lines(host: &Host, state: &GameState, f: &Facts) -> Vec<(&'static [u8], Vec<u8>)> {
+    let fmt = host.number_format();
+    let mut goals = num(fmt, i32::from(f.goals));
+    let per = i32::from(f.goals) * 100 / i32::from(f.matches.max(1));
+    cat(&mut goals, b" (");
+    cat(&mut goals, &num(fmt, per / 100));
+    cat(&mut goals, b",");
+    let mut cents = num(fmt, per % 100);
+    if cents.len() < 2 {
+        cents.insert(0, b'0');
+    }
+    cat(&mut goals, &cents);
+    cat(&mut goals, b" PRO SPIEL)");
+    let opt_match = |m: &Option<Match>| {
+        m.as_ref()
+            .map_or(b"-".to_vec(), |m| match_text(host, state, m))
+    };
+    let opt_club = |c: &Option<ClubCount>| {
+        c.as_ref()
+            .map_or(b"-".to_vec(), |c| club_text(host, state, c))
+    };
+    let best_round = f.best_round.map_or(b"-".to_vec(), |(r, g)| {
+        let mut s = num(fmt, i32::from(r));
+        cat(&mut s, b". SPIELTAG (");
+        cat(&mut s, &num(fmt, i32::from(g)));
+        cat(&mut s, b" TORE)");
+        s
+    });
+    vec![
+        (b"SPIELE" as &[u8], num(fmt, i32::from(f.matches))),
+        (b"TORE", goals),
+        (b"HEIMSIEGE", share(host, f.home_wins, f.matches)),
+        (b"UNENTSCHIEDEN", share(host, f.draws, f.matches)),
+        (b"AUSW[RTSSIEGE", share(host, f.away_wins, f.matches)),
+        (b"ZU-NULL-SPIELE", share(host, f.clean_sheets, f.matches)),
+        (b"H|CHSTER HEIMSIEG", opt_match(&f.biggest_home_win)),
+        (b"H|CHSTER AUSW.-SIEG", opt_match(&f.biggest_away_win)),
+        (b"TORREICHSTES SPIEL", opt_match(&f.most_goals)),
+        (b"TORREICHSTER SPIELTAG", best_round),
+        (b"BESTER ANGRIFF", opt_club(&f.best_attack)),
+        (b"BESTE ABWEHR", opt_club(&f.best_defence)),
+        (b"MEISTE SIEGE", opt_club(&f.most_wins)),
+        (b"MEISTE REMIS", opt_club(&f.most_draws)),
+    ]
+}
+
+/// The records of the season so far.
+fn draw_records(host: &mut Host, state: &GameState, league: usize) {
+    let f = facts(state, league);
+    if f.matches == 0 {
+        centered(
+            host,
+            NO_MATCHES,
+            PANEL.0,
+            PANEL.0 + PANEL.2,
+            0x60,
+            TEXT,
+            0xff,
+        );
+        return;
+    }
+    for (i, (label, value)) in record_lines(host, state, &f).into_iter().enumerate() {
+        let y = TOP + 2 + i as i16 * 11;
+        text_at(host, label, 8, y, HEAD);
+        text_at(host, &value, 0x6c, y, TEXT);
+    }
+    debug_assert!(layout().team_count[league] >= 18);
+}

@@ -129,6 +129,12 @@ pub struct Runtime {
     /// MOD2026: the 16 winners of the first half of the mod's 64-club first round, kept for
     /// the second half's [`crate::cups::cup_round_complete`]. Not saved.
     pub dfb_first_half_winners: [u8; 16],
+    /// MOD2026: the half of the first round's field (1 = slots 0..31, 2 = slots 32..63)
+    /// played first, and its rows ([`crate::cups::DfbRow`]) at the end of each period, then
+    /// with `to` = [`crate::cups::MOD_DFB_FINAL`] after its match day: the second half's result
+    /// screens show both halves. Not saved.
+    pub dfb_first_played_half: u8,
+    pub dfb_first_half_periods: Vec<crate::cups::DfbRow>,
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -176,6 +182,8 @@ impl Default for Runtime {
             mod2026: is_mod2026(),
             dfb_first_round_half: 0,
             dfb_first_half_winners: [0; 16],
+            dfb_first_played_half: 0,
+            dfb_first_half_periods: Vec::new(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,

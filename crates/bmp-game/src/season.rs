@@ -1766,6 +1766,13 @@ impl<U: SeasonUi + ?Sized> MatchHooks for SeasonHooks<'_, U> {
         tier: Option<u8>,
         to: u8,
     ) {
+        // MOD2026: the first half of the 64-club first round keeps its row for the second.
+        if cup_mask == 1 && rt.dfb_first_round_half == cups::MOD_DFB_FIRST_HALF {
+            if tier.is_none() {
+                rt.dfb_first_half_periods.push(cups::mod_dfb_row(state, to));
+            }
+            return;
+        }
         self.0
             .period_end(state, rt, rng, league_mask, cup_mask, tier, to);
     }
@@ -1779,6 +1786,13 @@ impl<U: SeasonUi + ?Sized> MatchHooks for SeasonHooks<'_, U> {
         cup_mask: u8,
         penalties: bool,
     ) {
+        // MOD2026: the first half of the 64-club first round shows its results with the
+        // second's; its final row is kept before the round's completion writes the winners.
+        if cup_mask == 1 && rt.dfb_first_round_half == cups::MOD_DFB_FIRST_HALF {
+            rt.dfb_first_half_periods
+                .push(cups::mod_dfb_row(state, cups::MOD_DFB_FINAL));
+            return;
+        }
         self.0
             .matchday_results(state, rt, rng, league_mask, cup_mask, penalties);
     }
@@ -1983,16 +1997,27 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
         ui.title(state, Title::DfbCup)?;
         // MOD2026: the 64-club first round plays its 32 ties as two halves of 16, the row's
         // size; the second half's round completion draws the next round from all winners.
+        // The half played first shows nothing: its rows after each period wait for the
+        // second half's result screens, which show both. A half with a human club plays
+        // second, so its live match runs with those screens.
         if let Some(field) = cups::mod_dfb_first_round(state, rt) {
-            cups::mod_dfb_load_half(state, &field, cups::MOD_DFB_FIRST_HALF);
+            let swap = cups::mod_dfb_half_has_human(state, &field, cups::MOD_DFB_FIRST_HALF)
+                && !cups::mod_dfb_half_has_human(state, &field, cups::MOD_DFB_SECOND_HALF);
+            let (first, second) = if swap {
+                (cups::MOD_DFB_SECOND_HALF, cups::MOD_DFB_FIRST_HALF)
+            } else {
+                (cups::MOD_DFB_FIRST_HALF, cups::MOD_DFB_SECOND_HALF)
+            };
+            rt.dfb_first_played_half = first;
+            rt.dfb_first_half_periods.clear();
+            cups::mod_dfb_load_half(state, &field, first);
             rt.dfb_first_round_half = cups::MOD_DFB_FIRST_HALF;
             matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 1);
             for (k, w) in rt.dfb_first_half_winners.iter_mut().enumerate() {
                 *w = state.cup_pairings[k][0];
             }
             state.current_manager = MATCH_DAY_MANAGER;
-            ui.title(state, Title::DfbCup)?;
-            cups::mod_dfb_load_half(state, &field, cups::MOD_DFB_SECOND_HALF);
+            cups::mod_dfb_load_half(state, &field, second);
             rt.dfb_first_round_half = cups::MOD_DFB_SECOND_HALF;
             matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 1);
             rt.dfb_first_round_half = 0;
@@ -5551,7 +5576,7 @@ mod tests {
             let (s, end) = play_mod_game(&mut ui);
             assert_eq!(end, Err(Done));
             let cup_days = ui.titles.iter().filter(|&&t| t == Title::DfbCup).count();
-            assert_eq!(cup_days, 7, "two halves and five rounds");
+            assert_eq!(cup_days, 6, "the 64-club first round and five rounds");
             assert_eq!(s.event_state[0], 5);
             assert!((1..=64).contains(&s.winner_07ac), "{}", s.winner_07ac);
             assert!((1..=64).contains(&s.dfb_cup_runner_up));

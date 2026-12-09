@@ -119,6 +119,20 @@ pub fn fixtures_build_round_pairings(state: &mut GameState, league: usize, round
     }
 }
 
+/// MOD2026: the pairings `[home, away]` of `round` (1-based) of `league`, as
+/// [`fixtures_build_round_pairings`] builds them, without touching the state; empty for a
+/// round without a permutation.
+pub fn round_pairings(league: usize, round: u8) -> Vec<[u8; 2]> {
+    let mut s = GameState::zeroed();
+    fixtures_build_round_pairings(&mut s, league, round);
+    let count = usize::from(layout().team_count[league] >> 1);
+    s.matchday_pairings[league][..count]
+        .iter()
+        .copied()
+        .take_while(|p| p[0] != NO_MATCH)
+        .collect()
+}
+
 /// Copies column `src` of a table record into column `dst` (0 = current, 2 =
 /// snapshot): points, goals, the home byte of wins and losses, and the form
 /// string. Games played, away wins and away losses are not copied.

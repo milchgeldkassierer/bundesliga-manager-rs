@@ -418,13 +418,96 @@ pub const MOD_DFB_FIELD: usize = GERMAN_CLUBS;
 /// MOD2026: [`Runtime::dfb_first_round_half`] of the first and the second 16 ties.
 pub const MOD_DFB_FIRST_HALF: u8 = 1;
 pub const MOD_DFB_SECOND_HALF: u8 = 2;
+/// MOD2026: the `to` of a [`DfbRow`] taken after the half's match day.
+pub const MOD_DFB_FINAL: u8 = 0xff;
+
+/// MOD2026: the DFB-Pokal row of a half of the 64-club first round at the end of a period:
+/// the period's last minute, the pairings and the goals.
+pub type DfbRow = (u8, [u8; CUP_ROW_CELLS], [u8; CUP_ROW_CELLS]);
+
+/// MOD2026: the DFB-Pokal row as a [`DfbRow`] after minute `to`.
+pub fn mod_dfb_row(state: &GameState, to: u8) -> DfbRow {
+    let mut row = (to, [0; CUP_ROW_CELLS], [0; CUP_ROW_CELLS]);
+    row.1.copy_from_slice(slots(state, 0));
+    row.2.copy_from_slice(goals(state, 0));
+    row
+}
+
+/// MOD2026: puts a [`DfbRow`]'s pairings and goals into the DFB-Pokal row.
+pub fn mod_dfb_put_row(state: &mut GameState, row: &DfbRow) {
+    slots_mut(state, 0).copy_from_slice(&row.1);
+    goals_mut(state, 0).copy_from_slice(&row.2);
+}
+
+/// MOD2026: the level of a first-round club for the order of the ties: 1 Bundesliga,
+/// 2 2. Bundesliga, 4 the lower clubs (the cup list's tiers).
+fn mod_dfb_level(rt: &Runtime, team: u8) -> u8 {
+    let within =
+        |tier: usize| (rt.tier_club_ranges[tier][0]..=rt.tier_club_ranges[tier][1]).contains(&team);
+    if within(0) {
+        1
+    } else if within(1) {
+        2
+    } else {
+        4
+    }
+}
+
+/// MOD2026: orders the first round's ties like the cup list's groups (Bundesliga against
+/// Bundesliga first, the lower clubs among themselves last), keeping the order within a group,
+/// so the two pages of 16 ties read as one list.
+pub fn mod_dfb_sort_field(rt: &Runtime, field: &mut [u8; MOD_DFB_FIELD]) {
+    let mut ties: Vec<[u8; 2]> = field.chunks(2).map(|t| [t[0], t[1]]).collect();
+    ties.sort_by_key(|t| {
+        let (a, b) = (mod_dfb_level(rt, t[0]), mod_dfb_level(rt, t[1]));
+        (a.min(b), a.max(b))
+    });
+    for (k, t) in ties.iter().enumerate() {
+        field[2 * k..2 * k + 2].copy_from_slice(t);
+    }
+}
+
+/// MOD2026: true when a human manager's club plays in half `half` of the field.
+pub fn mod_dfb_half_has_human(state: &GameState, field: &[u8; MOD_DFB_FIELD], half: u8) -> bool {
+    let from = usize::from(half - 1) * CUP_ROW_CELLS;
+    let cells = &field[from..from + CUP_ROW_CELLS];
+    state
+        .active_managers()
+        .iter()
+        .any(|m| cells.contains(&m.team))
+}
+
+/// MOD2026: on a result screen of the second half played, after minute `minute`: the page of
+/// the half played first and its row as it stood at the same minute. Once the second half is
+/// decided (after 90 minutes without a level tie, or after 120) the first one's final row.
+pub fn mod_dfb_first_played_row(
+    state: &GameState,
+    rt: &Runtime,
+    minute: u8,
+) -> Option<(u8, DfbRow)> {
+    if rt.dfb_first_round_half != MOD_DFB_SECOND_HALF {
+        return None;
+    }
+    let periods = &rt.dfb_first_half_periods;
+    let last = periods.iter().find(|p| p.0 == MOD_DFB_FINAL)?;
+    let g = goals(state, 0);
+    let level = (0..CUP_ROW_CELLS / 2).any(|k| g[2 * k] == g[2 * k + 1]);
+    let decided = minute >= 120 || (minute >= 90 && !level);
+    let row = if decided {
+        last
+    } else {
+        periods.iter().find(|p| p.0 == minute).unwrap_or(last)
+    };
+    Some((rt.dfb_first_played_half, *row))
+}
 
 /// MOD2026: the 64 slots of the mod's DFB-Pokal first round, like the real one: all German
 /// clubs, the 18 Bundesliga and 18 2. Bundesliga clubs against the 20 3. Liga clubs and the 8
 /// pool clubs (the amateurs). Each Bundesliga club meets a lower club, the remaining lower
 /// clubs meet 2. Bundesliga clubs and the 2. Bundesliga clubs left over meet each other; the
 /// lower club plays at home (the even slot). The clubs of a level are paired at random and
-/// the ties come in random order. Not part of the original, whose cup has 32 clubs.
+/// the ties come in random order within the groups of [`mod_dfb_sort_field`]. Not part of the
+/// original, whose cup has 32 clubs.
 pub fn mod_dfb_pokal_field(rt: &Runtime, rng: &mut Rng) -> [u8; MOD_DFB_FIELD] {
     let range = |tier: usize| rt.tier_club_ranges[tier][0]..=rt.tier_club_ranges[tier][1];
     let mut top: Vec<u8> = range(0).collect();
@@ -449,6 +532,7 @@ pub fn mod_dfb_pokal_field(rt: &Runtime, rng: &mut Rng) -> [u8; MOD_DFB_FIELD] {
     for (k, &t) in order.iter().enumerate() {
         field[2 * k..2 * k + 2].copy_from_slice(&ties[usize::from(t)]);
     }
+    mod_dfb_sort_field(rt, &mut field);
     field
 }
 
@@ -480,6 +564,8 @@ pub fn mod_dfb_first_round(state: &GameState, rt: &Runtime) -> Option<[u8; MOD_D
         }
         *cell = team as u8;
     }
+    // A field drawn before the ties were ordered.
+    mod_dfb_sort_field(rt, &mut field);
     Some(field)
 }
 
@@ -1402,7 +1488,54 @@ mod tests {
                 }] += 1;
             }
             assert_eq!(kinds, [18, 10, 4, 0], "{seed}");
+            // In the cup list's league order: Bundesliga ties, 2. Bundesliga among themselves,
+            // then 2. Bundesliga against the lower clubs.
+            let groups: Vec<u8> = field
+                .chunks(2)
+                .map(|t| match (tier(t[0]), tier(t[1])) {
+                    (2, 0) => 0,
+                    (1, 1) => 1,
+                    _ => 2,
+                })
+                .collect();
+            assert!(groups.is_sorted(), "{seed}: {groups:?}");
         }
+    }
+
+    /// MOD2026: the second half's result screens show the first half as it stood at the same
+    /// minute, and its final row once the second half is decided.
+    #[test]
+    fn mod_dfb_second_half_screens_show_the_first_half() {
+        let mut rt = Runtime::default();
+        let mut s = GameState::zeroed();
+        let row = |to: u8, g: u8| (to, [7; CUP_ROW_CELLS], [g; CUP_ROW_CELLS]);
+        rt.dfb_first_half_periods = vec![row(45, 1), row(90, 2), row(MOD_DFB_FINAL, 3)];
+        rt.dfb_first_played_half = MOD_DFB_SECOND_HALF;
+        assert_eq!(
+            mod_dfb_first_played_row(&s, &rt, 45),
+            None,
+            "not in the second half"
+        );
+        rt.dfb_first_round_half = MOD_DFB_SECOND_HALF;
+        // A level tie in the live half: it goes on, the first half as at the minute.
+        assert_eq!(mod_dfb_first_played_row(&s, &rt, 45), Some((2, row(45, 1))));
+        assert_eq!(mod_dfb_first_played_row(&s, &rt, 90), Some((2, row(90, 2))));
+        assert_eq!(
+            mod_dfb_first_played_row(&s, &rt, 105).map(|r| r.1.0),
+            Some(MOD_DFB_FINAL)
+        );
+        // No level tie after 90 minutes: decided, the first half's final row.
+        for k in 0..CUP_ROW_CELLS / 2 {
+            goals_mut(&mut s, 0)[2 * k] = 1;
+        }
+        assert_eq!(
+            mod_dfb_first_played_row(&s, &rt, 90).map(|r| r.1.0),
+            Some(MOD_DFB_FINAL)
+        );
+        assert_eq!(mod_dfb_first_played_row(&s, &rt, 45), Some((2, row(45, 1))));
+        let mut put = GameState::zeroed();
+        mod_dfb_put_row(&mut put, &row(45, 1));
+        assert_eq!(mod_dfb_row(&put, 45), row(45, 1));
     }
 
     /// MOD2026: the two halves of the 64-club first round: the first half only decides its

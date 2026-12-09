@@ -22,6 +22,7 @@ use super::disk::{
     HIGHSCORES_DISABLED, HighscoreMode, highscore_screen, quit_game_confirm, screen_save_game,
     screen_settings,
 };
+use super::league_stats::screen_league_stats;
 use super::load_game::screen_load_game;
 use super::messages::screen_messages_inbox;
 use super::scorers::screen_top_scorers;
@@ -102,6 +103,12 @@ pub(crate) const MONTHS: [&[u8]; 12] = [
 /// icon 1..6.
 const SUB_BASE: [i16; 7] = [0, 0x00, 0x06, 0x0f, 0x15, 0x19, 0x00];
 const SUB_COUNT: [i16; 7] = [0, 0x06, 0x09, 0x06, 0x04, 0x05, 0x00];
+
+/// The icon count of main icon `si`'s submenu ([`SUB_COUNT`]); MOD2026: Info has a 7th entry,
+/// the league statistics, whose button code is that of the Tables' first entry.
+fn sub_count(si: i16, mod2026: bool) -> i16 {
+    SUB_COUNT[si as usize] + i16::from(mod2026 && si == 1)
+}
 
 /// The button code of entry `cnt` (`0x63` = the empty slots after the last) of main icon
 /// `si`'s submenu.
@@ -617,7 +624,7 @@ pub fn office_menu_dispatcher(
                         host.ui
                             .draw_button(&mut host.g, &mut host.rp, x, y, 0, 0x4029, false, 8);
                     }
-                    if cnt != 0x63 && SUB_COUNT[si as usize] - 1 > cnt {
+                    if cnt != 0x63 && sub_count(si, host.mod2026) - 1 > cnt {
                         cnt += 1;
                     } else {
                         cnt = 0x63;
@@ -635,7 +642,7 @@ pub fn office_menu_dispatcher(
                 let si = Ui::hit_test_buttons(&rects, 15, mx, my, Some(ev as i16));
                 let valid = si != 0
                     && si - sel != 9
-                    && !(SUB_COUNT[sel as usize] < si && si < 10)
+                    && !(sub_count(sel, host.mod2026) < si && si < 10)
                     && si != 15
                     && !sub_icon_disabled(state, cur, sel, si);
                 if !valid {
@@ -690,6 +697,8 @@ pub fn office_menu_dispatcher(
                     // office_free_bitmaps(3) / office_load_bitmaps(3) around the
                     // call only free memory; the port keeps the bitmaps.
                     (1, 6) => screen_manager_contract(host, session, state)?,
+                    // MOD2026: the league statistics (PRD R10).
+                    (1, 7) if host.mod2026 => screen_league_stats(host, session, state)?,
                     (2, 1..=3) => {
                         screen_league_table(host, session, state, (si - 1) as usize, 1)?;
                     }
@@ -762,6 +771,18 @@ pub fn office_menu_dispatcher(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// MOD2026: the Info submenu has a 7th entry, the league statistics, drawn with the
+    /// Tables' first button; the other submenus keep their counts.
+    #[test]
+    fn mod_info_has_the_league_statistics() {
+        assert_eq!(sub_count(1, false), 6);
+        assert_eq!(sub_count(1, true), 7);
+        for si in 2..6 {
+            assert_eq!(sub_count(si, true), sub_count(si, false));
+        }
+        assert_eq!(submenu_icon_code(1, 6), submenu_icon_code(2, 0));
+    }
 
     /// The mod generator's caption cells are the tables submenu's second- and third-tier
     /// buttons: rows 1 and 2 of each column.

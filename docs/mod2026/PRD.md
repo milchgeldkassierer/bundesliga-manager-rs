@@ -301,11 +301,32 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 - **Save format unchanged:** the first round's field is stored in a byte of the clubs' table
   records that no original code reads; a cup row holds 16 ties, so the 32 ties are played as two
   halves of 16 on the same day.
+- **Order:** the 32 ties stand in the cup list's league order (Bundesliga against Bundesliga
+  first, the amateurs among themselves last), shuffled within a group, so the two pages of 16
+  read as one list (owner request 2026-12-09).
 - **Screens:** the draw fills the board twice, the cup list before the first round has two
-  pages of 16 ties; the history and the lists name the new rounds.
+  pages of 16 ties; the history and the lists name the new rounds. On the match day the
+  half-time, full-time and extra-time results show both pages: the half played first runs
+  without screens and its standing at the same minute fills its page; the half with a human
+  manager's club plays second, so its live match runs with those screens.
 - **Random numbers:** the original's draw still runs on the game's generator (its result is
   dropped), the mod's field comes from a copy, so the draw itself leaves the generator where
   v1.0.0 leaves it; the matches that follow differ, as their clubs do.
+
+### R10 League statistics (mod data only, owner decision 2026-12-09)
+
+- **Where:** a 7th entry of the office's Info submenu (with the Tables' league table button).
+- **What:** per league (Bundesliga, 2. Bundesliga, 3. Liga, switched by buttons) five pages
+  of the current season: the cross table of all results, the tables of the first and the
+  second half of the season, the form table of the last 6 matches and the season's records
+  (matches, goals, home wins / draws / away wins, clean sheets, the biggest home and away win,
+  the match and the round with the most goals, the best attack and defence, the most wins
+  and draws).
+- **Data:** everything is computed from what the save already holds (the results of every
+  round, the fixture list, the rounds played); nothing is stored, the save format is
+  unchanged and no random number is drawn.
+- **Later:** statistics across seasons (champions, cup winners, past tables) need data the
+  save does not keep; they are not part of R10.
 
 ### R7 Verification
 
@@ -318,6 +339,7 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 ## Out of scope for now
 
 - Foreign UEFA clubs (they keep the 1992 data).
-- Modern rule changes other than R1, R1b, R1c, R8 and R9, unless the owner asks for them.
+- Modern rule changes other than R1, R1b, R1c, R8, R9 and R10, unless the owner asks for
+  them.
 - The format of the European cups (only their names change, R1c).
 - The English edition (#118).

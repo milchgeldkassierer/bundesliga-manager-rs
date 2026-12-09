@@ -11,7 +11,8 @@
 //! `screen_title_winner` (§7) is [`super::live_match::screen_title_winner`].
 
 use bmp_game::cups::{
-    CUP_ROUND_PAIRINGS, CupDrawUi, MOD_DFB_SECOND_HALF, mod_dfb_first_round, mod_dfb_load_half,
+    CUP_ROUND_PAIRINGS, CupDrawUi, MOD_DFB_FIRST_HALF, MOD_DFB_SECOND_HALF,
+    mod_dfb_first_played_row, mod_dfb_first_round, mod_dfb_load_half, mod_dfb_put_row,
 };
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::CUP_ROW_CELLS;
@@ -288,6 +289,23 @@ pub fn screen_cup_matches(
     c: u8,
     minute: u8,
 ) -> Run<()> {
+    // MOD2026: during the 64-club first round both halves, the one played first as it stood
+    // at the same minute.
+    if c == 0
+        && minute != 0
+        && let Some((page, row)) = mod_dfb_first_played_row(state, &session.rt, minute)
+    {
+        let mut other = state.clone();
+        mod_dfb_put_row(&mut other, &row);
+        if page == MOD_DFB_FIRST_HALF {
+            cup_matches_page(host, session, &mut other, c, minute, Some(1))?;
+            office_show_cached_background(host)?;
+            return cup_matches_page(host, session, state, c, minute, Some(2));
+        }
+        cup_matches_page(host, session, state, c, minute, Some(1))?;
+        office_show_cached_background(host)?;
+        return cup_matches_page(host, session, &mut other, c, minute, Some(2));
+    }
     let first_round = if c == 0 && minute == 0 {
         mod_dfb_first_round(state, &session.rt)
     } else {
