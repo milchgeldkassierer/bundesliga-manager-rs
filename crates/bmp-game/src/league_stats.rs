@@ -3,7 +3,11 @@
 //! ([`GameState::league_results`]), the fixture list ([`league::round_pairings`]) and the
 //! number of rounds played ([`GameState::competition_rounds`]). Nothing is stored; nothing
 //! here draws random numbers. Not part of the original.
+//!
+//! The crowd table (PRD R13) adds the spectators of every home match: a human manager's
+//! club has them in its season records, a computer club's are [`crate::crowd::home_crowd`].
 
+use crate::crowd;
 use crate::league;
 use crate::league_layout::layout;
 use crate::state::GameState;
@@ -307,10 +311,125 @@ pub fn facts(state: &GameState, league: usize) -> Facts {
     f
 }
 
+/// A club's row of the crowd table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CrowdRow {
+    pub team: u8,
+    /// Home matches played.
+    pub matches: u16,
+    /// Spectators of all home matches.
+    pub total: i32,
+    /// Capacity of the stadium: a human manager's own, a computer club's real one; 0 when
+    /// unknown.
+    pub capacity: i32,
+}
+
+impl CrowdRow {
+    /// Spectators per home match, 0 before the first one.
+    pub fn average(&self) -> i32 {
+        self.total / i32::from(self.matches.max(1))
+    }
+
+    /// The average as a percentage of the capacity, 0 without a capacity.
+    pub fn share(&self) -> i32 {
+        if self.capacity <= 0 {
+            return 0;
+        }
+        (i64::from(self.average()) * 100 / i64::from(self.capacity)) as i32
+    }
+}
+
+/// The crowd table of `league`: every club's home matches of the season so far, ordered by
+/// the average crowd, then by the club id. A human manager's club shows what the game booked
+/// for its league home matches (the manager's season records) and the manager's stadium; a
+/// computer club shows [`crowd::home_crowd`] of each played home match and its real stadium.
+pub fn crowd_table(state: &GameState, league: usize) -> Vec<CrowdRow> {
+    let managers = &state.managers[..usize::from(state.manager_count).min(4)];
+    let matches = played_matches(state, league);
+    let mut rows: Vec<CrowdRow> = league_clubs(league)
+        .map(|team| {
+            if let Some(m) = managers.iter().find(|m| m.team == team) {
+                return CrowdRow {
+                    team,
+                    matches: u16::from(m.values_13a[0]),
+                    total: m.records[0],
+                    capacity: m.stadium[0][0].wrapping_add(m.stadium[1][0]),
+                };
+            }
+            let mut row = CrowdRow {
+                team,
+                matches: 0,
+                total: 0,
+                capacity: crowd::stadium_capacity(state, team).unwrap_or(0),
+            };
+            for m in matches.iter().filter(|m| m.home == team) {
+                row.matches += 1;
+                row.total += crowd::home_crowd(state, m.home, m.away, m.round).unwrap_or(0);
+            }
+            row
+        })
+        .collect();
+    rows.sort_by_key(|r| (std::cmp::Reverse(r.average()), r.team));
+    rows
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::league_layout::{MOD2026, with_layout};
+
+    #[test]
+    fn the_crowd_table_ranks_the_average_home_crowds() {
+        with_layout(&MOD2026, || {
+            let mut s = played(4, |_, _| [1, 0]);
+            for (c, club) in s.clubs[..64].iter_mut().enumerate() {
+                club.crest = c as u8;
+            }
+            // A human manager runs club 5: two home matches with 30 000 and 20 000 spectators
+            // in a stadium of 40 000.
+            s.manager_count = 1;
+            s.managers[0].team = 5;
+            s.managers[0].values_13a[0] = 2;
+            s.managers[0].records[0] = 50_000;
+            s.managers[0].stadium[0][0] = 15_000;
+            s.managers[0].stadium[1][0] = 25_000;
+            let rows = crowd_table(&s, 0);
+            assert_eq!(rows.len(), 18);
+            assert!(rows.windows(2).all(|w| w[0].average() >= w[1].average()));
+            // Every round is 9 home matches: 36 in 4 rounds, 2 of them the manager's.
+            let computer: u16 = rows.iter().filter(|r| r.team != 5).map(|r| r.matches).sum();
+            assert_eq!(computer + 2, 36);
+            let human = rows.iter().find(|r| r.team == 5).unwrap();
+            assert_eq!(
+                (human.matches, human.total, human.capacity),
+                (2, 50_000, 40_000)
+            );
+            assert_eq!((human.average(), human.share()), (25_000, 62));
+            // Borussia Dortmund's stadium is the largest and always full enough to lead.
+            assert_eq!(rows[0].team, 1);
+            assert_eq!(rows[0].capacity, 81_365);
+            let bayern = rows.iter().find(|r| r.team == 0).unwrap();
+            assert_eq!(bayern.average(), 75_024);
+            assert_eq!(bayern.share(), 100);
+            // A computer club's total is the sum of its home matches.
+            let total: i32 = played_matches(&s, 0)
+                .iter()
+                .filter(|m| m.home == 0)
+                .map(|m| crowd::home_crowd(&s, m.home, m.away, m.round).unwrap())
+                .sum();
+            assert_eq!(bayern.total, total);
+        });
+    }
+
+    #[test]
+    fn the_crowd_table_is_empty_handed_before_the_first_round() {
+        with_layout(&MOD2026, || {
+            let s = played(0, |_, _| [0, 0]);
+            let rows = crowd_table(&s, 0);
+            assert_eq!(rows.len(), 18);
+            assert!(rows.iter().all(|r| r.matches == 0 && r.average() == 0));
+        });
+    }
 
     /// A mod state whose Bundesliga has played `rounds` rounds with the results `result(round,
     /// pair)`; the table positions follow the club ids.

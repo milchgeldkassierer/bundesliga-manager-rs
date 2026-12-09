@@ -4,6 +4,7 @@
 //! itself is played by [`bmp_game::matchsim`]; these functions are its display hooks.
 //! Spec: `docs/re/logic/match.md` §2 and `docs/re/logic/season.md` §3.7-3.10.
 
+use bmp_game::crowd::{home_crowd, stadium_capacity};
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::TickerEvent;
 use bmp_game::news::{EVENT_CHANCE, EVENT_GOAL, EVENT_RED_CARD, EVENT_YELLOW_CARD, OPPONENT};
@@ -67,6 +68,9 @@ const SCENE_AUTHOR: [&[u8]; 3] = [b"Der Erbauer der", b"letzten gespielten", b"T
 const FAST_SPEED: u16 = 0x47;
 /// [`TickerEvent::kind`] of an injury.
 const EVENT_INJURY: u8 = 4;
+/// MOD2026: the players of a computer club on the pitch. The match engine gives a computer
+/// club no cards and no injuries, so it always plays with eleven.
+const COMPUTER_PLAYERS: u8 = 11;
 /// `DS:05fe[3 * L + k]`: the option rows of league tier `L` (half-time, full-time fixtures,
 /// table), `DS:0608..060a` the cup and rescheduled-games rows.
 const OPTION_HALF_TIME: usize = 0;
@@ -314,6 +318,52 @@ fn match_draw_manager_bar_stats(
     }
 }
 
+/// MOD2026: the counters of the computer club that plays a manager's club in panel `row`
+/// (PRD R13), as (side, values): its side (0 home, 1 away) and yellow cards, red cards,
+/// injured players, players on the pitch and chances. The match engine books cards and
+/// injuries only for a manager's players, so a computer club has none and keeps
+/// [`COMPUTER_PLAYERS`]; its chances are the ones the manager's panel counts for the other
+/// side. `None` when the panel has no computer club or no manager's club.
+fn opponent_bar_stats(live: &LiveView, state: &GameState, row: usize) -> Option<(u8, [u8; 5])> {
+    let [home, away] = *live.panel_teams.get(row)?;
+    for (side, team, other) in [(0u8, home, away), (1, away, home)] {
+        if managers_of(state, team).next().is_some() {
+            continue;
+        }
+        // The last manager of the club, whose column the panel shows.
+        let Some(m) = managers_of(state, other).last() else {
+            continue;
+        };
+        let chances = live.counters[m & 3][if side != 0 { 5 } else { 4 }];
+        return Some((side, [0, 0, 0, COMPUTER_PLAYERS, chances]));
+    }
+    None
+}
+
+/// MOD2026: draws [`opponent_bar_stats`] of panel `row` in the column under the computer
+/// club's crest, which the original leaves empty.
+fn match_draw_opponent_bar_stats(host: &mut Host, live: &LiveView, state: &GameState, row: usize) {
+    if !is_mod2026() {
+        return;
+    }
+    let Some((side, values)) = opponent_bar_stats(live, state, row) else {
+        return;
+    };
+    let (px, py) = (PANEL_X[row & 3], PANEL_Y[row & 3]);
+    let x = i16::from(side) * 0x10 + px + 0x7e;
+    fill(host, x, py + 0x4d, x + 10, py + 0x70, 0x0c);
+    let fmt = NumberFormat {
+        pad_width: 1,
+        ..host.number_format()
+    };
+    let mut y = py + 0x52;
+    for v in values {
+        let text = format_long_thousands(i32::from(v), fmt);
+        ui_draw_text_at(&mut host.g, &mut host.rp, &text, x, y, 1);
+        y += 7;
+    }
+}
+
 /// The digits of the score of panel `row` (`cup_mode`: a cup match).
 ///
 /// Origin: BMMAIN.EXE 2a58:009d (match_draw_score_digit_pair)
@@ -463,6 +513,17 @@ fn match_draw_live_screen_slots(
         if v > 200_000 {
             v -= 200_000;
         }
+        // MOD2026: a league match at a computer club's ground shows the crowd of that
+        // club's real stadium instead of "(AUSW.)" (PRD R13).
+        let mut ground = None;
+        if v == 0 && mi != 0 && !cup_mode && is_mod2026() && managers_of(state, h).next().is_none()
+        {
+            let tier = usize::from(rt.live_matches[i].row).min(2);
+            if let Some(crowd) = home_crowd(state, h, a, state.competition_rounds[tier]) {
+                v = crowd;
+                ground = stadium_capacity(state, h);
+            }
+        }
         let mut col = 1;
         let text = if v != 0 {
             let fmt = NumberFormat {
@@ -470,7 +531,8 @@ fn match_draw_live_screen_slots(
                 ..host.number_format()
             };
             let m = &state.managers[usize::from(mi - 1) & 3];
-            if m.stadium[0][0].wrapping_add(m.stadium[1][0]) == v {
+            let capacity = ground.unwrap_or(m.stadium[0][0].wrapping_add(m.stadium[1][0]));
+            if capacity == v {
                 col = 0x11;
             }
             format_long_thousands(v, fmt)
@@ -484,6 +546,7 @@ fn match_draw_live_screen_slots(
         for j in managers_of(state, a).collect::<Vec<_>>() {
             match_draw_manager_bar_stats(host, live, state, i, Some(j), 1);
         }
+        match_draw_opponent_bar_stats(host, live, state, i);
         match_draw_score_digit_pair(host, live, state, rt, i, cup_mode);
     }
     live.badges_valid = true;
@@ -1172,6 +1235,7 @@ pub fn ticker_event_end(
     let live = &mut ui.live;
     host.set_font(2);
     match_draw_manager_bar_stats(host, live, state, k, hm, e.side);
+    match_draw_opponent_bar_stats(host, live, state, k);
     // match_event_redraw 1310:322c: clear the event panel (or redraw everything with three
     // or more panels), then the time bar; after a chance the score.
     let ev = live.event_y;
@@ -1490,6 +1554,37 @@ mod tests {
         // Panel 0 is tested even when no panel is registered (the original's do-while).
         let none = [[0xff; 2]; 4];
         assert_eq!(panel_click_manager(&s, &none, 0x30, 0x30, 7, 8), None);
+    }
+
+    /// MOD2026: the computer club's column shows no cards, no injuries, eleven players and
+    /// the chances the manager's panel counted for the other side.
+    #[test]
+    fn the_computer_club_of_a_panel_shows_its_chances() {
+        let (s, teams) = panel_state();
+        let mut live = LiveView {
+            panel_teams: teams,
+            ..LiveView::default()
+        };
+        // Manager 0 (home of panel 0): 3 own chances, 2 of the visitor.
+        live.counters[0] = [1, 0, 0, 11, 3, 2];
+        // Manager 1 (away of panel 1): 4 chances of the home club, 5 own.
+        live.counters[1] = [0, 1, 0, 10, 4, 5];
+        assert_eq!(
+            opponent_bar_stats(&live, &s, 0),
+            Some((1, [0, 0, 0, 11, 2]))
+        );
+        assert_eq!(
+            opponent_bar_stats(&live, &s, 1),
+            Some((0, [0, 0, 0, 11, 4]))
+        );
+        // No panel, and a panel of two computer clubs.
+        assert_eq!(opponent_bar_stats(&live, &s, 2), None);
+        assert_eq!(opponent_bar_stats(&live, &s, 4), None);
+        live.panel_teams[2] = [20, 21];
+        assert_eq!(opponent_bar_stats(&live, &s, 2), None);
+        // Two managers' clubs against each other: both columns are the managers' own.
+        live.panel_teams[3] = [7, 12];
+        assert_eq!(opponent_bar_stats(&live, &s, 3), None);
     }
 
     #[test]

@@ -411,8 +411,9 @@ in `crates/bmp/src/game/league_stats.rs`, both mod-only.
   6 matches with their results, records (`league_stats::facts`). The tables rank by points
   (the layout's points per win), goal difference, goals scored; the records' ties go to the
   earlier match or the better-ranked club.
-- **Buttons**: 8 text buttons below the panel (5 pages, 3 leagues), the selected ones in
-  colour 0xb; the exit icon closes the screen. It opens on the current manager's league.
+- **Buttons**: 9 text buttons below the panel in three rows (6 pages in two rows, the 3
+  leagues in the third; 8 buttons in two rows before PRD R13), the selected ones in colour
+  0xb; the exit icon closes the screen. It opens on the current manager's league.
 
 ## Club reputation
 
@@ -467,6 +468,32 @@ PRD R12 (owner decision 2026-12-09), mod-only.
   a mod game plays differently from earlier mod versions: the scripted endless playthrough
   stops its automatic play earlier, its play-offs end after 90 minutes, and its golden frames
   and the newspaper frame of the scripted match day were regenerated.
+
+## Opponent's counters and crowds
+
+PRD R13 (owner request 2026-12-10), mod-only. Logic in `crates/bmp-game/src/crowd.rs` and
+`league_stats.rs`, screens in `crates/bmp/src/game/live_match.rs` and `league_stats.rs`.
+
+- **Opponent's column** (`live_match::opponent_bar_stats`, `match_draw_opponent_bar_stats`):
+  the score panel has a counter column under each crest, which the original fills only for
+  a manager's club. A mod game fills the other column for a computer club: 0, 0, 0, 11 and
+  the chances that the manager's own counters hold for the other side (`counters[m][5]` of a
+  home manager, `[4]` of an away manager). It is drawn with the live screen and after every
+  ticker event.
+- **Stadiums** (`mod2026::stadium_capacity`): the `stadium.capacity` of `data/clubs.json`
+  (embedded in the program) by club identity.
+- **Crowd** (`crowd::home_crowd`): capacity * share / 100 with share = `BASE_SHARE` of the
+  home club's tier + (home reputation - `TIER_REPUTATION`) + (visitor's reputation -
+  `TIER_REPUTATION`) / 4 + ((31 * home + 17 * away + 7 * round) mod 9 - 4), kept in 20..=100.
+  Integer arithmetic, no random number, nothing stored.
+- **Away match** (`live_match::match_draw_live_screen_slots`): when the newspaper record
+  holds no spectators, the match is a league match and the home club has no manager, the
+  panel shows `home_crowd` of the round `competition_rounds[tier]`. The newspaper record is
+  not changed, so the newspaper still treats the match as an away match.
+- **Crowd table** (`league_stats::crowd_table`, page `Page::Crowd`): a computer club's row
+  sums `home_crowd` over its played home matches (`played_matches`); a manager's club takes
+  `values_13a[0]` (home matches), `records[0]` (spectators of the season's league home
+  matches) and the manager's stadium. Ordered by the average, then the club id.
 
 ## Advertising contracts
 

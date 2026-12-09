@@ -1,12 +1,13 @@
 //! MOD2026: the league statistics screen (PRD R10), Info entry 7 of the office in a mod game:
-//! the cross table, the tables of the first and the second half of the season, the form table
-//! and the season's records of each league, computed by [`bmp_game::league_stats`] from the
-//! saved results. Not part of the original.
+//! the cross table, the tables of the first and the second half of the season, the form table,
+//! the season's records and the crowd table (PRD R13) of each league, computed by
+//! [`bmp_game::league_stats`] from the saved results. Not part of the original.
 
 use bmp_game::league_layout::layout;
 use bmp_game::league_stats::{
-    ClubCount, FORM_MATCHES, Facts, Match, Row, TableView, cross_table, facts, table,
+    ClubCount, FORM_MATCHES, Facts, Match, Row, TableView, cross_table, crowd_table, facts, table,
 };
+use bmp_game::rng::NumberFormat;
 use bmp_game::state::GameState;
 
 use super::Session;
@@ -26,24 +27,34 @@ pub enum Page {
     SecondHalf,
     Form,
     Records,
+    Crowd,
 }
 
-const PAGES: [Page; 5] = [
+const PAGES: [Page; 6] = [
     Page::Cross,
     Page::FirstHalf,
     Page::SecondHalf,
     Page::Form,
     Page::Records,
+    Page::Crowd,
 ];
 /// Button labels of the pages (game font: `]` = Ü).
-const PAGE_BUTTONS: [&[u8]; 5] = [b"KREUZTAB.", b"HINRUNDE", b"R]CKRUNDE", b"FORM", b"REKORDE"];
+const PAGE_BUTTONS: [&[u8]; 6] = [
+    b"KREUZTAB.",
+    b"HINRUNDE",
+    b"R]CKRUNDE",
+    b"FORM",
+    b"REKORDE",
+    b"ZUSCHAUER",
+];
 /// Page titles.
-const PAGE_TITLES: [&[u8]; 5] = [
+const PAGE_TITLES: [&[u8]; 6] = [
     b"Kreuztabelle",
     b"Hinrunde",
     b"R}ckrunde",
     b"Formtabelle (letzte 6 Spiele)",
     b"Rekorde der Saison",
+    b"Zuschauer der Heimspiele",
 ];
 /// Button labels of the leagues.
 const LEAGUE_BUTTONS: [&[u8]; 3] = [b"BUNDESLIGA", b"2. LIGA", b"3. LIGA"];
@@ -55,9 +66,12 @@ const PANEL: (i16, i16, i16, i16) = (1, 2, 0x13a, 0xb9);
 /// First text row of the panel and the row height (font 2).
 const TOP: i16 = 0x1c;
 const ROW: i16 = 7;
-/// Text buttons: four per row from x 4, rows at these y.
+/// Text buttons: four per row from x 4, rows at these y. The pages fill the first two rows,
+/// the leagues the third.
 const BUTTON_X: [i16; 4] = [4, 0x40, 0x7c, 0xb8];
-const BUTTON_Y: [i16; 2] = [0xc6, 0xd8];
+const BUTTON_Y: [i16; 3] = [0xc2, 0xd0, 0xde];
+/// The first button slot of the leagues' row.
+const LEAGUE_ROW: usize = 8;
 /// Colours: normal text, the human managers' clubs, headings, the selected button.
 const TEXT: u8 = 1;
 const HUMAN: u8 = 0xb;
@@ -117,8 +131,8 @@ pub fn screen_league_stats(
             }
             match buttons.hit(mx, my) {
                 0 => continue,
-                b @ 1..=5 => page = PAGES[b - 1],
-                b => league = b - 6,
+                b if b <= PAGES.len() => page = PAGES[b - 1],
+                b => league = (b - PAGES.len() - 1).min(2),
             }
             host.input_wait_release()?;
             break;
@@ -126,8 +140,8 @@ pub fn screen_league_stats(
     }
 }
 
-/// Draws the panel, the page of `league` and the buttons; returns the buttons (pages 1..5,
-/// leagues 6..8).
+/// Draws the panel, the page of `league` and the buttons; returns the buttons (pages 1..6,
+/// leagues 7..9).
 fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextButtons {
     let (x, y, w, h) = PANEL;
     panel(host, x, y, w, h, false);
@@ -146,16 +160,68 @@ fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextBu
         Page::SecondHalf => draw_table(host, state, league, TableView::SecondHalf),
         Page::Form => draw_table(host, state, league, TableView::Form),
         Page::Records => draw_records(host, state, league),
+        Page::Crowd => draw_crowd(host, state, league),
     }
     fill(host, 0, 0xc0, 0x109, 0xef, 0);
     let mut buttons = TextButtons::default();
-    let labels = PAGE_BUTTONS.iter().copied().chain(LEAGUE_BUTTONS);
-    for (i, label) in labels.enumerate() {
-        let selected = if i < 5 { i == p } else { i - 5 == league };
-        let color = if selected { SELECTED } else { TEXT };
+    for (i, label) in PAGE_BUTTONS.iter().enumerate() {
+        let color = if i == p { SELECTED } else { TEXT };
         buttons.register(host, BUTTON_X[i % 4], BUTTON_Y[i / 4], label, color);
     }
+    for (i, label) in LEAGUE_BUTTONS.iter().enumerate() {
+        let slot = LEAGUE_ROW + i;
+        let color = if i == league { SELECTED } else { TEXT };
+        buttons.register(host, BUTTON_X[slot % 4], BUTTON_Y[slot / 4], label, color);
+    }
     buttons
+}
+
+/// Column x positions of the crowd table: home matches, average, total, stadium, share.
+const CROWD_COLS: [i16; 5] = [0x98, 0xac, 0xd0, 0xfe, 0x122];
+
+/// The crowd table: the clubs by their average home crowd.
+fn draw_crowd(host: &mut Host, state: &GameState, league: usize) {
+    let rows = crowd_table(state, league);
+    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 5] = [b"SP", b"SCHNITT", b"GESAMT", b"STADION", b"%"];
+    for (x, head) in CROWD_COLS.iter().zip(heads) {
+        text_at(host, head, *x, TOP - 4, HEAD);
+    }
+    if rows.iter().all(|r| r.matches == 0) {
+        centered(
+            host,
+            NO_MATCHES,
+            PANEL.0,
+            PANEL.0 + PANEL.2,
+            0x60,
+            TEXT,
+            0xff,
+        );
+        return;
+    }
+    let fmt = NumberFormat {
+        no_separators: false,
+        ..host.number_format()
+    };
+    for (i, r) in rows.iter().enumerate() {
+        let y = TOP + 3 + i as i16 * ROW;
+        let color = color_of(state, r.team);
+        let mut label = num(fmt, i as i32 + 1);
+        cat(&mut label, b". ");
+        text_at(host, &label, 4, y, color);
+        let name = short_name(host, state, r.team, CROWD_COLS[0] - 0x16);
+        text_at(host, &name, 0x12, y, color);
+        let values = [
+            i32::from(r.matches),
+            r.average(),
+            r.total,
+            r.capacity,
+            r.share(),
+        ];
+        for (x, v) in CROWD_COLS.iter().zip(values) {
+            text_at(host, &num(fmt, v), *x, y, color);
+        }
+    }
 }
 
 /// The cross table: a row per home club in table order, a column per away club.

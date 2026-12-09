@@ -7,7 +7,10 @@ The 64 German club slots for the 2026/27 season (PRD R1, R3), checked by
 
 - **Fields:** `slot`, `name`, `league` (2026/27), `table_league` (the league the 2025/26 table
   comes from), `table_2025_26` (`wins`, `draws`, `losses`, `goals_for`, `goals_against`, `rank`),
-  `crest`, `sources`.
+  `crest`, `stadium`, `sources`.
+- **Stadium** (PRD R13): `name`, `capacity` (seats and standing places), `source` (the club's
+  Transfermarkt stadium page) and `fetched`. The values are those the club's Transfermarkt
+  squad page showed on 2026-12-09.
 - **Slot order:** inside each 2026/27 league, the clubs are ordered by the tier of their 2025/26
   league, then by their 2025/26 rank, as the original orders its slots by the previous season.
   Regionalliga clubs with the same rank follow the alphabetical order of their league.

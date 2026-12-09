@@ -400,6 +400,39 @@ skills follow the market values of `docs/mod2026/data/squads.json`.
   at the season end, as in the original.
 - **Not part of R12:** the skills and ages of players created in later seasons.
 
+### R13 Match day counters of the opponent and crowds (mod data only, owner request 2026-12-10)
+
+The live match shows a human manager's club five counters under its crest (yellow cards, red
+cards, injured players, players on the pitch, chances) and the spectators of a home match;
+the column of a computer club stays empty and an away match shows "(AUSW.)". Owner request:
+show the five counters of the opponent too, the spectators of an away match if that is
+possible, and a crowd table in the statistics menu.
+
+- **Opponent's counters:** the column under a computer club's crest shows its five counters.
+  The match engine gives cards and injuries only to a human manager's players, so a computer
+  club shows 0 cards, 0 injured and 11 players; its chances are counted as the match runs.
+  Cards and injuries of computer clubs would be a change of the match engine and are not
+  part of R13.
+- **Stadiums:** `docs/mod2026/data/clubs.json` names the real stadium and its capacity of
+  each of the 64 German clubs (Transfermarkt, fetched 2026-12-09).
+- **Crowd of a computer club's home match:** the capacity of its stadium times a share: 96 %
+  in the Bundesliga, 78 % in the 2. Bundesliga, 55 % in the 3. Liga for a club of the
+  league's usual reputation (80 / 62 / 45, R11), one percent more or less for each point of
+  the home club's reputation above or below it and for each four points of the visitor's,
+  and up to 4 % more or less from match to match; at least 20 % and at most the capacity.
+  The number follows from the pairing and the round: nothing is stored, no random number is
+  drawn and no money moves. FC Bayern München is always sold out; SC Verl fills about half
+  of 5 207 places.
+- **Away match:** a league match at a computer club's ground shows this crowd instead of
+  "(AUSW.)", in the colour of a sold-out ground when it is full. Cup matches are unchanged
+  (the DFB-Pokal already shows a crowd; a foreign ground has no data).
+- **Crowd table:** a sixth page "Zuschauer" of the league statistics (R10) ranks the clubs
+  of a league by the average crowd of their home matches, with the matches, the total, the
+  stadium's capacity and the share filled. A human manager's club shows what the game booked
+  for its home matches and the manager's own stadium. The buttons are in three rows: the
+  six pages in two, the leagues in the third.
+- **Save format:** unchanged.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -411,7 +444,7 @@ skills follow the market values of `docs/mod2026/data/squads.json`.
 ## Out of scope for now
 
 - Foreign UEFA clubs (they keep the 1992 data).
-- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11 and R12, unless the owner
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12 and R13, unless the owner
   asks for them.
 - The format of the European cups (only their names change, R1c).
 - The English edition (#118).

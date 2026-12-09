@@ -13,6 +13,12 @@
       "rank": 1
     },
     "crest": 80,
+    "stadium": {
+      "name": "Allianz Arena",
+      "capacity": 75024,
+      "source": "https://www.transfermarkt.de/fc-bayern-munchen/stadion/verein/27",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -38,6 +44,12 @@
       "rank": 2
     },
     "crest": 81,
+    "stadium": {
+      "name": "SIGNAL IDUNA PARK",
+      "capacity": 81365,
+      "source": "https://www.transfermarkt.de/borussia-dortmund/stadion/verein/16",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -63,6 +75,12 @@
       "rank": 3
     },
     "crest": 82,
+    "stadium": {
+      "name": "Red Bull Arena",
+      "capacity": 47800,
+      "source": "https://www.transfermarkt.de/rasenballsport-leipzig/stadion/verein/23826",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -88,6 +106,12 @@
       "rank": 4
     },
     "crest": 83,
+    "stadium": {
+      "name": "MHPArena Stuttgart",
+      "capacity": 60058,
+      "source": "https://www.transfermarkt.de/vfb-stuttgart/stadion/verein/79",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -113,6 +137,12 @@
       "rank": 5
     },
     "crest": 84,
+    "stadium": {
+      "name": "SNP Arena",
+      "capacity": 30150,
+      "source": "https://www.transfermarkt.de/tsg-1899-hoffenheim/stadion/verein/533",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -138,6 +168,12 @@
       "rank": 6
     },
     "crest": 85,
+    "stadium": {
+      "name": "BayArena",
+      "capacity": 30210,
+      "source": "https://www.transfermarkt.de/bayer-04-leverkusen/stadion/verein/15",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -163,6 +199,12 @@
       "rank": 7
     },
     "crest": 86,
+    "stadium": {
+      "name": "Europa-Park Stadion",
+      "capacity": 34700,
+      "source": "https://www.transfermarkt.de/sc-freiburg/stadion/verein/60",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -188,6 +230,12 @@
       "rank": 8
     },
     "crest": 87,
+    "stadium": {
+      "name": "Deutsche Bank Park",
+      "capacity": 60100,
+      "source": "https://www.transfermarkt.de/eintracht-frankfurt/stadion/verein/24",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -213,6 +261,12 @@
       "rank": 9
     },
     "crest": 88,
+    "stadium": {
+      "name": "WWK ARENA",
+      "capacity": 30660,
+      "source": "https://www.transfermarkt.de/fc-augsburg/stadion/verein/167",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -238,6 +292,12 @@
       "rank": 10
     },
     "crest": 89,
+    "stadium": {
+      "name": "Mewa Arena",
+      "capacity": 33305,
+      "source": "https://www.transfermarkt.de/1-fsv-mainz-05/stadion/verein/39",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -263,6 +323,12 @@
       "rank": 11
     },
     "crest": 90,
+    "stadium": {
+      "name": "Stadion An der Alten Försterei",
+      "capacity": 22012,
+      "source": "https://www.transfermarkt.de/1-fc-union-berlin/stadion/verein/89",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -288,6 +354,12 @@
       "rank": 12
     },
     "crest": 91,
+    "stadium": {
+      "name": "ista-Borussia-Park",
+      "capacity": 54909,
+      "source": "https://www.transfermarkt.de/borussia-monchengladbach/stadion/verein/18",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -313,6 +385,12 @@
       "rank": 13
     },
     "crest": 92,
+    "stadium": {
+      "name": "Volksparkstadion",
+      "capacity": 57000,
+      "source": "https://www.transfermarkt.de/hamburger-sv/stadion/verein/41",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -338,6 +416,12 @@
       "rank": 14
     },
     "crest": 93,
+    "stadium": {
+      "name": "RheinEnergieSTADION",
+      "capacity": 50000,
+      "source": "https://www.transfermarkt.de/1-fc-koln/stadion/verein/3",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -363,6 +447,12 @@
       "rank": 15
     },
     "crest": 94,
+    "stadium": {
+      "name": "Weserstadion",
+      "capacity": 42100,
+      "source": "https://www.transfermarkt.de/sv-werder-bremen/stadion/verein/86",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -388,6 +478,12 @@
       "rank": 1
     },
     "crest": 95,
+    "stadium": {
+      "name": "Veltins-Arena",
+      "capacity": 62271,
+      "source": "https://www.transfermarkt.de/fc-schalke-04/stadion/verein/33",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -413,6 +509,12 @@
       "rank": 2
     },
     "crest": 96,
+    "stadium": {
+      "name": "Ursapharm-Arena an der Kaiserlinde",
+      "capacity": 10000,
+      "source": "https://www.transfermarkt.de/sv-07-elversberg/stadion/verein/64",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -438,6 +540,12 @@
       "rank": 3
     },
     "crest": 97,
+    "stadium": {
+      "name": "Home Deluxe Arena",
+      "capacity": 15000,
+      "source": "https://www.transfermarkt.de/sc-paderborn-07/stadion/verein/127",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -463,6 +571,12 @@
       "rank": 16
     },
     "crest": 98,
+    "stadium": {
+      "name": "Volkswagen Arena",
+      "capacity": 28917,
+      "source": "https://www.transfermarkt.de/vfl-wolfsburg/stadion/verein/82",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -488,6 +602,12 @@
       "rank": 17
     },
     "crest": 99,
+    "stadium": {
+      "name": "Voith-Arena",
+      "capacity": 15000,
+      "source": "https://www.transfermarkt.de/1-fc-heidenheim-1846/stadion/verein/2036",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -513,6 +633,12 @@
       "rank": 18
     },
     "crest": 100,
+    "stadium": {
+      "name": "Millerntor-Stadion",
+      "capacity": 29546,
+      "source": "https://www.transfermarkt.de/fc-st-pauli/stadion/verein/35",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga_2025/26",
@@ -538,6 +664,12 @@
       "rank": 4
     },
     "crest": 101,
+    "stadium": {
+      "name": "Heinz-von-Heiden-Arena",
+      "capacity": 49000,
+      "source": "https://www.transfermarkt.de/hannover-96/stadion/verein/42",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -563,6 +695,12 @@
       "rank": 5
     },
     "crest": 102,
+    "stadium": {
+      "name": "Merck-Stadion am Böllenfalltor",
+      "capacity": 17810,
+      "source": "https://www.transfermarkt.de/sv-darmstadt-98/stadion/verein/105",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -588,6 +726,12 @@
       "rank": 6
     },
     "crest": 103,
+    "stadium": {
+      "name": "Fritz-Walter-Stadion",
+      "capacity": 49327,
+      "source": "https://www.transfermarkt.de/1-fc-kaiserslautern/stadion/verein/2",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -613,6 +757,12 @@
       "rank": 7
     },
     "crest": 104,
+    "stadium": {
+      "name": "Olympiastadion Berlin",
+      "capacity": 74475,
+      "source": "https://www.transfermarkt.de/hertha-bsc/stadion/verein/44",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -638,6 +788,12 @@
       "rank": 8
     },
     "crest": 105,
+    "stadium": {
+      "name": "Max-Morlock-Stadion",
+      "capacity": 50000,
+      "source": "https://www.transfermarkt.de/1-fc-nurnberg/stadion/verein/4",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -663,6 +819,12 @@
       "rank": 9
     },
     "crest": 106,
+    "stadium": {
+      "name": "Vonovia Ruhrstadion",
+      "capacity": 26000,
+      "source": "https://www.transfermarkt.de/vfl-bochum/stadion/verein/80",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -688,6 +850,12 @@
       "rank": 10
     },
     "crest": 107,
+    "stadium": {
+      "name": "BBBank Wildpark",
+      "capacity": 33180,
+      "source": "https://www.transfermarkt.de/karlsruher-sc/stadion/verein/48",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -713,6 +881,12 @@
       "rank": 11
     },
     "crest": 108,
+    "stadium": {
+      "name": "Rudolf-Harbig-Stadion",
+      "capacity": 32249,
+      "source": "https://www.transfermarkt.de/sg-dynamo-dresden/stadion/verein/129",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -738,6 +912,12 @@
       "rank": 12
     },
     "crest": 109,
+    "stadium": {
+      "name": "Holstein-Stadion",
+      "capacity": 15034,
+      "source": "https://www.transfermarkt.de/holstein-kiel/stadion/verein/269",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -763,6 +943,12 @@
       "rank": 13
     },
     "crest": 110,
+    "stadium": {
+      "name": "SchücoArena",
+      "capacity": 26750,
+      "source": "https://www.transfermarkt.de/arminia-bielefeld/stadion/verein/10",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -788,6 +974,12 @@
       "rank": 14
     },
     "crest": 111,
+    "stadium": {
+      "name": "Avnet-Arena",
+      "capacity": 30098,
+      "source": "https://www.transfermarkt.de/1-fc-magdeburg/stadion/verein/187",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -813,6 +1005,12 @@
       "rank": 15
     },
     "crest": 112,
+    "stadium": {
+      "name": "EINTRACHT-Stadion",
+      "capacity": 23325,
+      "source": "https://www.transfermarkt.de/eintracht-braunschweig/stadion/verein/23",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -838,6 +1036,12 @@
       "rank": 16
     },
     "crest": 113,
+    "stadium": {
+      "name": "Sportpark Ronhof | Thomas Sommer",
+      "capacity": 16126,
+      "source": "https://www.transfermarkt.de/spvgg-greuther-furth/stadion/verein/65",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -863,6 +1067,12 @@
       "rank": 1
     },
     "crest": 114,
+    "stadium": {
+      "name": "Bremer Brücke",
+      "capacity": 15741,
+      "source": "https://www.transfermarkt.de/vfl-osnabruck/stadion/verein/81",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -888,6 +1098,12 @@
       "rank": 2
     },
     "crest": 115,
+    "stadium": {
+      "name": "LEAG Energie Stadion",
+      "capacity": 22528,
+      "source": "https://www.transfermarkt.de/fc-energie-cottbus/stadion/verein/25",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -913,6 +1129,12 @@
       "rank": 17
     },
     "crest": 116,
+    "stadium": {
+      "name": "MERKUR SPIEL-ARENA",
+      "capacity": 54600,
+      "source": "https://www.transfermarkt.de/fortuna-dusseldorf/stadion/verein/38",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -938,6 +1160,12 @@
       "rank": 18
     },
     "crest": 117,
+    "stadium": {
+      "name": "LVM-Preußenstadion",
+      "capacity": 13945,
+      "source": "https://www.transfermarkt.de/preussen-munster/stadion/verein/91",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/2._Fu%C3%9Fball-Bundesliga_2025/26",
@@ -963,6 +1191,12 @@
       "rank": 3
     },
     "crest": 118,
+    "stadium": {
+      "name": "Stadion an der Hafenstraße",
+      "capacity": 19962,
+      "source": "https://www.transfermarkt.de/rot-weiss-essen/stadion/verein/56",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -988,6 +1222,12 @@
       "rank": 4
     },
     "crest": 119,
+    "stadium": {
+      "name": "Schauinsland-Reisen-Arena",
+      "capacity": 31364,
+      "source": "https://www.transfermarkt.de/msv-duisburg/stadion/verein/52",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1013,6 +1253,12 @@
       "rank": 5
     },
     "crest": 120,
+    "stadium": {
+      "name": "Ostseestadion",
+      "capacity": 29000,
+      "source": "https://www.transfermarkt.de/fc-hansa-rostock/stadion/verein/30",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1038,6 +1284,12 @@
       "rank": 6
     },
     "crest": 121,
+    "stadium": {
+      "name": "SPORTCLUB Arena",
+      "capacity": 5207,
+      "source": "https://www.transfermarkt.de/sc-verl/stadion/verein/93",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1063,6 +1315,12 @@
       "rank": 7
     },
     "crest": 122,
+    "stadium": {
+      "name": "Tivoli",
+      "capacity": 32960,
+      "source": "https://www.transfermarkt.de/alemannia-aachen/stadion/verein/8",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1088,6 +1346,12 @@
       "rank": 8
     },
     "crest": 123,
+    "stadium": {
+      "name": "BRITA Arena",
+      "capacity": 12518,
+      "source": "https://www.transfermarkt.de/sv-wehen-wiesbaden/stadion/verein/108",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1113,6 +1377,12 @@
       "rank": 9
     },
     "crest": 124,
+    "stadium": {
+      "name": "Carl-Benz-Stadion",
+      "capacity": 25721,
+      "source": "https://www.transfermarkt.de/sv-waldhof-mannheim/stadion/verein/85",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1138,6 +1408,12 @@
       "rank": 10
     },
     "crest": 125,
+    "stadium": {
+      "name": "Sportpark Höhenberg",
+      "capacity": 8343,
+      "source": "https://www.transfermarkt.de/fc-viktoria-koln/stadion/verein/1622",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1163,6 +1439,12 @@
       "rank": 11
     },
     "crest": 126,
+    "stadium": {
+      "name": "Audi Sportpark",
+      "capacity": 15200,
+      "source": "https://www.transfermarkt.de/fc-ingolstadt-04/stadion/verein/4795",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1188,6 +1470,12 @@
       "rank": 12
     },
     "crest": 127,
+    "stadium": {
+      "name": "Jahnstadion Regensburg",
+      "capacity": 15210,
+      "source": "https://www.transfermarkt.de/ssv-jahn-regensburg/stadion/verein/109",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1213,6 +1501,12 @@
       "rank": 14
     },
     "crest": 128,
+    "stadium": {
+      "name": "Ludwigsparkstadion",
+      "capacity": 16003,
+      "source": "https://www.transfermarkt.de/1-fc-saarbrucken/stadion/verein/1",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1238,6 +1532,12 @@
       "rank": 16
     },
     "crest": 129,
+    "stadium": {
+      "name": "Eilenriedestadion",
+      "capacity": 5001,
+      "source": "https://www.transfermarkt.de/tsv-havelse/stadion/verein/476",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1263,6 +1563,12 @@
       "rank": 17
     },
     "crest": 130,
+    "stadium": {
+      "name": "eins Erzgebirgsstadion",
+      "capacity": 15500,
+      "source": "https://www.transfermarkt.de/fc-erzgebirge-aue/stadion/verein/94",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1288,6 +1594,12 @@
       "rank": 18
     },
     "crest": 131,
+    "stadium": {
+      "name": "Donaustadion",
+      "capacity": 17400,
+      "source": "https://www.transfermarkt.de/ssv-ulm-1846/stadion/verein/69",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1313,6 +1625,12 @@
       "rank": 1
     },
     "crest": 132,
+    "stadium": {
+      "name": "Hänsch-Arena",
+      "capacity": 13241,
+      "source": "https://www.transfermarkt.de/sv-meppen/stadion/verein/247",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nord_2025/26",
@@ -1338,6 +1656,12 @@
       "rank": 1
     },
     "crest": 133,
+    "stadium": {
+      "name": "WIRmachenDRUCK Arena",
+      "capacity": 10001,
+      "source": "https://www.transfermarkt.de/sg-sonnenhof-grossaspach/stadion/verein/2589",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_S%C3%BCdwest_2025/26",
@@ -1363,6 +1687,12 @@
       "rank": 1
     },
     "crest": 134,
+    "stadium": {
+      "name": "Südstadion",
+      "capacity": 11748,
+      "source": "https://www.transfermarkt.de/sc-fortuna-koln/stadion/verein/92",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_West_2025/26",
@@ -1388,6 +1718,12 @@
       "rank": 2
     },
     "crest": 135,
+    "stadium": {
+      "name": "AKON ARENA",
+      "capacity": 13090,
+      "source": "https://www.transfermarkt.de/wurzburger-kickers/stadion/verein/1557",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Bayern_2025/26",
@@ -1413,6 +1749,12 @@
       "rank": 20
     },
     "crest": 136,
+    "stadium": {
+      "name": "Städtisches Stadion an der Grünwalder Straße",
+      "capacity": 15000,
+      "source": "https://www.transfermarkt.de/tsv-1860-munchen/stadion/verein/72",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/3._Fu%C3%9Fball-Liga_2025/26",
@@ -1438,6 +1780,12 @@
       "rank": 1
     },
     "crest": 137,
+    "stadium": {
+      "name": "Bruno-Plache-Stadion",
+      "capacity": 12321,
+      "source": "https://www.transfermarkt.de/1-fc-lokomotive-leipzig/stadion/verein/497",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nordost_2025/26",
@@ -1463,6 +1811,12 @@
       "rank": 2
     },
     "crest": 138,
+    "stadium": {
+      "name": "ad hoc Arena im Ernst-Abbe-Sportfeld",
+      "capacity": 15432,
+      "source": "https://www.transfermarkt.de/fc-carl-zeiss-jena/stadion/verein/113",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nordost_2025/26",
@@ -1488,6 +1842,12 @@
       "rank": 3
     },
     "crest": 139,
+    "stadium": {
+      "name": "GGZ-Arena",
+      "capacity": 10134,
+      "source": "https://www.transfermarkt.de/fsv-zwickau/stadion/verein/275",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nordost_2025/26",
@@ -1513,6 +1873,12 @@
       "rank": 4
     },
     "crest": 140,
+    "stadium": {
+      "name": "Leuna-Chemie-Stadion",
+      "capacity": 15057,
+      "source": "https://www.transfermarkt.de/hallescher-fc/stadion/verein/440",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nordost_2025/26",
@@ -1538,6 +1904,12 @@
       "rank": 5
     },
     "crest": 141,
+    "stadium": {
+      "name": "Steigerwaldstadion",
+      "capacity": 18711,
+      "source": "https://www.transfermarkt.de/rot-weiss-erfurt/stadion/verein/111",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nordost_2025/26",
@@ -1563,6 +1935,12 @@
       "rank": 7
     },
     "crest": 142,
+    "stadium": {
+      "name": "Eins-Stadion - An der Gellertstraße",
+      "capacity": 15200,
+      "source": "https://www.transfermarkt.de/chemnitzer-fc/stadion/verein/21",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_Nordost_2025/26",
@@ -1588,6 +1966,12 @@
       "rank": 14
     },
     "crest": 143,
+    "stadium": {
+      "name": "PLUTOS Stadion am Bieberer Berg",
+      "capacity": 20500,
+      "source": "https://www.transfermarkt.de/kickers-offenbach/stadion/verein/107",
+      "fetched": "2026-12-09"
+    },
     "sources": [
       {
         "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Regionalliga_S%C3%BCdwest_2025/26",

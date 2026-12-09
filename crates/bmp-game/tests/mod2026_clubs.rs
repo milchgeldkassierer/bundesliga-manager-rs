@@ -399,6 +399,26 @@ fn every_club_names_dated_https_sources() {
 }
 
 #[test]
+fn every_club_has_a_stadium_with_a_dated_transfermarkt_source() {
+    for club in &clubs() {
+        let stadium = &club["stadium"];
+        assert!(!text(stadium, "name").is_empty(), "{}", label(club));
+        let capacity = int(stadium, "capacity");
+        assert!(
+            (3_000..=90_000).contains(&capacity),
+            "capacity {capacity} of {}",
+            label(club)
+        );
+        assert!(
+            text(stadium, "source").starts_with("https://www.transfermarkt.de/"),
+            "{}",
+            label(club)
+        );
+        assert!(is_date(text(stadium, "fetched")), "{}", label(club));
+    }
+}
+
+#[test]
 fn tables_2025_26_are_complete_seasons_of_the_named_league() {
     let mut ranks = HashSet::new();
     for club in &clubs() {

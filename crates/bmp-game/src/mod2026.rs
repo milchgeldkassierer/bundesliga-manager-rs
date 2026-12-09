@@ -129,6 +129,27 @@ pub fn market_skill(identity: u8, slot: usize) -> Option<u8> {
     (value != 0).then(|| skill_of_value(value))
 }
 
+/// The capacity of the real stadium of the club with crest number `identity` (the order of
+/// `docs/mod2026/data/clubs.json`); `None` where the mod's clubs have no such club or
+/// stadium.
+pub fn stadium_capacity(identity: u8) -> Option<u32> {
+    static CAPACITIES: OnceLock<[u32; GERMAN_CLUB_COUNT]> = OnceLock::new();
+    let capacities = CAPACITIES.get_or_init(|| {
+        let mut capacities = [0; GERMAN_CLUB_COUNT];
+        // The embedded file is checked by the generator's tests; a club it does not hold
+        // stays without a stadium.
+        let clubs = dataset(CLUBS_JSON, "clubs.json").unwrap_or_default();
+        for (capacity, club) in capacities.iter_mut().zip(&clubs) {
+            *capacity = club["stadium"]["capacity"]
+                .as_u64()
+                .map_or(0, |v| v.min(u64::from(u32::MAX)) as u32);
+        }
+        capacities
+    });
+    let capacity = *capacities.get(usize::from(identity))?;
+    (capacity != 0).then_some(capacity)
+}
+
 /// The real age on the first day of the season 2026/27 ([`AGE_DATE`]) of the player of
 /// MANA.DAT name slot `slot` of the club with crest number `identity`; `None` where the
 /// mod's squads have no such player.
@@ -1530,6 +1551,20 @@ mod tests {
             for slot in 0..PLAYERS_PER_CLUB {
                 assert!(market_skill(club, slot).is_some(), "{club} {slot}");
             }
+        }
+    }
+
+    #[test]
+    fn stadium_capacity_reads_the_clubs() {
+        // FC Bayern München: Allianz Arena.
+        assert_eq!(stadium_capacity(0), Some(75_024));
+        assert_eq!(stadium_capacity(GERMAN_CLUB_COUNT as u8), None);
+        for club in 0..GERMAN_CLUB_COUNT as u8 {
+            let capacity = stadium_capacity(club);
+            assert!(
+                capacity.is_some_and(|c| (3_000..=90_000).contains(&c)),
+                "{club}: {capacity:?}"
+            );
         }
     }
 
