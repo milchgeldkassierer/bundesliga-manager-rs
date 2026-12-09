@@ -1,5 +1,5 @@
 [
-  {"slot": 0, "club": "FC BAYERN MÜNCHEN", "source": "https://www.transfermarkt.de/fc-bayern-munchen/kader/verein/27/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 0, "club": "FC BAYERN MÜNCHEN", "source": "https://www.transfermarkt.de/fc-bayern-munchen/kader/verein/27/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "URBIG", "position": "TW", "market_value_eur": 18000000, "birth_date": "2003-08-08"},
     {"name": "UPAMECANO", "position": "AB", "market_value_eur": 75000000, "birth_date": "1998-10-27"},
     {"name": "TAH", "position": "AB", "market_value_eur": 28000000, "birth_date": "1996-02-11"},
@@ -13,15 +13,15 @@
     {"name": "KIMMICH", "position": "MF", "market_value_eur": 35000000, "birth_date": "1995-02-08"},
     {"name": "BISCHOF", "position": "MF", "market_value_eur": 45000000, "birth_date": "2005-06-28"},
     {"name": "NDIAYE", "position": "MF", "market_value_eur": 8000000, "birth_date": "2007-12-31"},
-    {"name": "MUSIALA", "position": "MF", "market_value_eur": 80000000, "birth_date": "2003-02-26"},
     {"name": "KARL", "position": "MF", "market_value_eur": 60000000, "birth_date": "2008-02-22"},
     {"name": "SAIBARI", "position": "MF", "market_value_eur": 55000000, "birth_date": "2001-01-28"},
+    {"name": "MUSIALA", "position": "MF", "market_value_eur": 50000000, "birth_date": "2003-02-26"},
     {"name": "DIAZ", "position": "ST", "market_value_eur": 70000000, "birth_date": "1997-01-13"},
     {"name": "OLISE", "position": "ST", "market_value_eur": 180000000, "birth_date": "2001-12-12"},
     {"name": "GNABRY", "position": "ST", "market_value_eur": 18000000, "birth_date": "1995-07-14"},
     {"name": "KANE", "position": "ST", "market_value_eur": 60000000, "birth_date": "1993-07-28"}
   ]},
-  {"slot": 1, "club": "BORUSSIA DORTMUND", "source": "https://www.transfermarkt.de/borussia-dortmund/kader/verein/16/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 1, "club": "BORUSSIA DORTMUND", "source": "https://www.transfermarkt.de/borussia-dortmund/kader/verein/16/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KOBEL", "position": "TW", "market_value_eur": 40000000, "birth_date": "1997-12-06"},
     {"name": "SCHLOTTERBEC", "position": "AB", "market_value_eur": 55000000, "birth_date": "1999-12-01"},
     {"name": "GADOU", "position": "AB", "market_value_eur": 28000000, "birth_date": "2007-01-17"},
@@ -38,20 +38,20 @@
     {"name": "NWANERI", "position": "MF", "market_value_eur": 35000000, "birth_date": "2007-03-21"},
     {"name": "KARETSAS", "position": "MF", "market_value_eur": 35000000, "birth_date": "2007-11-19"},
     {"name": "KONSTANTELIA", "position": "MF", "market_value_eur": 22000000, "birth_date": "2003-03-05"},
-    {"name": "INACIO", "position": "ST", "market_value_eur": 20000000, "birth_date": "2008-04-02"},
     {"name": "BEIER", "position": "ST", "market_value_eur": 35000000, "birth_date": "2002-10-17"},
+    {"name": "INACIO", "position": "ST", "market_value_eur": 20000000, "birth_date": "2008-04-02"},
     {"name": "GUIRASSY", "position": "ST", "market_value_eur": 32000000, "birth_date": "1996-03-12"},
     {"name": "SILVA", "position": "ST", "market_value_eur": 22000000, "birth_date": "2002-07-19"}
   ]},
-  {"slot": 2, "club": "RB LEIPZIG", "source": "https://www.transfermarkt.de/rasenballsport-leipzig/kader/verein/23826/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 2, "club": "RB LEIPZIG", "source": "https://www.transfermarkt.de/rasenballsport-leipzig/kader/verein/23826/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "VANDEVOORDT", "position": "TW", "market_value_eur": 15000000, "birth_date": "2002-02-26"},
     {"name": "LUKEBA", "position": "AB", "market_value_eur": 50000000, "birth_date": "2002-12-17"},
     {"name": "ESTEVE", "position": "AB", "market_value_eur": 28000000, "birth_date": "2002-05-26"},
     {"name": "KONE", "position": "AB", "market_value_eur": 15000000, "birth_date": "2005-04-22"},
     {"name": "RAUM", "position": "AB", "market_value_eur": 25000000, "birth_date": "1998-04-22"},
     {"name": "BAKU", "position": "AB", "market_value_eur": 12000000, "birth_date": "1998-04-08"},
-    {"name": "SEIWALD", "position": "MF", "market_value_eur": 25000000, "birth_date": "2001-05-04"},
     {"name": "EL AYNAOUI", "position": "MF", "market_value_eur": 30000000, "birth_date": "2001-07-02"},
+    {"name": "SEIWALD", "position": "MF", "market_value_eur": 25000000, "birth_date": "2001-05-04"},
     {"name": "BANZUZI", "position": "MF", "market_value_eur": 22000000, "birth_date": "2005-02-16"},
     {"name": "OUEDRAOGO", "position": "MF", "market_value_eur": 22000000, "birth_date": "2006-05-09"},
     {"name": "REITZ", "position": "MF", "market_value_eur": 20000000, "birth_date": "2002-05-29"},
@@ -65,7 +65,7 @@
     {"name": "NKUNKU", "position": "ST", "market_value_eur": 25000000, "birth_date": "1997-11-14"},
     {"name": "GUIU", "position": "ST", "market_value_eur": 12000000, "birth_date": "2006-01-04"}
   ]},
-  {"slot": 3, "club": "VFB STUTTGART", "source": "https://www.transfermarkt.de/vfb-stuttgart/kader/verein/79/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 3, "club": "VFB STUTTGART", "source": "https://www.transfermarkt.de/vfb-stuttgart/kader/verein/79/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SEIMEN", "position": "TW", "market_value_eur": 10000000, "birth_date": "2005-12-01"},
     {"name": "JELTSCH", "position": "AB", "market_value_eur": 35000000, "birth_date": "2006-07-17"},
     {"name": "HENDRIKS", "position": "AB", "market_value_eur": 25000000, "birth_date": "2001-07-18"},
@@ -87,7 +87,7 @@
     {"name": "DEMIROVIC", "position": "ST", "market_value_eur": 22000000, "birth_date": "1998-03-25"},
     {"name": "UNDAV", "position": "ST", "market_value_eur": 22000000, "birth_date": "1996-07-19"}
   ]},
-  {"slot": 4, "club": "TSG HOFFENHEIM", "source": "https://www.transfermarkt.de/tsg-1899-hoffenheim/kader/verein/533/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 4, "club": "TSG HOFFENHEIM", "source": "https://www.transfermarkt.de/tsg-1899-hoffenheim/kader/verein/533/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BAUMANN", "position": "TW", "market_value_eur": 2500000, "birth_date": "1990-06-02"},
     {"name": "HAJDARI", "position": "AB", "market_value_eur": 25000000, "birth_date": "2003-05-18"},
     {"name": "KABAK", "position": "AB", "market_value_eur": 15000000, "birth_date": "2000-03-25"},
@@ -109,7 +109,7 @@
     {"name": "HLOZEK", "position": "ST", "market_value_eur": 10000000, "birth_date": "2002-07-25"},
     {"name": "MOERSTEDT", "position": "ST", "market_value_eur": 7000000, "birth_date": "2006-01-15"}
   ]},
-  {"slot": 5, "club": "BAYER LEVERKUSEN", "source": "https://www.transfermarkt.de/bayer-04-leverkusen/kader/verein/15/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 5, "club": "BAYER LEVERKUSEN", "source": "https://www.transfermarkt.de/bayer-04-leverkusen/kader/verein/15/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "FLEKKEN", "position": "TW", "market_value_eur": 6000000, "birth_date": "1993-06-13"},
     {"name": "QUANSAH", "position": "AB", "market_value_eur": 50000000, "birth_date": "2003-01-29"},
     {"name": "TAPSOBA", "position": "AB", "market_value_eur": 35000000, "birth_date": "1999-02-02"},
@@ -131,7 +131,7 @@
     {"name": "KOFANE", "position": "ST", "market_value_eur": 40000000, "birth_date": "2006-07-26"},
     {"name": "SCHICK", "position": "ST", "market_value_eur": 18000000, "birth_date": "1996-01-24"}
   ]},
-  {"slot": 6, "club": "SC FREIBURG", "source": "https://www.transfermarkt.de/sc-freiburg/kader/verein/60/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 6, "club": "SC FREIBURG", "source": "https://www.transfermarkt.de/sc-freiburg/kader/verein/60/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BACKHAUS", "position": "TW", "market_value_eur": 15000000, "birth_date": "2004-04-16"},
     {"name": "OGBUS", "position": "AB", "market_value_eur": 12000000, "birth_date": "2005-12-17"},
     {"name": "LIENHART", "position": "AB", "market_value_eur": 10000000, "birth_date": "1996-07-11"},
@@ -153,9 +153,8 @@
     {"name": "GOTO", "position": "ST", "market_value_eur": 10000000, "birth_date": "2005-06-03"},
     {"name": "HÖLER", "position": "ST", "market_value_eur": 3000000, "birth_date": "1994-07-10"}
   ]},
-  {"slot": 7, "club": "EINTRACHT FRANKFURT", "source": "https://www.transfermarkt.de/eintracht-frankfurt/kader/verein/24/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 7, "club": "EINTRACHT FRANKFURT", "source": "https://www.transfermarkt.de/eintracht-frankfurt/kader/verein/24/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "ATUBOLU", "position": "TW", "market_value_eur": 18000000, "birth_date": "2002-05-25"},
-    {"name": "SANTOS", "position": "TW", "market_value_eur": 3000000, "birth_date": "2003-04-11"},
     {"name": "COLLINS", "position": "AB", "market_value_eur": 20000000, "birth_date": "2004-01-10"},
     {"name": "BRASSIER", "position": "AB", "market_value_eur": 10000000, "birth_date": "1999-11-02"},
     {"name": "KOCH", "position": "AB", "market_value_eur": 10000000, "birth_date": "1996-07-17"},
@@ -167,6 +166,7 @@
     {"name": "HOJLUND", "position": "MF", "market_value_eur": 15000000, "birth_date": "2005-01-04"},
     {"name": "UZUN", "position": "MF", "market_value_eur": 45000000, "birth_date": "2005-11-11"},
     {"name": "CHAIBI", "position": "MF", "market_value_eur": 15000000, "birth_date": "2002-11-28"},
+    {"name": "ILICEVIC", "position": "MF", "market_value_eur": 5000000, "birth_date": "2010-10-31"},
     {"name": "ARRHOV", "position": "MF", "market_value_eur": 5000000, "birth_date": "2008-05-17"},
     {"name": "DOAN", "position": "ST", "market_value_eur": 17000000, "birth_date": "1998-06-16"},
     {"name": "KNAUFF", "position": "ST", "market_value_eur": 15000000, "birth_date": "2002-01-10"},
@@ -175,7 +175,7 @@
     {"name": "EBNOUTALIB", "position": "ST", "market_value_eur": 18000000, "birth_date": "2003-09-13"},
     {"name": "PIMPONG", "position": "ST", "market_value_eur": 4000000, "birth_date": "2008-01-01"}
   ]},
-  {"slot": 8, "club": "FC AUGSBURG", "source": "https://www.transfermarkt.de/fc-augsburg/kader/verein/167/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 8, "club": "FC AUGSBURG", "source": "https://www.transfermarkt.de/fc-augsburg/kader/verein/167/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "DAHMEN", "position": "TW", "market_value_eur": 12000000, "birth_date": "1998-03-27"},
     {"name": "LABROVIC", "position": "TW", "market_value_eur": 2000000, "birth_date": "1999-10-10"},
     {"name": "MATSIMA", "position": "AB", "market_value_eur": 25000000, "birth_date": "2002-05-15"},
@@ -185,19 +185,19 @@
     {"name": "BEHRENS", "position": "AB", "market_value_eur": 8000000, "birth_date": "2005-01-19"},
     {"name": "SEOL", "position": "AB", "market_value_eur": 6500000, "birth_date": "1998-12-05"},
     {"name": "WOLF", "position": "AB", "market_value_eur": 2500000, "birth_date": "1995-05-27"},
-    {"name": "FELLHAUER", "position": "MF", "market_value_eur": 4000000, "birth_date": "1998-01-21"},
     {"name": "KEITEL", "position": "MF", "market_value_eur": 2000000, "birth_date": "2000-02-15"},
+    {"name": "RIEDER", "position": "MF", "market_value_eur": 15000000, "birth_date": "2002-02-16"},
     {"name": "MASSENGO", "position": "MF", "market_value_eur": 10000000, "birth_date": "2001-07-07"},
     {"name": "SUSO", "position": "MF", "market_value_eur": 2800000, "birth_date": "2005-05-28"},
+    {"name": "FELLHAUER", "position": "MF", "market_value_eur": 4000000, "birth_date": "1998-01-21"},
     {"name": "KADE", "position": "MF", "market_value_eur": 15000000, "birth_date": "2004-01-17"},
-    {"name": "RIEDER", "position": "MF", "market_value_eur": 15000000, "birth_date": "2002-02-16"},
     {"name": "KÖMÜR", "position": "MF", "market_value_eur": 12000000, "birth_date": "2005-07-17"},
     {"name": "CLAUDE", "position": "MF", "market_value_eur": 12000000, "birth_date": "1998-06-06"},
-    {"name": "IBRAHIMOVIC", "position": "ST", "market_value_eur": 10000000, "birth_date": "2005-12-11"},
+    {"name": "IBRAHIMOVIC", "position": "MF", "market_value_eur": 10000000, "birth_date": "2005-12-11"},
     {"name": "RIBEIRO", "position": "ST", "market_value_eur": 5000000, "birth_date": "2005-04-28"},
     {"name": "OGUNDU", "position": "ST", "market_value_eur": 4000000, "birth_date": "2006-05-12"}
   ]},
-  {"slot": 9, "club": "FSV MAINZ 05", "source": "https://www.transfermarkt.de/1-fsv-mainz-05/kader/verein/39/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 9, "club": "FSV MAINZ 05", "source": "https://www.transfermarkt.de/1-fsv-mainz-05/kader/verein/39/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "ZENTNER", "position": "TW", "market_value_eur": 2500000, "birth_date": "1994-10-28"},
     {"name": "POTULSKI", "position": "AB", "market_value_eur": 18000000, "birth_date": "2007-10-19"},
     {"name": "POSCH", "position": "AB", "market_value_eur": 6000000, "birth_date": "1997-05-14"},
@@ -219,7 +219,7 @@
     {"name": "TIETZ", "position": "ST", "market_value_eur": 5000000, "birth_date": "1997-07-09"},
     {"name": "KÖNIGSDÖRFF", "position": "ST", "market_value_eur": 5000000, "birth_date": "2001-09-13"}
   ]},
-  {"slot": 10, "club": "1.FC UNION BERLIN", "source": "https://www.transfermarkt.de/1-fc-union-berlin/kader/verein/89/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 10, "club": "1.FC UNION BERLIN", "source": "https://www.transfermarkt.de/1-fc-union-berlin/kader/verein/89/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "RÖNNOW", "position": "TW", "market_value_eur": 2000000, "birth_date": "1992-08-04"},
     {"name": "QUERFELD", "position": "AB", "market_value_eur": 17000000, "birth_date": "2003-12-20"},
     {"name": "BOSCH", "position": "AB", "market_value_eur": 6000000, "birth_date": "2003-07-06"},
@@ -241,7 +241,7 @@
     {"name": "BURKE", "position": "ST", "market_value_eur": 3000000, "birth_date": "1997-04-07"},
     {"name": "LJUBICIC", "position": "ST", "market_value_eur": 2000000, "birth_date": "2002-02-28"}
   ]},
-  {"slot": 11, "club": "B. MÖNCHENGLADBACH", "source": "https://www.transfermarkt.de/borussia-monchengladbach/kader/verein/18/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 11, "club": "B. MÖNCHENGLADBACH", "source": "https://www.transfermarkt.de/borussia-monchengladbach/kader/verein/18/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "NICOLAS", "position": "TW", "market_value_eur": 8000000, "birth_date": "1997-10-21"},
     {"name": "DIKS", "position": "AB", "market_value_eur": 5000000, "birth_date": "1996-10-06"},
     {"name": "ITAKURA", "position": "AB", "market_value_eur": 4000000, "birth_date": "1997-01-27"},
@@ -263,7 +263,7 @@
     {"name": "KLEINDIENST", "position": "ST", "market_value_eur": 8000000, "birth_date": "1995-08-31"},
     {"name": "LIDBERG", "position": "ST", "market_value_eur": 5000000, "birth_date": "1998-09-08"}
   ]},
-  {"slot": 12, "club": "HAMBURGER SV", "source": "https://www.transfermarkt.de/hamburger-sv/kader/verein/41/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 12, "club": "HAMBURGER SV", "source": "https://www.transfermarkt.de/hamburger-sv/kader/verein/41/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "TANGVIK", "position": "TW", "market_value_eur": 2500000, "birth_date": "2002-11-29"},
     {"name": "CAPALDO", "position": "AB", "market_value_eur": 8000000, "birth_date": "1998-09-14"},
     {"name": "BORNAUW", "position": "AB", "market_value_eur": 6000000, "birth_date": "1999-03-22"},
@@ -285,7 +285,7 @@
     {"name": "STANGE", "position": "ST", "market_value_eur": 5000000, "birth_date": "2007-02-09"},
     {"name": "DAKA", "position": "ST", "market_value_eur": 3000000, "birth_date": "1998-10-09"}
   ]},
-  {"slot": 13, "club": "1.FC KÖLN", "source": "https://www.transfermarkt.de/1-fc-koln/kader/verein/3/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 13, "club": "1.FC KÖLN", "source": "https://www.transfermarkt.de/1-fc-koln/kader/verein/3/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SCHWÄBE", "position": "TW", "market_value_eur": 3000000, "birth_date": "1995-04-25"},
     {"name": "SIMPSON", "position": "AB", "market_value_eur": 9000000, "birth_date": "2005-11-04"},
     {"name": "VAN DEN BERG", "position": "AB", "market_value_eur": 5000000, "birth_date": "2004-07-07"},
@@ -307,7 +307,7 @@
     {"name": "ACHE", "position": "ST", "market_value_eur": 9000000, "birth_date": "1998-07-28"},
     {"name": "DALLINGA", "position": "ST", "market_value_eur": 9000000, "birth_date": "2000-08-03"}
   ]},
-  {"slot": 14, "club": "SV WERDER BREMEN", "source": "https://www.transfermarkt.de/sv-werder-bremen/kader/verein/86/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 14, "club": "SV WERDER BREMEN", "source": "https://www.transfermarkt.de/sv-werder-bremen/kader/verein/86/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "HEIN", "position": "TW", "market_value_eur": 4000000, "birth_date": "2002-04-13"},
     {"name": "FRIEDL", "position": "AB", "market_value_eur": 10000000, "birth_date": "1998-03-16"},
     {"name": "WOJCIK", "position": "AB", "market_value_eur": 5000000, "birth_date": "2003-07-21"},
@@ -329,7 +329,7 @@
     {"name": "TOPP", "position": "ST", "market_value_eur": 3000000, "birth_date": "2004-03-25"},
     {"name": "QUETANT", "position": "ST", "market_value_eur": 3000000, "birth_date": "2006-07-17"}
   ]},
-  {"slot": 15, "club": "FC SCHALKE 04", "source": "https://www.transfermarkt.de/fc-schalke-04/kader/verein/33/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 15, "club": "FC SCHALKE 04", "source": "https://www.transfermarkt.de/fc-schalke-04/kader/verein/33/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KARIUS", "position": "TW", "market_value_eur": 1200000, "birth_date": "1993-06-22"},
     {"name": "AYHAN", "position": "AB", "market_value_eur": 8000000, "birth_date": "2006-09-08"},
     {"name": "WÖBER", "position": "AB", "market_value_eur": 3000000, "birth_date": "1998-02-04"},
@@ -351,7 +351,7 @@
     {"name": "ADAMU", "position": "ST", "market_value_eur": 2000000, "birth_date": "2001-06-06"},
     {"name": "DZEKO", "position": "ST", "market_value_eur": 1000000, "birth_date": "1986-03-17"}
   ]},
-  {"slot": 16, "club": "SV ELVERSBERG", "source": "https://www.transfermarkt.de/sv-07-elversberg/kader/verein/64/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 16, "club": "SV ELVERSBERG", "source": "https://www.transfermarkt.de/sv-07-elversberg/kader/verein/64/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KRISTOF", "position": "TW", "market_value_eur": 2500000, "birth_date": "1999-12-20"},
     {"name": "PINCKERT", "position": "AB", "market_value_eur": 2500000, "birth_date": "2000-01-22"},
     {"name": "SIRCH", "position": "AB", "market_value_eur": 2200000, "birth_date": "1999-06-14"},
@@ -373,7 +373,7 @@
     {"name": "MOKWA", "position": "ST", "market_value_eur": 7000000, "birth_date": "2004-05-03"},
     {"name": "FUTKEU", "position": "ST", "market_value_eur": 6000000, "birth_date": "2002-12-06"}
   ]},
-  {"slot": 17, "club": "SC PADERBORN 07", "source": "https://www.transfermarkt.de/sc-paderborn-07/kader/verein/127/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 17, "club": "SC PADERBORN 07", "source": "https://www.transfermarkt.de/sc-paderborn-07/kader/verein/127/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "NOLL", "position": "TW", "market_value_eur": 2500000, "birth_date": "2003-03-17"},
     {"name": "HANSEN", "position": "AB", "market_value_eur": 2500000, "birth_date": "2004-05-15"},
     {"name": "SCHELLER", "position": "AB", "market_value_eur": 2500000, "birth_date": "2002-01-12"},
@@ -395,7 +395,7 @@
     {"name": "PIERINGER", "position": "ST", "market_value_eur": 3000000, "birth_date": "1999-10-04"},
     {"name": "MARINO", "position": "ST", "market_value_eur": 1500000, "birth_date": "2004-03-12"}
   ]},
-  {"slot": 18, "club": "VFL WOLFSBURG", "source": "https://www.transfermarkt.de/vfl-wolfsburg/kader/verein/82/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 18, "club": "VFL WOLFSBURG", "source": "https://www.transfermarkt.de/vfl-wolfsburg/kader/verein/82/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "WELLENREUTHE", "position": "TW", "market_value_eur": 2000000, "birth_date": "1995-12-03"},
     {"name": "ZIELINSKI", "position": "TW", "market_value_eur": 2000000, "birth_date": "2008-02-21"},
     {"name": "ADJETEY", "position": "AB", "market_value_eur": 4000000, "birth_date": "2003-12-13"},
@@ -417,7 +417,7 @@
     {"name": "SHIOGAI", "position": "ST", "market_value_eur": 6000000, "birth_date": "2005-03-26"},
     {"name": "HORNBY", "position": "ST", "market_value_eur": 4500000, "birth_date": "1999-09-13"}
   ]},
-  {"slot": 19, "club": "1.FC HEIDENHEIM", "source": "https://www.transfermarkt.de/1-fc-heidenheim-1846/kader/verein/2036/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 19, "club": "1.FC HEIDENHEIM", "source": "https://www.transfermarkt.de/1-fc-heidenheim-1846/kader/verein/2036/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "FELLER", "position": "TW", "market_value_eur": 800000, "birth_date": "2004-01-07"},
     {"name": "MAINKA", "position": "AB", "market_value_eur": 1500000, "birth_date": "1994-11-06"},
     {"name": "SIERSLEBEN", "position": "AB", "market_value_eur": 1200000, "birth_date": "2000-03-09"},
@@ -439,10 +439,9 @@
     {"name": "KAUFMANN", "position": "ST", "market_value_eur": 1500000, "birth_date": "2001-01-03"},
     {"name": "ZIVZIVADZE", "position": "ST", "market_value_eur": 1200000, "birth_date": "1994-03-10"}
   ]},
-  {"slot": 20, "club": "FC ST.PAULI", "source": "https://www.transfermarkt.de/fc-st-pauli/kader/verein/35/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 20, "club": "FC ST.PAULI", "source": "https://www.transfermarkt.de/fc-st-pauli/kader/verein/35/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "VOLL", "position": "TW", "market_value_eur": 750000, "birth_date": "2000-12-09"},
     {"name": "MITOV", "position": "TW", "market_value_eur": 600000, "birth_date": "1997-01-22"},
-    {"name": "SMITH", "position": "AB", "market_value_eur": 3000000, "birth_date": "1997-01-08"},
     {"name": "NEMETH", "position": "AB", "market_value_eur": 2500000, "birth_date": "2001-03-18"},
     {"name": "ANDO", "position": "AB", "market_value_eur": 2500000, "birth_date": "1999-01-10"},
     {"name": "MATHISEN", "position": "AB", "market_value_eur": 900000, "birth_date": "1996-02-27"},
@@ -450,6 +449,7 @@
     {"name": "OPPIE", "position": "AB", "market_value_eur": 2000000, "birth_date": "2002-05-17"},
     {"name": "RITZKA", "position": "AB", "market_value_eur": 800000, "birth_date": "1998-05-07"},
     {"name": "PYRKA", "position": "AB", "market_value_eur": 3500000, "birth_date": "2002-09-20"},
+    {"name": "SMITH", "position": "MF", "market_value_eur": 3000000, "birth_date": "1997-01-08"},
     {"name": "THORDARSON", "position": "MF", "market_value_eur": 700000, "birth_date": "2004-09-12"},
     {"name": "FUJITA", "position": "MF", "market_value_eur": 6000000, "birth_date": "2002-02-16"},
     {"name": "RASMUSSEN", "position": "MF", "market_value_eur": 2000000, "birth_date": "1997-11-25"},
@@ -461,7 +461,7 @@
     {"name": "HARA", "position": "ST", "market_value_eur": 1500000, "birth_date": "1999-05-05"},
     {"name": "JONES", "position": "ST", "market_value_eur": 900000, "birth_date": "2002-11-08"}
   ]},
-  {"slot": 21, "club": "HANNOVER 96", "source": "https://www.transfermarkt.de/hannover-96/kader/verein/42/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 21, "club": "HANNOVER 96", "source": "https://www.transfermarkt.de/hannover-96/kader/verein/42/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "LORETZ", "position": "TW", "market_value_eur": 1500000, "birth_date": "2003-06-01"},
     {"name": "WEINKAUF", "position": "TW", "market_value_eur": 500000, "birth_date": "1996-07-07"},
     {"name": "OKON", "position": "AB", "market_value_eur": 3000000, "birth_date": "2004-02-20"},
@@ -473,17 +473,17 @@
     {"name": "THORDARSON", "position": "MF", "market_value_eur": 1800000, "birth_date": "1998-10-16"},
     {"name": "TAIBI", "position": "MF", "market_value_eur": 1200000, "birth_date": "2002-03-07"},
     {"name": "MATSUDA", "position": "MF", "market_value_eur": 1500000, "birth_date": "2003-10-02"},
-    {"name": "NEUBAUER", "position": "MF", "market_value_eur": 900000, "birth_date": "1996-04-29"},
     {"name": "OUDENNE", "position": "MF", "market_value_eur": 1800000, "birth_date": "2001-11-11"},
+    {"name": "NEUBAUER", "position": "MF", "market_value_eur": 900000, "birth_date": "1996-04-29"},
     {"name": "GINDORF", "position": "MF", "market_value_eur": 1500000, "birth_date": "2001-08-13"},
     {"name": "CHAKROUN", "position": "ST", "market_value_eur": 1500000, "birth_date": "2004-11-10"},
     {"name": "BUNDU", "position": "ST", "market_value_eur": 1000000, "birth_date": "1997-02-28"},
     {"name": "SAHITI", "position": "ST", "market_value_eur": 1000000, "birth_date": "1998-11-29"},
     {"name": "KÄLLMAN", "position": "ST", "market_value_eur": 2500000, "birth_date": "1998-06-17"},
     {"name": "PICHLER", "position": "ST", "market_value_eur": 700000, "birth_date": "1997-07-20"},
-    {"name": "ETCIBASI", "position": "ST", "market_value_eur": 400000, "birth_date": "2007-05-21"}
+    {"name": "BARDE", "position": "ST", "market_value_eur": 500000, "birth_date": "2010-04-25"}
   ]},
-  {"slot": 22, "club": "SV DARMSTADT 98", "source": "https://www.transfermarkt.de/sv-darmstadt-98/kader/verein/105/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 22, "club": "SV DARMSTADT 98", "source": "https://www.transfermarkt.de/sv-darmstadt-98/kader/verein/105/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SCHUHEN", "position": "TW", "market_value_eur": 600000, "birth_date": "1993-01-13"},
     {"name": "PFEIFFER", "position": "AB", "market_value_eur": 1700000, "birth_date": "1999-08-20"},
     {"name": "VUKOTIC", "position": "AB", "market_value_eur": 800000, "birth_date": "1995-07-22"},
@@ -505,7 +505,7 @@
     {"name": "SMIT", "position": "ST", "market_value_eur": 2000000, "birth_date": "2003-02-13"},
     {"name": "LEE", "position": "ST", "market_value_eur": 1000000, "birth_date": "2000-10-14"}
   ]},
-  {"slot": 23, "club": "1.FC KAISERSLAUTERN", "source": "https://www.transfermarkt.de/1-fc-kaiserslautern/kader/verein/2/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 23, "club": "1.FC KAISERSLAUTERN", "source": "https://www.transfermarkt.de/1-fc-kaiserslautern/kader/verein/2/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KRAHL", "position": "TW", "market_value_eur": 1000000, "birth_date": "2000-01-22"},
     {"name": "GYAMFI", "position": "AB", "market_value_eur": 1200000, "birth_date": "2000-01-18"},
     {"name": "RASMUSSEN", "position": "AB", "market_value_eur": 1000000, "birth_date": "1997-05-28"},
@@ -527,7 +527,7 @@
     {"name": "PRTAJIN", "position": "ST", "market_value_eur": 1000000, "birth_date": "1996-05-14"},
     {"name": "BERISHA", "position": "ST", "market_value_eur": 1000000, "birth_date": "1998-05-11"}
   ]},
-  {"slot": 24, "club": "HERTHA BSC", "source": "https://www.transfermarkt.de/hertha-bsc/kader/verein/44/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 24, "club": "HERTHA BSC", "source": "https://www.transfermarkt.de/hertha-bsc/kader/verein/44/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "GERSBECK", "position": "TW", "market_value_eur": 500000, "birth_date": "1995-06-20"},
     {"name": "GECHTER", "position": "AB", "market_value_eur": 4500000, "birth_date": "2004-02-27"},
     {"name": "DARDAI", "position": "AB", "market_value_eur": 2000000, "birth_date": "2002-02-12"},
@@ -541,15 +541,15 @@
     {"name": "GOURAM", "position": "MF", "market_value_eur": 1500000, "birth_date": "2006-05-01"},
     {"name": "SESSA", "position": "MF", "market_value_eur": 1000000, "birth_date": "2000-07-06"},
     {"name": "SEGUIN", "position": "MF", "market_value_eur": 700000, "birth_date": "1995-03-29"},
-    {"name": "ADEWUMI", "position": "MF", "market_value_eur": 1500000, "birth_date": "2005-02-23"},
     {"name": "BREKALO", "position": "ST", "market_value_eur": 3500000, "birth_date": "1998-06-23"},
     {"name": "THORSTEINSSO", "position": "ST", "market_value_eur": 1000000, "birth_date": "1998-11-26"},
     {"name": "ALFA", "position": "ST", "market_value_eur": 3000000, "birth_date": "2006-03-28"},
+    {"name": "ADEWUMI", "position": "ST", "market_value_eur": 1500000, "birth_date": "2005-02-23"},
     {"name": "NILSSON", "position": "ST", "market_value_eur": 1800000, "birth_date": "1997-05-23"},
     {"name": "GRÖNNING", "position": "ST", "market_value_eur": 700000, "birth_date": "1997-02-03"},
     {"name": "SCHULER", "position": "ST", "market_value_eur": 600000, "birth_date": "1999-03-22"}
   ]},
-  {"slot": 25, "club": "1.FC NÜRNBERG", "source": "https://www.transfermarkt.de/1-fc-nurnberg/kader/verein/4/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 25, "club": "1.FC NÜRNBERG", "source": "https://www.transfermarkt.de/1-fc-nurnberg/kader/verein/4/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "REICHERT", "position": "TW", "market_value_eur": 1500000, "birth_date": "2001-06-28"},
     {"name": "FAYE", "position": "AB", "market_value_eur": 4500000, "birth_date": "2004-07-14"},
     {"name": "KALOGEROPOUL", "position": "AB", "market_value_eur": 2000000, "birth_date": "2004-07-26"},
@@ -571,7 +571,7 @@
     {"name": "SCOBEL", "position": "ST", "market_value_eur": 2000000, "birth_date": "2005-04-22"},
     {"name": "HAUGEN", "position": "ST", "market_value_eur": 600000, "birth_date": "1997-07-17"}
   ]},
-  {"slot": 26, "club": "VFL BOCHUM", "source": "https://www.transfermarkt.de/vfl-bochum/kader/verein/80/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 26, "club": "VFL BOCHUM", "source": "https://www.transfermarkt.de/vfl-bochum/kader/verein/80/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "HORN", "position": "TW", "market_value_eur": 600000, "birth_date": "1993-05-12"},
     {"name": "STEINWENDER", "position": "AB", "market_value_eur": 1500000, "birth_date": "2000-05-04"},
     {"name": "STROMPF", "position": "AB", "market_value_eur": 800000, "birth_date": "1998-04-23"},
@@ -593,7 +593,7 @@
     {"name": "OURO-TAGBA", "position": "ST", "market_value_eur": 600000, "birth_date": "2004-12-17"},
     {"name": "HOFMANN", "position": "ST", "market_value_eur": 600000, "birth_date": "1993-03-30"}
   ]},
-  {"slot": 27, "club": "KARLSRUHER SC", "source": "https://www.transfermarkt.de/karlsruher-sc/kader/verein/48/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 27, "club": "KARLSRUHER SC", "source": "https://www.transfermarkt.de/karlsruher-sc/kader/verein/48/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BERNAT", "position": "TW", "market_value_eur": 1000000, "birth_date": "2000-11-13"},
     {"name": "HELITON", "position": "AB", "market_value_eur": 1000000, "birth_date": "1995-11-13"},
     {"name": "SCHOLL", "position": "AB", "market_value_eur": 800000, "birth_date": "2006-07-23"},
@@ -615,7 +615,7 @@
     {"name": "LAGHRISSI", "position": "ST", "market_value_eur": 800000, "birth_date": "2008-06-04"},
     {"name": "BROSCHINSKI", "position": "ST", "market_value_eur": 600000, "birth_date": "2000-09-23"}
   ]},
-  {"slot": 28, "club": "SG DYNAMO DRESDEN", "source": "https://www.transfermarkt.de/sg-dynamo-dresden/kader/verein/129/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 28, "club": "SG DYNAMO DRESDEN", "source": "https://www.transfermarkt.de/sg-dynamo-dresden/kader/verein/129/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SCHREIBER", "position": "TW", "market_value_eur": 900000, "birth_date": "2002-04-24"},
     {"name": "BETHKE", "position": "TW", "market_value_eur": 500000, "birth_date": "2003-03-21"},
     {"name": "MÜLLER", "position": "AB", "market_value_eur": 2000000, "birth_date": "2006-02-14"},
@@ -637,7 +637,7 @@
     {"name": "INANOGLU", "position": "ST", "market_value_eur": 750000, "birth_date": "2005-08-16"},
     {"name": "DAFERNER", "position": "ST", "market_value_eur": 600000, "birth_date": "1998-01-12"}
   ]},
-  {"slot": 29, "club": "HOLSTEIN KIEL", "source": "https://www.transfermarkt.de/holstein-kiel/kader/verein/269/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 29, "club": "HOLSTEIN KIEL", "source": "https://www.transfermarkt.de/holstein-kiel/kader/verein/269/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "WEINER", "position": "TW", "market_value_eur": 800000, "birth_date": "1999-01-18"},
     {"name": "ZEC", "position": "AB", "market_value_eur": 2000000, "birth_date": "2000-01-05"},
     {"name": "MADSEN", "position": "AB", "market_value_eur": 1300000, "birth_date": "2001-09-17"},
@@ -659,7 +659,7 @@
     {"name": "HARRES", "position": "ST", "market_value_eur": 4000000, "birth_date": "2002-03-25"},
     {"name": "KVILITAIA", "position": "ST", "market_value_eur": 900000, "birth_date": "1993-10-01"}
   ]},
-  {"slot": 30, "club": "ARMINIA BIELEFELD", "source": "https://www.transfermarkt.de/arminia-bielefeld/kader/verein/10/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 30, "club": "ARMINIA BIELEFELD", "source": "https://www.transfermarkt.de/arminia-bielefeld/kader/verein/10/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KERSKEN", "position": "TW", "market_value_eur": 1000000, "birth_date": "2000-09-01"},
     {"name": "BAUER", "position": "AB", "market_value_eur": 1500000, "birth_date": "2000-02-09"},
     {"name": "GROßER", "position": "AB", "market_value_eur": 900000, "birth_date": "2001-07-23"},
@@ -681,7 +681,7 @@
     {"name": "MIN", "position": "ST", "market_value_eur": 1500000, "birth_date": "1999-06-23"},
     {"name": "GRODOWSKI", "position": "ST", "market_value_eur": 900000, "birth_date": "1997-11-30"}
   ]},
-  {"slot": 31, "club": "1.FC MAGDEBURG", "source": "https://www.transfermarkt.de/1-fc-magdeburg/kader/verein/187/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 31, "club": "1.FC MAGDEBURG", "source": "https://www.transfermarkt.de/1-fc-magdeburg/kader/verein/187/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "REIMANN", "position": "TW", "market_value_eur": 900000, "birth_date": "1997-06-18"},
     {"name": "MACNULTY", "position": "AB", "market_value_eur": 1500000, "birth_date": "2003-02-19"},
     {"name": "JAECKEL", "position": "AB", "market_value_eur": 700000, "birth_date": "1998-07-22"},
@@ -703,7 +703,7 @@
     {"name": "SIMIC", "position": "ST", "market_value_eur": 1500000, "birth_date": "2003-09-10"},
     {"name": "TACHIE", "position": "ST", "market_value_eur": 500000, "birth_date": "1999-04-21"}
   ]},
-  {"slot": 32, "club": "EINTR. BRAUNSCHWEIG", "source": "https://www.transfermarkt.de/eintracht-braunschweig/kader/verein/23/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 32, "club": "EINTR. BRAUNSCHWEIG", "source": "https://www.transfermarkt.de/eintracht-braunschweig/kader/verein/23/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "HOFFMANN", "position": "TW", "market_value_eur": 1000000, "birth_date": "1999-04-04"},
     {"name": "EHLERS", "position": "AB", "market_value_eur": 900000, "birth_date": "2001-01-23"},
     {"name": "FRENKERT", "position": "AB", "market_value_eur": 900000, "birth_date": "2000-07-19"},
@@ -725,7 +725,7 @@
     {"name": "URBICH", "position": "ST", "market_value_eur": 700000, "birth_date": "2004-06-23"},
     {"name": "ENTRUP", "position": "ST", "market_value_eur": 500000, "birth_date": "1997-07-25"}
   ]},
-  {"slot": 33, "club": "GREUTHER FÜRTH", "source": "https://www.transfermarkt.de/spvgg-greuther-furth/kader/verein/65/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 33, "club": "GREUTHER FÜRTH", "source": "https://www.transfermarkt.de/spvgg-greuther-furth/kader/verein/65/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "HELLSTERN", "position": "TW", "market_value_eur": 6000000, "birth_date": "2007-10-18"},
     {"name": "PRÜFROCK", "position": "TW", "market_value_eur": 500000, "birth_date": "2005-01-25"},
     {"name": "BLANK", "position": "AB", "market_value_eur": 1200000, "birth_date": "2004-08-21"},
@@ -747,7 +747,7 @@
     {"name": "JORDAN", "position": "ST", "market_value_eur": 1000000, "birth_date": "1996-04-26"},
     {"name": "SILLAH", "position": "ST", "market_value_eur": 500000, "birth_date": "2003-07-25"}
   ]},
-  {"slot": 34, "club": "VFL OSNABRÜCK", "source": "https://www.transfermarkt.de/vfl-osnabruck/kader/verein/81/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 34, "club": "VFL OSNABRÜCK", "source": "https://www.transfermarkt.de/vfl-osnabruck/kader/verein/81/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KRUMREY", "position": "TW", "market_value_eur": 1000000, "birth_date": "2003-11-25"},
     {"name": "FABINSKI", "position": "AB", "market_value_eur": 600000, "birth_date": "2003-08-26"},
     {"name": "WIEMANN", "position": "AB", "market_value_eur": 500000, "birth_date": "1999-02-23"},
@@ -769,7 +769,7 @@
     {"name": "MEIßNER", "position": "ST", "market_value_eur": 800000, "birth_date": "1999-10-08"},
     {"name": "RIESSELMANN", "position": "ST", "market_value_eur": 300000, "birth_date": "2005-07-05"}
   ]},
-  {"slot": 35, "club": "FC ENERGIE COTTBUS", "source": "https://www.transfermarkt.de/fc-energie-cottbus/kader/verein/25/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 35, "club": "FC ENERGIE COTTBUS", "source": "https://www.transfermarkt.de/fc-energie-cottbus/kader/verein/25/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "LOTKA", "position": "TW", "market_value_eur": 700000, "birth_date": "2001-05-25"},
     {"name": "ERLEIN", "position": "AB", "market_value_eur": 3000000, "birth_date": "2007-07-05"},
     {"name": "MANU", "position": "AB", "market_value_eur": 1000000, "birth_date": "2003-11-23"},
@@ -791,7 +791,7 @@
     {"name": "ENGELHARDT", "position": "ST", "market_value_eur": 650000, "birth_date": "1998-04-18"},
     {"name": "BUTLER", "position": "ST", "market_value_eur": 400000, "birth_date": "2001-03-23"}
   ]},
-  {"slot": 36, "club": "FORTUNA DÜSSELDORF", "source": "https://www.transfermarkt.de/fortuna-dusseldorf/kader/verein/38/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 36, "club": "FORTUNA DÜSSELDORF", "source": "https://www.transfermarkt.de/fortuna-dusseldorf/kader/verein/38/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "RIEß", "position": "TW", "market_value_eur": 350000, "birth_date": "2001-07-27"},
     {"name": "EGOULI", "position": "AB", "market_value_eur": 900000, "birth_date": "2002-08-06"},
     {"name": "OBERDORF", "position": "AB", "market_value_eur": 600000, "birth_date": "1996-08-16"},
@@ -800,26 +800,27 @@
     {"name": "RISCH", "position": "AB", "market_value_eur": 350000, "birth_date": "2000-04-13"},
     {"name": "VAN DER SLOOT", "position": "AB", "market_value_eur": 500000, "birth_date": "2002-07-06"},
     {"name": "ZIMMERMANN", "position": "AB", "market_value_eur": 300000, "birth_date": "1992-06-16"},
-    {"name": "MÜLLER", "position": "MF", "market_value_eur": 600000, "birth_date": "2000-07-20"},
     {"name": "BENGER", "position": "MF", "market_value_eur": 400000, "birth_date": "1998-07-02"},
-    {"name": "BOUCHAMA", "position": "MF", "market_value_eur": 500000, "birth_date": "1997-05-28"},
+    {"name": "MÜLLER", "position": "MF", "market_value_eur": 600000, "birth_date": "2000-07-20"},
     {"name": "HENDRIX", "position": "MF", "market_value_eur": 500000, "birth_date": "1995-02-06"},
     {"name": "CONSBRUCH", "position": "MF", "market_value_eur": 500000, "birth_date": "2002-01-26"},
+    {"name": "BOUCHAMA", "position": "MF", "market_value_eur": 500000, "birth_date": "1997-05-28"},
     {"name": "FÖRSTER", "position": "MF", "market_value_eur": 450000, "birth_date": "1995-02-04"},
-    {"name": "SLIMANI", "position": "MF", "market_value_eur": 400000, "birth_date": "2007-07-20"},
     {"name": "SAUCK", "position": "MF", "market_value_eur": 250000, "birth_date": "2007-03-27"},
+    {"name": "SLIMANI", "position": "ST", "market_value_eur": 400000, "birth_date": "2007-07-20"},
     {"name": "PAULINA", "position": "ST", "market_value_eur": 500000, "birth_date": "2004-09-23"},
     {"name": "HOTTMANN", "position": "ST", "market_value_eur": 350000, "birth_date": "2000-02-08"},
     {"name": "SCHLEUSENER", "position": "ST", "market_value_eur": 350000, "birth_date": "1991-10-24"},
     {"name": "EIXLER", "position": "ST", "market_value_eur": 250000, "birth_date": "2003-11-03"}
   ]},
-  {"slot": 37, "club": "PREUßEN MÜNSTER", "source": "https://www.transfermarkt.de/preussen-munster/kader/verein/91/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 37, "club": "PREUßEN MÜNSTER", "source": "https://www.transfermarkt.de/preussen-munster/kader/verein/91/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BEHRENS", "position": "TW", "market_value_eur": 250000, "birth_date": "1997-04-01"},
     {"name": "TIKVIC", "position": "AB", "market_value_eur": 600000, "birth_date": "2004-04-21"},
     {"name": "KOULIS", "position": "AB", "market_value_eur": 400000, "birth_date": "1999-05-04"},
     {"name": "PAETOW", "position": "AB", "market_value_eur": 300000, "birth_date": "1995-08-14"},
     {"name": "SCHERDER", "position": "AB", "market_value_eur": 225000, "birth_date": "1993-04-02"},
     {"name": "BOLAY", "position": "AB", "market_value_eur": 400000, "birth_date": "2002-07-25"},
+    {"name": "RÖSCH", "position": "AB", "market_value_eur": 350000, "birth_date": "1999-07-01"},
     {"name": "ADEH", "position": "MF", "market_value_eur": 300000, "birth_date": "2007-01-08"},
     {"name": "MAIER", "position": "MF", "market_value_eur": 250000, "birth_date": "1994-06-14"},
     {"name": "M.SCHULZ", "position": "MF", "market_value_eur": 400000, "birth_date": "1995-01-15"},
@@ -827,7 +828,6 @@
     {"name": "ALTHAUS", "position": "MF", "market_value_eur": 400000, "birth_date": "2006-01-10"},
     {"name": "MEES", "position": "ST", "market_value_eur": 400000, "birth_date": "1996-04-15"},
     {"name": "MAKRIDIS", "position": "ST", "market_value_eur": 400000, "birth_date": "1996-07-05"},
-    {"name": "RÖSCH", "position": "ST", "market_value_eur": 350000, "birth_date": "1999-07-01"},
     {"name": "JOHANSSON", "position": "ST", "market_value_eur": 350000, "birth_date": "2001-02-15"},
     {"name": "NDIKOM", "position": "ST", "market_value_eur": 250000, "birth_date": "2005-02-05"},
     {"name": "VILHELMSSON", "position": "ST", "market_value_eur": 500000, "birth_date": "2003-10-02"},
@@ -835,7 +835,7 @@
     {"name": "HIGL", "position": "ST", "market_value_eur": 350000, "birth_date": "1997-01-08"},
     {"name": "M.SCHULZ JUN.", "position": "ST", "market_value_eur": 250000, "birth_date": "2004-04-11"}
   ]},
-  {"slot": 38, "club": "ROT-WEISS ESSEN", "source": "https://www.transfermarkt.de/rot-weiss-essen/kader/verein/56/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 38, "club": "ROT-WEISS ESSEN", "source": "https://www.transfermarkt.de/rot-weiss-essen/kader/verein/56/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "GOLZ", "position": "TW", "market_value_eur": 350000, "birth_date": "1998-08-16"},
     {"name": "GESCHWILL", "position": "AB", "market_value_eur": 700000, "birth_date": "2001-07-07"},
     {"name": "HÜNING", "position": "AB", "market_value_eur": 450000, "birth_date": "2004-11-11"},
@@ -857,7 +857,7 @@
     {"name": "JANSSEN", "position": "ST", "market_value_eur": 325000, "birth_date": "1997-04-15"},
     {"name": "POTOCNIK", "position": "ST", "market_value_eur": 300000, "birth_date": "2005-06-17"}
   ]},
-  {"slot": 39, "club": "MSV DUISBURG", "source": "https://www.transfermarkt.de/msv-duisburg/kader/verein/52/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 39, "club": "MSV DUISBURG", "source": "https://www.transfermarkt.de/msv-duisburg/kader/verein/52/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BRAUNE", "position": "TW", "market_value_eur": 275000, "birth_date": "2003-07-06"},
     {"name": "ENS", "position": "AB", "market_value_eur": 450000, "birth_date": "2001-12-20"},
     {"name": "FLECKSTEIN", "position": "AB", "market_value_eur": 350000, "birth_date": "1999-04-24"},
@@ -879,7 +879,7 @@
     {"name": "LOBINGER", "position": "ST", "market_value_eur": 600000, "birth_date": "1999-02-22"},
     {"name": "REMMERT", "position": "ST", "market_value_eur": 400000, "birth_date": "2005-07-09"}
   ]},
-  {"slot": 40, "club": "FC HANSA ROSTOCK", "source": "https://www.transfermarkt.de/fc-hansa-rostock/kader/verein/30/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 40, "club": "FC HANSA ROSTOCK", "source": "https://www.transfermarkt.de/fc-hansa-rostock/kader/verein/30/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "UNBEHAUN", "position": "TW", "market_value_eur": 350000, "birth_date": "2001-02-27"},
     {"name": "JANTUNEN", "position": "TW", "market_value_eur": 250000, "birth_date": "2005-01-31"},
     {"name": "GÜRLEYEN", "position": "AB", "market_value_eur": 400000, "birth_date": "1999-04-26"},
@@ -901,14 +901,14 @@
     {"name": "VOGLSAMMER", "position": "ST", "market_value_eur": 300000, "birth_date": "1992-01-09"},
     {"name": "KIEDL", "position": "ST", "market_value_eur": 300000, "birth_date": "2004-01-13"}
   ]},
-  {"slot": 41, "club": "SC VERL", "source": "https://www.transfermarkt.de/sc-verl/kader/verein/93/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 41, "club": "SC VERL", "source": "https://www.transfermarkt.de/sc-verl/kader/verein/93/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SCHLIECK", "position": "TW", "market_value_eur": 400000, "birth_date": "2006-03-02"},
     {"name": "KÖNIG", "position": "AB", "market_value_eur": 300000, "birth_date": "2003-05-17"},
     {"name": "SEIDEL", "position": "AB", "market_value_eur": 250000, "birth_date": "2005-01-11"},
     {"name": "HOFFMANN", "position": "AB", "market_value_eur": 175000, "birth_date": "2005-02-26"},
-    {"name": "LEHMANN", "position": "AB", "market_value_eur": 150000, "birth_date": "2004-07-22"},
     {"name": "KIJEWSKI", "position": "AB", "market_value_eur": 325000, "birth_date": "1996-03-28"},
     {"name": "BERNER", "position": "AB", "market_value_eur": 400000, "birth_date": "2005-04-06"},
+    {"name": "LEHMANN", "position": "AB", "market_value_eur": 150000, "birth_date": "2004-07-22"},
     {"name": "EZE", "position": "MF", "market_value_eur": 450000, "birth_date": "2003-03-20"},
     {"name": "WAIDNER", "position": "MF", "market_value_eur": 275000, "birth_date": "2001-02-08"},
     {"name": "OTTO", "position": "MF", "market_value_eur": 250000, "birth_date": "1999-05-27"},
@@ -923,7 +923,7 @@
     {"name": "MARTINOVIC", "position": "ST", "market_value_eur": 200000, "birth_date": "1997-03-25"},
     {"name": "JAPAUR", "position": "ST", "market_value_eur": 150000, "birth_date": "2004-04-23"}
   ]},
-  {"slot": 42, "club": "ALEMANNIA AACHEN", "source": "https://www.transfermarkt.de/alemannia-aachen/kader/verein/8/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 42, "club": "ALEMANNIA AACHEN", "source": "https://www.transfermarkt.de/alemannia-aachen/kader/verein/8/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BAJIC", "position": "TW", "market_value_eur": 300000, "birth_date": "2001-12-23"},
     {"name": "BAGKALIANIS", "position": "AB", "market_value_eur": 400000, "birth_date": "2001-02-06"},
     {"name": "LEONARD", "position": "AB", "market_value_eur": 400000, "birth_date": "2007-08-30"},
@@ -931,21 +931,21 @@
     {"name": "JUNG", "position": "AB", "market_value_eur": 300000, "birth_date": "1994-09-12"},
     {"name": "WEGMANN", "position": "AB", "market_value_eur": 275000, "birth_date": "1998-09-03"},
     {"name": "HANRATHS", "position": "AB", "market_value_eur": 250000, "birth_date": "1999-06-04"},
+    {"name": "OEHMICHEN", "position": "MF", "market_value_eur": 600000, "birth_date": "2004-03-03"},
     {"name": "LOUNE", "position": "MF", "market_value_eur": 500000, "birth_date": "2004-05-14"},
     {"name": "WÄSCHENBACH", "position": "MF", "market_value_eur": 300000, "birth_date": "2004-01-13"},
     {"name": "KOSCIERSKI", "position": "MF", "market_value_eur": 700000, "birth_date": "2007-06-23"},
-    {"name": "VON DER HITZ", "position": "MF", "market_value_eur": 700000, "birth_date": "2006-10-22"},
+    {"name": "TORSIELLO", "position": "MF", "market_value_eur": 275000, "birth_date": "2005-02-02"},
     {"name": "WAGNER", "position": "MF", "market_value_eur": 300000, "birth_date": "2005-06-07"},
-    {"name": "OEHMICHEN", "position": "MF", "market_value_eur": 600000, "birth_date": "2004-03-03"},
-    {"name": "KÖSTER", "position": "MF", "market_value_eur": 300000, "birth_date": "2003-01-25"},
-    {"name": "BITUMAZALA", "position": "MF", "market_value_eur": 250000, "birth_date": "2002-12-10"},
+    {"name": "BITUMAZALA", "position": "ST", "market_value_eur": 250000, "birth_date": "2002-12-10"},
     {"name": "ERMOLAEV", "position": "ST", "market_value_eur": 200000, "birth_date": "2005-09-22"},
-    {"name": "TORSIELLO", "position": "ST", "market_value_eur": 275000, "birth_date": "2005-02-02"},
+    {"name": "VON DER HITZ", "position": "ST", "market_value_eur": 700000, "birth_date": "2006-10-22"},
+    {"name": "KÖSTER", "position": "ST", "market_value_eur": 300000, "birth_date": "2003-01-25"},
     {"name": "SCHROERS", "position": "ST", "market_value_eur": 1000000, "birth_date": "2002-02-04"},
     {"name": "IZEKOR", "position": "ST", "market_value_eur": 250000, "birth_date": "2007-05-24"},
     {"name": "STARODID", "position": "ST", "market_value_eur": 200000, "birth_date": "2004-02-12"}
   ]},
-  {"slot": 43, "club": "SV WEHEN WIESBADEN", "source": "https://www.transfermarkt.de/sv-wehen-wiesbaden/kader/verein/108/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 43, "club": "SV WEHEN WIESBADEN", "source": "https://www.transfermarkt.de/sv-wehen-wiesbaden/kader/verein/108/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "STRITZEL", "position": "TW", "market_value_eur": 350000, "birth_date": "1994-01-31"},
     {"name": "BRDAR", "position": "TW", "market_value_eur": 250000, "birth_date": "2005-08-11"},
     {"name": "JANITZEK", "position": "AB", "market_value_eur": 500000, "birth_date": "2004-02-10"},
@@ -967,7 +967,7 @@
     {"name": "FLOTHO", "position": "ST", "market_value_eur": 500000, "birth_date": "2002-05-26"},
     {"name": "MÜLLER", "position": "ST", "market_value_eur": 400000, "birth_date": "2002-08-20"}
   ]},
-  {"slot": 44, "club": "SV WALDHOF MANNHEIM", "source": "https://www.transfermarkt.de/sv-waldhof-mannheim/kader/verein/85/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 44, "club": "SV WALDHOF MANNHEIM", "source": "https://www.transfermarkt.de/sv-waldhof-mannheim/kader/verein/85/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "NIJHUIS", "position": "TW", "market_value_eur": 300000, "birth_date": "1998-07-25"},
     {"name": "OGBEMUDIA", "position": "AB", "market_value_eur": 800000, "birth_date": "2006-07-18"},
     {"name": "KAMMERKNECH", "position": "AB", "market_value_eur": 400000, "birth_date": "1999-07-07"},
@@ -989,29 +989,29 @@
     {"name": "GREGORIO", "position": "ST", "market_value_eur": 500000, "birth_date": "1995-06-14"},
     {"name": "ULBRICHT", "position": "ST", "market_value_eur": 300000, "birth_date": "1999-06-16"}
   ]},
-  {"slot": 45, "club": "VIKTORIA KÖLN", "source": "https://www.transfermarkt.de/fc-viktoria-koln/kader/verein/1622/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 45, "club": "VIKTORIA KÖLN", "source": "https://www.transfermarkt.de/fc-viktoria-koln/kader/verein/1622/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SCHULZ", "position": "TW", "market_value_eur": 250000, "birth_date": "2003-03-23"},
     {"name": "KLOSS", "position": "AB", "market_value_eur": 450000, "birth_date": "2004-06-05"},
     {"name": "EISENHUTH", "position": "AB", "market_value_eur": 300000, "birth_date": "2001-09-21"},
     {"name": "SPONSEL", "position": "AB", "market_value_eur": 300000, "birth_date": "2002-02-28"},
     {"name": "GREGER", "position": "AB", "market_value_eur": 275000, "birth_date": "1997-01-14"},
     {"name": "BOBOY", "position": "AB", "market_value_eur": 225000, "birth_date": "2003-04-19"},
-    {"name": "PLEDL", "position": "AB", "market_value_eur": 200000, "birth_date": "2000-12-13"},
+    {"name": "TONYE", "position": "AB", "market_value_eur": 300000, "birth_date": "2004-09-18"},
     {"name": "JAKOB", "position": "AB", "market_value_eur": 200000, "birth_date": "1998-01-25"},
+    {"name": "GUEYE", "position": "AB", "market_value_eur": 175000, "birth_date": "1999-11-10"},
     {"name": "FALLMANN", "position": "AB", "market_value_eur": 350000, "birth_date": "2003-11-07"},
+    {"name": "PLEDL", "position": "AB", "market_value_eur": 200000, "birth_date": "2000-12-13"},
     {"name": "SWIDER", "position": "MF", "market_value_eur": 700000, "birth_date": "2007-01-05"},
+    {"name": "DUMAN", "position": "MF", "market_value_eur": 250000, "birth_date": "1997-07-30"},
     {"name": "JAHN", "position": "MF", "market_value_eur": 175000, "birth_date": "2004-07-26"},
     {"name": "WOLF", "position": "MF", "market_value_eur": 350000, "birth_date": "2001-08-28"},
-    {"name": "DUMAN", "position": "MF", "market_value_eur": 250000, "birth_date": "1997-07-30"},
-    {"name": "TONYE", "position": "MF", "market_value_eur": 300000, "birth_date": "2004-09-18"},
-    {"name": "GUEYE", "position": "MF", "market_value_eur": 175000, "birth_date": "1999-11-10"},
     {"name": "CASTELLE", "position": "MF", "market_value_eur": 300000, "birth_date": "2002-08-27"},
     {"name": "PROKOPENKO", "position": "MF", "market_value_eur": 175000, "birth_date": "2002-01-05"},
     {"name": "OTTO", "position": "ST", "market_value_eur": 500000, "birth_date": "1999-03-03"},
     {"name": "MABOULOU", "position": "ST", "market_value_eur": 300000, "birth_date": "2005-01-16"},
     {"name": "SACHSE", "position": "ST", "market_value_eur": 250000, "birth_date": "2006-04-20"}
   ]},
-  {"slot": 46, "club": "FC INGOLSTADT 04", "source": "https://www.transfermarkt.de/fc-ingolstadt-04/kader/verein/4795/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 46, "club": "FC INGOLSTADT 04", "source": "https://www.transfermarkt.de/fc-ingolstadt-04/kader/verein/4795/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "KLEIN", "position": "TW", "market_value_eur": 250000, "birth_date": "2006-04-27"},
     {"name": "ANTZOULAS", "position": "AB", "market_value_eur": 400000, "birth_date": "2000-02-04"},
     {"name": "LORENZ", "position": "AB", "market_value_eur": 400000, "birth_date": "1997-03-30"},
@@ -1028,12 +1028,12 @@
     {"name": "KANURIC", "position": "MF", "market_value_eur": 250000, "birth_date": "2003-02-26"},
     {"name": "KAYGIN", "position": "MF", "market_value_eur": 500000, "birth_date": "2004-04-02"},
     {"name": "VELUPILLAY", "position": "ST", "market_value_eur": 500000, "birth_date": "2001-05-07"},
-    {"name": "UGONDU", "position": "ST", "market_value_eur": 275000, "birth_date": "2002-04-22"},
     {"name": "GÜL", "position": "ST", "market_value_eur": 250000, "birth_date": "2005-01-09"},
     {"name": "LOKOTSCH", "position": "ST", "market_value_eur": 350000, "birth_date": "1996-05-17"},
-    {"name": "TOYE", "position": "ST", "market_value_eur": 300000, "birth_date": "1998-10-16"}
+    {"name": "TOYE", "position": "ST", "market_value_eur": 300000, "birth_date": "1998-10-16"},
+    {"name": "UGONDU", "position": "ST", "market_value_eur": 275000, "birth_date": "2002-04-22"}
   ]},
-  {"slot": 47, "club": "JAHN REGENSBURG", "source": "https://www.transfermarkt.de/ssv-jahn-regensburg/kader/verein/109/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 47, "club": "JAHN REGENSBURG", "source": "https://www.transfermarkt.de/ssv-jahn-regensburg/kader/verein/109/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "SCHMITT", "position": "TW", "market_value_eur": 400000, "birth_date": "2006-01-18"},
     {"name": "HERMANN", "position": "TW", "market_value_eur": 200000, "birth_date": "2005-03-23"},
     {"name": "WURM", "position": "AB", "market_value_eur": 1200000, "birth_date": "2006-03-21"},
@@ -1046,16 +1046,16 @@
     {"name": "OLIVEIRA", "position": "AB", "market_value_eur": 450000, "birth_date": "2004-02-06"},
     {"name": "MAJETSCHAK", "position": "MF", "market_value_eur": 275000, "birth_date": "2000-03-01"},
     {"name": "FEIN", "position": "MF", "market_value_eur": 350000, "birth_date": "1999-03-18"},
-    {"name": "JANO", "position": "MF", "market_value_eur": 300000, "birth_date": "2005-03-13"},
-    {"name": "PHILIPP", "position": "MF", "market_value_eur": 275000, "birth_date": "2000-04-10"},
     {"name": "BOUJELLAB", "position": "MF", "market_value_eur": 225000, "birth_date": "1999-06-20"},
+    {"name": "JANO", "position": "ST", "market_value_eur": 300000, "birth_date": "2005-03-13"},
     {"name": "WÖRNER", "position": "ST", "market_value_eur": 350000, "birth_date": "2004-09-25"},
+    {"name": "PHILIPP", "position": "ST", "market_value_eur": 275000, "birth_date": "2000-04-10"},
     {"name": "HOBSCH", "position": "ST", "market_value_eur": 275000, "birth_date": "1994-10-10"},
     {"name": "HERMES", "position": "ST", "market_value_eur": 250000, "birth_date": "2000-03-23"},
     {"name": "DIETZ", "position": "ST", "market_value_eur": 200000, "birth_date": "1998-08-03"},
     {"name": "POSSELT", "position": "ST", "market_value_eur": 200000, "birth_date": "2003-12-31"}
   ]},
-  {"slot": 48, "club": "1.FC SAARBRÜCKEN", "source": "https://www.transfermarkt.de/1-fc-saarbrucken/kader/verein/1/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 48, "club": "1.FC SAARBRÜCKEN", "source": "https://www.transfermarkt.de/1-fc-saarbrucken/kader/verein/1/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BIGNETTI", "position": "TW", "market_value_eur": 600000, "birth_date": "2004-05-06"},
     {"name": "VOET", "position": "AB", "market_value_eur": 450000, "birth_date": "2000-02-03"},
     {"name": "CVJETINOVIC", "position": "AB", "market_value_eur": 450000, "birth_date": "2003-09-18"},
@@ -1077,7 +1077,7 @@
     {"name": "KÜHLWETTER", "position": "ST", "market_value_eur": 300000, "birth_date": "1996-04-21"},
     {"name": "BAUMANN", "position": "ST", "market_value_eur": 200000, "birth_date": "1995-04-24"}
   ]},
-  {"slot": 49, "club": "TSV HAVELSE", "source": "https://www.transfermarkt.de/tsv-havelse/kader/verein/476/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 49, "club": "TSV HAVELSE", "source": "https://www.transfermarkt.de/tsv-havelse/kader/verein/476/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "HANIN", "position": "TW", "market_value_eur": 125000, "birth_date": "1998-05-14"},
     {"name": "BELKAHIA", "position": "AB", "market_value_eur": 225000, "birth_date": "1998-12-22"},
     {"name": "MAUSEHUND", "position": "AB", "market_value_eur": 175000, "birth_date": "2006-03-02"},
@@ -1099,7 +1099,7 @@
     {"name": "WRIEDT", "position": "ST", "market_value_eur": 150000, "birth_date": "1994-07-10"},
     {"name": "WARDAK", "position": "ST", "market_value_eur": 125000, "birth_date": "2005-12-06"}
   ]},
-  {"slot": 50, "club": "FC ERZGEBIRGE AUE", "source": "https://www.transfermarkt.de/fc-erzgebirge-aue/kader/verein/94/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 50, "club": "FC ERZGEBIRGE AUE", "source": "https://www.transfermarkt.de/fc-erzgebirge-aue/kader/verein/94/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "UHLIG", "position": "TW", "market_value_eur": 100000, "birth_date": "2006-09-08"},
     {"name": "KAPP", "position": "AB", "market_value_eur": 150000, "birth_date": "1997-07-20"},
     {"name": "FISL", "position": "AB", "market_value_eur": 100000, "birth_date": "2000-06-17"},
@@ -1110,18 +1110,18 @@
     {"name": "BURGHARDT", "position": "AB", "market_value_eur": 150000, "birth_date": "2004-11-30"},
     {"name": "LOUNE", "position": "MF", "market_value_eur": 350000, "birth_date": "2002-03-17"},
     {"name": "ANGLEBERGER", "position": "MF", "market_value_eur": 150000, "birth_date": "2003-03-05"},
-    {"name": "HEIDRICH", "position": "MF", "market_value_eur": 75000, "birth_date": "2006-10-24"},
     {"name": "LIHSEK", "position": "MF", "market_value_eur": 125000, "birth_date": "1999-09-24"},
-    {"name": "KAMM", "position": "MF", "market_value_eur": 100000, "birth_date": "2002-09-14"},
+    {"name": "HEIDRICH", "position": "MF", "market_value_eur": 75000, "birth_date": "2006-10-24"},
     {"name": "MACIEJEWSKI", "position": "MF", "market_value_eur": 175000, "birth_date": "2001-03-05"},
     {"name": "RAMADAN", "position": "MF", "market_value_eur": 100000, "birth_date": "2003-07-21"},
     {"name": "SKARLATIDIS", "position": "MF", "market_value_eur": 125000, "birth_date": "1991-06-06"},
+    {"name": "KAMM", "position": "MF", "market_value_eur": 100000, "birth_date": "2002-09-14"},
     {"name": "LOUBONGO", "position": "ST", "market_value_eur": 75000, "birth_date": "2001-06-19"},
     {"name": "PAULING", "position": "ST", "market_value_eur": 75000, "birth_date": "2000-06-30"},
     {"name": "BÄR", "position": "ST", "market_value_eur": 200000, "birth_date": "1992-06-08"},
     {"name": "QUEIßER", "position": "ST", "market_value_eur": 150000, "birth_date": "2003-10-14"}
   ]},
-  {"slot": 51, "club": "SSV ULM 1846", "source": "https://www.transfermarkt.de/ssv-ulm-1846/kader/verein/69/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 51, "club": "SSV ULM 1846", "source": "https://www.transfermarkt.de/ssv-ulm-1846/kader/verein/69/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "NOVAKOVIC", "position": "TW", "market_value_eur": 125000, "birth_date": "2000-01-24"},
     {"name": "SEEGERT", "position": "AB", "market_value_eur": 175000, "birth_date": "1994-04-29"},
     {"name": "REICHERT", "position": "AB", "market_value_eur": 150000, "birth_date": "1991-07-02"},
@@ -1143,29 +1143,29 @@
     {"name": "RÖSER", "position": "ST", "market_value_eur": 175000, "birth_date": "1993-12-28"},
     {"name": "EROGLU", "position": "ST", "market_value_eur": 100000, "birth_date": "2004-08-05"}
   ]},
-  {"slot": 52, "club": "SV MEPPEN", "source": "https://www.transfermarkt.de/sv-meppen/kader/verein/247/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 52, "club": "SV MEPPEN", "source": "https://www.transfermarkt.de/sv-meppen/kader/verein/247/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "PÜNT", "position": "TW", "market_value_eur": 175000, "birth_date": "2004-04-01"},
     {"name": "SPREKELMEYER", "position": "AB", "market_value_eur": 200000, "birth_date": "2002-04-15"},
-    {"name": "FEDL", "position": "AB", "market_value_eur": 150000, "birth_date": "1999-02-05"},
     {"name": "RANKIC", "position": "AB", "market_value_eur": 150000, "birth_date": "2001-01-13"},
+    {"name": "TOUGLO", "position": "AB", "market_value_eur": 100000, "birth_date": "2001-11-20"},
     {"name": "MIßNER", "position": "AB", "market_value_eur": 175000, "birth_date": "2000-02-17"},
     {"name": "BÄHR", "position": "AB", "market_value_eur": 175000, "birth_date": "2003-02-18"},
     {"name": "DOMRÖSE", "position": "AB", "market_value_eur": 150000, "birth_date": "2002-02-12"},
-    {"name": "TOUGLO", "position": "AB", "market_value_eur": 100000, "birth_date": "2001-11-20"},
+    {"name": "HEYER", "position": "MF", "market_value_eur": 350000, "birth_date": "1995-04-04"},
     {"name": "ZEHIR", "position": "MF", "market_value_eur": 175000, "birth_date": "1998-01-15"},
+    {"name": "FEDL", "position": "MF", "market_value_eur": 150000, "birth_date": "1999-02-05"},
     {"name": "BORSUM", "position": "MF", "market_value_eur": 125000, "birth_date": "2005-03-19"},
     {"name": "WESSELS", "position": "MF", "market_value_eur": 100000, "birth_date": "2004-11-14"},
-    {"name": "ZENGA", "position": "MF", "market_value_eur": 75000, "birth_date": "1993-01-18"},
     {"name": "DETERS", "position": "MF", "market_value_eur": 200000, "birth_date": "1995-08-20"},
-    {"name": "GHAWILU", "position": "MF", "market_value_eur": 150000, "birth_date": "1999-02-11"},
     {"name": "NADJ", "position": "MF", "market_value_eur": 150000, "birth_date": "2000-12-24"},
     {"name": "SCHMITT", "position": "ST", "market_value_eur": 250000, "birth_date": "2000-06-04"},
     {"name": "PRASSE", "position": "ST", "market_value_eur": 250000, "birth_date": "2004-06-11"},
+    {"name": "GHAWILU", "position": "ST", "market_value_eur": 150000, "birth_date": "1999-02-11"},
     {"name": "EHLERS", "position": "ST", "market_value_eur": 175000, "birth_date": "2003-01-05"},
     {"name": "AKONO", "position": "ST", "market_value_eur": 150000, "birth_date": "2000-02-29"},
     {"name": "MEIER", "position": "ST", "market_value_eur": 150000, "birth_date": "2004-02-11"}
   ]},
-  {"slot": 53, "club": "SONNENH. GROßASPACH", "source": "https://www.transfermarkt.de/sg-sonnenhof-grossaspach/kader/verein/2589/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 53, "club": "SONNENH. GROßASPACH", "source": "https://www.transfermarkt.de/sg-sonnenhof-grossaspach/kader/verein/2589/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "REULE", "position": "TW", "market_value_eur": 150000, "birth_date": "1994-02-01"},
     {"name": "AIDONIS", "position": "AB", "market_value_eur": 300000, "birth_date": "2001-05-22"},
     {"name": "NURAJ", "position": "AB", "market_value_eur": 175000, "birth_date": "2000-02-26"},
@@ -1187,13 +1187,13 @@
     {"name": "EISELE", "position": "ST", "market_value_eur": 200000, "birth_date": "1995-03-10"},
     {"name": "FAß", "position": "ST", "market_value_eur": 125000, "birth_date": "2006-05-16"}
   ]},
-  {"slot": 54, "club": "FORTUNA KÖLN", "source": "https://www.transfermarkt.de/sc-fortuna-koln/kader/verein/92/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 54, "club": "FORTUNA KÖLN", "source": "https://www.transfermarkt.de/sc-fortuna-koln/kader/verein/92/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "WINKLER", "position": "TW", "market_value_eur": 250000, "birth_date": "2003-10-05"},
     {"name": "ZICH", "position": "TW", "market_value_eur": 125000, "birth_date": "2003-02-16"},
     {"name": "TELLE", "position": "AB", "market_value_eur": 250000, "birth_date": "2005-04-24"},
-    {"name": "FISCHER", "position": "AB", "market_value_eur": 175000, "birth_date": "2002-04-22"},
     {"name": "KRUMME", "position": "AB", "market_value_eur": 150000, "birth_date": "2004-03-10"},
     {"name": "FÜNGER", "position": "AB", "market_value_eur": 150000, "birth_date": "2002-05-18"},
+    {"name": "FISCHER", "position": "AB", "market_value_eur": 175000, "birth_date": "2002-04-22"},
     {"name": "AFAMEFUNA", "position": "AB", "market_value_eur": 175000, "birth_date": "1997-03-02"},
     {"name": "LÖFFELSEND", "position": "AB", "market_value_eur": 250000, "birth_date": "1997-09-10"},
     {"name": "HEISTER", "position": "AB", "market_value_eur": 150000, "birth_date": "1997-03-02"},
@@ -1205,33 +1205,33 @@
     {"name": "MICHELBRINK", "position": "MF", "market_value_eur": 150000, "birth_date": "2001-06-23"},
     {"name": "HARENBROCK", "position": "MF", "market_value_eur": 250000, "birth_date": "1998-04-19"},
     {"name": "THIER", "position": "MF", "market_value_eur": 175000, "birth_date": "1998-09-10"},
-    {"name": "AIGBEKAEN", "position": "ST", "market_value_eur": 250000, "birth_date": "2004-06-22"},
     {"name": "MAUSE", "position": "ST", "market_value_eur": 300000, "birth_date": "1998-07-11"},
+    {"name": "AIGBEKAEN", "position": "ST", "market_value_eur": 250000, "birth_date": "2004-06-22"},
     {"name": "WIRTZ", "position": "ST", "market_value_eur": 150000, "birth_date": "1995-12-05"}
   ]},
-  {"slot": 55, "club": "WÜRZBURGER KICKERS", "source": "https://www.transfermarkt.de/wurzburger-kickers/kader/verein/1557/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 55, "club": "WÜRZBURGER KICKERS", "source": "https://www.transfermarkt.de/wurzburger-kickers/kader/verein/1557/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "RAJKOVACIC", "position": "TW", "market_value_eur": 150000, "birth_date": "1999-12-09"},
     {"name": "BREUNIG", "position": "AB", "market_value_eur": 600000, "birth_date": "2003-11-14"},
+    {"name": "DE MEDINA", "position": "AB", "market_value_eur": 200000, "birth_date": "1997-10-08"},
     {"name": "EBERLE", "position": "AB", "market_value_eur": 200000, "birth_date": "2005-08-14"},
     {"name": "FARAHNAK", "position": "AB", "market_value_eur": 200000, "birth_date": "1998-01-19"},
     {"name": "ABRANGAO", "position": "AB", "market_value_eur": 400000, "birth_date": "2004-08-08"},
+    {"name": "MEISEL", "position": "AB", "market_value_eur": 125000, "birth_date": "1999-06-29"},
     {"name": "OMORE", "position": "AB", "market_value_eur": 225000, "birth_date": "2003-03-20"},
-    {"name": "DE MEDINA", "position": "AB", "market_value_eur": 200000, "birth_date": "1997-10-08"},
     {"name": "KINSOMBI", "position": "MF", "market_value_eur": 400000, "birth_date": "1995-12-12"},
     {"name": "KIEFERSAUER", "position": "MF", "market_value_eur": 200000, "birth_date": "2005-10-01"},
-    {"name": "KRAUS", "position": "MF", "market_value_eur": 200000, "birth_date": "2000-03-31"},
     {"name": "EMBAYE", "position": "MF", "market_value_eur": 175000, "birth_date": "2002-01-09"},
-    {"name": "MEISEL", "position": "MF", "market_value_eur": 125000, "birth_date": "1999-06-29"},
-    {"name": "FRANJIC", "position": "MF", "market_value_eur": 175000, "birth_date": "1997-09-08"},
-    {"name": "EVINA", "position": "MF", "market_value_eur": 250000, "birth_date": "2000-07-05"},
-    {"name": "BERISHA", "position": "MF", "market_value_eur": 175000, "birth_date": "2003-05-09"},
     {"name": "MUTEBA", "position": "MF", "market_value_eur": 150000, "birth_date": "2003-06-20"},
+    {"name": "EVINA", "position": "MF", "market_value_eur": 250000, "birth_date": "2000-07-05"},
+    {"name": "KRAUS", "position": "MF", "market_value_eur": 200000, "birth_date": "2000-03-31"},
+    {"name": "BERISHA", "position": "MF", "market_value_eur": 175000, "birth_date": "2003-05-09"},
+    {"name": "FRANJIC", "position": "MF", "market_value_eur": 175000, "birth_date": "1997-09-08"},
     {"name": "OCHS", "position": "MF", "market_value_eur": 150000, "birth_date": "1997-04-17"},
     {"name": "NISCHALKE", "position": "ST", "market_value_eur": 250000, "birth_date": "2003-03-26"},
     {"name": "KASTANARAS", "position": "ST", "market_value_eur": 250000, "birth_date": "2003-01-09"},
     {"name": "BONGA", "position": "ST", "market_value_eur": 250000, "birth_date": "1997-01-10"}
   ]},
-  {"slot": 56, "club": "TSV 1860 MÜNCHEN", "source": "https://www.transfermarkt.de/tsv-1860-munchen/kader/verein/72/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 56, "club": "TSV 1860 MÜNCHEN", "source": "https://www.transfermarkt.de/tsv-1860-munchen/kader/verein/72/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "EICHER", "position": "TW", "market_value_eur": 100000, "birth_date": "1990-11-05"},
     {"name": "FAßMANN", "position": "AB", "market_value_eur": 200000, "birth_date": "2006-06-06"},
     {"name": "WEBER", "position": "AB", "market_value_eur": 100000, "birth_date": "1995-01-18"},
@@ -1253,7 +1253,7 @@
     {"name": "NIEDERLECHNE", "position": "ST", "market_value_eur": 200000, "birth_date": "1990-10-24"},
     {"name": "CALDERON", "position": "ST", "market_value_eur": 75000, "birth_date": "2007-09-25"}
   ]},
-  {"slot": 57, "club": "1.FC LOK LEIPZIG", "source": "https://www.transfermarkt.de/1-fc-lokomotive-leipzig/kader/verein/497/saison_id/2026/plus/1", "fetched": "2026-10-25", "players": [
+  {"slot": 57, "club": "1.FC LOK LEIPZIG", "source": "https://www.transfermarkt.de/1-fc-lokomotive-leipzig/kader/verein/497/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "WENDLINGER", "position": "TW", "market_value_eur": 175000, "birth_date": "2000-07-17"},
     {"name": "DUDA", "position": "TW", "market_value_eur": 75000, "birth_date": "2003-02-05"},
     {"name": "KUSIC", "position": "AB", "market_value_eur": 150000, "birth_date": "1996-06-03"},
@@ -1275,7 +1275,7 @@
     {"name": "KÜGEL", "position": "ST", "market_value_eur": 175000, "birth_date": "1997-03-30"},
     {"name": "BORNSCHEIN", "position": "ST", "market_value_eur": 150000, "birth_date": "1999-09-17"}
   ]},
-  {"slot": 58, "club": "CARL ZEISS JENA", "source": "https://www.transfermarkt.de/fc-carl-zeiss-jena/kader/verein/113/saison_id/2026/plus/1", "fetched": "2026-10-25", "players": [
+  {"slot": 58, "club": "CARL ZEISS JENA", "source": "https://www.transfermarkt.de/fc-carl-zeiss-jena/kader/verein/113/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "LIESEGANG", "position": "TW", "market_value_eur": 150000, "birth_date": "2000-01-07"},
     {"name": "AIGNER", "position": "AB", "market_value_eur": 200000, "birth_date": "2001-01-03"},
     {"name": "HESSEL", "position": "AB", "market_value_eur": 175000, "birth_date": "2005-03-30"},
@@ -1297,7 +1297,7 @@
     {"name": "WOLLSCHLÄGE", "position": "ST", "market_value_eur": 150000, "birth_date": "2003-02-08"},
     {"name": "ESHELE", "position": "ST", "market_value_eur": 100000, "birth_date": "1998-12-28"}
   ]},
-  {"slot": 59, "club": "FSV ZWICKAU", "source": "https://www.transfermarkt.de/fsv-zwickau/kader/verein/275/saison_id/2026/plus/1", "fetched": "2026-10-25", "players": [
+  {"slot": 59, "club": "FSV ZWICKAU", "source": "https://www.transfermarkt.de/fsv-zwickau/kader/verein/275/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "HIEMANN", "position": "TW", "market_value_eur": 125000, "birth_date": "1999-05-19"},
     {"name": "JUNG", "position": "TW", "market_value_eur": 100000, "birth_date": "2005-05-04"},
     {"name": "SOMNITZ", "position": "AB", "market_value_eur": 125000, "birth_date": "2003-06-09"},
@@ -1308,18 +1308,18 @@
     {"name": "SENGERSDORF", "position": "AB", "market_value_eur": 100000, "birth_date": "1999-02-20"},
     {"name": "MORITZ", "position": "AB", "market_value_eur": 150000, "birth_date": "2000-04-12"},
     {"name": "SENKBEIL", "position": "AB", "market_value_eur": 125000, "birth_date": "1999-05-22"},
-    {"name": "SCHRÖTER", "position": "AB", "market_value_eur": 125000, "birth_date": "1995-08-20"},
     {"name": "STARTSEV", "position": "MF", "market_value_eur": 125000, "birth_date": "1994-06-07"},
     {"name": "HAUBNER", "position": "MF", "market_value_eur": 125000, "birth_date": "1998-11-28"},
     {"name": "HANNEMANN", "position": "MF", "market_value_eur": 125000, "birth_date": "2006-05-29"},
-    {"name": "MARTENS", "position": "MF", "market_value_eur": 100000, "birth_date": "2003-01-20"},
     {"name": "BESONG", "position": "ST", "market_value_eur": 175000, "birth_date": "2000-10-06"},
     {"name": "DOBRUNA", "position": "ST", "market_value_eur": 100000, "birth_date": "2000-07-07"},
+    {"name": "MARTENS", "position": "ST", "market_value_eur": 100000, "birth_date": "2003-01-20"},
     {"name": "MÖBIUS", "position": "ST", "market_value_eur": 125000, "birth_date": "2003-05-16"},
+    {"name": "SCHRÖTER", "position": "ST", "market_value_eur": 125000, "birth_date": "1995-08-20"},
     {"name": "BREITENBÜCHE", "position": "ST", "market_value_eur": 100000, "birth_date": "2003-01-14"},
     {"name": "HARANT", "position": "ST", "market_value_eur": 150000, "birth_date": "1999-02-20"}
   ]},
-  {"slot": 60, "club": "HALLESCHER FC", "source": "https://www.transfermarkt.de/hallescher-fc/kader/verein/440/saison_id/2026/plus/1", "fetched": "2026-10-25", "players": [
+  {"slot": 60, "club": "HALLESCHER FC", "source": "https://www.transfermarkt.de/hallescher-fc/kader/verein/440/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "MÜLLER", "position": "TW", "market_value_eur": 100000, "birth_date": "1996-02-16"},
     {"name": "BENDEL", "position": "TW", "market_value_eur": 100000, "birth_date": "2003-08-13"},
     {"name": "SCHULZE", "position": "TW", "market_value_eur": 75000, "birth_date": "2001-03-22"},
@@ -1341,7 +1341,7 @@
     {"name": "BENYAMINA", "position": "ST", "market_value_eur": 100000, "birth_date": "1990-03-02"},
     {"name": "EHRLICH", "position": "ST", "market_value_eur": 75000, "birth_date": "2004-03-02"}
   ]},
-  {"slot": 61, "club": "FC RW ERFURT", "source": "https://www.transfermarkt.de/rot-weiss-erfurt/kader/verein/111/saison_id/2026/plus/1", "fetched": "2026-10-25", "players": [
+  {"slot": 61, "club": "FC RW ERFURT", "source": "https://www.transfermarkt.de/rot-weiss-erfurt/kader/verein/111/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "OTTO", "position": "TW", "market_value_eur": 125000, "birth_date": "2001-01-24"},
     {"name": "BECKER", "position": "AB", "market_value_eur": 175000, "birth_date": "2000-01-09"},
     {"name": "AWOUDJA", "position": "AB", "market_value_eur": 150000, "birth_date": "1998-02-02"},
@@ -1351,19 +1351,19 @@
     {"name": "DEHL", "position": "AB", "market_value_eur": 150000, "birth_date": "2001-12-12"},
     {"name": "SCHWARZ", "position": "MF", "market_value_eur": 100000, "birth_date": "1999-09-24"},
     {"name": "BOBOY", "position": "MF", "market_value_eur": 100000, "birth_date": "2004-10-27"},
-    {"name": "CACIEL", "position": "MF", "market_value_eur": 125000, "birth_date": "2001-06-11"},
     {"name": "INALER", "position": "MF", "market_value_eur": 125000, "birth_date": "2000-04-12"},
     {"name": "FEHLER", "position": "MF", "market_value_eur": 200000, "birth_date": "2002-12-24"},
+    {"name": "WOLF", "position": "MF", "market_value_eur": 175000, "birth_date": "2001-02-05"},
     {"name": "FALCAO", "position": "MF", "market_value_eur": 100000, "birth_date": "1999-10-21"},
     {"name": "FORKEL", "position": "ST", "market_value_eur": 250000, "birth_date": "2005-01-26"},
     {"name": "ASSIBEY", "position": "ST", "market_value_eur": 125000, "birth_date": "1999-08-31"},
     {"name": "ABOAGYE", "position": "ST", "market_value_eur": 100000, "birth_date": "2000-01-16"},
-    {"name": "WOLF", "position": "ST", "market_value_eur": 175000, "birth_date": "2001-02-05"},
+    {"name": "CACIEL", "position": "ST", "market_value_eur": 125000, "birth_date": "2001-06-11"},
     {"name": "FELßBERG", "position": "ST", "market_value_eur": 100000, "birth_date": "2003-07-17"},
     {"name": "HAJRULLA", "position": "ST", "market_value_eur": 125000, "birth_date": "1998-12-01"},
     {"name": "TITO", "position": "ST", "market_value_eur": 125000, "birth_date": "2005-08-15"}
   ]},
-  {"slot": 62, "club": "CHEMNITZER FC", "source": "https://www.transfermarkt.de/chemnitzer-fc/kader/verein/21/saison_id/2026/plus/1", "fetched": "2026-10-24", "players": [
+  {"slot": 62, "club": "CHEMNITZER FC", "source": "https://www.transfermarkt.de/chemnitzer-fc/kader/verein/21/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "RICHTER", "position": "TW", "market_value_eur": 125000, "birth_date": "1999-03-17"},
     {"name": "SLAMAR", "position": "AB", "market_value_eur": 150000, "birth_date": "1994-09-08"},
     {"name": "GRÖGER", "position": "AB", "market_value_eur": 100000, "birth_date": "2002-09-27"},
@@ -1385,7 +1385,7 @@
     {"name": "BERLINSKI", "position": "ST", "market_value_eur": 125000, "birth_date": "1994-08-08"},
     {"name": "MARX", "position": "ST", "market_value_eur": 125000, "birth_date": "2004-09-17"}
   ]},
-  {"slot": 63, "club": "KICKERS OFFENBACH", "source": "https://www.transfermarkt.de/kickers-offenbach/kader/verein/107/saison_id/2026/plus/1", "fetched": "2026-10-25", "players": [
+  {"slot": 63, "club": "KICKERS OFFENBACH", "source": "https://www.transfermarkt.de/kickers-offenbach/kader/verein/107/saison_id/2026/plus/1", "fetched": "2026-12-09", "players": [
     {"name": "BRINKIES", "position": "TW", "market_value_eur": 125000, "birth_date": "1993-06-20"},
     {"name": "LEWALD", "position": "AB", "market_value_eur": 200000, "birth_date": "1999-02-26"},
     {"name": "ROSSMANN", "position": "AB", "market_value_eur": 100000, "birth_date": "1995-05-06"},

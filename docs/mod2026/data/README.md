@@ -53,15 +53,17 @@ The ranked candidates for the Regionalliga pool, checked by
 
 ## squads.json
 
-The first-team squads of the 64 club slots as of October 2026 (PRD R4), checked by
+The first-team squads of the 64 club slots as of December 2026 (PRD R4), checked by
 `crates/bmp-game/tests/mod2026_squads.rs`.
 
 - **Fields:** `slot`, `club` (the `name` of the slot in `clubs.json`), `source` (the club's
   Transfermarkt squad page of 2026/27), `fetched`, and `players`: `name`, `position`
   (`TW` goalkeeper, `AB` defender, `MF` midfielder, `ST` forward, as Transfermarkt groups them),
   `market_value_eur` (`null` where Transfermarkt shows no value) and `birth_date`, in
-  Transfermarkt's squad order. The squads were fetched 2026-10-24, those of the pool clubs added
-  then on 2026-10-25.
+  Transfermarkt's squad order. The squads were first fetched 2026-10-24 (those of the pool
+  clubs added then on 2026-10-25) and fetched again on 2026-12-09 (owner request: the market
+  values had changed). A player who was already in the first dataset keeps the spelling of his
+  name from it; the market values, the squad lists and the cut are those of the second fetch.
 - **Research data:** `docs/mod2026/research/squads-uncut.json` holds the full squads with
   full name, Transfermarkt id, position, market value, birth date and a `kept` flag. The test
   checks that the cut of these squads gives exactly `squads.json`. The public copy leaves the

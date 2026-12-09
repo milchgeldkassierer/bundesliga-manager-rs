@@ -187,7 +187,8 @@ Everything else plays like version 1.0.0.
 
 ### R4 Squads
 
-- `docs/mod2026/data/squads.json` lists, for each club, the first-team squad as of October 2026:
+- `docs/mod2026/data/squads.json` lists, for each club, the first-team squad as of December 2026
+  (first fetched in October 2026, fetched again on 2026-12-09 on the owner's request):
   player name, position and market value in euros, with the source and the date fetched. Raw
   research data such as market values goes under `docs/mod2026/research/`, which the public copy
   leaves out (MISSION.md, Publication).
