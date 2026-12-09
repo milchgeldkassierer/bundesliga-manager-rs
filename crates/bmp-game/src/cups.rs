@@ -42,6 +42,7 @@
 //! qualifiers, the goal clearing and the draws `(c, false)` for c = 1..=3, and later
 //! `(0, false)` and `(c, true)` for c = 1..=3 (§9.4).
 
+use crate::league_layout::MOD_DFB_FIRST_ROUND_WEEK;
 use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, layout};
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, cup_row, match_penalty_shootout, matchday_play};
 use crate::rng::Rng;
@@ -267,9 +268,10 @@ pub fn cup_draw_screen_open(state: &GameState, cup: u8, ui: &mut dyn CupDrawUi) 
 /// whose club takes part get stage 1.
 ///
 /// MOD2026: the DFB-Pokal draw keeps the original's draws on `rng` (and drops them) and then
-/// draws the mod's field from a copy of it ([`mod_dfb_pokal_field`]): every Bundesliga club
-/// and every human manager's club takes part, the lower clubs meet the Bundesliga clubs at
-/// home where the numbers allow.
+/// draws the mod's first round of all 64 German clubs from a copy of it
+/// ([`mod_dfb_pokal_field`]): its 32 ties are stored with [`mod_dfb_store_field`], the first
+/// 16 also in the cup row, and the round counter stays 0 (32 pairings, DS:07d6[0]); every
+/// manager's stage is 0. A shown draw fills the board twice, 16 ties each.
 ///
 /// Origin: BMMAIN.EXE 27c2:09e0 (cup_draw_first_round)
 pub fn cup_draw_first_round(
@@ -347,17 +349,26 @@ pub fn cup_draw_first_round(
             }
         }
         if mod_dfb {
-            let field = mod_dfb_pokal_field(state, rt, &mut { mod_rng });
-            slots_mut(state, 0).copy_from_slice(&field);
+            let field = mod_dfb_pokal_field(rt, &mut { mod_rng });
+            mod_dfb_store_field(state, &field);
+            mod_dfb_load_half(state, &field, MOD_DFB_FIRST_HALF);
+            for m in &mut state.managers[..managers] {
+                m.values_132[0] = 0;
+            }
+            // A mod save from before the 64-club cup lacks the first round's week.
+            let week = &mut state.week_competitions[MOD_DFB_FIRST_ROUND_WEEK];
+            if *week == 0 {
+                *week = 0x08;
+            }
             if shown {
                 for (i, &team) in field.iter().enumerate() {
                     ui.animate_slot(state, 0, i as u8, team);
                 }
             }
-        }
-        if cup == 0 {
+        } else if cup == 0 {
             amateur_home_swaps(state, rt, CUP_ROW_CELLS as u8);
-        } else {
+        }
+        if cup != 0 {
             state.euro_second_leg_pending[c - 1] = 0;
             // The original runs on into the next row until it meets 0x80; a row is never full.
             let qualifiers: Vec<u8> = state.competition_slots[(c - 1) * 6..]
@@ -387,7 +398,8 @@ pub fn cup_draw_first_round(
             ui.animate_slot(state, cup, i, team);
         }
     }
-    state.event_state[c] = 1;
+    // MOD2026: the mod's first round has 32 pairings (DS:07d6[0]).
+    state.event_state[c] = if mod_dfb { 0 } else { 1 };
     if shown {
         ui.close(state, cup);
     }
@@ -401,48 +413,82 @@ fn shuffle(v: &mut [u8], rng: &mut Rng) {
     }
 }
 
-/// MOD2026: the 32 slots of the first DFB-Pokal round, as the real draw makes them: every
-/// Bundesliga club (the club ids of the first tier) and every human manager's club take part,
-/// the other places go to clubs of the 2. Bundesliga and the 3. Liga drawn at random. Each
-/// lower club meets a Bundesliga club as long as there are some left and plays at home (the
-/// even slot of its tie); the Bundesliga clubs left over meet each other. The ties come in
-/// random order. Not part of the original, which draws all 32 places from every league club.
-pub fn mod_dfb_pokal_field(state: &GameState, rt: &Runtime, rng: &mut Rng) -> [u8; CUP_ROW_CELLS] {
-    let [top_lo, top_hi] = rt.tier_club_ranges[0];
-    let lower = (rt.tier_club_ranges[1][0], rt.tier_club_ranges[2][1]);
-    let mut pros: Vec<u8> = (top_lo..=top_hi).collect();
-    let mut others: Vec<u8> = state
-        .active_managers()
-        .iter()
-        .map(|m| m.team)
-        .filter(|t| !pros.contains(t))
-        .collect();
-    pros.truncate(CUP_ROW_CELLS);
-    while pros.len() + others.len() < CUP_ROW_CELLS {
-        let t = rng.random_range(lower.0.into(), lower.1.into()) as u8;
-        if !others.contains(&t) && !pros.contains(&t) {
-            others.push(t);
-        }
-    }
-    shuffle(&mut pros, rng);
-    shuffle(&mut others, rng);
-    let mut ties: Vec<[u8; 2]> = Vec::with_capacity(CUP_ROW_CELLS / 2);
-    let (mut p, mut o) = (pros.into_iter(), others.into_iter());
+/// MOD2026: the clubs of the mod's DFB-Pokal first round: all German clubs.
+pub const MOD_DFB_FIELD: usize = GERMAN_CLUBS;
+/// MOD2026: [`Runtime::dfb_first_round_half`] of the first and the second 16 ties.
+pub const MOD_DFB_FIRST_HALF: u8 = 1;
+pub const MOD_DFB_SECOND_HALF: u8 = 2;
+
+/// MOD2026: the 64 slots of the mod's DFB-Pokal first round, like the real one: all German
+/// clubs, the 18 Bundesliga and 18 2. Bundesliga clubs against the 20 3. Liga clubs and the 8
+/// pool clubs (the amateurs). Each Bundesliga club meets a lower club, the remaining lower
+/// clubs meet 2. Bundesliga clubs and the 2. Bundesliga clubs left over meet each other; the
+/// lower club plays at home (the even slot). The clubs of a level are paired at random and
+/// the ties come in random order. Not part of the original, whose cup has 32 clubs.
+pub fn mod_dfb_pokal_field(rt: &Runtime, rng: &mut Rng) -> [u8; MOD_DFB_FIELD] {
+    let range = |tier: usize| rt.tier_club_ranges[tier][0]..=rt.tier_club_ranges[tier][1];
+    let mut top: Vec<u8> = range(0).collect();
+    let mut second: Vec<u8> = range(1).collect();
+    let mut lower: Vec<u8> = (rt.tier_club_ranges[2][0]..MOD_DFB_FIELD as u8).collect();
+    shuffle(&mut top, rng);
+    shuffle(&mut second, rng);
+    shuffle(&mut lower, rng);
+    let mut ties: Vec<[u8; 2]> = Vec::with_capacity(MOD_DFB_FIELD / 2);
+    let (mut lower, mut pros) = (lower.into_iter(), top.into_iter().chain(second));
     loop {
-        match (o.next(), p.next()) {
+        match (lower.next(), pros.next()) {
             (Some(home), Some(away)) => ties.push([home, away]),
-            (Some(a), None) => ties.push([a, o.next().expect("an even field")]),
-            (None, Some(a)) => ties.push([a, p.next().expect("an even field")]),
+            (Some(a), None) => ties.push([a, lower.next().expect("an even field")]),
+            (None, Some(a)) => ties.push([a, pros.next().expect("an even field")]),
             (None, None) => break,
         }
     }
     let mut order: Vec<u8> = (0..ties.len() as u8).collect();
     shuffle(&mut order, rng);
-    let mut field = [0u8; CUP_ROW_CELLS];
+    let mut field = [0u8; MOD_DFB_FIELD];
     for (k, &t) in order.iter().enumerate() {
         field[2 * k..2 * k + 2].copy_from_slice(&ties[usize::from(t)]);
     }
     field
+}
+
+/// MOD2026: stores the first round's 64 slots: each club's slot + 1 in the byte
+/// [`crate::state::TeamTable::unknown_22`]`[0]` of its table record (save block 16), which no
+/// original code reads; it moves with the club like the rest of the record.
+pub fn mod_dfb_store_field(state: &mut GameState, field: &[u8; MOD_DFB_FIELD]) {
+    for t in &mut state.team_tables {
+        t.unknown_22[0] = 0;
+    }
+    for (slot, &team) in field.iter().enumerate() {
+        state.team_tables[usize::from(team)].unknown_22[0] = slot as u8 + 1;
+    }
+}
+
+/// MOD2026: the stored first round ([`mod_dfb_store_field`]) while it is still to be played:
+/// a mod game whose DFB-Pokal round counter is 0 and whose 64 slot bytes name every slot
+/// once. `None` otherwise (an original game, a mod save from before the 64-club cup).
+pub fn mod_dfb_first_round(state: &GameState, rt: &Runtime) -> Option<[u8; MOD_DFB_FIELD]> {
+    if !rt.mod2026 || state.event_state[0] != 0 {
+        return None;
+    }
+    let mut field = [0xffu8; MOD_DFB_FIELD];
+    for (team, t) in state.team_tables.iter().enumerate() {
+        let slot = usize::from(t.unknown_22[0]).checked_sub(1)?;
+        let cell = field.get_mut(slot)?;
+        if *cell != 0xff {
+            return None;
+        }
+        *cell = team as u8;
+    }
+    Some(field)
+}
+
+/// MOD2026: puts half `half` ([`MOD_DFB_FIRST_HALF`] or [`MOD_DFB_SECOND_HALF`]) of the first
+/// round into the DFB-Pokal row with no goals, for its match day.
+pub fn mod_dfb_load_half(state: &mut GameState, field: &[u8; MOD_DFB_FIELD], half: u8) {
+    let from = usize::from(half - 1) * CUP_ROW_CELLS;
+    slots_mut(state, 0).copy_from_slice(&field[from..from + CUP_ROW_CELLS]);
+    goals_mut(state, 0).fill(0);
 }
 
 /// Builds the German qualifiers of the European cups from the final tables
@@ -624,8 +670,11 @@ pub fn cup_draw_next_round(
     let shown = cup_draw_screen_open(state, cup, ui);
     state.event_state[c] = round.wrapping_add(1);
     let row = slots_mut(state, cup);
-    for i in 0..usize::from(n).min(16) {
-        row[i] = row[2 * i];
+    // MOD2026: after the 64-club first round the 32 winners already stand in slots 0..31.
+    if !(cup == 0 && rt.dfb_first_round_half == MOD_DFB_SECOND_HALF) {
+        for i in 0..usize::from(n).min(16) {
+            row[i] = row[2 * i];
+        }
     }
     for _ in 0..20 {
         let a = (rng.random_range(1, n.into()) - 1) as usize;
@@ -742,6 +791,21 @@ pub fn cup_round_complete(
                 }
             }
             decided = (winner, loser);
+        }
+        // MOD2026: the halves of the 64-club first round. After the first one only the
+        // winners are known; after the second one the 32 winners fill the row for the draw.
+        match rt.dfb_first_round_half {
+            MOD_DFB_FIRST_HALF => return,
+            MOD_DFB_SECOND_HALF => {
+                let row = slots_mut(state, 0);
+                let second: [u8; 16] = std::array::from_fn(|k| row[2 * k]);
+                row[..16].copy_from_slice(&rt.dfb_first_half_winners);
+                row[16..].copy_from_slice(&second);
+                for t in &mut state.team_tables {
+                    t.unknown_22[0] = 0;
+                }
+            }
+            _ => {}
         }
         if n2 == 2 {
             state.winner_07ac = decided.0.wrapping_add(1);
@@ -1277,28 +1341,29 @@ mod tests {
         assert_eq!(s.event_state[0], 1);
     }
 
-    /// MOD2026: every Bundesliga club and every human manager's club is drawn, the other
-    /// places go to distinct lower clubs, each lower club plays a Bundesliga club at home, and
-    /// the game's generator draws what the original's draw draws.
+    /// MOD2026: the first round draws all 64 German clubs; every Bundesliga club meets a lower
+    /// club, which plays at home; the field is stored for the match day, its first half in the
+    /// row; the round counter and the managers' stages are 0; the game's generator draws what
+    /// the original's draw draws.
     #[test]
-    fn mod_dfb_draw_takes_every_bundesliga_club() {
+    fn mod_dfb_draw_takes_every_german_club() {
         use crate::league_layout::{MOD2026, with_layout};
-        with_layout(
-            &MOD2026,
-            mod_dfb_draw_takes_every_bundesliga_club_in_the_mod,
-        );
+        with_layout(&MOD2026, mod_dfb_draw_takes_every_german_club_in_the_mod);
     }
 
-    fn mod_dfb_draw_takes_every_bundesliga_club_in_the_mod() {
+    fn mod_dfb_draw_takes_every_german_club_in_the_mod() {
         let rt = Runtime::default();
         assert!(rt.mod2026);
-        let [top_lo, top_hi] = rt.tier_club_ranges[0];
-        let lower_hi = rt.tier_club_ranges[2][1];
+        let tier = |t: u8| match t {
+            0..=17 => 0,
+            18..=35 => 1,
+            _ => 2,
+        };
         for seed in 1..40 {
             let mut s = GameState::zeroed();
             s.manager_count = 2;
             s.managers[0].team = 3; // Bundesliga
-            s.managers[1].team = 40; // 3. Liga
+            s.managers[1].team = 60; // pool
             let mut rng = Rng::new(seed);
             let mut original_rng = Rng::new(seed);
             let mut original = s.clone();
@@ -1316,31 +1381,78 @@ mod tests {
                 &mut |_| false,
             );
             assert_eq!(rng, original_rng, "{seed}: the original's draws");
-            let field = slots(&s, 0).to_vec();
-            let mut sorted = field.clone();
+            assert_eq!(s.event_state[0], 0);
+            assert_eq!(s.managers[0].values_132[0], 0);
+            assert_eq!(s.managers[1].values_132[0], 0);
+            assert_eq!(s.week_competitions[MOD_DFB_FIRST_ROUND_WEEK], 0x08);
+            let field = mod_dfb_first_round(&s, &rt).expect("a stored first round");
+            assert_eq!(slots(&s, 0), &field[..CUP_ROW_CELLS]);
+            let mut sorted = field.to_vec();
             sorted.sort_unstable();
-            sorted.dedup();
-            assert_eq!(
-                sorted.len(),
-                CUP_ROW_CELLS,
-                "{seed}: distinct clubs {field:?}"
-            );
-            assert!(
-                (top_lo..=top_hi).all(|t| field.contains(&t)),
-                "{seed}: {field:?}"
-            );
-            assert!(field.contains(&40), "{seed}: the human 3. Liga club");
-            assert!(field.iter().all(|&t| t <= lower_hi), "{seed}: no pool club");
-            assert_eq!(s.managers[0].values_132[0], 1);
-            assert_eq!(s.managers[1].values_132[0], 1);
-            let top = |t: u8| (top_lo..=top_hi).contains(&t);
-            let mixed = field
-                .chunks(2)
-                .filter(|tie| top(tie[0]) != top(tie[1]))
-                .inspect(|tie| assert!(!top(tie[0]), "{seed}: the lower club at home {tie:?}"))
-                .count();
-            assert_eq!(mixed, CUP_ROW_CELLS - usize::from(top_hi - top_lo + 1));
+            assert_eq!(sorted, (0..64).collect::<Vec<u8>>(), "{seed}: {field:?}");
+            let mut kinds = [0; 4];
+            for tie in field.chunks(2) {
+                let (home, away) = (tier(tie[0]), tier(tie[1]));
+                assert!(home >= away, "{seed}: the lower club at home {tie:?}");
+                kinds[match (home, away) {
+                    (2, 0) => 0,
+                    (2, 1) => 1,
+                    (1, 1) => 2,
+                    _ => 3,
+                }] += 1;
+            }
+            assert_eq!(kinds, [18, 10, 4, 0], "{seed}");
         }
+    }
+
+    /// MOD2026: the two halves of the 64-club first round: the first half only decides its
+    /// ties, the second half's round completion draws the 32 winners into 16 ties.
+    #[test]
+    fn mod_dfb_first_round_halves_draw_the_32_winners() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mut rt = Runtime::default();
+            let mut s = GameState::zeroed();
+            s.manager_count = 1;
+            s.managers[0].team = 40;
+            let field = mod_dfb_pokal_field(&rt, &mut Rng::new(5));
+            mod_dfb_store_field(&mut s, &field);
+            assert_eq!(mod_dfb_first_round(&s, &rt), Some(field));
+            let mut rng = Rng::new(9);
+            // First half: the home clubs win.
+            mod_dfb_load_half(&mut s, &field, MOD_DFB_FIRST_HALF);
+            for k in 0..16 {
+                goals_mut(&mut s, 0)[2 * k] = 2;
+            }
+            rt.dfb_first_round_half = MOD_DFB_FIRST_HALF;
+            cup_round_complete(&mut s, &rt, &mut rng, 0, &mut |_| false);
+            assert_eq!(s.event_state[0], 0);
+            for k in 0..16 {
+                rt.dfb_first_half_winners[k] = slots(&s, 0)[2 * k];
+            }
+            // Second half: the away clubs win.
+            mod_dfb_load_half(&mut s, &field, MOD_DFB_SECOND_HALF);
+            for k in 0..16 {
+                goals_mut(&mut s, 0)[2 * k + 1] = 1;
+            }
+            rt.dfb_first_round_half = MOD_DFB_SECOND_HALF;
+            cup_round_complete(&mut s, &rt, &mut rng, 0, &mut |_| false);
+            assert_eq!(s.event_state[0], 1);
+            let mut want: Vec<u8> = (0..16)
+                .map(|k| field[2 * k])
+                .chain((16..32).map(|k| field[2 * k + 1]))
+                .collect();
+            let mut got = slots(&s, 0).to_vec();
+            want.sort_unstable();
+            got.sort_unstable();
+            assert_eq!(got, want);
+            assert!(s.team_tables.iter().all(|t| t.unknown_22[0] == 0));
+            rt.dfb_first_round_half = 0;
+            assert_eq!(mod_dfb_first_round(&s, &rt), None);
+            // The manager's club (a 3. Liga club, at home in the first half) went through.
+            let won = want.contains(&40);
+            assert_eq!(s.managers[0].values_132[0], u8::from(won));
+        });
     }
 
     #[test]
@@ -1923,14 +2035,11 @@ mod tests {
                 s.event_state[0] = 3;
                 let mut rng = Rng::new(seed);
                 cup_draw_first_round(&mut s, &rt, &mut rng, 0, false, &mut |_| false);
-                let mut sorted = slots(&s, 0).to_vec();
+                let mut sorted = mod_dfb_first_round(&s, &rt)
+                    .expect("a first round")
+                    .to_vec();
                 sorted.sort();
-                assert!(
-                    sorted.windows(2).all(|w| w[0] != w[1]),
-                    "seed {seed}: {sorted:?}"
-                );
-                assert!(sorted.iter().all(|&t| t <= 55), "seed {seed}: {sorted:?}");
-                assert!(sorted.contains(&20));
+                assert_eq!(sorted, (0..64).collect::<Vec<u8>>(), "seed {seed}");
             }
         });
     }

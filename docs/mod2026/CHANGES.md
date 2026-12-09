@@ -338,28 +338,48 @@ layout").
   buttons (`37`) and value spinner (`21`). The generator copies these pictures unchanged,
   except `3` (`PIC/3.VGA`), whose third-tier captions it redraws (see "Office captions").
 
-## DFB-Pokal field
+## DFB-Pokal of 64 clubs
 
-PRD R9 (owner decision 2026-12-09). The original draws all 32 first-round places from every
-league club, so Bundesliga clubs often miss the cup.
+PRD R9 (owner decisions 2026-12-09). The original draws all 32 first-round places from every
+league club, so Bundesliga clubs often miss the cup; the mod's cup has all 64 German clubs and
+one round more.
 
-- **Field** (`cups::mod_dfb_pokal_field`): all 18 Bundesliga clubs, every human manager's club,
-  and clubs of the 2. Bundesliga and the 3. Liga drawn at random up to 32. Each lower club meets
-  a Bundesliga club while some are left and plays at home (the even slot); the two Bundesliga
-  clubs left over meet each other. The ties come in random order. 32 clubs fit the original's
-  rounds (16, 8, 4, 2, 1 ties), so there are no byes and no extra round.
+- **Field** (`cups::mod_dfb_pokal_field`): the 18 Bundesliga clubs meet 18 of the 28 lower clubs
+  (3. Liga and pool), the other 10 lower clubs meet 2. Bundesliga clubs, the 8 2. Bundesliga
+  clubs left over play 4 ties among themselves. The lower club is at home (the even slot); the
+  clubs of each level are shuffled and the ties come in random order.
+- **Round counter**: the draw leaves `event_state[0]` at 0, the original's unused entry of
+  DS:07d6 with 32 pairings; every manager's stage is 0 (in the cup while it equals the round
+  counter, `office.rs`). Stage 0 enters the history as 1 ("1.Runde"), stage 1 as 2 ("2.Runde",
+  `stats_screens::dfb_stage`); the European cups keep the original's stage names.
+- **Storage** (`cups::mod_dfb_store_field`, `cups::mod_dfb_first_round`): each club's slot + 1
+  in `TeamTable::unknown_22[0]` (save block 16), read by no original code and moved with the
+  club by `team_swap_slots`; the first 16 ties also stand in the DFB-Pokal row. The bytes are
+  cleared once the round is played. A mod save from before the 64-club cup has no stored field
+  and plays its running cup as before; its next draw adds the first round's week.
+- **Calendar** (`league_layout::MOD_DFB_FIRST_ROUND_WEEK`): week 3, free in the original, is a
+  DFB-Pokal day (0x08).
+- **Match day** (`season.rs`, `cups::cup_round_complete`, `cups::cup_draw_next_round`): a cup
+  row holds 16 ties, so the day plays two halves (`Runtime::dfb_first_round_half`), each with
+  its own title, live matches and results. After the first half the round completion only
+  decides the ties and the day keeps the 16 winners (`Runtime::dfb_first_half_winners`); after
+  the second it puts all 32 winners into the row and draws the 2. Runde from them without the
+  original's compaction.
 - **Random numbers** (`cups::cup_draw_first_round`): the original's draw still runs on the
   game's generator and its result is dropped; the mod's field is drawn from a copy (like the
   advertising offers), so the generator leaves the draw where v1.0.0 leaves it. The matches
-  after it differ, because the human clubs meet other opponents and go further: the endless
-  playthrough (`tests/mod2026/playthrough_endless.port.txt`) got a longer automatic play, two
-  clicks for a play-off in extra time and one more draw question, and new goldens a08, a09,
-  a11 and a12. The draw screen shows the mod's field. The amateur home rule runs afterwards
-  as before; it finds no amateur club away against a professional.
-- **Cup list** (`cup_screens::cup_matches_layout`): the original lists the DFB-Pokal pairings
-  in six league groups and writes "no pairing" under each empty group. The mod's field leaves
-  groups empty, the list grew past the screen and the original's centring pushed all text off
-  it (an empty frame). In the mod the list leaves empty groups out.
+  after it differ: the endless playthrough (`tests/mod2026/playthrough_endless.port.txt`) got a
+  new automatic play time, two clicks for a play-off in extra time and one more draw question,
+  and new goldens a08, a09, a11 and a12. The amateur home rule is not run on the mod's field,
+  which already has the lower clubs at home.
+- **Draw screen** (`cup_screens::DrawBoard::animate_slot`): slots 32..63 go to a second board
+  after "TASTE DRÜCKEN".
+- **Cup list** (`cup_screens::screen_cup_matches`, `cup_matches_layout`): the first round shows
+  the 16 ties of the row (the original's 32 pairings of round 0 would read into the next row);
+  before the round the list has two pages ("1/2", "2/2"). The original lists the pairings in six
+  league groups and writes "no pairing" under each empty group; the mod's fields leave groups
+  empty, which grew the list past the screen and pushed all text off it, so the mod leaves empty
+  groups out.
 
 ## Advertising contracts
 

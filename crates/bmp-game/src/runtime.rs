@@ -122,6 +122,13 @@ pub struct Runtime {
     /// MOD2026: the game runs on Mod 2026 data; mirrors the selected
     /// [`crate::league_layout::layout`] like the `tier_*` fields. Not part of the original.
     pub mod2026: bool,
+    /// MOD2026: the half of the mod's 64-club DFB-Pokal first round being played
+    /// ([`crate::cups::MOD_DFB_FIRST_HALF`] or [`crate::cups::MOD_DFB_SECOND_HALF`]), 0 on
+    /// any other match day. Not saved: both halves are played on the same day.
+    pub dfb_first_round_half: u8,
+    /// MOD2026: the 16 winners of the first half of the mod's 64-club first round, kept for
+    /// the second half's [`crate::cups::cup_round_complete`]. Not saved.
+    pub dfb_first_half_winners: [u8; 16],
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -167,6 +174,8 @@ impl Default for Runtime {
             euro_qualified_count: 0,
             modern_start: false,
             mod2026: is_mod2026(),
+            dfb_first_round_half: 0,
+            dfb_first_half_winners: [0; 16],
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,

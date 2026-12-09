@@ -10,14 +10,16 @@
 //! [`bmp_game::cups::CupDrawUi`] from the new game and the season loop).
 //! `screen_title_winner` (§7) is [`super::live_match::screen_title_winner`].
 
-use bmp_game::cups::{CUP_ROUND_PAIRINGS, CupDrawUi};
+use bmp_game::cups::{
+    CUP_ROUND_PAIRINGS, CupDrawUi, MOD_DFB_SECOND_HALF, mod_dfb_first_round, mod_dfb_load_half,
+};
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::CUP_ROW_CELLS;
 use bmp_game::rng::NumberFormat;
 use bmp_game::season::calendar_compute_date;
 use bmp_game::state::GameState;
 
-use super::stats_screens::{DFB_STAGES, cup_names};
+use super::stats_screens::{DFB_STAGES, cup_names, dfb_stage};
 use super::tables::{
     cat, centered, club_name, icon, league_names, league_tier_of_team, line, num, panel,
     screen_opponent_info, text_at,
@@ -110,6 +112,8 @@ fn current_pairings(state: &GameState, c: u8) -> u8 {
     let round = usize::from(state.event_state[usize::from(c != 0)]);
     // DS:07d6 + 6 is the low byte of the day counter DS:07dc.
     let r = match round {
+        // MOD2026: the 64-club first round shows the 16 ties of the row at a time.
+        0 if is_mod2026() => CUP_ROW_CELLS as u8 / 2,
         0..=5 => CUP_ROUND_PAIRINGS[round],
         6 => state.day_counter as u8,
         _ => 0,
@@ -273,6 +277,9 @@ fn is_human_team(state: &GameState, t: u8) -> bool {
 /// draw), 120 after the match day or the live minute. A click on a club opens
 /// its info, the OK icon closes the list.
 ///
+/// MOD2026: before the 64-club first round of the DFB-Pokal the list has two pages, 16 ties
+/// each.
+///
 /// Origin: BMMAIN.EXE 27c2:1ccb (screen_cup_matches)
 pub fn screen_cup_matches(
     host: &mut Host,
@@ -280,6 +287,31 @@ pub fn screen_cup_matches(
     state: &mut GameState,
     c: u8,
     minute: u8,
+) -> Run<()> {
+    let first_round = if c == 0 && minute == 0 {
+        mod_dfb_first_round(state, &session.rt)
+    } else {
+        None
+    };
+    let Some(field) = first_round else {
+        return cup_matches_page(host, session, state, c, minute, None);
+    };
+    cup_matches_page(host, session, state, c, minute, Some(1))?;
+    let mut second = state.clone();
+    mod_dfb_load_half(&mut second, &field, MOD_DFB_SECOND_HALF);
+    office_show_cached_background(host)?;
+    cup_matches_page(host, session, &mut second, c, minute, Some(2))
+}
+
+/// One page of [`screen_cup_matches`]; `page` is the page of two (MOD2026), `None` for the
+/// original's single list.
+fn cup_matches_page(
+    host: &mut Host,
+    session: &mut Session,
+    state: &mut GameState,
+    c: u8,
+    minute: u8,
+    page: Option<u8>,
 ) -> Run<()> {
     // The title "Pokalspiele"/"Relegationsspiel" (DS:26a8/26ac) is copied but
     // never drawn. copy_protection_penalty: the protection is treated as passed.
@@ -295,7 +327,12 @@ pub fn screen_cup_matches(
     let mut head;
     if !late || minute == 0 {
         let round = usize::from(state.event_state[usize::from(c)]);
-        head = DFB_STAGES.get(round + 1).copied().unwrap_or(b"").to_vec();
+        head = if c == 0 {
+            dfb_stage(round + 1)
+        } else {
+            DFB_STAGES.get(round + 1).copied().unwrap_or(b"")
+        }
+        .to_vec();
         cat(&mut head, cup_names()[usize::from(c & 3)]);
     } else {
         head = RELEGATION.to_vec();
@@ -318,6 +355,11 @@ pub fn screen_cup_matches(
         cat(&mut head, b".");
         cat(&mut head, &num(fmt, state.month + 1));
         cat(&mut head, b".");
+    }
+    if let Some(page) = page {
+        cat(&mut head, b"  ");
+        cat(&mut head, &num(host.number_format(), i32::from(page)));
+        cat(&mut head, b"/2");
     }
     centered(host, &head, 5, 0x139, top + 0xd, 0xb, 7);
     host.set_font(2);
@@ -527,6 +569,17 @@ impl DrawBoard {
         if cup == 0 && r < 4 {
             return Ok(());
         }
+        if self.board.is_none() {
+            return Ok(());
+        }
+        // MOD2026: the 64-club first round fills the board twice, 16 ties each.
+        let mut s = s;
+        if usize::from(s) >= CUP_ROW_CELLS {
+            if usize::from(s) == CUP_ROW_CELLS {
+                self.next_board(host)?;
+            }
+            s -= CUP_ROW_CELLS as u8;
+        }
         let Some(b) = &self.board else {
             return Ok(());
         };
@@ -566,6 +619,23 @@ impl DrawBoard {
             }
         }
         self.draw_label_at(host, tx, ty)
+    }
+
+    /// MOD2026: "TASTE DRÜCKEN" under the full board and a click, then the empty board for
+    /// the second half of the 64-club first round.
+    fn next_board(&mut self, host: &mut Host) -> Run<()> {
+        host.g.mouse_pointer_show();
+        host.set_font(2);
+        centered(host, PRESS_KEY, 0x5a, 0xed, 0xd9, 0x1d, 0);
+        input_wait_click(host, false)?;
+        host.g.mouse_pointer_hide(0);
+        let board = host.picture(0x2f)?;
+        let screen = host.screen();
+        host.g
+            .blit_bitmap(board, 0, 0, screen, 0x13, 0x1a, 0x11a, 0xcb);
+        host.g.free(board);
+        self.fast = false;
+        Ok(())
     }
 
     /// The label over the saved board at `(x, y)`, composed in VRAM page 1 and copied to
@@ -827,11 +897,11 @@ mod tests {
                 let mut s = GameState::zeroed();
                 s.manager_count = 1;
                 s.managers[0].team = 40;
-                let field = bmp_game::cups::mod_dfb_pokal_field(&s, &rt, &mut Rng::new(seed));
-                for (i, pair) in field.chunks(2).enumerate() {
+                let field = bmp_game::cups::mod_dfb_pokal_field(&rt, &mut Rng::new(seed));
+                for (i, pair) in field.chunks(2).take(16).enumerate() {
                     s.cup_pairings[i] = [pair[0], pair[1]];
                 }
-                for round in 1..6 {
+                for round in 0..6 {
                     s.event_state[0] = round;
                     let l = cup_matches_layout(&s, 0);
                     let bottom = i16::from(l.top) + i16::from(l.height);
@@ -842,10 +912,8 @@ mod tests {
                         .iter()
                         .filter(|l| matches!(l, CupLine::Pair { .. }))
                         .count();
-                    assert_eq!(
-                        pairs,
-                        usize::from(CUP_ROUND_PAIRINGS[usize::from(round)].min(16))
-                    );
+                    let want = CUP_ROUND_PAIRINGS[usize::from(round)].min(16);
+                    assert_eq!(pairs, usize::from(want), "{seed}/{round}");
                 }
             }
         }

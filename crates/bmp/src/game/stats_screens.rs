@@ -138,6 +138,19 @@ pub(crate) const DFB_STAGES: [&[u8]; 8] = [
     b"Endspiel ",
     b"DfB-Pokal",
 ];
+/// MOD2026: the DFB-Pokal's names of stages 1 and 2: the 64-club first round (PRD R9) makes
+/// the original's first round the second one.
+const MOD2026_DFB_STAGES: [&[u8]; 2] = [b"1.Runde ", b"2.Runde "];
+
+/// The DFB-Pokal's stage name `i` of [`DFB_STAGES`] (1 = the first round, 6 = the final);
+/// MOD2026: the mod's names for stages 1 and 2.
+pub(crate) fn dfb_stage(i: usize) -> &'static [u8] {
+    match i {
+        1 | 2 if is_mod2026() => MOD2026_DFB_STAGES[i - 1],
+        _ => DFB_STAGES.get(i).copied().unwrap_or(b""),
+    }
+}
+
 /// `UI[127..130]` (`DS:24dc`): competition names by `(stage >> 3) & 3`.
 const CUP_NAMES: [&[u8]; 4] = [
     b"DfB-Pokal",
@@ -774,7 +787,7 @@ pub fn history_cup_texts(league: u8, dfb: u8, euro: u8) -> ((Vec<u8>, u8), (Vec<
     let dfb_col = if dfb & 0x80 != 0 {
         (CUP_WINNER.to_vec(), 0xb)
     } else {
-        scratch = DFB_STAGES[usize::from(dfb & 7)].to_vec();
+        scratch = dfb_stage(usize::from(dfb & 7)).to_vec();
         (text_to_upper_de(&scratch), 1)
     };
     let mut color = 1;

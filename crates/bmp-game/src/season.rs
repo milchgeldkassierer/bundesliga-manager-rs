@@ -1981,7 +1981,24 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
     state.current_manager = MATCH_DAY_MANAGER;
     if wf & 8 != 0 {
         ui.title(state, Title::DfbCup)?;
-        matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 1);
+        // MOD2026: the 64-club first round plays its 32 ties as two halves of 16, the row's
+        // size; the second half's round completion draws the next round from all winners.
+        if let Some(field) = cups::mod_dfb_first_round(state, rt) {
+            cups::mod_dfb_load_half(state, &field, cups::MOD_DFB_FIRST_HALF);
+            rt.dfb_first_round_half = cups::MOD_DFB_FIRST_HALF;
+            matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 1);
+            for (k, w) in rt.dfb_first_half_winners.iter_mut().enumerate() {
+                *w = state.cup_pairings[k][0];
+            }
+            state.current_manager = MATCH_DAY_MANAGER;
+            ui.title(state, Title::DfbCup)?;
+            cups::mod_dfb_load_half(state, &field, cups::MOD_DFB_SECOND_HALF);
+            rt.dfb_first_round_half = cups::MOD_DFB_SECOND_HALF;
+            matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 1);
+            rt.dfb_first_round_half = 0;
+        } else {
+            matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 1);
+        }
     }
     if wf & 0x70 == 0x10 {
         ui.title(state, Title::Relegation)?;
@@ -5520,6 +5537,25 @@ mod tests {
                     "club {c}"
                 );
             }
+        });
+    }
+
+    /// MOD2026: the DFB-Pokal of 64 clubs plays six rounds to its final, the first one as two
+    /// halves (seven cup titles), and ends with a winner and a runner-up.
+    #[test]
+    fn mod_season_plays_the_64_club_cup() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mut ui = Headless::new(&GameState::zeroed());
+            ui.stop_at_season_end = true;
+            let (s, end) = play_mod_game(&mut ui);
+            assert_eq!(end, Err(Done));
+            let cup_days = ui.titles.iter().filter(|&&t| t == Title::DfbCup).count();
+            assert_eq!(cup_days, 7, "two halves and five rounds");
+            assert_eq!(s.event_state[0], 5);
+            assert!((1..=64).contains(&s.winner_07ac), "{}", s.winner_07ac);
+            assert!((1..=64).contains(&s.dfb_cup_runner_up));
+            assert_ne!(s.winner_07ac, s.dfb_cup_runner_up);
         });
     }
 

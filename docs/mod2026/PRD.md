@@ -287,18 +287,25 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 - **Calibration:** the expected income per scenario is simulated against v1.0.0 and recorded
   in `CHANGES.md`.
 
-### R9 DFB-Pokal field (mod data only, owner decision 2026-12-09)
+### R9 DFB-Pokal of 64 clubs (mod data only, owner decisions 2026-12-09)
 
-- **Every Bundesliga club plays:** the first round's 32 places hold all 18 Bundesliga clubs and
-  every human manager's club; the other places go to clubs of the 2. Bundesliga and the 3. Liga
-  drawn at random. The round sizes stay the original's (32 clubs, 16 ties), so no byes and no
-  extra round are needed: a 64-club round would need byes for 8 of 56 clubs and cup rows the
-  save format does not have.
-- **Lower clubs at home:** a lower club meets a Bundesliga club while some are left and plays at
-  home; the Bundesliga clubs left over meet each other. The ties come in random order.
+- **All German clubs play:** the first round holds all 64 German clubs: the 18 / 18 / 20 league
+  clubs and the 8 pool clubs as the amateurs. It is one round more than the original's:
+  1. Runde (32 ties), 2. Runde (16, the original's first round), Achtelfinale, Viertelfinale,
+  Halbfinale, Endspiel.
+- **Pairings:** every Bundesliga club meets a 3. Liga or pool club, the remaining lower clubs
+  meet 2. Bundesliga clubs, the 2. Bundesliga clubs left over meet each other; the lower club
+  plays at home. The later rounds are drawn as in the original.
+- **Date:** the first round is played in the free week 4 of the calendar (early August); the
+  other rounds keep the original's dates.
+- **Save format unchanged:** the first round's field is stored in a byte of the clubs' table
+  records that no original code reads; a cup row holds 16 ties, so the 32 ties are played as two
+  halves of 16 on the same day.
+- **Screens:** the draw fills the board twice, the cup list before the first round has two
+  pages of 16 ties; the history and the lists name the new rounds.
 - **Random numbers:** the original's draw still runs on the game's generator (its result is
   dropped), the mod's field comes from a copy, so the draw itself leaves the generator where
-  v1.0.0 leaves it; the cup matches that follow differ, as their clubs do.
+  v1.0.0 leaves it; the matches that follow differ, as their clubs do.
 
 ### R7 Verification
 

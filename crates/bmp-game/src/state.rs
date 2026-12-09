@@ -648,7 +648,8 @@ record! {
         /// Second table sort key (fewer is better), ignored when
         /// DS:224d != 0. Draws = `played - wins - losses`.
         pub played: [u8; 4],
-        /// +0x22 not yet traced.
+        /// +0x22 not yet traced. MOD2026: byte 0 holds the club's slot + 1 in the DFB-Pokal's
+        /// 64-club first round until it is played ([`crate::cups::mod_dfb_store_field`]).
         pub unknown_22: [u8; 4],
         /// +0x26 wins.
         pub wins: [u8; 4],

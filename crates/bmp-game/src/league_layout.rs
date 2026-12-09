@@ -127,11 +127,18 @@ pub const MOD2026: LeagueLayout = LeagueLayout {
     week_competitions: mod_calendar(ORIGINAL.week_competitions),
 };
 
+/// MOD2026: the week of the DFB-Pokal's first round of 64 clubs (PRD R9), free in the
+/// original's calendar.
+pub const MOD_DFB_FIRST_ROUND_WEEK: usize = 3;
+
 /// MOD2026: the original calendar with the 2. Bundesliga playing on the Bundesliga's days, so
 /// that it plays 34 rounds: the week with only a Bundesliga round (0x01) gets a 2. Bundesliga
 /// round, and the weeks with only rounds of the two lower tiers (0x06) keep only the round of
-/// the lowest tier.
+/// the lowest tier. The free week [`MOD_DFB_FIRST_ROUND_WEEK`] gets the DFB-Pokal's extra
+/// first round (0x08).
 const fn mod_calendar(mut weeks: [u8; 95]) -> [u8; 95] {
+    assert!(weeks[MOD_DFB_FIRST_ROUND_WEEK] == 0);
+    weeks[MOD_DFB_FIRST_ROUND_WEEK] = 0x08;
     let mut i = 0;
     while i < weeks.len() {
         weeks[i] = match weeks[i] {
@@ -265,7 +272,7 @@ mod tests {
         let changed: Vec<usize> = (0..95)
             .filter(|&i| ORIGINAL.week_competitions[i] != MOD2026.week_competitions[i])
             .collect();
-        assert_eq!(changed, [7, 13, 23, 25, 29, 69]);
+        assert_eq!(changed, [MOD_DFB_FIRST_ROUND_WEEK, 7, 13, 23, 25, 29, 69]);
     }
 
     #[test]

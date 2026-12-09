@@ -101,7 +101,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1530000
+wait 1350000
 move 0 0
 wait 120000
 move 160 120
@@ -150,12 +150,10 @@ move 293 213
 wait 100
 click 293 213
 wait 1500
-shot x1
 move 293 213
 wait 100
 click 293 213
 wait 1500
-shot x2
 move 293 213
 wait 100
 click 293 213
