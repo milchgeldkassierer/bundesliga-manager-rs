@@ -39,6 +39,7 @@ use crate::rng::{
     NumberFormat, Rng, clamp_int, format_long_thousands, ldiv, lmul, long_abs_diff, lrem, uldiv,
 };
 use crate::runtime::{LiveMatch, NO_BOOKING, Runtime, SEASON_START_DAY};
+use crate::sponsors::{self, RenewalOffer, SeasonSuccess};
 use crate::squad::{
     auto_lineup, count_players_of_owner, find_player_by_id, player_init_random_attrs,
     squad_count_listed, squad_count_starters, squad_insert_player, squad_remove_player,
@@ -117,6 +118,11 @@ fn manager_loop_count(state: &GameState) -> i8 {
     state.active_managers().len() as i8
 }
 
+/// The finance hook of [`season_slot_start`]: shows manager `m`'s finance events of the day
+/// and returns the answers to the extension offers among them (MOD2026, see
+/// [`SeasonUi::sponsor_renewals`]).
+pub type FinanceHook<'a> = dyn FnMut(&GameState, u8, &[FinanceEvent]) -> Vec<bool> + 'a;
+
 /// The top of a pass of the season loop, one pass per half-week slot (`season_week`): the
 /// date, every manager's finances of the day, the weekly strength drift and, on a slot with a
 /// competition, the weekly squad update. `finance_events` gets each manager's
@@ -129,7 +135,7 @@ pub fn season_slot_start(
     rt: &Runtime,
     rng: &mut Rng,
     fmt: &mut NumberFormat,
-    finance_events: &mut dyn FnMut(&GameState, u8, &[FinanceEvent]),
+    finance_events: &mut FinanceHook<'_>,
 ) -> u8 {
     calendar_compute_date(state, 0);
     state.loop_month = state.month as u8;
@@ -140,8 +146,9 @@ pub fn season_slot_start(
     }
     for m in 0..manager_loop_count(state) {
         state.current_manager = m;
-        let events = finance_daily_processing(state, rng, fmt);
-        finance_events(state, m as u8, &events);
+        let events = finance_daily_processing(state, rng, fmt, rt.mod2026);
+        let answers = finance_events(state, m as u8, &events);
+        resolve_renewals(state, m as usize, &events, &answers);
     }
     league_strength_drift(state, rt, rng, 1);
     if wf != 0 {
@@ -1435,6 +1442,18 @@ pub trait SeasonUi {
     /// Origin: BMMAIN.EXE 212a:0a6d (finance_daily_processing), the dialogs
     fn finance_events(&mut self, state: &GameState, m: u8, events: &[FinanceEvent]);
 
+    /// MOD2026: manager `m`'s answers to the extension offers of the day's contracts that
+    /// ran out ([`FinanceEvent::SponsorRenewal`]), `true` = accepted, in the order of
+    /// `offers`. A missing answer counts as accepted. Not part of the original.
+    fn sponsor_renewals(
+        &mut self,
+        _state: &GameState,
+        _m: u8,
+        offers: &[RenewalOffer],
+    ) -> Vec<bool> {
+        vec![true; offers.len()]
+    }
+
     /// The state of `format_long_thousands` (DS:079c, DS:07b2) that the messages change.
     fn number_format(&mut self) -> &mut NumberFormat;
 
@@ -1858,7 +1877,8 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
             At::Top => {
                 let mut fmt = *ui.number_format();
                 wf = season_slot_start(state, rt, rng, &mut fmt, &mut |s, m, events| {
-                    ui.finance_events(s, m, events)
+                    ui.finance_events(s, m, events);
+                    ui.sponsor_renewals(s, m, &renewal_offers(events))
                 });
                 *ui.number_format() = fmt;
                 if wf == 0 {
@@ -2018,8 +2038,10 @@ fn day_advance<U: SeasonUi + ?Sized>(
         for m in 0..manager_loop_count(state) {
             state.current_manager = m;
             state.saved_manager = m;
-            let events = finance_daily_processing(state, rng, ui.number_format());
+            let events = finance_daily_processing(state, rng, ui.number_format(), rt.mod2026);
             ui.finance_events(state, m as u8, &events);
+            let answers = ui.sponsor_renewals(state, m as u8, &renewal_offers(&events));
+            resolve_renewals(state, m as usize, &events, &answers);
         }
         state.day_counter = state.day_counter.wrapping_add(1);
         check_special_dates(state, rng, ui)?;
@@ -2036,7 +2058,7 @@ fn day_advance<U: SeasonUi + ?Sized>(
         state.current_manager = m;
         random_weekly_events(state, rt, rng, ui.number_format());
         if lrem(state.day_counter - start, 14) == 0 {
-            advertising_offers_generate(state, rng);
+            advertising_offers_generate(state, rng, rt.mod2026);
         }
     }
     Ok(state.day_counter <= SEASON_LAST_DAY)
@@ -2140,7 +2162,7 @@ fn season_final<U: SeasonUi + ?Sized>(
     for m in 0..n as i8 {
         state.current_manager = m;
         ui.highscore_insert(state, rt, rng);
-        advertising_offers_generate(state, rng);
+        advertising_offers_generate(state, rng, rt.mod2026);
     }
     ui.clear_screen();
     cups::league_shuffle_teams(state, rt, rng);
@@ -2154,8 +2176,10 @@ fn season_final<U: SeasonUi + ?Sized>(
         for m in 0..n {
             state.current_manager = m as i8;
             state.saved_manager = m as i8;
-            let events = finance_daily_processing(state, rng, ui.number_format());
+            let events = finance_daily_processing(state, rng, ui.number_format(), rt.mod2026);
             ui.finance_events(state, m as u8, &events);
+            let answers = ui.sponsor_renewals(state, m as u8, &renewal_offers(&events));
+            resolve_renewals(state, m, &events, &answers);
             let mut i = 0;
             while i < squad_count_listed(state, m) {
                 player_suspension_countdown(state, rt, m, usize::from(i));
@@ -2344,6 +2368,7 @@ pub fn season_end_messages<U: SeasonUi + ?Sized>(
             state,
             rt,
             m as u8,
+            (rank, tier),
             top_scorer[mu],
             &mut lines,
             &mut stale_person,
@@ -2424,12 +2449,24 @@ fn season_end_bonuses(
     state: &mut GameState,
     rt: &Runtime,
     m: u8,
+    (rank, tier): (i32, u8),
     top_scorer: bool,
     lines: &mut Vec<&'static [u8]>,
     stale_person: &mut usize,
 ) -> bool {
     let mu = usize::from(m);
     let flags = state.managers[mu].value_140;
+    if rt.mod2026 {
+        // MOD2026: success bonuses and the promotion and relegation clauses instead of the
+        // original's release of the contracts.
+        let success = SeasonSuccess {
+            rank,
+            tier,
+            promoted: flags & 1 != 0,
+            european_cup: cups::team_is_euro_qualified(state, rt, state.managers[mu].team),
+        };
+        mod_sponsor_season_end(state, mu, &success, lines);
+    }
     let mut sponsors_released = false;
     if flags & 1 != 0 {
         let (line, bonus) = if state.managers[mu].league != 0 {
@@ -2442,13 +2479,20 @@ fn season_end_bonuses(
         let r = &mut state.managers[mu];
         r.balance = r.balance.wrapping_add(bonus);
         let contracts = &mut state.manager_contracts[mu];
-        if state.far_0000[2 * mu] == 0 {
+        if rt.mod2026 {
+            // MOD2026: the contracts stay (raised by `mod_sponsor_season_end`); the original
+            // cuts the free slots to a tenth again and releases the running ones, which then
+            // pay their full amount for ever.
+        } else if state.far_0000[2 * mu] == 0 {
             contracts[0] = ldiv(contracts[0], 10);
         } else {
             state.far_0000[2 * mu] = 0;
             sponsors_released = true;
         }
         for j in 0..6 {
+            if rt.mod2026 {
+                break;
+            }
             let lock = &mut state.far_4b9a[2 * (6 * mu + j)];
             if *lock == 0 {
                 contracts[1 + j] = ldiv(contracts[1 + j], 10);
@@ -2476,6 +2520,66 @@ fn season_end_bonuses(
         lines.push(EURO_QUALIFIED);
     }
     sponsors_released
+}
+
+/// MOD2026: the report line of the success bonuses.
+const SPONSOR_BONUS: &[u8] = b"Ihre Werbepartner zahlen Erfolgspr{mien.";
+/// MOD2026: the report line of the promotion clause.
+const SPONSOR_RAISE: &[u8] = b"Ihre Werbepartner zahlen 20 Prozent mehr.";
+/// MOD2026: the report line of the relegation clause.
+const SPONSOR_CUT: &[u8] = b"Ihre Werbepartner k]rzen um 25 Prozent.";
+/// MOD2026: the season-end report lines of the advertising contracts.
+pub const SPONSOR_REPORT_LINES: [&[u8]; 3] = [SPONSOR_BONUS, SPONSOR_RAISE, SPONSOR_CUT];
+
+/// MOD2026: the advertising contracts of manager `m` at the season end: the success bonus
+/// ([`sponsors::season_bonus_months`] monthly payments of the running contracts) goes to the
+/// balance, then a promotion raises and a relegation (also a refused licence or a fresh start)
+/// cuts the running contracts. Each adds its report line when a contract runs. Not part of
+/// the original.
+fn mod_sponsor_season_end(
+    state: &mut GameState,
+    m: usize,
+    success: &SeasonSuccess,
+    lines: &mut Vec<&'static [u8]>,
+) {
+    let running = sponsors::running_contracts_sum(state, m);
+    if running == 0 {
+        return;
+    }
+    let months = sponsors::season_bonus_months(success);
+    if months > 0 {
+        let r = &mut state.managers[m];
+        r.balance = r.balance.wrapping_add(lmul(running, months));
+        lines.push(SPONSOR_BONUS);
+    }
+    let flags = state.managers[m].value_140;
+    if flags & 1 != 0 {
+        sponsors::scale_running_contracts(state, m, 100 + sponsors::PROMOTION_RAISE);
+        lines.push(SPONSOR_RAISE);
+    } else if flags & (2 | 4 | RESTARTED) != 0 {
+        sponsors::scale_running_contracts(state, m, 100 - sponsors::RELEGATION_CUT);
+        lines.push(SPONSOR_CUT);
+    }
+}
+
+/// MOD2026: the extension offers among a day's finance events.
+pub fn renewal_offers(events: &[FinanceEvent]) -> Vec<RenewalOffer> {
+    events
+        .iter()
+        .filter_map(|e| match e {
+            FinanceEvent::SponsorRenewal(offer) => Some(*offer),
+            _ => None,
+        })
+        .collect()
+}
+
+/// MOD2026: applies manager `m`'s `answers` to the extension offers among `events` (a missing
+/// answer accepts).
+fn resolve_renewals(state: &mut GameState, m: usize, events: &[FinanceEvent], answers: &[bool]) {
+    for (k, offer) in renewal_offers(events).iter().enumerate() {
+        let accepted = answers.get(k).copied().unwrap_or(true);
+        sponsors::resolve_renewal(state, m, offer, accepted);
+    }
 }
 
 /// Manager `m`'s training work of the season ([`crate::state::Manager::fatigue_sum`]) loses a
@@ -3973,7 +4077,7 @@ mod tests {
                 &rt,
                 &mut rng,
                 &mut NumberFormat::default(),
-                &mut |_, _, _| {}
+                &mut |_, _, _| Vec::new()
             ),
             7
         );
@@ -3982,7 +4086,12 @@ mod tests {
         want.loop_month = want.month as u8;
         for m in 0..2 {
             want.current_manager = m;
-            finance_daily_processing(&mut want, &mut want_rng, &mut NumberFormat::default());
+            finance_daily_processing(
+                &mut want,
+                &mut want_rng,
+                &mut NumberFormat::default(),
+                false,
+            );
         }
         league_strength_drift(&mut want, &rt, &mut want_rng, 1);
         for m in 0..2 {
@@ -4006,7 +4115,8 @@ mod tests {
         let mut events = Vec::new();
         let mut fmt = NumberFormat::default();
         season_slot_start(&mut s, &rt, &mut Rng::new(5), &mut fmt, &mut |_, m, e| {
-            events.extend(e.iter().map(|e| (m, e.clone())))
+            events.extend(e.iter().map(|e| (m, e.clone())));
+            Vec::new()
         });
         let [
             (
@@ -4031,7 +4141,9 @@ mod tests {
             let mut s = two_managers();
             s.week_competitions[0] = raw;
             let mut fmt = NumberFormat::default();
-            let wf = season_slot_start(&mut s, &rt, &mut Rng::new(5), &mut fmt, &mut |_, _, _| {});
+            let wf = season_slot_start(&mut s, &rt, &mut Rng::new(5), &mut fmt, &mut |_, _, _| {
+                Vec::new()
+            });
             assert_eq!(wf, 0);
             assert_eq!(s.lineup_state[0], [1, 4], "{raw}");
             assert_eq!(s.current_manager, 1);
@@ -4882,7 +4994,7 @@ mod tests {
         board_verdict_store(&mut want, v);
         for m in 0..2 {
             want.current_manager = m;
-            advertising_offers_generate(&mut want, &mut want_rng);
+            advertising_offers_generate(&mut want, &mut want_rng, false);
         }
         cups::league_shuffle_teams(&mut want, &want_rt, &mut want_rng);
         cups::euro_cup_qualifiers_build(&mut want, &mut want_rt);
@@ -4904,7 +5016,12 @@ mod tests {
             for m in 0..2 {
                 want.current_manager = m;
                 want.saved_manager = m;
-                finance_daily_processing(&mut want, &mut want_rng, &mut NumberFormat::default());
+                finance_daily_processing(
+                    &mut want,
+                    &mut want_rng,
+                    &mut NumberFormat::default(),
+                    false,
+                );
             }
             want.day_counter += 1;
         }
@@ -4952,6 +5069,7 @@ mod tests {
                     &mut s,
                     &Runtime::default(),
                     1,
+                    (1, 0),
                     true,
                     &mut lines,
                     &mut stale,
@@ -4972,6 +5090,54 @@ mod tests {
         }
     }
 
+    /// MOD2026: a promotion pays the success bonus and raises the running contracts instead of
+    /// releasing them; the free slots keep their amount; a relegation cuts the running ones.
+    #[test]
+    fn mod_sponsors_pay_bonuses_and_follow_the_league() {
+        let run = |flags: u8, rank: i32, tier: u8| {
+            let mut s = weekly_state();
+            let r = &mut s.managers[1];
+            (r.league, r.value_140, r.balance) = (tier, flags, 0);
+            s.manager_contracts[1] = [100_000, 40_000, 6000, 0, 0, 0, 0, 0, 5000];
+            s.far_0000[2] = 12;
+            s.far_4b9a[2 * 6] = 30;
+            let rt = Runtime {
+                mod2026: true,
+                ..Runtime::default()
+            };
+            let mut lines = Vec::new();
+            let shown = season_end_bonuses(&mut s, &rt, 1, (rank, tier), false, &mut lines, &mut 0);
+            assert!(!shown, "no release dialog in the mod");
+            (lines, s)
+        };
+        // Champion of the 2. Bundesliga, promoted: 1 + 1 months of 140 000.
+        let (lines, s) = run(1, 1, 1);
+        assert_eq!(lines[..2], [SPONSOR_BONUS, SPONSOR_RAISE]);
+        // `league` is the tier after the season in the report; here it stays 1.
+        assert_eq!(s.managers[1].balance, PROMOTED_TO_SECOND.1 + 280_000);
+        assert_eq!(
+            s.manager_contracts[1][..3],
+            [120_000, 48_000, 6000],
+            "running raised, the free slot keeps its amount"
+        );
+        assert_eq!((s.far_0000[2], s.far_4b9a[2 * 6]), (12, 30), "still bound");
+        // Relegated from mid-table: no bonus, the running contracts lose a quarter.
+        let (lines, s) = run(2, 17, 0);
+        assert_eq!(lines[0], SPONSOR_CUT);
+        assert_eq!(s.managers[1].balance, 0);
+        assert_eq!(s.manager_contracts[1][..3], [75_000, 30_000, 6000]);
+        // Nothing runs: nothing happens.
+        let mut s = weekly_state();
+        s.managers[1].value_140 = 2;
+        let mut lines = Vec::new();
+        let rt = Runtime {
+            mod2026: true,
+            ..Runtime::default()
+        };
+        season_end_bonuses(&mut s, &rt, 1, (17, 0), false, &mut lines, &mut 0);
+        assert!(!lines.contains(&SPONSOR_CUT));
+    }
+
     /// MOD2026: the report shows the bonuses in euros; the club gets the same money.
     #[test]
     fn the_mod_reports_the_bonuses_in_euros() {
@@ -4984,7 +5150,7 @@ mod tests {
                 ..Runtime::default()
             };
             let mut lines = Vec::new();
-            season_end_bonuses(&mut s, &rt, 1, true, &mut lines, &mut 0);
+            season_end_bonuses(&mut s, &rt, 1, (1, 0), true, &mut lines, &mut 0);
             (lines, s.managers[1].balance)
         };
         let (original, balance) = report(false);
@@ -5372,7 +5538,13 @@ mod tests {
                 .count();
             assert_eq!(legs, 4, "two legs of two play-offs");
             assert!([0, 1].contains(&s.relegation_result));
-            assert!([0, 1].contains(&s.ds_05b8[cups::SECOND_PLAYOFF_RESULT]));
+            // A tie level on aggregate after the play-off day stays undecided (0x1e,
+            // `state.md` block 60), as in the original's play-off.
+            assert!(
+                [0, 1, cups::TIE_LEVEL].contains(&s.ds_05b8[cups::SECOND_PLAYOFF_RESULT]),
+                "{:?}",
+                s.ds_05b8
+            );
             assert_eq!(s.ds_05b8[cups::SECOND_PLAYOFF_RETURN_LEG], 0);
         });
     }

@@ -1,0 +1,486 @@
+//! MOD2026: modern advertising contracts (`docs/mod2026/PRD.md` R8,
+//! `docs/mod2026/CHANGES.md` "Advertising contracts").
+//!
+//! Not part of the original program. With the mod switch on, the advertisers rate the club by a
+//! *brand value* (the stadium without the original's drop at 50, the table position and the
+//! advertising expenses) instead of the stadium alone, pay a fixed amount plus success bonuses, adjust
+//! their contracts on promotion and relegation, offer to extend an expiring contract and can be
+//! haggled with. Without the switch none of this runs and the game is v1.0.0's.
+//!
+//! The changes keep the save format: every value lives in the original's fields (the fans
+//! `Manager::fans`, the contract countdowns `far_0000` / `far_4b9a`, the monthly amounts
+//! `manager_contracts`, the offers `far_002e` / `far_2ec2`). The game's random numbers stay
+//! v1.0.0's: the offer generator still draws the original's offers from the game's generator
+//! and draws the mod's from a copy of it, and the monthly fan growth makes the original's
+//! draws. Only haggling draws one more number from the session's generator.
+
+use crate::league_layout::layout;
+use crate::rng::{ldiv, lmul};
+use crate::state::GameState;
+use crate::stats::stadium_attraction;
+
+/// Most points the table position adds or takes (the leader +5, the last club -5).
+pub const TABLE_POINTS: i32 = 5;
+/// Most points the advertising expenses add.
+pub const ADVERTISING_POINTS: i32 = 5;
+/// Advertising expenses per month that add one point (at most [`ADVERTISING_POINTS`]).
+const ADVERTISING_PER_POINT: i32 = 10_000;
+/// League games a club must have played before its table position counts; before that (and in
+/// the summer break) the table adds nothing.
+const TABLE_MIN_GAMES: u8 = 4;
+/// Fans above this get the original's stadium bonus (`km > 29`).
+const STADIUM_BONUS_FANS: u16 = 29;
+
+/// The offers pay this share (percent) of the original's formula as a fixed amount; the rest
+/// comes back as the success bonuses of [`season_bonus_months`]. Calibrated against the
+/// original's expected income (`docs/mod2026/CHANGES.md`, "Advertising contracts").
+pub const FIXED_SHARE: i32 = 95;
+
+/// Advertising expenses per month that add one fan to the original's monthly growth draw.
+const ADVERTISING_PER_FAN: i32 = 10_000;
+
+/// Raise (percent) of the running contracts on promotion.
+pub const PROMOTION_RAISE: i32 = 20;
+/// Cut (percent) of the running contracts on relegation.
+pub const RELEGATION_CUT: i32 = 25;
+
+/// Length in years of an extension offer.
+pub const RENEWAL_YEARS: u8 = 2;
+/// Loyalty raise (percent) of an extension offer.
+pub const RENEWAL_RAISE: i32 = 10;
+
+/// The current manager's brand value and its parts. The total takes the place of the
+/// original's stadium attraction in the offer generator; the fans keep the original's factor
+/// on top.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BrandValue {
+    /// The stadium attraction with the original's bonus for clubs with more than 29 fans,
+    /// smoothed ([`stadium_points`]), 0..=100.
+    pub stadium: i32,
+    /// The table position, -[`TABLE_POINTS`]..=[`TABLE_POINTS`].
+    pub table: i32,
+    /// The advertising expenses, 0..=[`ADVERTISING_POINTS`].
+    pub advertising: i32,
+    /// The fans (shown; they act through the original's fan factor).
+    pub fans: u16,
+}
+
+impl BrandValue {
+    /// The brand value, 0..=100.
+    pub fn total(&self) -> i32 {
+        (self.stadium + self.table + self.advertising).clamp(0, 100)
+    }
+}
+
+/// The stadium part of the brand value. The original adds 20 to an attraction below 50 when
+/// the club has more than 29 fans, so that an attraction of 49 gives 69 and 50 gives 50; the
+/// mod keeps the bonus up to 30 and lets it fade out by 70, so that every stadium expansion
+/// pays.
+pub fn stadium_points(attraction: i32, fans: u16) -> i32 {
+    if fans <= STADIUM_BONUS_FANS {
+        attraction
+    } else if attraction <= 30 {
+        attraction + 20
+    } else if attraction < 70 {
+        attraction + (70 - attraction) / 2
+    } else {
+        attraction
+    }
+}
+
+/// The brand value of the current manager's club: the stadium, the table position (once
+/// enough games are played) and the advertising expenses.
+pub fn brand_value(state: &GameState) -> BrandValue {
+    let Some(m) = state.current() else {
+        return BrandValue {
+            stadium: 0,
+            table: 0,
+            advertising: 0,
+            fans: 0,
+        };
+    };
+    let stadium = stadium_points(stadium_attraction(state).clamp(0, 100), m.fans);
+    let table = table_points(state, m.team, m.league);
+    let expenses = state
+        .current_index()
+        .map_or(0, |i| state.manager_contracts[i][8]);
+    let advertising = (expenses / ADVERTISING_PER_POINT).clamp(0, ADVERTISING_POINTS);
+    BrandValue {
+        stadium,
+        table,
+        advertising,
+        fans: m.fans,
+    }
+}
+
+/// The table part of the brand value: +[`TABLE_POINTS`] for the leader down to
+/// -[`TABLE_POINTS`] for the last club of the tier (rounded), 0 while fewer than
+/// [`TABLE_MIN_GAMES`] games are played.
+fn table_points(state: &GameState, team: u8, tier: u8) -> i32 {
+    let Some(t) = state.team_tables.get(usize::from(team)) else {
+        return 0;
+    };
+    let played = t.played[0].wrapping_add(t.played[1]);
+    let count = layout()
+        .team_count
+        .get(usize::from(tier))
+        .map_or(0, |&c| i32::from(c));
+    if played < TABLE_MIN_GAMES || count < 2 {
+        return 0;
+    }
+    let pos = i32::from(t.table_position).min(count - 1);
+    let num = (count - 1 - 2 * pos) * TABLE_POINTS;
+    let den = count - 1;
+    // Rounded to the nearest point, halves away from zero.
+    (2 * num + num.signum() * den) / (2 * den)
+}
+
+/// The range of the base amount draw of offer `i` (the original's `rand(q*11 + 58,
+/// q*12 + 62)` with `q = base / 5 + 2i`): the mod keeps `q` in tenths, so the amount grows
+/// smoothly with `base` instead of in steps of 5.
+pub fn base_amount_range(base: i32, i: i16) -> (i16, i16) {
+    let q10 = base * 2 + 20 * i32::from(i);
+    let lo = q10 * 11 / 10 + 58;
+    let hi = q10 * 12 / 10 + 62;
+    (lo as i16, hi as i16)
+}
+
+/// The fixed share of an offer amount ([`FIXED_SHARE`]).
+pub fn fixed_share(amount: i32) -> i32 {
+    ldiv(lmul(amount, FIXED_SHARE), 100)
+}
+
+/// The fans a successful monthly growth draw adds: the original's `rand(1, 3)` (`draw`) plus
+/// one per [`ADVERTISING_PER_FAN`] of advertising expenses.
+pub fn fan_gain(draw: i16, expenses: i32) -> u16 {
+    let extra = (expenses / ADVERTISING_PER_FAN).clamp(0, 5);
+    (i32::from(draw) + extra) as u16
+}
+
+/// An advertising slot: the shirt or one of the six boards.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Slot {
+    /// The shirt sponsor (`manager_contracts[m][0]`, `far_0000[2m]`).
+    Shirt,
+    /// Board `0..6` (`manager_contracts[m][1 + i]`, `far_4b9a[2(6m + i)]`).
+    Board(u8),
+}
+
+impl Slot {
+    /// All seven slots, shirt first.
+    pub const ALL: [Slot; 7] = [
+        Slot::Shirt,
+        Slot::Board(0),
+        Slot::Board(1),
+        Slot::Board(2),
+        Slot::Board(3),
+        Slot::Board(4),
+        Slot::Board(5),
+    ];
+
+    /// Index of the countdown byte (the logo byte follows) in `far_0000` (shirt) or
+    /// `far_4b9a` (board) for manager `m`.
+    fn countdown_index(self, m: usize) -> usize {
+        match self {
+            Slot::Shirt => 2 * m,
+            Slot::Board(i) => 2 * (6 * m + usize::from(i)),
+        }
+    }
+
+    /// Index into `manager_contracts[m]`.
+    fn amount_index(self) -> usize {
+        match self {
+            Slot::Shirt => 0,
+            Slot::Board(i) => 1 + usize::from(i),
+        }
+    }
+
+    /// Months left of manager `m`'s contract in this slot (0 = free).
+    pub fn months_left(self, state: &GameState, m: usize) -> u8 {
+        let k = self.countdown_index(m);
+        match self {
+            Slot::Shirt => state.far_0000[k],
+            Slot::Board(_) => state.far_4b9a[k],
+        }
+    }
+
+    fn set_months_left(self, state: &mut GameState, m: usize, months: u8) {
+        let k = self.countdown_index(m);
+        match self {
+            Slot::Shirt => state.far_0000[k] = months,
+            Slot::Board(_) => state.far_4b9a[k] = months,
+        }
+    }
+
+    /// The monthly amount of manager `m`'s contract in this slot.
+    pub fn amount(self, state: &GameState, m: usize) -> i32 {
+        state.manager_contracts[m][self.amount_index()]
+    }
+
+    fn set_amount(self, state: &mut GameState, m: usize, amount: i32) {
+        state.manager_contracts[m][self.amount_index()] = amount;
+    }
+}
+
+/// The extension a partner offers when the contract in `slot` runs out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RenewalOffer {
+    /// The slot.
+    pub slot: Slot,
+    /// The new length in years.
+    pub years: u8,
+    /// The new monthly amount.
+    pub amount: i32,
+}
+
+/// The extension offer for a contract of `amount` per month that just ran out:
+/// [`RENEWAL_YEARS`] years at [`RENEWAL_RAISE`] percent more. No random draw.
+pub fn renewal_offer(slot: Slot, amount: i32) -> RenewalOffer {
+    RenewalOffer {
+        slot,
+        years: RENEWAL_YEARS,
+        amount: ldiv(lmul(amount, 100 + RENEWAL_RAISE), 100),
+    }
+}
+
+/// The answer to an extension offer of manager `m`: accepted, the slot runs the new contract;
+/// declined, the old partner pays a tenth from now on, as when a contract ends in the
+/// original.
+pub fn resolve_renewal(state: &mut GameState, m: usize, offer: &RenewalOffer, accepted: bool) {
+    if accepted {
+        offer
+            .slot
+            .set_months_left(state, m, offer.years.wrapping_mul(12));
+        offer.slot.set_amount(state, m, offer.amount);
+    } else {
+        let a = offer.slot.amount(state, m);
+        offer.slot.set_amount(state, m, ldiv(a, 10));
+    }
+}
+
+/// The monthly amounts of manager `m`'s running contracts (shirt and boards).
+pub fn running_contracts_sum(state: &GameState, m: usize) -> i32 {
+    Slot::ALL
+        .iter()
+        .filter(|s| s.months_left(state, m) != 0)
+        .fold(0i32, |acc, s| acc.wrapping_add(s.amount(state, m)))
+}
+
+/// Scales every running contract of manager `m` by `percent` (the free slots keep their
+/// amount).
+pub fn scale_running_contracts(state: &mut GameState, m: usize, percent: i32) {
+    for s in Slot::ALL {
+        if s.months_left(state, m) != 0 {
+            let a = s.amount(state, m);
+            s.set_amount(state, m, ldiv(lmul(a, percent), 100));
+        }
+    }
+}
+
+/// How the season went, for the success bonuses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SeasonSuccess {
+    /// Rank in the tier the season was played in, 1-based.
+    pub rank: i32,
+    /// The tier the season was played in.
+    pub tier: u8,
+    /// Promoted.
+    pub promoted: bool,
+    /// Qualified for a European cup.
+    pub european_cup: bool,
+}
+
+/// The success bonus in monthly payments of the running contracts: the title of the
+/// Bundesliga 2, of a lower tier 1, a promotion 1 and a European cup place 1 (they add up).
+pub fn season_bonus_months(success: &SeasonSuccess) -> i32 {
+    let mut months = 0;
+    if success.rank == 1 {
+        months += if success.tier == 0 { 2 } else { 1 };
+    }
+    if success.promoted {
+        months += 1;
+    }
+    if success.european_cup {
+        months += 1;
+    }
+    months
+}
+
+/// The outcome of asking an advertiser for more money ([`haggle`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Haggle {
+    /// The advertiser agrees to this many percent more.
+    Raise(i32),
+    /// The advertiser walks away; the offer is gone until the next offers.
+    WalkAway,
+}
+
+/// The range of the draw of [`haggle`].
+pub const HAGGLE_RANGE: (i16, i16) = (0, 99);
+
+/// The advertiser's answer to "more money", from one draw in [`HAGGLE_RANGE`]: 40 % agree to
+/// 10 percent more, 35 % to 5 percent, 25 % walk away.
+pub fn haggle(draw: i16) -> Haggle {
+    match draw {
+        ..40 => Haggle::Raise(10),
+        40..75 => Haggle::Raise(5),
+        _ => Haggle::WalkAway,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::league_layout::{MOD2026, set_layout};
+
+    fn state() -> Box<GameState> {
+        set_layout(&MOD2026);
+        let mut s = Box::new(GameState::zeroed());
+        s.manager_count = 1;
+        s.current_manager = 0;
+        s.managers[0].team = 5;
+        s.managers[0].league = 0;
+        s
+    }
+
+    #[test]
+    fn brand_value_adds_its_parts() {
+        let mut s = state();
+        // 12 000 standing places, comfort and condition 4: attraction 24.
+        s.managers[0].stadium[1][0] = 12_000;
+        s.managers[0].stadium[5][0] = 4;
+        s.managers[0].stadium[6][0] = 4;
+        s.managers[0].fans = 61;
+        s.manager_contracts[0][8] = 25_000;
+        let b = brand_value(&s);
+        assert_eq!(
+            b,
+            BrandValue {
+                stadium: 44,
+                table: 0,
+                advertising: 2,
+                fans: 61,
+            }
+        );
+        assert_eq!(b.total(), 46);
+        // Without the fans the original's bonus is gone.
+        s.managers[0].fans = 29;
+        assert_eq!(brand_value(&s).stadium, 24);
+    }
+
+    #[test]
+    fn the_stadium_bonus_fades_out_without_a_drop() {
+        let points: Vec<_> = (0..=100).map(|a| stadium_points(a, 50)).collect();
+        assert!(points.windows(2).all(|w| w[0] <= w[1]), "{points:?}");
+        assert_eq!(stadium_points(30, 50), 50);
+        assert_eq!(stadium_points(49, 50), 59);
+        assert_eq!(stadium_points(50, 50), 60);
+        assert_eq!(stadium_points(70, 50), 70);
+        assert_eq!(stadium_points(49, 10), 49);
+    }
+
+    #[test]
+    fn the_table_counts_after_four_games() {
+        let mut s = state();
+        s.team_tables[5].played = [2, 2, 0, 0];
+        let table = |s: &mut GameState, pos| {
+            s.team_tables[5].table_position = pos;
+            brand_value(s).table
+        };
+        assert_eq!(table(&mut s, 0), TABLE_POINTS);
+        assert_eq!(table(&mut s, 17), -TABLE_POINTS);
+        assert_eq!(table(&mut s, 8), 0);
+        assert_eq!(table(&mut s, 9), 0);
+        assert_eq!(table(&mut s, 3), 3);
+        assert_eq!(table(&mut s, 14), -3);
+        s.team_tables[5].played = [2, 1, 0, 0];
+        assert_eq!(table(&mut s, 0), 0);
+    }
+
+    #[test]
+    fn brand_value_stays_within_0_and_100() {
+        let mut s = state();
+        for (k, v) in [(0, 80_000), (3, 3), (4, 3), (5, 6), (6, 6)] {
+            s.managers[0].stadium[k][0] = v;
+        }
+        s.managers[0].fans = 200;
+        s.manager_contracts[0][8] = 1_000_000;
+        s.team_tables[5].played = [10, 10, 0, 0];
+        assert_eq!(brand_value(&s).total(), 100);
+        let mut s = state();
+        s.team_tables[5].played = [10, 10, 0, 0];
+        s.team_tables[5].table_position = 17;
+        assert_eq!(brand_value(&s).total(), 0);
+    }
+
+    #[test]
+    fn base_amount_grows_without_steps() {
+        // The original's q = base / 5 + 2i stays at 14 from base 70 to 74; the mod's rises.
+        let ranges: Vec<_> = (70..75).map(|b| base_amount_range(b, 0)).collect();
+        assert!(ranges.windows(2).all(|w| w[0].0 < w[1].0));
+        // At a multiple of 5 the mod's range is the original's.
+        assert_eq!(base_amount_range(70, 1), (16 * 11 + 58, 16 * 12 + 62));
+    }
+
+    #[test]
+    fn advertising_adds_fans() {
+        assert_eq!(fan_gain(2, 2500), 2);
+        assert_eq!(fan_gain(2, 10_000), 3);
+        assert_eq!(fan_gain(1, 50_000), 6);
+    }
+
+    #[test]
+    fn renewal_accepted_or_declined() {
+        let mut s = state();
+        s.manager_contracts[0][3] = 50_000;
+        let offer = renewal_offer(Slot::Board(2), 50_000);
+        assert_eq!(offer.amount, 55_000);
+        let mut declined = s.clone();
+        resolve_renewal(&mut s, 0, &offer, true);
+        assert_eq!(s.far_4b9a[4], 24);
+        assert_eq!(s.manager_contracts[0][3], 55_000);
+        resolve_renewal(&mut declined, 0, &offer, false);
+        assert_eq!(declined.far_4b9a[4], 0);
+        assert_eq!(declined.manager_contracts[0][3], 5000);
+    }
+
+    #[test]
+    fn running_contracts_scale_and_sum() {
+        let mut s = state();
+        s.manager_contracts[0] = [100_000, 40_000, 6000, 0, 0, 0, 0, 0, 5000];
+        s.far_0000[0] = 12;
+        s.far_4b9a[0] = 3;
+        assert_eq!(running_contracts_sum(&s, 0), 140_000);
+        scale_running_contracts(&mut s, 0, 120);
+        assert_eq!(
+            s.manager_contracts[0][..3],
+            [120_000, 48_000, 6000],
+            "a free slot keeps its tenth"
+        );
+    }
+
+    #[test]
+    fn bonus_months_add_up() {
+        let s = |rank, tier, promoted, european_cup| SeasonSuccess {
+            rank,
+            tier,
+            promoted,
+            european_cup,
+        };
+        assert_eq!(season_bonus_months(&s(1, 0, false, true)), 3);
+        assert_eq!(season_bonus_months(&s(1, 1, true, false)), 2);
+        assert_eq!(season_bonus_months(&s(3, 1, true, false)), 1);
+        assert_eq!(season_bonus_months(&s(5, 0, false, true)), 1);
+        assert_eq!(season_bonus_months(&s(9, 0, false, false)), 0);
+    }
+
+    #[test]
+    fn haggling_odds() {
+        assert_eq!(haggle(0), Haggle::Raise(10));
+        assert_eq!(haggle(39), Haggle::Raise(10));
+        assert_eq!(haggle(40), Haggle::Raise(5));
+        assert_eq!(haggle(74), Haggle::Raise(5));
+        assert_eq!(haggle(75), Haggle::WalkAway);
+        assert_eq!(haggle(99), Haggle::WalkAway);
+    }
+}

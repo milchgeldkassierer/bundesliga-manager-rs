@@ -18,6 +18,7 @@
 use crate::news::{MessageArg, NO_FREE_SLOT, message_delete, message_post, team_slot_free_index};
 use crate::rng::{NumberFormat, Rng, clamp_int, ldiv, lmul, lrem, lshr};
 use crate::runtime::Runtime;
+use crate::sponsors::{self, RenewalOffer, Slot};
 use crate::state::{Credit, GameState, Manager, TRANSFER_LIST};
 
 /// Days per month, DS:07b8 (no leap years).
@@ -49,6 +50,10 @@ pub enum FinanceEvent {
         /// Lender index: a human manager, or [`BANK`].
         lender: usize,
     },
+    /// MOD2026: the contract in a slot ran out and its partner offers an extension. The
+    /// contract still pays its full amount until the answer ([`sponsors::resolve_renewal`]);
+    /// not part of the original.
+    SponsorRenewal(RenewalOffer),
 }
 
 /// Which field of the loans [`credit_sum`] adds up.
@@ -300,11 +305,16 @@ fn count_down<T: Copy + PartialEq + From<u8> + std::ops::Sub<Output = T>>(value:
 /// cooldown, the month-end block on the last day of the month, then the
 /// loan payments.
 ///
+/// MOD2026 (`mod2026`): a contract that runs out at the month end does not drop to a tenth but
+/// is offered for extension ([`FinanceEvent::SponsorRenewal`]), and the advertising expenses
+/// add fans ([`sponsors::fan_gain`]).
+///
 /// Origin: BMMAIN.EXE 212a:0a6d (finance_daily_processing)
 pub fn finance_daily_processing(
     state: &mut GameState,
     rng: &mut Rng,
     fmt: &mut NumberFormat,
+    mod2026: bool,
 ) -> Vec<FinanceEvent> {
     let m = current_index(state);
     let mut events = stadium_construction_daily(state, rng, fmt);
@@ -325,24 +335,45 @@ pub fn finance_daily_processing(
     manager.camp_cooldown = manager.camp_cooldown.saturating_sub(1);
 
     if i32::from(days_in_month(state.month)) == state.day_of_month {
-        month_end(state, rng, m);
+        month_end(state, rng, m, mod2026, &mut events);
     }
     pay_loans(state, m, &mut events);
     events
 }
 
 /// Month-end part of [`finance_daily_processing`].
-fn month_end(state: &mut GameState, rng: &mut Rng, m: usize) {
+fn month_end(
+    state: &mut GameState,
+    rng: &mut Rng,
+    m: usize,
+    mod2026: bool,
+    events: &mut Vec<FinanceEvent>,
+) {
     if lrem(state.month, 4) == 0 {
         state.autosave_pending = 1;
     }
     let contracts = &mut state.manager_contracts[m];
+    let mut ended = [false; 7];
     if count_down(&mut state.far_0000[2 * m]) {
-        contracts[0] = ldiv(contracts[0], 10);
+        ended[0] = true;
     }
     for i in 0..6 {
         if count_down(&mut state.far_4b9a[2 * (6 * m + i)]) {
-            contracts[1 + i] = ldiv(contracts[1 + i], 10);
+            ended[1 + i] = true;
+        }
+    }
+    for (j, slot) in Slot::ALL.into_iter().enumerate() {
+        if !ended[j] {
+            continue;
+        }
+        if mod2026 {
+            // MOD2026: the partner offers an extension; the answer comes after the day.
+            events.push(FinanceEvent::SponsorRenewal(sponsors::renewal_offer(
+                slot,
+                contracts[j],
+            )));
+        } else {
+            contracts[j] = ldiv(contracts[j], 10);
         }
     }
     let manager = &mut state.managers[m];
@@ -361,7 +392,14 @@ fn month_end(state: &mut GameState, rng: &mut Rng, m: usize) {
     if manager.fans < FAN_GROWTH_LIMIT {
         let promotion = ldiv(state.manager_contracts[m][8], 2500);
         if promotion > i32::from(rng.random_range(0, 22)) {
-            manager.fans = manager.fans.wrapping_add(rng.random_range(1, 3) as u16);
+            let draw = rng.random_range(1, 3);
+            let gain = if mod2026 {
+                // MOD2026: the advertising expenses add fans beyond the original's draw.
+                sponsors::fan_gain(draw, state.manager_contracts[m][8])
+            } else {
+                draw as u16
+            };
+            manager.fans = manager.fans.wrapping_add(gain);
         }
     }
 }
@@ -1215,7 +1253,8 @@ mod tests {
         want.random_range(20, 70); // counter already 0: drawn, times 0
         want.random_range(0, 60);
 
-        let events = finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default());
+        let events =
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
         assert!(events.is_empty());
         assert_eq!(rng, want);
         assert_eq!(s.ds_0620, [a, -b, 0, 4, -4, 1, -1, 69]);
@@ -1247,7 +1286,7 @@ mod tests {
         let mut walked = s.clone();
         interest_rates_update(&mut walked, &mut want);
 
-        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default());
+        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
         assert_eq!(rng, want);
         assert_eq!(s.base_interest_rate, walked.base_interest_rate);
         assert_eq!(s.interest_rates, walked.interest_rates);
@@ -1296,7 +1335,7 @@ mod tests {
             0
         };
 
-        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default());
+        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
         assert_eq!(rng, draws);
         let m = &s.managers[0];
         assert_eq!(m.balance, 1_990_000 + income - expenses - 100);
@@ -1313,6 +1352,39 @@ mod tests {
         );
     }
 
+    /// MOD2026: the contracts that run out keep their amount and are offered for extension;
+    /// the fans grow by the original's draw plus one per 10 000 of advertising expenses.
+    #[test]
+    fn mod_month_end_offers_extensions_and_adds_fans() {
+        let mut s = month_end_state();
+        let mut rng = rng_without_rate_walk();
+        let mut draws = rng;
+        draws.random_range(0, 60);
+        let promotion_draw = draws.random_range(0, 22);
+        let grow = if 20 > i32::from(promotion_draw) {
+            draws.random_range(1, 3) as u16 + 5
+        } else {
+            0
+        };
+        let events = finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), true);
+        assert_eq!(rng, draws, "the original's draws");
+        assert_eq!(s.managers[0].fans, 50 + grow);
+        assert_eq!(
+            events,
+            [
+                FinanceEvent::SponsorRenewal(sponsors::renewal_offer(Slot::Shirt, 50_000)),
+                FinanceEvent::SponsorRenewal(sponsors::renewal_offer(Slot::Board(1), 6000)),
+            ]
+        );
+        assert_eq!(s.far_0000[0], 0);
+        assert_eq!(&s.far_4b9a[..4], &[2, 0, 0, 0]);
+        assert_eq!(
+            s.manager_contracts[0],
+            [50_000, 6000, 6000, 6000, 6000, 6000, 6000, 0, 50_000],
+            "full amounts until the answer"
+        );
+    }
+
     #[test]
     fn month_end_fans_draw_only_below_95() {
         for (fans, month, autosave) in [(95u16, 1, 0u8), (u16::MAX, 4, 1)] {
@@ -1323,7 +1395,7 @@ mod tests {
             let mut rng = rng_without_rate_walk();
             let mut want = rng;
             want.random_range(0, 60);
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default());
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
             assert_eq!(rng, want);
             assert_eq!(s.managers[0].fans, fans);
             assert_eq!(s.autosave_pending, autosave);
@@ -1368,7 +1440,7 @@ mod tests {
                 0
             };
 
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default());
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
             assert_eq!(rng, want, "{promotion}");
             assert_eq!(s.managers[2].fans, 50 + growth, "{promotion}");
             assert_eq!(s.managers[2].fatigue_sum, 47);
@@ -1460,7 +1532,7 @@ mod tests {
         let mut rng = Rng::default();
         for day in 22..=24 {
             s.day_of_month = day;
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default());
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
         }
         // Counter 2 hit 0 on the first day and was re-drawn; the rest only step.
         for i in (0..8).filter(|&i| i != 2) {

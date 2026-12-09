@@ -11,6 +11,7 @@
 //! `screen_title_winner` (§7) is [`super::live_match::screen_title_winner`].
 
 use bmp_game::cups::{CUP_ROUND_PAIRINGS, CupDrawUi};
+use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::CUP_ROW_CELLS;
 use bmp_game::rng::NumberFormat;
 use bmp_game::season::calendar_compute_date;
@@ -137,12 +138,21 @@ pub fn cup_matches_layout(state: &GameState, c: u8) -> CupMatchesLayout {
         }
     }
     let matches = |k: usize, v: u8| v == PAIRING_CATEGORY[k] || v == PAIRING_CATEGORY_SWAPPED[k];
+    let present = |k: usize| cats[1..].iter().any(|&v| matches(k, v));
+    // MOD2026: the mod's DFB-Pokal field (every Bundesliga club, `cups::mod_dfb_pokal_field`)
+    // leaves groups without a pairing; the list leaves them out instead of a "no pairing" line
+    // each, which would push a 16-pairing list past the screen.
+    let skip_empty = !euro && is_mod2026();
     let mut cnt = rows as u8;
     if euro {
         cnt = cnt.wrapping_sub(6);
+    } else if skip_empty {
+        cnt = cnt
+            .wrapping_sub(6)
+            .wrapping_add((1..7).filter(|&k| present(k)).count() as u8);
     } else {
         for k in 1..7 {
-            if !cats[1..].iter().any(|&v| matches(k, v)) {
+            if !present(k) {
                 cnt = cnt.wrapping_add(1);
             }
         }
@@ -152,6 +162,9 @@ pub fn cup_matches_layout(state: &GameState, c: u8) -> CupMatchesLayout {
     let mut y = u16::from(top) + (2 + u16::from(!euro)) * 8;
     let mut lines = Vec::new();
     for k in (if euro { 6 } else { 1 })..7usize {
+        if skip_empty && !present(k) {
+            continue;
+        }
         if !euro {
             lines.push(CupLine::Label { k: k as u8, y });
         }
@@ -798,6 +811,45 @@ mod tests {
         s.cup_pairings[..4].copy_from_slice(&[[8, 0], [4, 11], [16, 5], [17, 31]]);
         s.cup_pairings[16..20].copy_from_slice(&[[148, 152], [139, 151], [150, 132], [119, 81]]);
         s
+    }
+
+    /// MOD2026: the mod's DFB-Pokal fields leave groups empty; the list leaves them out and
+    /// stays on the screen in every round.
+    #[test]
+    fn mod_dfb_list_fits_the_screen() {
+        use bmp_game::league_layout::{MOD2026, ORIGINAL, set_layout};
+        use bmp_game::rng::Rng;
+        use bmp_game::runtime::Runtime;
+        set_layout(&MOD2026);
+        {
+            let rt = Runtime::default();
+            for seed in 0..20 {
+                let mut s = GameState::zeroed();
+                s.manager_count = 1;
+                s.managers[0].team = 40;
+                let field = bmp_game::cups::mod_dfb_pokal_field(&s, &rt, &mut Rng::new(seed));
+                for (i, pair) in field.chunks(2).enumerate() {
+                    s.cup_pairings[i] = [pair[0], pair[1]];
+                }
+                for round in 1..6 {
+                    s.event_state[0] = round;
+                    let l = cup_matches_layout(&s, 0);
+                    let bottom = i16::from(l.top) + i16::from(l.height);
+                    assert!(l.top < 0x80 && bottom <= 0xe9, "{seed}/{round}: {l:?}");
+                    assert!(!l.lines.iter().any(|l| matches!(l, CupLine::Empty { .. })));
+                    let pairs = l
+                        .lines
+                        .iter()
+                        .filter(|l| matches!(l, CupLine::Pair { .. }))
+                        .count();
+                    assert_eq!(
+                        pairs,
+                        usize::from(CUP_ROUND_PAIRINGS[usize::from(round)].min(16))
+                    );
+                }
+            }
+        }
+        set_layout(&ORIGINAL);
     }
 
     #[test]

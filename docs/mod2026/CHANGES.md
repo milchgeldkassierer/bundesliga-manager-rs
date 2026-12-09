@@ -85,7 +85,7 @@ layout").
   would play four more match days that replay round 17 without counting.
 - **DFB-Pokal draw** (PRD R2): the draw takes clubs up to the last club of the lowest tier
   (DS:2277, 57 in the original), i.e. 0..=55 in the mod; the pool stays out like the original's
-  reserve clubs 58..63.
+  reserve clubs 58..63. The field itself is the mod's since PRD R9 (see "DFB-Pokal field").
 - **Promotion and relegation** (PRD R1): the Bundesliga's 17th and 18th go down, its 16th plays
   the 2. Bundesliga's 3rd; the 2. Bundesliga's 1st and 2nd go up, its 17th and 18th go down,
   its 16th plays the 3. Liga's 3rd; the 3. Liga's 1st and 2nd go up and its 17th..20th swap
@@ -337,3 +337,94 @@ layout").
   market, finance and season-end screens load no screen-specific picture, only the shared
   buttons (`37`) and value spinner (`21`). The generator copies these pictures unchanged,
   except `3` (`PIC/3.VGA`), whose third-tier captions it redraws (see "Office captions").
+
+## DFB-Pokal field
+
+PRD R9 (owner decision 2026-12-09). The original draws all 32 first-round places from every
+league club, so Bundesliga clubs often miss the cup.
+
+- **Field** (`cups::mod_dfb_pokal_field`): all 18 Bundesliga clubs, every human manager's club,
+  and clubs of the 2. Bundesliga and the 3. Liga drawn at random up to 32. Each lower club meets
+  a Bundesliga club while some are left and plays at home (the even slot); the two Bundesliga
+  clubs left over meet each other. The ties come in random order. 32 clubs fit the original's
+  rounds (16, 8, 4, 2, 1 ties), so there are no byes and no extra round.
+- **Random numbers** (`cups::cup_draw_first_round`): the original's draw still runs on the
+  game's generator and its result is dropped; the mod's field is drawn from a copy (like the
+  advertising offers), so the generator leaves the draw where v1.0.0 leaves it. The matches
+  after it differ, because the human clubs meet other opponents and go further: the endless
+  playthrough (`tests/mod2026/playthrough_endless.port.txt`) got a longer automatic play, two
+  clicks for a play-off in extra time and one more draw question, and new goldens a08, a09,
+  a11 and a12. The draw screen shows the mod's field. The amateur home rule runs afterwards
+  as before; it finds no amateur club away against a professional.
+- **Cup list** (`cup_screens::cup_matches_layout`): the original lists the DFB-Pokal pairings
+  in six league groups and writes "no pairing" under each empty group. The mod's field leaves
+  groups empty, the list grew past the screen and the original's centring pushed all text off
+  it (an empty frame). In the mod the list leaves empty groups out.
+
+## Advertising contracts
+
+PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every
+site is marked `// MOD2026:`. The save format is unchanged: every value lives in the
+original's fields.
+
+- **Brand value** (`sponsors::brand_value`, `stats::advertising_offers_generate`): with the mod
+  flag the offer generator uses the brand value instead of `stadium_attraction` plus the
+  original's "+20 below 50 with more than 29 fans": the stadium part keeps that bonus up to
+  attraction 30 and fades it out by 70 (`sponsors::stadium_points`; the original's 49 gives 69,
+  50 gives 50, the mod's 59 and 60), the table position adds -5..+5 once four league games are
+  played, the advertising expenses add +1 per 10 000 (at most +5). The base amount draw keeps
+  `q` in tenths (`sponsors::base_amount_range`), so the offers grow without the original's
+  steps of 5; the fans keep the original's factor; the result is 95 % (`FIXED_SHARE`). The
+  game's generator still draws the original's offers (and drops them); the mod's offers draw
+  the same formula from a copy of it, so a mod game keeps v1.0.0's random numbers and the
+  playthrough goldens stay as they are.
+- **Contract screen** (`crates/bmp/src/game/contract.rs`): while no slot is selected, the
+  offer panel shows "MARKENWERT: n", "STADION n  TABELLE ±n", "WERBUNG +n  FANS n" (also after
+  a change of the advertising expenses).
+- **Haggling** (`contract.rs` `haggle_dialogs`): the accept button on a free slot asks
+  "Nachverhandeln? / Mehr Geld fordern? / Der Partner kann aber / auch abspringen." with
+  "MEHR!" and "OK". "MEHR!" draws `random_range(0, 99)` from the session's generator
+  (`sponsors::haggle`): below 40 the contract is signed at +10 %, below 75 at +5 %
+  ("Einverstanden: / +n Prozent"), else the offer is set to 0 ("Der Partner ist /
+  abgesprungen!"). The offer itself keeps its amount (the shirt offer stays, as in the
+  original).
+- **Fan growth** (`finance::month_end`): a successful monthly growth draw adds the original's
+  `random(1, 3)` plus one fan per 10 000 of advertising expenses (at most 5); same draws.
+- **Extension offers** (`finance::month_end`, `FinanceEvent::SponsorRenewal`,
+  `SeasonUi::sponsor_renewals`, `crates/bmp/src/game/season_events.rs`
+  `sponsor_renewal_dialogs`): a contract that runs out keeps its full amount for that month's
+  income and its partner asks, over the office with the manager's header, "Ihr
+  Trikotsponsor will / Ihr Bandenpartner will", "2 Jahre verl{ngern:", "<amount> € pro Monat"
+  with "JA" / "NEIN". "JA" runs the slot for 24 more months at +10 %, "NEIN" leaves the
+  original's tenth. Automatic play accepts. No random draw.
+- **Season end** (`season::season_end_bonuses`, `mod_sponsor_season_end`): with a running
+  contract, the success bonus (`sponsors::season_bonus_months`: Bundesliga title 2 monthly
+  payments, a lower league's title 1, promotion 1, European cup place 1) goes to the balance
+  ("Ihre Werbepartner zahlen Erfolgspr{mien."); a promotion raises the running contracts by
+  20 % ("Ihre Werbepartner zahlen 20 Prozent mehr.") and no longer releases them or cuts the
+  free slots again (no "Werbepartner" dialog); a relegation, a refused licence or a fresh start
+  cuts them by 25 % ("Ihre Werbepartner k]rzen um 25 Prozent.").
+- **Calibration** (owner: the sponsor money must stay in balance with the salaries and the
+  costs; the absolute prices stay): expected monthly income from the best shirt offer and the
+  best six board offers of one offer round, level 2, simulated against v1.0.0 (2000 rounds
+  per scenario), the mod's success bonus spread over twelve months:
+
+  | Scenario | v1.0.0 | Mod | Difference |
+  | --- | ---: | ---: | ---: |
+  | Bundesliga, start, mid-table (attraction 24, 50 fans) | 361 027 | 346 900 | -3.9 % |
+  | Bundesliga, mid-table, attraction 50, 70 fans | 412 204 | 460 346 | +11.7 % |
+  | Bundesliga, relegation fight, attraction 50 | 406 290 | 422 749 | +4.1 % |
+  | Bundesliga, 3rd and European cup, attraction 80 | 657 887 | 716 114 | +8.9 % |
+  | Bundesliga champion, attraction 100, expenses 50 000 | 856 567 | 1 017 170 | +18.7 % |
+  | Bundesliga, attraction 100, 16th | 817 549 | 739 921 | -9.5 % |
+  | Bundesliga, attraction 49 (the original's peak before the drop) | 525 188 | 436 603 | -16.9 % |
+  | Bundesliga, attraction 55 (the original's dip) | 425 698 | 467 722 | +9.9 % |
+  | 2. Bundesliga, start, mid-table | 327 865 | 314 925 | -3.9 % |
+  | 2. Bundesliga, 2nd and promoted, attraction 40 | 436 631 | 433 513 | -0.7 % |
+  | 3. Liga, start, mid-table | 186 240 | 178 889 | -3.9 % |
+  | 3. Liga champion | 212 460 | 251 923 | +18.6 % |
+
+  The mean of the scenarios is +2.7 %; an average club earns about 4 % less, success up to
+  about 19 % more. Not in the table: the original's promotion release (contracts paid in full
+  for ever) is gone, the relegation cut, the extension raise and haggling (expected +5.75 % per
+  haggle, with the risk of losing the offer).

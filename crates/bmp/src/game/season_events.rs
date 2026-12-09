@@ -6,12 +6,13 @@
 use bmp_game::finance::{BANK, FinanceEvent};
 use bmp_game::rng::{NumberFormat, format_long_thousands, ldiv};
 use bmp_game::season::SpecialDate;
+use bmp_game::sponsors::{RenewalOffer, Slot};
 use bmp_game::state::GameState;
 
 use super::messages::screen_messages;
 use super::office_show_cached_background;
 use super::tables::league_names;
-use super::widgets::{dialog_okay_auto, ui_draw_manager_header};
+use super::widgets::{dialog_okay_auto, dialog_two_choice, ui_draw_manager_header};
 use super::{currency, text_to_upper_de};
 use crate::gfx::{BitmapId, ui_draw_frame, ui_draw_text_centered_shadow, ui_fill_rect};
 use crate::host::{Host, LEFT_DOWN, Run};
@@ -250,6 +251,8 @@ pub fn finance_dialogs(
                 continue;
             }
             FinanceEvent::ConstructionFinished { shown: None, .. } => continue,
+            // MOD2026: asked by `sponsor_renewal_dialogs` after the day's dialogs.
+            FinanceEvent::SponsorRenewal(_) => continue,
         };
         let who = if lender == BANK {
             b"der Bank".to_vec()
@@ -270,6 +273,60 @@ pub fn finance_dialogs(
         )?;
     }
     Ok(())
+}
+
+/// MOD2026: the head line of an extension offer for `slot`.
+fn renewal_head(slot: Slot) -> &'static [u8] {
+    match slot {
+        Slot::Shirt => b"Ihr Trikotsponsor will",
+        Slot::Board(_) => b"Ihr Bandenpartner will",
+    }
+}
+
+/// MOD2026: the three lines of an extension offer: who, how long, how much per month.
+pub(crate) fn renewal_lines(offer: &RenewalOffer, mod2026: bool) -> [Vec<u8>; 3] {
+    let years = [
+        format_long_thousands(i32::from(offer.years), NumberFormat::default()),
+        b" Jahre verl{ngern:".to_vec(),
+    ]
+    .concat();
+    let fmt = NumberFormat {
+        pad_width: 1,
+        no_separators: false,
+        ..Default::default()
+    };
+    let amount = [
+        format_long_thousands(offer.amount, fmt),
+        currency(mod2026).to_vec(),
+        b" pro Monat".to_vec(),
+    ]
+    .concat();
+    [renewal_head(offer.slot).to_vec(), years, amount]
+}
+
+/// MOD2026: manager `m`'s answers to the extension offers of the contracts that ran out
+/// today, each asked over the office background with the manager's header ("JA" accepts,
+/// "NEIN" leaves the partner paying a tenth). Automatic play accepts. Not part of the
+/// original.
+pub fn sponsor_renewal_dialogs(
+    host: &mut Host,
+    state: &GameState,
+    m: u8,
+    offers: &[RenewalOffer],
+    bitmaps: HeaderBitmaps,
+    auto: bool,
+) -> Run<Vec<bool>> {
+    let mi = usize::from(m) & 3;
+    let mut answers = Vec::with_capacity(offers.len());
+    for offer in offers {
+        office_show_cached_background(host)?;
+        let name = state.managers[mi].name().to_vec();
+        ui_draw_manager_header(host, mi, &name, bitmaps.portraits, bitmaps.crests);
+        let [l1, l2, l3] = renewal_lines(offer, host.mod2026);
+        let r = dialog_two_choice(host, auto, &name, &l1, &l2, &l3, b"JA", b"NEIN")?;
+        answers.push(r != 0);
+    }
+    Ok(answers)
 }
 
 #[cfg(test)]
@@ -311,6 +368,50 @@ mod tests {
         );
         assert!(host.g.blanked, "screen_fade(0) after the viewer");
         std::fs::remove_dir_all(&shots).unwrap();
+    }
+
+    /// MOD2026: each extension offer asks once; "JA" accepts, "NEIN" declines. Needs
+    /// `BMP_DATA`.
+    #[test]
+    fn sponsor_renewal_dialogs_ask_each_offer() {
+        use crate::host::parse_script;
+        use bmp_game::sponsors::renewal_offer;
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        let script = parse_script(
+            "wait 300\nshot renewal\nclick 117 165\nwait 300\nclick 180 165\nwait 300\n",
+        )
+        .unwrap();
+        let shots = std::env::temp_dir().join(format!("bmp-renewal-{}", std::process::id()));
+        std::fs::create_dir_all(&shots).unwrap();
+        let mut host = Host::with_script(&data, script, &shots, false).unwrap();
+        let pics = super::super::start_menu::Pictures::load(&mut host).unwrap();
+        let bitmaps = HeaderBitmaps {
+            portraits: pics.portraits,
+            crests: pics.crest_cache,
+        };
+        let mut state = GameState::program_start();
+        state.manager_count = 1;
+        let offers = [
+            renewal_offer(Slot::Shirt, 150_000),
+            renewal_offer(Slot::Board(3), 40_000),
+        ];
+        let answers =
+            sponsor_renewal_dialogs(&mut host, &state, 0, &offers, bitmaps, false).unwrap();
+        assert_eq!(answers, [true, false]);
+        assert_eq!(host.script_clicks_left(), 0);
+        std::fs::remove_dir_all(&shots).unwrap();
+    }
+
+    /// MOD2026: the lines of an extension offer, in euros.
+    #[test]
+    fn renewal_lines_name_slot_length_and_amount() {
+        let offer = bmp_game::sponsors::renewal_offer(Slot::Board(0), 40_000);
+        let [l1, l2, l3] = renewal_lines(&offer, true);
+        assert_eq!(l1, b"Ihr Bandenpartner will");
+        assert_eq!(l2, b"2 Jahre verl{ngern:");
+        assert_eq!(l3, b"44.000 \xd5 pro Monat");
     }
 
     #[test]

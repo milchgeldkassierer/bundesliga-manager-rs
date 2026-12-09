@@ -695,7 +695,7 @@ fn init_manager(
     mgr.value_131 = 0x10;
     mgr.fans = u16::from(tf).wrapping_mul(0xffec).wrapping_add(0x32);
     manager_compute_wage_budget(state, rng, m);
-    advertising_offers_generate(state, rng);
+    advertising_offers_generate(state, rng, rt.mod2026);
 }
 
 /// A random slot of tier `tf` that no manager before `m` holds and that `accept`s.

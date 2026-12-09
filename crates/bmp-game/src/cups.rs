@@ -266,6 +266,11 @@ pub fn cup_draw_screen_open(state: &GameState, cup: u8, ui: &mut dyn CupDrawUi) 
 /// club of slot `random_range(1, 31)`, re-drawn while that slot holds a German club. Managers
 /// whose club takes part get stage 1.
 ///
+/// MOD2026: the DFB-Pokal draw keeps the original's draws on `rng` (and drops them) and then
+/// draws the mod's field from a copy of it ([`mod_dfb_pokal_field`]): every Bundesliga club
+/// and every human manager's club takes part, the lower clubs meet the Bundesliga clubs at
+/// home where the numbers allow.
+///
 /// Origin: BMMAIN.EXE 27c2:09e0 (cup_draw_first_round)
 pub fn cup_draw_first_round(
     state: &mut GameState,
@@ -281,6 +286,9 @@ pub fn cup_draw_first_round(
     if cup == 0 || redisplay {
         shown = cup_draw_screen_open(state, cup, ui);
     }
+    // MOD2026: the DFB-Pokal field is the mod's; the original's draw only runs for its numbers.
+    let mod_dfb = cup == 0 && rt.mod2026 && !redisplay;
+    let mod_rng = *rng;
     if cup == 0 || !redisplay {
         let euro = cup != 0;
         let (lo, hi) = if euro {
@@ -333,9 +341,18 @@ pub fn cup_draw_first_round(
                     }
                 }
             }
-            if cup == 0 && shown {
+            if cup == 0 && shown && !mod_dfb {
                 let team = slots(state, 0)[usize::from(i)];
                 ui.animate_slot(state, 0, i, team);
+            }
+        }
+        if mod_dfb {
+            let field = mod_dfb_pokal_field(state, rt, &mut { mod_rng });
+            slots_mut(state, 0).copy_from_slice(&field);
+            if shown {
+                for (i, &team) in field.iter().enumerate() {
+                    ui.animate_slot(state, 0, i as u8, team);
+                }
             }
         }
         if cup == 0 {
@@ -374,6 +391,58 @@ pub fn cup_draw_first_round(
     if shown {
         ui.close(state, cup);
     }
+}
+
+/// MOD2026: shuffles `v` with `random_range` draws (Fisher-Yates from the back).
+fn shuffle(v: &mut [u8], rng: &mut Rng) {
+    for i in (1..v.len()).rev() {
+        let j = rng.random_range(0, i as i16) as usize;
+        v.swap(i, j);
+    }
+}
+
+/// MOD2026: the 32 slots of the first DFB-Pokal round, as the real draw makes them: every
+/// Bundesliga club (the club ids of the first tier) and every human manager's club take part,
+/// the other places go to clubs of the 2. Bundesliga and the 3. Liga drawn at random. Each
+/// lower club meets a Bundesliga club as long as there are some left and plays at home (the
+/// even slot of its tie); the Bundesliga clubs left over meet each other. The ties come in
+/// random order. Not part of the original, which draws all 32 places from every league club.
+pub fn mod_dfb_pokal_field(state: &GameState, rt: &Runtime, rng: &mut Rng) -> [u8; CUP_ROW_CELLS] {
+    let [top_lo, top_hi] = rt.tier_club_ranges[0];
+    let lower = (rt.tier_club_ranges[1][0], rt.tier_club_ranges[2][1]);
+    let mut pros: Vec<u8> = (top_lo..=top_hi).collect();
+    let mut others: Vec<u8> = state
+        .active_managers()
+        .iter()
+        .map(|m| m.team)
+        .filter(|t| !pros.contains(t))
+        .collect();
+    pros.truncate(CUP_ROW_CELLS);
+    while pros.len() + others.len() < CUP_ROW_CELLS {
+        let t = rng.random_range(lower.0.into(), lower.1.into()) as u8;
+        if !others.contains(&t) && !pros.contains(&t) {
+            others.push(t);
+        }
+    }
+    shuffle(&mut pros, rng);
+    shuffle(&mut others, rng);
+    let mut ties: Vec<[u8; 2]> = Vec::with_capacity(CUP_ROW_CELLS / 2);
+    let (mut p, mut o) = (pros.into_iter(), others.into_iter());
+    loop {
+        match (o.next(), p.next()) {
+            (Some(home), Some(away)) => ties.push([home, away]),
+            (Some(a), None) => ties.push([a, o.next().expect("an even field")]),
+            (None, Some(a)) => ties.push([a, p.next().expect("an even field")]),
+            (None, None) => break,
+        }
+    }
+    let mut order: Vec<u8> = (0..ties.len() as u8).collect();
+    shuffle(&mut order, rng);
+    let mut field = [0u8; CUP_ROW_CELLS];
+    for (k, &t) in order.iter().enumerate() {
+        field[2 * k..2 * k + 2].copy_from_slice(&ties[usize::from(t)]);
+    }
+    field
 }
 
 /// Builds the German qualifiers of the European cups from the final tables
@@ -1206,6 +1275,72 @@ mod tests {
         cup_round_complete(&mut s, &rt, &mut Rng::new(9), 0, &mut |_| false);
         assert_eq!(s.managers[0].values_132[0], 1);
         assert_eq!(s.event_state[0], 1);
+    }
+
+    /// MOD2026: every Bundesliga club and every human manager's club is drawn, the other
+    /// places go to distinct lower clubs, each lower club plays a Bundesliga club at home, and
+    /// the game's generator draws what the original's draw draws.
+    #[test]
+    fn mod_dfb_draw_takes_every_bundesliga_club() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(
+            &MOD2026,
+            mod_dfb_draw_takes_every_bundesliga_club_in_the_mod,
+        );
+    }
+
+    fn mod_dfb_draw_takes_every_bundesliga_club_in_the_mod() {
+        let rt = Runtime::default();
+        assert!(rt.mod2026);
+        let [top_lo, top_hi] = rt.tier_club_ranges[0];
+        let lower_hi = rt.tier_club_ranges[2][1];
+        for seed in 1..40 {
+            let mut s = GameState::zeroed();
+            s.manager_count = 2;
+            s.managers[0].team = 3; // Bundesliga
+            s.managers[1].team = 40; // 3. Liga
+            let mut rng = Rng::new(seed);
+            let mut original_rng = Rng::new(seed);
+            let mut original = s.clone();
+            let original_rt = Runtime {
+                mod2026: false,
+                ..rt.clone()
+            };
+            cup_draw_first_round(&mut s, &rt, &mut rng, 0, false, &mut |_| false);
+            cup_draw_first_round(
+                &mut original,
+                &original_rt,
+                &mut original_rng,
+                0,
+                false,
+                &mut |_| false,
+            );
+            assert_eq!(rng, original_rng, "{seed}: the original's draws");
+            let field = slots(&s, 0).to_vec();
+            let mut sorted = field.clone();
+            sorted.sort_unstable();
+            sorted.dedup();
+            assert_eq!(
+                sorted.len(),
+                CUP_ROW_CELLS,
+                "{seed}: distinct clubs {field:?}"
+            );
+            assert!(
+                (top_lo..=top_hi).all(|t| field.contains(&t)),
+                "{seed}: {field:?}"
+            );
+            assert!(field.contains(&40), "{seed}: the human 3. Liga club");
+            assert!(field.iter().all(|&t| t <= lower_hi), "{seed}: no pool club");
+            assert_eq!(s.managers[0].values_132[0], 1);
+            assert_eq!(s.managers[1].values_132[0], 1);
+            let top = |t: u8| (top_lo..=top_hi).contains(&t);
+            let mixed = field
+                .chunks(2)
+                .filter(|tie| top(tie[0]) != top(tie[1]))
+                .inspect(|tie| assert!(!top(tie[0]), "{seed}: the lower club at home {tie:?}"))
+                .count();
+            assert_eq!(mixed, CUP_ROW_CELLS - usize::from(top_hi - top_lo + 1));
+        }
     }
 
     #[test]

@@ -255,6 +255,51 @@ Beside it, when the mod data is active, the SDL host keeps a second indexed **di
   - every name fits;
   - every crest decodes.
 
+### R8 Advertising contracts (mod data only, owner decision 2026-12-08)
+
+The advertisers react to more than the stadium, and the contracts work like today's. The money
+the contracts bring must stay in balance with the salaries and the other costs (stadium,
+training camps, loans): an average club earns about what it earns in v1.0.0; success earns
+more, failure less. The absolute prices (DM amounts taken over as euros, R1d) stay.
+
+- **Brand value** (0..100, shown on the contract screen while no slot is selected, with its
+  parts) takes the place of the stadium attraction in the offers:
+  - the stadium attraction, with the original's bonus for clubs with more than 29 fans
+    (+20 below 50) smoothed, so that no stadium expansion lowers the offers (the original
+    drops from 69 to 50 at attraction 50);
+  - the table position, -5 (last) to +5 (first), once four league games are played;
+  - the advertising expenses, +1 per 10 000 a month, at most +5.
+  The fans keep the original's factor on every offer.
+- **Offers** grow smoothly with the brand value (no steps of 5) and pay a fixed share (95 %)
+  of the original's formula.
+- **Advertising expenses** add one fan per 10 000 a month to every successful monthly fan
+  growth draw.
+- **Success bonuses** at the season end, in monthly payments of the running contracts: the
+  Bundesliga title 2, the title of a lower league 1, a promotion 1, a European cup place 1.
+- **Promotion clause:** the running contracts stay bound and pay 20 % more. (The original
+  releases them, after which they pay their full amount for ever, and cuts the free slots to a
+  tenth once more.)
+- **Relegation clause:** the running contracts pay 25 % less.
+- **Extension offers:** when a contract runs out, its partner offers two more years at 10 %
+  more. Declined, the partner pays a tenth, as in the original.
+- **Haggling:** before signing an offer for a free slot the player may ask for more money:
+  40 % agree to +10 %, 35 % to +5 %, 25 % walk away (the offer is gone until the next offers).
+- **Calibration:** the expected income per scenario is simulated against v1.0.0 and recorded
+  in `CHANGES.md`.
+
+### R9 DFB-Pokal field (mod data only, owner decision 2026-12-09)
+
+- **Every Bundesliga club plays:** the first round's 32 places hold all 18 Bundesliga clubs and
+  every human manager's club; the other places go to clubs of the 2. Bundesliga and the 3. Liga
+  drawn at random. The round sizes stay the original's (32 clubs, 16 ties), so no byes and no
+  extra round are needed: a 64-club round would need byes for 8 of 56 clubs and cup rows the
+  save format does not have.
+- **Lower clubs at home:** a lower club meets a Bundesliga club while some are left and plays at
+  home; the Bundesliga clubs left over meet each other. The ties come in random order.
+- **Random numbers:** the original's draw still runs on the game's generator (its result is
+  dropped), the mod's field comes from a copy, so the draw itself leaves the generator where
+  v1.0.0 leaves it; the cup matches that follow differ, as their clubs do.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -266,6 +311,6 @@ Beside it, when the mod data is active, the SDL host keeps a second indexed **di
 ## Out of scope for now
 
 - Foreign UEFA clubs (they keep the 1992 data).
-- Modern rule changes other than R1, R1b and R1c, unless the owner asks for them.
+- Modern rule changes other than R1, R1b, R1c, R8 and R9, unless the owner asks for them.
 - The format of the European cups (only their names change, R1c).
 - The English edition (#118).

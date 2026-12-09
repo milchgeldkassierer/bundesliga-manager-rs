@@ -9,6 +9,7 @@ use bmp_game::news::{NewsEnv, Newspaper};
 use bmp_game::rng::{NumberFormat, Rng};
 use bmp_game::runtime::Runtime;
 use bmp_game::season::{GameOver, SeasonEndEvent, SeasonUi, SpecialDate, Title};
+use bmp_game::sponsors::RenewalOffer;
 use bmp_game::state::GameState;
 
 use super::cup_screens::DrawBoard;
@@ -264,6 +265,25 @@ impl SeasonUi for ScreenSeason<'_> {
         let auto = self.session.auto_play;
         let r = season_events::finance_dialogs(self.host, state, m, events, bitmaps, auto);
         self.keep(r);
+    }
+
+    fn sponsor_renewals(&mut self, state: &GameState, m: u8, offers: &[RenewalOffer]) -> Vec<bool> {
+        if offers.is_empty() || self.quitting() {
+            return vec![true; offers.len()];
+        }
+        self.sync_format();
+        let bitmaps = season_events::HeaderBitmaps {
+            portraits: self.pics.portraits,
+            crests: self.pics.crest_cache,
+        };
+        let auto = self.session.auto_play;
+        match season_events::sponsor_renewal_dialogs(self.host, state, m, offers, bitmaps, auto) {
+            Ok(answers) => answers,
+            Err(q) => {
+                self.quit = Some(q);
+                vec![true; offers.len()]
+            }
+        }
     }
 
     fn number_format(&mut self) -> &mut NumberFormat {

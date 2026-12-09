@@ -13,6 +13,7 @@ pub mod news;
 pub mod rng;
 pub mod runtime;
 pub mod season;
+pub mod sponsors;
 pub mod squad;
 pub mod state;
 pub mod stats;

@@ -12,9 +12,10 @@
 //!   kind 1 = boards, ten offers each, offer `i` shows logo `i`.
 
 use bmp_game::rng::{NumberFormat, format_long_thousands, ldiv, lmul};
+use bmp_game::sponsors::{self, BrandValue, HAGGLE_RANGE, Haggle};
 use bmp_game::state::{GameState, OFFERS_PER_KIND};
 
-use super::widgets::ui_dialog_box;
+use super::widgets::{dialog_two_choice, ui_dialog_box};
 use super::{GAME_OPTION_A, GAME_OPTION_B, Session, currency};
 use crate::gfx::{
     BitmapId, ui_draw_frame, ui_draw_line, ui_draw_text_at, ui_draw_text_centered_shadow,
@@ -32,6 +33,20 @@ const NO_INTEREST: &[u8] = b"KEIN INTERESSE...";
 const MINUS: &[u8] = b"-";
 /// `LBL[137..138]`.
 const STILL_BOUND: [&[u8]; 2] = [b"Sie stehen noch", b"unter Vertrag"];
+
+/// MOD2026: the question before signing an offer.
+const HAGGLE_QUESTION: [&[u8]; 4] = [
+    b"Nachverhandeln?",
+    b"Mehr Geld fordern?",
+    b"Der Partner kann aber",
+    b"auch abspringen.",
+];
+/// MOD2026: the buttons of [`HAGGLE_QUESTION`]: ask for more, sign as offered.
+const HAGGLE_BUTTONS: [&[u8]; 2] = [b"MEHR!", b"OK"];
+/// MOD2026: the answer when the partner walks away.
+const HAGGLE_WALKED_AWAY: [&[u8]; 2] = [b"Der Partner ist", b"abgesprungen!"];
+/// MOD2026: the answer when the partner agrees, before the percentage.
+const HAGGLE_AGREED: &[u8] = b"Einverstanden:";
 
 /// `BP-4` before a sponsor was clicked.
 const KIND_NONE: u8 = 100;
@@ -132,6 +147,62 @@ pub(crate) fn accept_offer(state: &mut GameState, kind: u8, slot: i16, offer: i8
         set_offer_amount(state, kind, offer, 0);
     }
     Accept::Signed
+}
+
+/// MOD2026: raises the contract just signed in the shirt (`kind` 0) or board `slot` by
+/// `percent` percent after a successful haggle; the offer itself keeps its amount.
+pub(crate) fn raise_signed_contract(state: &mut GameState, kind: u8, slot: i16, percent: i32) {
+    let m = manager(state);
+    let j = if kind == KIND_SHIRT {
+        0
+    } else {
+        1 + slot as usize
+    };
+    let c = &mut state.manager_contracts[m][j];
+    *c = ldiv(lmul(*c, 100 + percent), 100);
+}
+
+/// MOD2026: the three lines of the brand value panel: the total, the stadium and the table,
+/// the advertising and the fans.
+pub(crate) fn brand_lines(b: &BrandValue) -> [Vec<u8>; 3] {
+    let n = |v: i32| format_long_thousands(v, NumberFormat::default());
+    let signed = |v: i32| {
+        let sign: &[u8] = if v > 0 {
+            b"+"
+        } else if v < 0 {
+            b"-"
+        } else {
+            b""
+        };
+        [sign.to_vec(), n(v.abs())].concat()
+    };
+    [
+        [b"MARKENWERT: ".to_vec(), n(b.total())].concat(),
+        [
+            b"STADION ".to_vec(),
+            n(b.stadium),
+            b"  TABELLE ".to_vec(),
+            signed(b.table),
+        ]
+        .concat(),
+        [
+            b"WERBUNG ".to_vec(),
+            signed(b.advertising),
+            b"  FANS ".to_vec(),
+            n(i32::from(b.fans)),
+        ]
+        .concat(),
+    ]
+}
+
+/// MOD2026: the brand value in the offer panel while no sponsor is selected.
+fn brand_panel(host: &mut Host, state: &GameState) {
+    fill(host, 0xd9, 0x3c, 0x139, 0x5a, 0);
+    let lines = brand_lines(&sponsors::brand_value(state));
+    for (k, line) in lines.iter().enumerate() {
+        let y = 0x44 + 9 * k as i16;
+        ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, line, 0xd9, 0x139, y, 1, 0xff);
+    }
 }
 
 /// One click on the advertising expenses field: left of x 0x107 lowers them
@@ -345,6 +416,50 @@ fn contract_draw_board(host: &mut Host, pics: &Pics, state: &GameState) {
     contract_info_line(host, 0, total, 0xf0, 0xd2, true, false);
 }
 
+/// Whether the shirt (`kind` 0) or board `slot` runs a contract.
+fn slot_runs(state: &GameState, kind: u8, slot: i16) -> bool {
+    let (b, bytes) = contract_bytes(state, kind, slot);
+    bytes[b] != 0
+}
+
+/// MOD2026: asks whether to haggle for `offer` of `kind`; `None` signs as offered. A haggle
+/// draws [`HAGGLE_RANGE`] from the session's generator: the partner agrees to more (shown,
+/// the caller signs and raises) or walks away (shown, the offer is gone until the next
+/// offers).
+fn haggle_dialogs(
+    host: &mut Host,
+    session: &mut Session,
+    state: &mut GameState,
+    kind: u8,
+    offer: i8,
+) -> Run<Option<Haggle>> {
+    let [title, l1, l2, l3] = HAGGLE_QUESTION;
+    let [more, ok] = HAGGLE_BUTTONS;
+    let auto = host.auto_play;
+    if dialog_two_choice(host, auto, title, l1, l2, l3, more, ok)? != 1 {
+        return Ok(None);
+    }
+    let (lo, hi) = HAGGLE_RANGE;
+    let answer = sponsors::haggle(session.rng.random_range(lo, hi));
+    match answer {
+        Haggle::Raise(p) => {
+            let more = [
+                b"+".to_vec(),
+                format_long_thousands(p, NumberFormat::default()),
+                b" Prozent".to_vec(),
+            ]
+            .concat();
+            ui_dialog_box(host, HAGGLE_AGREED, &more)?;
+        }
+        Haggle::WalkAway => {
+            set_offer_amount(state, kind, offer, 0);
+            let [a, b] = HAGGLE_WALKED_AWAY;
+            ui_dialog_box(host, a, b)?;
+        }
+    }
+    Ok(Some(answer))
+}
+
 /// Polls until the left button is released (`FAR:2ea2 == 2`).
 fn wait_left_up(host: &mut Host) -> Run<()> {
     while host.button != LEFT_UP {
@@ -364,7 +479,7 @@ fn wait_left_up(host: &mut Host) -> Run<()> {
 /// Origin: BMMAIN.EXE 362f:2be8 (screen_manager_contract)
 pub fn screen_manager_contract(
     host: &mut Host,
-    _session: &mut Session,
+    session: &mut Session,
     state: &mut GameState,
 ) -> Run<()> {
     // The pictures are part of the game data; vga_load_picture exits the
@@ -379,6 +494,10 @@ pub fn screen_manager_contract(
     host.g.mouse_pointer_show();
     host.set_font(2);
     contract_draw_board(host, &pics, state);
+    if host.mod2026 {
+        // MOD2026: the brand value shows until a sponsor is selected.
+        brand_panel(host, state);
+    }
     // palette_load_rgb4(DS:0798 = 1): the second palette of PIC\1.PAL.
     host.g.palette_load_slot(1, 0x100);
     host.screen_fade(1)?;
@@ -416,12 +535,26 @@ pub fn screen_manager_contract(
             wait_left_up(host)?;
             blit(host, pics.buttons, 0, 0x2f, dx, 0x5b, 0x30, 0x10);
             if x < 0x109 {
-                match accept_offer(state, kind, slot, offer) {
-                    Accept::Signed => offer_mode = false,
-                    Accept::StillBound => {
-                        let [a, b] = STILL_BOUND;
-                        ui_dialog_box(host, a, b)?;
-                    }
+                // MOD2026: a free slot may be haggled for before signing.
+                let haggled = if host.mod2026 && !slot_runs(state, kind, slot) {
+                    haggle_dialogs(host, session, state, kind, offer)?
+                } else {
+                    None
+                };
+                match haggled {
+                    Some(Haggle::WalkAway) => offer_mode = false,
+                    raise => match accept_offer(state, kind, slot, offer) {
+                        Accept::Signed => {
+                            if let Some(Haggle::Raise(p)) = raise {
+                                raise_signed_contract(state, kind, slot, p);
+                            }
+                            offer_mode = false;
+                        }
+                        Accept::StillBound => {
+                            let [a, b] = STILL_BOUND;
+                            ui_dialog_box(host, a, b)?;
+                        }
+                    },
                 }
                 contract_draw_board(host, &pics, state);
             }
@@ -439,6 +572,10 @@ pub fn screen_manager_contract(
             let m = manager(state);
             state.manager_contracts[m][8] = expenses_step(state.manager_contracts[m][8], x);
             contract_draw_board(host, &pics, state);
+            if host.mod2026 && kind == KIND_NONE {
+                // MOD2026: the advertising expenses are part of the brand value.
+                brand_panel(host, state);
+            }
         }
 
         // Select the shirt (player picture) or a board.

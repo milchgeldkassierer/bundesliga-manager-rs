@@ -13,6 +13,7 @@ use crate::league::{NO_MATCH, NOT_PLAYED, round_results};
 use crate::league_layout::layout;
 use crate::rng::{Rng, clamp_int, ldiv, lmul};
 use crate::runtime::Runtime;
+use crate::sponsors;
 use crate::state::{
     CLUB_COUNT, GERMAN_CLUBS, GameState, Layout, PLAYER_COUNT, Player, SquadPlayer, strcpy,
 };
@@ -439,17 +440,28 @@ fn current_manager(state: &GameState) -> &crate::state::Manager {
 /// draw, then either the refusal draw (when the interest draw is high) or
 /// the fan factor, the length and the two spreads.
 ///
+/// MOD2026 (`mod2026`): the offers follow the brand value instead of the stadium alone
+/// ([`crate::sponsors`]). They draw from a copy of `rng`, while `rng` itself draws the
+/// original's offers (and drops them), so that the game goes on with v1.0.0's numbers.
+///
 /// Origin: BMMAIN.EXE 24a4:2cb4 (advertising_offers_generate)
-pub fn advertising_offers_generate(state: &mut GameState, rng: &mut Rng) {
+pub fn advertising_offers_generate(state: &mut GameState, rng: &mut Rng, mod2026: bool) {
     let m = current_manager(state);
     let km = i32::from(m.fans);
     let tier2 = 2i16.wrapping_sub(i16::from(m.league));
     let mi = state.current_manager as usize;
     let level = i32::from(state.level as i8);
+    // MOD2026: the brand value replaces the stadium attraction.
+    let strength = mod2026.then(|| sponsors::brand_value(state).total());
+    let mut mod_rng = *rng;
     for k in 0..2usize {
         for i in 0..10i16 {
             let idx = (2 * mi + k) * 10 + i as usize;
-            let offer = advertising_offer(state, rng, km, tier2, level, k, i);
+            let original = advertising_offer(state, rng, km, tier2, level, k, i);
+            let offer = match strength {
+                Some(s) => mod_advertising_offer(&mut mod_rng, s, km, tier2, level, k, i),
+                None => original,
+            };
             let (amount, years) = offer.unwrap_or((0, state.far_2ec2[idx]));
             state.far_002e[4 * idx..4 * idx + 4].copy_from_slice(&amount.to_le_bytes());
             state.far_2ec2[idx] = years;
@@ -510,6 +522,49 @@ fn advertising_offer(
         o = o.wrapping_add(level * 2000 - 11000);
     }
     Some((o, d as u8 + 1))
+}
+
+/// MOD2026: one offer of [`advertising_offers_generate`] in the mod, with the original's draws
+/// ([`advertising_offer`]) from the mod's own copy of the generator; `strength` (the brand value,
+/// [`sponsors::BrandValue::total`]) replaces the stadium attraction and its +20 below 50, the
+/// base amount grows without steps of 5, the fans `km` keep their factor, and the result is
+/// the fixed share [`sponsors::FIXED_SHARE`].
+fn mod_advertising_offer(
+    rng: &mut Rng,
+    strength: i32,
+    km: i32,
+    tier2: i16,
+    level: i32,
+    k: usize,
+    i: i16,
+) -> Option<(i32, u8)> {
+    let r1 = rng.random_range(15, 20);
+    let mut base = (strength >> 1) + 50;
+    let thr = base + i32::from(r1) - 50;
+    let (lo, hi) = sponsors::base_amount_range(base, i);
+    let mut o = i32::from(rng.random_range(lo, hi));
+    if k == 0 {
+        base *= 5;
+    }
+    let p = ((i * 7) / 10 + 3) * 3;
+    let v = 10 * i + rng.random_range(3, 20);
+    if i32::from(v) >= thr && rng.random_range(0, p) != 0 {
+        return None;
+    }
+    let r = rng.random_range((km / 7) as i16 + 100, (km / 5) as i16 + 100);
+    o = ldiv(lmul(lmul(o, base), i32::from(r)), 100);
+    let d = rng.random_range(0, 2);
+    if tier2 == 1 {
+        o = ldiv(lmul(o, 107), 100);
+    }
+    let spread = rng.random_range((d + 9) * 10, d * 15 + 92);
+    o = ldiv(lmul(o, i32::from(spread)), 100);
+    let spread = rng.random_range((tier2 + 5) * 20, tier2 * 23 + 102);
+    o = ldiv(lmul(o, i32::from(spread)), 100) + level * 800 + 16500;
+    if k == 0 {
+        o += level * 2000 - 11000;
+    }
+    Some((sponsors::fixed_share(o), d as u8 + 1))
 }
 
 /// The injury names `UI[53..71]`, by injury type ([`SquadPlayer::injury`]).
@@ -1187,7 +1242,7 @@ mod tests {
         s.far_2ec2 = [0xee; 80];
         let mut rng = Rng::new(77);
         let mut p = rng;
-        advertising_offers_generate(&mut s, &mut rng);
+        advertising_offers_generate(&mut s, &mut rng, false);
         // Offer (k = 0, i = 0): stadium 0 + 20 (fans > 29), base 60, threshold 10 + r1,
         // q = 12; the interest draw 3..=20 is always below the threshold.
         let r1 = i32::from(p.random_range(15, 20));
@@ -1211,5 +1266,53 @@ mod tests {
             }
         }
         assert!(s.far_002e[80..].iter().all(|&b| b == 0), "only manager 0");
+    }
+
+    /// MOD2026: where the brand value equals the original's attraction and the original's
+    /// steps of 5 agree with the mod's smooth base (attraction 0 with more than 29 fans: both
+    /// 20, base 60), the mod pays the fixed share of every original offer.
+    #[test]
+    fn mod_offers_are_the_fixed_share_where_the_formulas_meet() {
+        let mut s = stadium_state([0; 7]);
+        s.managers[0].fans = 50;
+        s.level = 3;
+        let mut modded = s.clone();
+        let mut rng = Rng::new(77);
+        let mut mod_rng = Rng::new(77);
+        advertising_offers_generate(&mut s, &mut rng, false);
+        advertising_offers_generate(&mut modded, &mut mod_rng, true);
+        assert_eq!(
+            mod_rng, rng,
+            "the game's generator draws the original's offers"
+        );
+        for i in 0..20 {
+            let amount = |s: &GameState| {
+                i32::from_le_bytes(s.far_002e[4 * i..4 * i + 4].try_into().unwrap())
+            };
+            assert_eq!(
+                amount(&modded),
+                sponsors::fixed_share(amount(&s)),
+                "offer {i}"
+            );
+            assert_eq!(modded.far_2ec2[i], s.far_2ec2[i]);
+        }
+    }
+
+    /// MOD2026: a better brand value draws better offers.
+    #[test]
+    fn mod_offers_follow_the_brand_value() {
+        let total = |stadium: [i32; 7], seed| {
+            let mut s = stadium_state(stadium);
+            s.managers[0].fans = 50;
+            advertising_offers_generate(&mut s, &mut Rng::new(seed), true);
+            (0..20)
+                .map(|i| i32::from_le_bytes(s.far_002e[4 * i..4 * i + 4].try_into().unwrap()))
+                .sum::<i32>()
+        };
+        for seed in [1, 2, 3] {
+            let small = total([0; 7], seed);
+            let big = total([40_000, 40_000, 0, 3, 3, 6, 6], seed);
+            assert!(big > small, "{seed}: {big} <= {small}");
+        }
     }
 }
