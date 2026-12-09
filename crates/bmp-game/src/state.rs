@@ -659,7 +659,9 @@ record! {
         /// rewritten after every table sort in 3a41:2d33 (3a41:3769):
         /// `team_tables[league_teams[tier][i]].table_position = i`.
         pub table_position: u8,
-        /// +0x2f..0x31 not yet traced.
+        /// +0x2f..0x31 not yet traced. MOD2026: bytes 0 and 1 hold the club's reputation in
+        /// 1/256 points, 0 = not set yet, byte 2 its season form as a signed byte
+        /// ([`crate::reputation`]).
         pub unknown_2f: [u8; 3],
         /// +0x32 prestige `long` accumulated by `season_end` 2a58:4597
         /// (rank bonus plus 20/30/40/50 for competition winners).

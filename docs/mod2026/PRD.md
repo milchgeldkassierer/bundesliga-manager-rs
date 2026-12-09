@@ -88,8 +88,10 @@ Everything else plays like version 1.0.0.
     records its source and fetch date.
   - The 4 clubs relegated from the 3. Liga swap places with 4 pool clubs, so no club leaves the
     game.
-  - The pool clubs that go up are chosen the way the original picks replacement clubs (#177):
-    the same rule, applied to the pool.
+  - The pool clubs that go up were first chosen the way the original picks replacement clubs
+    (#177): the same rule, applied to the pool. Since R11 the pool clubs with the best
+    reputation go up instead; under the original's rule three of the eight pool slots never
+    came up.
 - **Relegation play-off 2. Bundesliga vs 3. Liga:** the original only has the play-off between
   tiers 0 and 1. The mod plays the second pairing the same way: the same logic, screens and
   newspaper, with the tier numbers changed.
@@ -328,6 +330,68 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 - **Later:** statistics across seasons (champions, cup winners, past tables) need data the
   save does not keep; they are not part of R10.
 
+### R11 Club reputation (mod data only, owner decisions 2026-12-09)
+
+The original moves the strength of every computer club by a random walk and presses it into
+its league's bounds at each season end. After a few seasons FC Bayern München is as good as any
+promoted club, and the leagues mix at random. Owner request: a club's standing must count, a
+big club must have a very small chance of relegation, a relegated big club must come back,
+random outliers must stay possible, and the leagues must still look real after ten years.
+
+- **Reputation:** every German club has a reputation on the strength scale (1..=100). It
+  starts at a value set from the club's real standing in 2026 (members, crowds, revenue, the
+  last ten league seasons): 99 for FC Bayern München, 91 for Borussia Dortmund, about 74..=89
+  for the other Bundesliga clubs, 58..=70 for the 2. Bundesliga, 26..=54 below.
+- **Strength follows reputation:** the weekly strength drift keeps its random walk and adds a
+  pull towards the reputation. The league a club plays in bounds the pull: a small club in a
+  higher league is pulled to that league's lower bound, a big club in a lower league to at
+  most 10 points above that league's upper bound.
+- **New game:** every computer club starts with the strength of its reputation. The human
+  managers' clubs keep the weak start of the original (owner decision).
+- **Season form (outliers):** each season start draws a form for each club. 76 of 100 seasons
+  are ordinary, 10 are weak and 10 are strong (4..=10 points), 2 are a crisis (12..=22 points
+  down) and 2 lie far above the club's standing (10..=18 points up). The form lasts one season.
+- **Reputation moves slowly, by results only** (owner decision: "only slowly", "no random
+  values"): each season end moves the reputation a twelfth of the way to the level of the
+  season. The level is the table place (100 for the champion, 95..=86 for the European
+  places, down to 68 for the Bundesliga's last; 74..=54 in the 2. Bundesliga; 56..=32 in the
+  3. Liga; 38 without a league) plus 4 for the DFB-Pokal and 8 / 5 / 5 for the three European
+  cups. No random number is drawn for it.
+- **Promotion from the pool:** the pool clubs with the best reputation go up into the 3. Liga
+  (with up to 4 points of luck per club), so a relegated club of standing returns.
+- **Save format:** unchanged. The reputation (two bytes) and the season form (one byte) use
+  three bytes of the club's table record that the original never reads or writes. A save
+  from before R11 holds 0 there and reads as the starting reputation without a form.
+- **Balance check:** the report test `mod_long_run_report` plays many seasons and lists every
+  club's seasons per league, titles and places. Over 600 seasons of 30 games (20 seasons
+  each) FC Bayern München won 45 % of the titles, ended 14th at worst and never went down;
+  Borussia Dortmund went down once; thirteen clubs won a title; the mean reputation of every
+  club moved by at most 4 points.
+- **Not part of R11:** a screen that shows the reputation; an effect of the reputation on a
+  human manager's club (crowds, sponsors, transfers).
+
+### R12 Player skills from market values (mod data only, owner decision 2026-12-09)
+
+The original gives the 150 pool players of a new game random skills, names them after players
+of Bundesliga clubs only, and gives a player listed on the transfer market fresh skills from
+his club's strength. A famous name could be a weak player. Owner request: the players' starting
+skills follow the market values of `docs/mod2026/data/squads.json`.
+
+- **Skill from value:** a table maps the market value to a skill: 25 000 euros give 30,
+  100 000 give 41, 1 million gives 58, 10 million give 75, 50 million give 87 and 200 million
+  give 97, evenly in between. The two playing skills of a pool player land within 4 points of
+  it; the third skill stays random as in the original.
+- **Names of every league:** a mod game takes the pool names from all 64 German clubs, not only
+  the Bundesliga's, so the pool spans weak and strong players as the original's random skills
+  did (mean playing skill 57) and cheap players stay on the market (economy memory).
+- **Clubs:** a pool player of a mod game stays with the club he is named after, also in an
+  endless game, where the original leaves him without a club first.
+- **Transfer market:** a listed player of a mod game keeps his own playing skills instead of
+  getting new ones from the listing club's strength.
+- **Human managers' squads:** unchanged. They keep the weak start of the original.
+- **Not part of R12:** the players' ages (the dataset holds birth dates), and the skills of
+  players created in later seasons.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -339,7 +403,7 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 ## Out of scope for now
 
 - Foreign UEFA clubs (they keep the 1992 data).
-- Modern rule changes other than R1, R1b, R1c, R8, R9 and R10, unless the owner asks for
-  them.
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11 and R12, unless the owner
+  asks for them.
 - The format of the European cups (only their names change, R1c).
 - The English edition (#118).

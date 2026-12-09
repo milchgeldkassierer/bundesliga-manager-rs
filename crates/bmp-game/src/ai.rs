@@ -47,7 +47,7 @@ const POSITION_LINE: [i8; 8] = [0, 0, 0, 1, 1, 1, 2, 2];
 /// DS:02aa: most goals a quick result draws for a strength difference of 0..=19.
 const QUICK_GOAL_MAX: [u8; 20] = [1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4];
 /// DS:05ce: strength bounds `[lo, hi]` per league tier for the new-season drift.
-const LEAGUE_STRENGTH_BOUNDS: [[u8; 2]; 3] = [[70, 93], [40, 74], [15, 45]];
+pub(crate) const LEAGUE_STRENGTH_BOUNDS: [[u8; 2]; 3] = [[70, 93], [40, 74], [15, 45]];
 /// DS:02c8: match capacity base per tier of the home club. Entry 4 is what the original reads
 /// past the table (the bytes `00 61 62 63` at DS:02d8) when no tier range matches.
 const ATTENDANCE_TIER_BASE: [i32; 5] = [4500, 2200, 1200, 600, 0x6362_6100];
@@ -254,12 +254,24 @@ pub fn squad_recalc_team_strength(
 /// RNG calls per club: 1 (step size) + 3 + 3..=6 (base strength: always one draw per line,
 /// plus one more when it is 0 or in reset mode) + 3.
 ///
+/// MOD2026: the weekly drift of a mod game ends each club with the pull towards its
+/// reputation ([`crate::reputation::pull_strength`], one more draw per club); the reset of a
+/// mod game draws each club's season form after its step size
+/// ([`crate::reputation::draw_season_form`], one or two draws).
+///
 /// Origin: BMMAIN.EXE 1f9d:0697 (league_strength_drift)
 pub fn league_strength_drift(state: &mut GameState, rt: &Runtime, rng: &mut Rng, mode: u8) {
     let mut mode = mode;
     for t in 0..GERMAN_CLUBS as u8 {
         let tier = (rt.league_of_club(t) >> 1) as u8;
         let step = rng.random_range(0, i16::from(mode) * 2) as u8;
+        // MOD2026: a new season draws the club's season form; the weekly drift pulls towards
+        // the club's reputation.
+        if rt.mod2026 && mode != 1 {
+            crate::reputation::draw_season_form(state, rng, t);
+        }
+        let target =
+            (rt.mod2026 && mode == 1).then(|| crate::reputation::strength_target(state, rt, t));
         let club = &mut state.clubs[usize::from(t)];
         if mode != 1 {
             club.crest &= 0x7f;
@@ -292,6 +304,10 @@ pub fn league_strength_drift(state: &mut GameState, rt: &Runtime, rng: &mut Rng,
             let mut x = i16::from(*v) + rng.random_range(0, 6) - 3;
             clamp_int(&mut x, 0x2d, 0x37);
             *v = x as u8;
+        }
+        if let Some(target) = target {
+            let values = [&mut club.strength, &mut club.base_strength];
+            crate::reputation::pull_strength(rng, target, values);
         }
     }
 }

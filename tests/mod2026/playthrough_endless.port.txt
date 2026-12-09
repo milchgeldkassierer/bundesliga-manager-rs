@@ -9,8 +9,8 @@
 # of the season end, the "Saisonende" report with its notices (its second click is already
 # pending when the DFB-Pokal draw question opens and answers it), the three European cup draw
 # questions ("KEIN GEDANKE") and the first office of 2027/28, where the game
-# is saved as PLAYTHRU.MAN. The second play-off's return leg goes to extra time (two more
-# "WEITER").
+# is saved as PLAYTHRU.MAN. The first play-off's return leg goes to extra time and penalties
+# (three more "WEITER").
 # Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
 # hand on a mod data directory built outside the repo:
 #   bmp mod2026 build --from <original data> --out /tmp/bmp-mod2026
@@ -102,7 +102,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1245000
+wait 1612000
 move 0 0
 wait 120000
 move 160 120
@@ -146,15 +146,19 @@ move 293 213
 wait 100
 click 293 213
 wait 1500
+move 293 213
+wait 100
+click 293 213
+wait 1500
+move 293 213
+wait 100
+click 293 213
+wait 1500
+move 293 213
+wait 100
+click 293 213
+wait 1500
 shot a09-play-off-2
-move 293 213
-wait 100
-click 293 213
-wait 1500
-move 293 213
-wait 100
-click 293 213
-wait 1500
 move 293 213
 wait 100
 click 293 213

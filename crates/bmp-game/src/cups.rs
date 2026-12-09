@@ -1076,6 +1076,9 @@ pub fn league_shuffle_teams(state: &mut GameState, rt: &Runtime, rng: &mut Rng) 
 /// manager going down gets status 2 (status 8 and 500 000 DM when dropping out of the amateur
 /// tier, whose two swaps cancel), one coming up status 1. Every league round counter restarts at 1.
 ///
+/// MOD2026: in a mod game the clubs that come up into the third tier are those with the best
+/// reputation ([`crate::reputation::promotion_pick`]) instead of the fixed slots.
+///
 /// Origin: BMMAIN.EXE 2a58:3d99 (season_main_loop, promotion and relegation)
 pub fn season_promotion_relegation(state: &mut GameState, rt: &Runtime, rng: &mut Rng) {
     let mut extra = [0i8; 3];
@@ -1099,6 +1102,8 @@ pub fn season_promotion_relegation(state: &mut GameState, rt: &Runtime, rng: &mu
         state.managers[m].league += 1;
     }
 
+    // MOD2026: the slots below the third tier that already came up this season.
+    let mut came_up = Vec::new();
     for l in 0..3 {
         let places = layout().relegation_places(l) as i8;
         // MOD2026: per tier with a play-off place (the original's is tier 0's).
@@ -1124,7 +1129,15 @@ pub fn season_promotion_relegation(state: &mut GameState, rt: &Runtime, rng: &mu
                     .tier_team_count
                     .iter()
                     .fold(0u8, |n, &c| n.wrapping_add(c as u8));
-                if k == 0 && (n as i8) < 60 {
+                // MOD2026: the club with the best reputation comes up.
+                if let Some(slot) = rt
+                    .mod2026
+                    .then(|| crate::reputation::promotion_pick(state, rng, n, &came_up))
+                    .flatten()
+                {
+                    came_up.push(slot);
+                    slot
+                } else if k == 0 && (n as i8) < 60 {
                     let n = i16::from(n as i8);
                     rng.random_range(n + 3, n + 4) as u8
                 } else {
@@ -2252,22 +2265,29 @@ mod tests {
         });
     }
 
+    /// MOD2026: the pool clubs with the best reputation come up (PRD R11), not the fixed
+    /// slots of the original's replacement rule.
     #[test]
-    fn mod_pool_clubs_follow_the_original_replacement_rule() {
+    fn mod_pool_clubs_come_up_by_reputation() {
         use crate::league_layout::{MOD2026, with_layout};
         const SEED: u16 = 2026;
         with_layout(&MOD2026, || {
             let rt = Runtime::default();
             let mut s = reversed_mod_state();
+            // Four pool clubs lead by more than the luck of the pick.
+            let reputations = [50, 20, 60, 20, 20, 70, 20, 80];
+            for (slot, reputation) in (56..64).zip(reputations) {
+                s.team_tables[slot].unknown_2f = [0, reputation, 0];
+            }
             let start = Rng::new(SEED);
             let mut rng = start;
             season_promotion_relegation(&mut s, &rt, &mut rng);
-            assert_eq!(draws(start, rng), 1);
-            // The 3. Liga's 20th..17th (clubs 36..=39) swap with 59 or 60 (the draw; 59 with
-            // this seed), 58, 57 and 56 (`docs/mod2026/relegation-replacement.md`).
+            // One draw per pool club that is still down: 8 + 7 + 6 + 5.
+            assert_eq!(draws(start, rng), 26);
+            // The 3. Liga's 20th..17th (clubs 36..=39) swap with the pool's best, best first.
             let promoted = [36, 37, 38, 39].map(|slot| marker(&s, slot));
-            assert_eq!(promoted, [59, 58, 57, 56]);
-            for id in [60, 61, 62, 63] {
+            assert_eq!(promoted, [63, 61, 58, 56]);
+            for id in [57, 59, 60, 62] {
                 assert_eq!(marker(&s, id), id, "club {id} stays in the pool");
             }
         });

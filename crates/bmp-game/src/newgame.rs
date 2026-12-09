@@ -42,6 +42,8 @@ const FREE_GROUP_RECORDS: [u8; 4] = [0x13, 0x2c, 0x2a, 0x2d];
 const POOL_GROUP_BOUNDS: [u8; 5] = [1, 0x14, 0x40, 0x6a, 0x97];
 /// DS:9432: first MANA.DAT name slot of each position group, and the end of the slots.
 const NAME_SLOT_BOUNDS: [u8; 5] = [0, 2, 8, 15, 20];
+/// MOD2026: how far a pool player's playing skills may lie from the skill of his market value.
+const MARKET_SKILL_SPREAD: i16 = 4;
 /// DS:0286: initial training values of a manager.
 const TRAINING_141: [u8; 5] = [5, 4, 6, 5, 6];
 /// DS:028c: initial training values of a manager.
@@ -240,6 +242,10 @@ pub fn new_game(
     interest_rates_update(state, rng);
 
     league_strength_drift(state, rt, rng, 10);
+    // MOD2026: the computer clubs start with the strength of their reputation.
+    if rt.mod2026 {
+        crate::reputation::assign_initial_strengths(state, rt);
+    }
     rng.seed_from_time(time2);
     state.competition_rounds[0] = 1;
     assign_pool_players_to_teams(state, rt, rng);
@@ -351,6 +357,9 @@ pub fn mana_team_player_name_ptr<'a>(
 /// runs, not yet used by any pool player. With `rec != 0xff` the pool record `rec` gets that
 /// club.
 ///
+/// MOD2026: a mod game takes the name from any German club, and a pool record gets the skills
+/// of the name's real market value ([`mod_market_skills`]).
+///
 /// Origin: BMMAIN.EXE 422b:022e (mana_pick_unused_player_name)
 pub fn mana_pick_unused_player_name(
     state: &mut GameState,
@@ -361,13 +370,18 @@ pub fn mana_pick_unused_player_name(
     rec: u8,
 ) -> Vec<u8> {
     let count = usize::from(state.manager_count).min(MANAGER_SLOTS);
+    let clubs = if rt.mod2026 {
+        GERMAN_CLUBS as i16
+    } else {
+        i16::from(rt.tier_team_count[0])
+    };
     loop {
         let slot = rng.random_range(
             i16::from(NAME_SLOT_BOUNDS[cat]),
             i16::from(NAME_SLOT_BOUNDS[cat + 1]) - 1,
         );
         let t = loop {
-            let t = rng.random_range(0, i16::from(rt.tier_team_count[0]) - 1) as u8;
+            let t = rng.random_range(0, clubs - 1) as u8;
             if !state.managers[..count].iter().any(|m| m.team == t) {
                 break t;
             }
@@ -378,15 +392,40 @@ pub fn mana_pick_unused_player_name(
         }
         if rec != 0xff {
             state.players[usize::from(rec)].team = t;
+            if rt.mod2026 {
+                mod_market_skills(state, rng, rec, t, slot as usize);
+            }
         }
         return name.to_vec();
     }
+}
+
+/// MOD2026: gives pool record `rec`, named after the player of name slot `slot` of the club
+/// in slot `team`, the skills of that player's real market value
+/// ([`crate::mod2026::market_skill`]): the two playing skills each land within
+/// [`MARKET_SKILL_SPREAD`] of it (one draw each), the third skill keeps its random value. A
+/// name without a market value keeps the random skills.
+fn mod_market_skills(state: &mut GameState, rng: &mut Rng, rec: u8, team: u8, slot: usize) {
+    let identity = crate::reputation::club_identity(state, team);
+    let Some(skill) = crate::mod2026::market_skill(identity, slot) else {
+        return;
+    };
+    let p = &mut state.players[usize::from(rec)];
+    for j in [1, 0] {
+        let v = i16::from(skill) + rng.random_range(-MARKET_SKILL_SPREAD, MARKET_SKILL_SPREAD);
+        p.skills[j] = v.clamp(1, 99) as u8;
+    }
+    p.average_skill = (p.skills.iter().map(|&s| u16::from(s)).sum::<u16>() / 3) as u8;
 }
 
 /// Builds the 150 pool players of a new game: random age, skills and character for all,
 /// then 20 players for each human squad named after the club's MANA.DAT players, then names
 /// and Bundesliga clubs for the rest (no club in an endless game), and finally the goal talent
 /// by position group.
+///
+/// MOD2026: the rest of a mod game's pool takes its names from every German club, keeps that
+/// club in an endless game too and gets the skills of the real market value
+/// ([`mana_pick_unused_player_name`]).
 ///
 /// The human squads take their records from the top of each position group. The original
 /// counts these records down in a global it never resets; this port starts from the image
@@ -455,7 +494,8 @@ pub fn newgame_init_player_pool(
         if state.players[p].name[0] == 0 {
             let name = mana_pick_unused_player_name(state, rt, rng, mana, k, p as u8);
             strcpy(&mut state.players[p].name, &name);
-            if state.scenario > 2000 {
+            // MOD2026: a mod game's pool players stay with the club of their name.
+            if state.scenario > 2000 && !rt.mod2026 {
                 state.players[p].team = 0xff;
             }
         }
@@ -1687,5 +1727,54 @@ pub(crate) mod tests {
         for p in &s.players[1..] {
             assert!(!p.name().is_empty());
         }
+    }
+
+    /// MOD2026: the free pool players of a mod game have the skills of their names' market
+    /// values. The synthetic names `Pcc-ss` tell the club and the name slot.
+    #[test]
+    fn mod_pool_skills_follow_the_market_values() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mana = synthetic_mana();
+            let c = choices(&[2, 20], MODE_ENDLESS, 2, 3);
+            let mut rt = Runtime::default();
+            let mut rng = Rng::default();
+            let mut draws = CupDraws(|_| false);
+            let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+            new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+            let (mut checked, mut at_home) = (0u32, 0u32);
+            let mut clubs = std::collections::BTreeSet::new();
+            for (i, p) in s.players.iter().enumerate().skip(1) {
+                // The managers' squad loop also writes into pool record `carousel_pos`.
+                if p.owner_manager < MANAGER_SLOTS as u8 || i == usize::from(c.carousel_pos as u16)
+                {
+                    continue;
+                }
+                let name = std::str::from_utf8(p.name()).unwrap();
+                let club: u8 = name[1..3].parse().unwrap();
+                let slot: usize = name[4..6].parse().unwrap();
+                let skill = i16::from(crate::mod2026::market_skill(club, slot).unwrap());
+                // The pool reshuffle of the game start moves each skill by up to 3, and never
+                // below 30.
+                for j in 0..2 {
+                    let d = (i16::from(p.skills[j]) - skill.max(30)).abs();
+                    assert!(
+                        d <= MARKET_SKILL_SPREAD + 3,
+                        "{name}: {:?} for {skill}",
+                        p.skills
+                    );
+                }
+                at_home += u32::from(crate::reputation::club_identity(&s, p.team) == club);
+                clubs.insert(club);
+                checked += 1;
+            }
+            assert!(checked >= 150 - 2 * 20 - 1, "{checked}");
+            // The reshuffle moves 5 to 15 players to another club.
+            assert!(at_home >= checked - 15, "{at_home} of {checked}");
+            assert!(
+                clubs.iter().any(|&c| c >= 36),
+                "names of every league: {clubs:?}"
+            );
+        });
     }
 }

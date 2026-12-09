@@ -89,8 +89,9 @@ layout").
 - **Promotion and relegation** (PRD R1): the Bundesliga's 17th and 18th go down, its 16th plays
   the 2. Bundesliga's 3rd; the 2. Bundesliga's 1st and 2nd go up, its 17th and 18th go down,
   its 16th plays the 3. Liga's 3rd; the 3. Liga's 1st and 2nd go up and its 17th..20th swap
-  with the pool clubs 59 or 60, then 58, 57 and 56 (the original's replacement rule,
-  `relegation-replacement.md`), so no club leaves the game. The second play-off
+  with four pool clubs, so no club leaves the game. Up to PRD R11 these were the pool clubs 59
+  or 60, then 58, 57 and 56 (the original's replacement rule, `relegation-replacement.md`);
+  now the pool clubs with the best reputation go up (see "Club reputation"). The second play-off
   (`cups::matchday_second_relegation_match`) runs the first one's code on the same play-off
   days (weeks 91 and 92), right after it with its own "Relegationsspiel" title and results
   screen (the live match when a human manager's club plays; like the original's play-off it
@@ -412,6 +413,52 @@ in `crates/bmp/src/game/league_stats.rs`, both mod-only.
   earlier match or the better-ranked club.
 - **Buttons**: 8 text buttons below the panel (5 pages, 3 leagues), the selected ones in
   colour 0xb; the exit icon closes the screen. It opens on the current manager's league.
+
+## Club reputation
+
+PRD R11 (owner decisions 2026-12-09). Logic in `crates/bmp-game/src/reputation.rs`, mod-only.
+
+- **Storage** (`state::TeamTable::unknown_2f`): bytes 0 and 1 hold the reputation in 1/256
+  points (0 = not set, read as `BASE_REPUTATION` of the club), byte 2 the season form as a
+  signed byte. The original never reads or writes these bytes; the record moves with the club
+  in `team_swap_slots`. The save format is unchanged.
+- **Identity** (`club_identity`): the club's crest number, which the mod's MANA.DAT numbers in
+  the order of `data/clubs.json`; `BASE_REPUTATION` is in that order.
+- **Weekly drift** (`ai::league_strength_drift`, mode 1): after the original's steps of a
+  club, `pull_strength` draws once and moves each of the six strength and base strength
+  values one point towards `strength_target` with a chance of distance / 24. The target is the
+  reputation, kept between the lower bound and 10 above the upper bound of the club's
+  league (`LEAGUE_STRENGTH_BOUNDS`), plus the season form.
+- **Season start** (`league_strength_drift`, reset mode): `draw_season_form` draws each club's
+  form after its step size (one or two draws).
+- **New game** (`newgame::new_game`): `assign_initial_strengths` sets the strength and base
+  strength of every club without a human manager to its target, after the original's reset.
+- **Season end** (`season::season_final`, after the all-time table): `season_end_update` moves
+  every German club's reputation by (level - reputation) / 12 on the final tables, before
+  promotion and relegation. No random number is drawn.
+- **Promotion from the pool** (`cups::season_promotion_relegation`): `promotion_pick` replaces
+  the fixed slots; one draw per pool club that is still down (8 + 7 + 6 + 5 per season instead
+  of the original's single draw).
+- **Random numbers:** a mod game draws more numbers per week and per season end than before,
+  so its seasons differ from those of earlier mod versions; the original data is untouched.
+- **Report** (`season::tests::mod_long_run_report`, ignored): plays `BMP_SEASONS` seasons of
+  `BMP_SEEDS` games on `BMP_MOD_MANA` and prints every club's seasons per league, titles,
+  places and reputation.
+
+## Player skills from market values
+
+PRD R12 (owner decision 2026-12-09), mod-only.
+
+- **Table** (`mod2026::MARKET_SKILLS`, `market_skill`): the market values of
+  `data/squads.json` (embedded in the program) by club identity and MANA.DAT name slot, mapped
+  to a skill by linear steps between 13 anchor values. Integer arithmetic only.
+- **Pool names** (`newgame::mana_pick_unused_player_name`): a mod game draws the name's club
+  among all 64 German slots instead of the Bundesliga's; `mod_market_skills` then sets the
+  record's two playing skills to the skill of the value plus `random_range(-4, 4)` each.
+- **Clubs** (`newgame_init_player_pool`): the record keeps the name's club in an endless game
+  too. The yearly pool reshuffle still moves 5 to 15 players and drifts every skill by up to 3.
+- **Transfer market** (`transfer::refill_market_slot`): the draws of the original's fresh
+  skills stay, but a mod game does not write them; only the third skill is new.
 
 ## Advertising contracts
 

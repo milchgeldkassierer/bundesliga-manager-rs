@@ -3,8 +3,8 @@
 # 07072019.MAN (a new mod game at its first office turn, load_game::tests::mod_save_bytes).
 # The new game shows every league's fixtures and tables, so the settings also switch those of
 # the 1. and 3. Liga off, leaving the 2. Bundesliga's as in the original scenario. The waits
-# fit this game's match: m02-live catches the goal scene of the 16th minute (crest sites M11,
-# M12), and the second half with its goal scenes needs 75 s. Not a visual check against
+# fit this game's match: m02-live catches the goal scene of the 33rd minute (crest sites M11,
+# M12), and the second half with its goal scenes is over within the 75 s. Not a visual check against
 # DOSBox (it lives outside tests/visual/).
 # seed: 55768
 # BMINTRO: any key ends the logo intro (the DOSBox side presses space).
@@ -71,11 +71,11 @@ shot m01-office
 move 280 75
 wait 100
 click 280 75
-wait 10300
+wait 19000
 shot m02-live
 wait 2500
 shot m03-live
-wait 30000
+wait 21300
 shot m04-half-time
 move 293 213
 wait 100

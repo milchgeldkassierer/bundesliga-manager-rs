@@ -184,6 +184,9 @@ fn manager(state: &GameState) -> usize {
 /// random number of free players for random clubs, with fresh skills and an
 /// asking price. Players listed by human managers stay.
 ///
+/// MOD2026: in a mod game a listed player keeps his own playing skills; only
+/// the third skill is drawn afresh.
+///
 /// The original's quirks are kept: removing a record moves the next one into
 /// the slot the scan has just passed, and the club search for a player of a
 /// human's club reuses the refill counter, so the refill loop can run more or
@@ -258,15 +261,22 @@ fn refill_market_slot(state: &mut GameState, rng: &mut Rng, i: &mut i16) {
     }
     let club = &state.clubs[team as usize];
     let (strength, base_strength) = (club.strength[1], club.base_strength[1]);
+    // MOD2026: a mod game's player keeps his own playing skills, which follow his market
+    // value (`newgame::mod_market_skills`); the draws stay.
+    let keep = crate::league_layout::is_mod2026();
     let mut v = rng.random_range(0, 14) + i16::from(strength) - 10;
     clamp_int(&mut v, 10, 99);
-    state.players[pid].skills[0] = v as u8;
+    if !keep {
+        state.players[pid].skills[0] = v as u8;
+    }
     let mut v = rng.random_range(0, 14) + i16::from(base_strength) - 10;
     if rng.random_range(0, 4) == 0 {
         v += rng.random_range(0x0c, 0x14);
     }
     clamp_int(&mut v, 10, 99);
-    state.players[pid].skills[1] = v as u8;
+    if !keep {
+        state.players[pid].skills[1] = v as u8;
+    }
 
     let slot = squad_insert_player(state, rng, pid as u8, 0, 0, MARKET_SLOTS)
         .expect("a market record was freed for the new player");

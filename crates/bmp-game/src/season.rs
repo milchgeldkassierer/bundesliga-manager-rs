@@ -2173,6 +2173,10 @@ fn season_final<U: SeasonUi + ?Sized>(
     }
     ui.title(state, Title::SeasonEnd)?;
     season_end_eternal_points(state, rt);
+    // MOD2026: the season's table places and cups move every club's reputation.
+    if rt.mod2026 {
+        crate::reputation::season_end_update(state);
+    }
     let v = board_verdict(state, &old_points[..n]);
     for t in &mut state.team_tables {
         for k in 0..2 {
@@ -3096,6 +3100,11 @@ mod tests {
         /// Every panel click call (cup mask, home, away, slot, comp, minute) and its answer.
         panel_clicks: Vec<[u8; 6]>,
         panel_answer: Option<u8>,
+        /// Seasons to play on past the first one; the loop then stops at the season end.
+        more_seasons: u32,
+        /// The final league rows of every season end, as club identities
+        /// ([`crate::reputation::club_identity`]).
+        final_rows: Vec<[Vec<u8>; 3]>,
     }
 
     #[derive(Debug, PartialEq, Eq)]
@@ -3132,6 +3141,8 @@ mod tests {
                 pause_at: None,
                 panel_clicks: Vec::new(),
                 panel_answer: None,
+                more_seasons: 0,
+                final_rows: Vec::new(),
             }
         }
     }
@@ -3154,6 +3165,10 @@ mod tests {
             if self.turns == self.add_manager_at {
                 state.manager_count += 1;
             }
+            if state.start_year != self.start_year && self.more_seasons > 0 {
+                self.more_seasons -= 1;
+                self.start_year = state.start_year;
+            }
             if state.start_year != self.start_year
                 || self.turns > self.stop_at
                 || (self.stop_at_season_end && arg == 0xff)
@@ -3162,8 +3177,17 @@ mod tests {
             }
             Ok(())
         }
-        fn title(&mut self, _: &GameState, title: Title) -> Result<(), Done> {
+        fn title(&mut self, state: &GameState, title: Title) -> Result<(), Done> {
             self.titles.push(title);
+            if title == Title::SeasonEnd {
+                let l = layout();
+                self.final_rows.push(std::array::from_fn(|t| {
+                    state.league_teams[t][..usize::from(l.team_count[t])]
+                        .iter()
+                        .map(|&c| crate::reputation::club_identity(state, c))
+                        .collect()
+                }));
+            }
             Ok(())
         }
         fn winter_break(&mut self) -> Result<(), Done> {
@@ -5581,6 +5605,143 @@ mod tests {
             assert!((1..=64).contains(&s.winner_07ac), "{}", s.winner_07ac);
             assert!((1..=64).contains(&s.dfb_cup_runner_up));
             assert_ne!(s.winner_07ac, s.dfb_cup_runner_up);
+        });
+    }
+
+    /// MOD2026: a report of many seasons, for balancing the club reputation by hand:
+    /// `BMP_MOD_MANA=<MANA.DAT of the mod> BMP_SEASONS=20 BMP_SEEDS=5 cargo test -p bmp-game
+    /// --release mod_long_run_report -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "a report for balancing, run by hand"]
+    fn mod_long_run_report() {
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
+        let env = |k: &str, d: u32| {
+            std::env::var(k)
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(d)
+        };
+        let (seasons, seeds) = (env("BMP_SEASONS", 10), env("BMP_SEEDS", 1));
+        let human = env("BMP_HUMAN", 55) as u8;
+        let mana = match std::env::var("BMP_MOD_MANA") {
+            Ok(p) => bmp_formats::mana::ManaDat::parse(&std::fs::read(p).unwrap()).unwrap(),
+            Err(_) => tests::synthetic_mana(),
+        };
+        let name = |id: u8| {
+            let n = &mana.clubs[usize::from(id)].name;
+            let n = &n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())];
+            n.iter()
+                .map(|&c| crate::reputation::cp437(c))
+                .collect::<String>()
+        };
+        with_layout(&MOD2026, || {
+            // Per club identity: seasons per tier, titles, seasons in the bottom two of tier 0.
+            let mut in_tier = [[0u32; 3]; 64];
+            let mut titles = [0u32; 64];
+            let mut down = [0u32; 64];
+            let mut rank_sum = [0u32; 64];
+            let mut worst = [0usize; 64];
+            let mut last_rep = [0u32; 64];
+            let mut places = [[0u32; 18]; 64];
+            let mut total = 0u32;
+            for seed in 0..seeds {
+                let mut ui = Headless::new(&GameState::zeroed());
+                ui.more_seasons = seasons - 1;
+                let c = tests::choices(&[human], MODE_ENDLESS, 2, 3);
+                let mut rt = Runtime::default();
+                let mut rng = Rng::default();
+                let mut draws = CupDraws(|_| false);
+                let mut s = startup(&mana, &mut rt, &mut rng, 35372 + seed as i32, &mut draws);
+                new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+                ui.start_year = s.start_year;
+                let me = crate::reputation::club_identity(&s, s.managers[0].team);
+                if seed == 0 {
+                    let mut pool: Vec<_> = s.players[1..]
+                        .iter()
+                        .filter(|p| p.owner_manager == crate::state::NO_OWNER)
+                        .collect();
+                    pool.sort_by_key(|p| std::cmp::Reverse(p.skills[0] + p.skills[1]));
+                    let show = |p: &&crate::state::Player| {
+                        let n: String = p
+                            .name()
+                            .iter()
+                            .map(|&c| crate::reputation::cp437(c))
+                            .collect();
+                        format!("{n} {}/{}", p.skills[0], p.skills[1])
+                    };
+                    let line = |ps: &[&crate::state::Player]| {
+                        ps.iter().map(show).collect::<Vec<_>>().join(", ")
+                    };
+                    println!("pool of {}: best {}", pool.len(), line(&pool[..14]));
+                    println!(
+                        "   middle {}",
+                        line(&pool[pool.len() / 2 - 5..pool.len() / 2 + 5])
+                    );
+                    println!("   worst {}", line(&pool[pool.len() - 10..]));
+                    let mean = pool
+                        .iter()
+                        .map(|p| u32::from(p.skills[0]) + u32::from(p.skills[1]))
+                        .sum::<u32>();
+                    println!("   mean playing skill {}", mean / (2 * pool.len() as u32));
+                }
+                let mut play = Rng::new(0x2026 + seed as u16);
+                let end = season_main_loop(&mut s, &mut rt, &mut play, &mut ui, false);
+                println!("seed {seed}: {end:?}, human club {}", name(me));
+                for club in 0..64u8 {
+                    let id = crate::reputation::club_identity(&s, club);
+                    last_rep[usize::from(id)] += u32::from(crate::reputation::reputation(&s, club));
+                }
+                for (y, rows) in ui.final_rows.iter().enumerate() {
+                    total += 1;
+                    for (t, row) in rows.iter().enumerate() {
+                        for &id in row {
+                            in_tier[usize::from(id)][t] += 1;
+                        }
+                    }
+                    titles[usize::from(rows[0][0])] += 1;
+                    for (k, &id) in rows[0].iter().enumerate() {
+                        rank_sum[usize::from(id)] += k as u32 + 1;
+                        places[usize::from(id)][k] += 1;
+                        worst[usize::from(id)] = worst[usize::from(id)].max(k + 1);
+                    }
+                    for &id in &rows[0][16..] {
+                        down[usize::from(id)] += 1;
+                    }
+                    if seed == 0 {
+                        let line =
+                            |r: &[u8]| r.iter().map(|&i| name(i)).collect::<Vec<_>>().join(", ");
+                        println!("{}: BL {}", y + 1, line(&rows[0]));
+                        if (y + 1) % 5 == 0 {
+                            println!("   2BL {}", line(&rows[1]));
+                            println!("   3L  {}", line(&rows[2]));
+                        }
+                    }
+                }
+            }
+            println!("{total} seasons; club: BL / 2BL / 3L seasons, titles, bottom two of BL");
+            println!(
+                "then the mean and the worst BL place and the mean reputation at the last end"
+            );
+            for id in 0..64u8 {
+                let i = usize::from(id);
+                println!(
+                    "{:22} {:4} {:4} {:4}  titles {:3}  down {:3}  place {:4.1} / {:2}  rep {:3} -> {:3}",
+                    name(id),
+                    in_tier[i][0],
+                    in_tier[i][1],
+                    in_tier[i][2],
+                    titles[i],
+                    down[i],
+                    f64::from(rank_sum[i]) / f64::from(in_tier[i][0].max(1)),
+                    worst[i],
+                    crate::reputation::BASE_REPUTATION[i],
+                    last_rep[i] / seeds
+                );
+                if in_tier[i][0] * 2 > total {
+                    println!("    places {:?}", places[i]);
+                }
+            }
         });
     }
 

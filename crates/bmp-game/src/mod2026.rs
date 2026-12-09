@@ -6,6 +6,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use bmp_formats::font::{EURO, encode_cp437};
 use bmp_formats::mana::{GERMAN_CLUB_COUNT, ManaDat, PLAYER_NAME_LEN, PLAYERS_PER_CLUB};
@@ -26,6 +27,73 @@ const MARKER_CONTENT: &[u8] = b"Mod 2026 data directory, written by `bmp mod2026
 const CLUBS_JSON: &str = include_str!("../../../docs/mod2026/data/clubs.json");
 /// The squads of the 64 German slots.
 const SQUADS_JSON: &str = include_str!("../../../docs/mod2026/data/squads.json");
+
+/// Market values in euros and the skill a pool player of a new game gets for them
+/// ([`market_skill`]); between two entries the skill rises evenly with the value. The steps
+/// are about 5 skill points per doubling of the value at the bottom and per two and a half
+/// times the value at the top, so a squad of the 3. Liga lands around 45, one of the
+/// 2. Bundesliga around 58 and one of the Bundesliga between 65 and 95.
+const MARKET_SKILLS: [(u32, u8); 13] = [
+    (25_000, 30),
+    (50_000, 36),
+    (100_000, 41),
+    (250_000, 48),
+    (500_000, 53),
+    (1_000_000, 58),
+    (2_500_000, 65),
+    (5_000_000, 70),
+    (10_000_000, 75),
+    (25_000_000, 82),
+    (50_000_000, 87),
+    (100_000_000, 92),
+    (200_000_000, 97),
+];
+
+/// The market values in euros of the mod's squads by club (the order of
+/// `docs/mod2026/data/clubs.json`, which is the club's crest number) and MANA.DAT name slot;
+/// 0 where the squad has no player.
+fn market_values() -> &'static [[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT] {
+    static VALUES: OnceLock<[[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT]> = OnceLock::new();
+    VALUES.get_or_init(|| {
+        let mut values = [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT];
+        // The embedded file is checked by the generator's tests; a slot it does not fill
+        // stays without a value.
+        let squads = dataset(SQUADS_JSON, "squads.json").unwrap_or_default();
+        for (row, squad) in values.iter_mut().zip(&squads) {
+            let players = squad["players"].as_array().map_or(&[][..], Vec::as_slice);
+            for (value, player) in row.iter_mut().zip(players) {
+                *value = player["market_value_eur"]
+                    .as_u64()
+                    .map_or(0, |v| v.min(u64::from(u32::MAX)) as u32);
+            }
+        }
+        values
+    })
+}
+
+/// The skill of a market value of `value` euros by [`MARKET_SKILLS`].
+fn skill_of_value(value: u32) -> u8 {
+    let (first, last) = (MARKET_SKILLS[0], MARKET_SKILLS[MARKET_SKILLS.len() - 1]);
+    if value <= first.0 {
+        return first.1;
+    }
+    for pair in MARKET_SKILLS.windows(2) {
+        let ((v0, s0), (v1, s1)) = (pair[0], pair[1]);
+        if value < v1 {
+            let part = u64::from(value - v0) * u64::from(s1 - s0) / u64::from(v1 - v0);
+            return s0 + part as u8;
+        }
+    }
+    last.1
+}
+
+/// The skill that the real market value gives the player of MANA.DAT name slot `slot` of the
+/// club with crest number `identity` ([`crate::reputation::club_identity`]); `None` where the
+/// mod's squads have no such player.
+pub fn market_skill(identity: u8, slot: usize) -> Option<u8> {
+    let value = *market_values().get(usize::from(identity))?.get(slot)?;
+    (value != 0).then(|| skill_of_value(value))
+}
 
 /// The crest pictures `docs/mod2026/crests/<n>.png` as (picture number, PNG bytes), sorted by
 /// number (embedded by `build.rs`).
@@ -1389,5 +1457,37 @@ mod tests {
         );
 
         assert!(write_club(&mut m, 0, &clubs[0], &squad(PLAYERS_PER_CLUB + 1)).is_err());
+    }
+
+    #[test]
+    fn market_values_map_to_skills() {
+        assert_eq!(skill_of_value(1), 30);
+        assert_eq!(skill_of_value(25_000), 30);
+        assert_eq!(skill_of_value(75_000), 38);
+        assert_eq!(skill_of_value(1_000_000), 58);
+        assert_eq!(skill_of_value(199_999_999), 96);
+        assert_eq!(skill_of_value(200_000_000), 97);
+        assert_eq!(skill_of_value(u32::MAX), 97);
+        let mut last = 0;
+        for value in (0..300_000_000).step_by(12_345) {
+            let skill = skill_of_value(value);
+            assert!(skill >= last, "{value}");
+            last = skill;
+        }
+    }
+
+    #[test]
+    fn market_skill_reads_the_squads() {
+        // Bayern's first player is worth 18 million euros.
+        assert_eq!(market_values()[0][0], 18_000_000);
+        assert_eq!(market_skill(0, 0), Some(78));
+        assert_eq!(market_skill(0, PLAYERS_PER_CLUB), None);
+        assert_eq!(market_skill(GERMAN_CLUB_COUNT as u8, 0), None);
+        // Every club of the dataset has 20 valued players.
+        for club in 0..GERMAN_CLUB_COUNT as u8 {
+            for slot in 0..PLAYERS_PER_CLUB {
+                assert!(market_skill(club, slot).is_some(), "{club} {slot}");
+            }
+        }
     }
 }
