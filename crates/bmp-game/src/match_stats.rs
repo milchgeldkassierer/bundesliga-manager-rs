@@ -13,6 +13,8 @@
 //! player gets one for a league goal he prepared ([`crate::season`], the assistant of the
 //! ticker), a computer club's player for two of three goals of a team-mate ([`ai_assist`]).
 //!
+//! The scorer list ([`scorer_table`]) reads the league goals the original already counts.
+//!
 //! **Save format:** unchanged. A club's three card counters use bytes 1..=3 of the untraced
 //! field of its table record ([`crate::state::TeamTable::unknown_22`]; byte 0 holds the
 //! cup slot of PRD R9). A player's assists use the last byte of his name field
@@ -28,8 +30,8 @@ use crate::state::{GERMAN_CLUBS, GameState, PLAYER_COUNT, Player};
 /// Byte of [`Player::name`] that holds the player's assists of the season: the last one, which
 /// no name reaches (the longest name has 13 letters, the field 26 bytes).
 pub const ASSISTS_BYTE: usize = 25;
-/// Rows of the assist list.
-pub const ASSIST_ROWS: usize = 20;
+/// Rows of the scorer and of the assist list.
+pub const PLAYER_ROWS: usize = 20;
 /// Minutes of a league match.
 const MATCH_MINUTES: u8 = 90;
 /// Fairness points of a yellow-red and of a red card; a yellow card counts 1.
@@ -228,47 +230,66 @@ pub fn card_table(state: &GameState, league: usize) -> Vec<CardRow> {
     rows
 }
 
-/// A row of the assist list.
+/// A row of a player list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct AssistRow {
-    /// 1-based rank; players with the same assists share it.
+pub struct PlayerRow {
+    /// 1-based rank; players with the same value share it.
     pub rank: u8,
     /// Index into [`GameState::players`].
     pub player: u8,
 }
 
-/// The assist list of `league`: the players of its clubs with an assist, the most assists
-/// first, then the more goals, the fewer games and the pool index; at most [`ASSIST_ROWS`]
-/// rows.
-pub fn assist_table(state: &GameState, league: usize) -> Vec<AssistRow> {
+/// The players of the clubs of `league` with a `value` above 0, the highest first and equal
+/// ones in the order of `tie`, then of the pool index; at most [`PLAYER_ROWS`] rows.
+fn player_table<K: Ord>(
+    state: &GameState,
+    league: usize,
+    value: impl Fn(&Player) -> u8,
+    tie: impl Fn(&Player) -> K,
+) -> Vec<PlayerRow> {
     let teams = layout().team_ids(league);
     let mut players: Vec<usize> = (1..PLAYER_COUNT)
         .filter(|&p| {
             let player = &state.players[p];
-            teams.contains(&player.team) && assists(player) != 0
+            teams.contains(&player.team) && value(player) != 0
         })
         .collect();
     players.sort_by_key(|&p| {
         let player = &state.players[p];
-        (
-            std::cmp::Reverse(assists(player)),
-            std::cmp::Reverse(player.counters[0]),
-            player.counters[1],
-            p,
-        )
+        (std::cmp::Reverse(value(player)), tie(player), p)
     });
-    let mut rows: Vec<AssistRow> = Vec::new();
-    for (i, &p) in players.iter().take(ASSIST_ROWS).enumerate() {
+    let mut rows: Vec<PlayerRow> = Vec::new();
+    for (i, &p) in players.iter().take(PLAYER_ROWS).enumerate() {
         let same = rows.last().filter(|last| {
-            assists(&state.players[usize::from(last.player)]) == assists(&state.players[p])
+            value(&state.players[usize::from(last.player)]) == value(&state.players[p])
         });
         let rank = same.map_or(i as u8 + 1, |last| last.rank);
-        rows.push(AssistRow {
+        rows.push(PlayerRow {
             rank,
             player: p as u8,
         });
     }
     rows
+}
+
+/// The assist list of `league`: the players of its clubs with an assist, the most assists
+/// first, then the more goals, the fewer games and the pool index.
+pub fn assist_table(state: &GameState, league: usize) -> Vec<PlayerRow> {
+    player_table(state, league, assists, |p| {
+        (std::cmp::Reverse(p.counters[0]), p.counters[1])
+    })
+}
+
+/// The scorer list of `league`: the players of its clubs with a league goal
+/// ([`Player::counters`], which the original's top scorer list reads), the most goals first,
+/// then the fewer games as in that list, the more assists and the pool index.
+pub fn scorer_table(state: &GameState, league: usize) -> Vec<PlayerRow> {
+    player_table(
+        state,
+        league,
+        |p| p.counters[0],
+        |p| (p.counters[1], std::cmp::Reverse(assists(p))),
+    )
 }
 
 #[cfg(test)]
@@ -453,7 +474,31 @@ mod tests {
                 named(&mut s, p, b"X", 4);
                 add_assist(&mut s.players[p]);
             }
-            assert_eq!(assist_table(&s, 0).len(), ASSIST_ROWS);
+            assert_eq!(assist_table(&s, 0).len(), PLAYER_ROWS);
+
+            // Scorers: goals first, the fewer games and the more assists break a tie.
+            let mut s = GameState::zeroed();
+            for (p, team, goals, games, given) in [
+                (10, 0, 4, 9, 0),
+                (11, 1, 7, 9, 0),
+                (12, 2, 4, 6, 0),
+                (13, 3, 4, 6, 2),
+                (14, 30, 9, 9, 0),
+                (15, 5, 0, 9, 3),
+            ] {
+                named(&mut s, p, b"A", team);
+                s.players[p].counters = [goals, games];
+                for _ in 0..given {
+                    add_assist(&mut s.players[p]);
+                }
+            }
+            let got: Vec<(u8, u8)> = scorer_table(&s, 0)
+                .iter()
+                .map(|r| (r.rank, r.player))
+                .collect();
+            assert_eq!(got, [(1, 11), (2, 13), (2, 12), (2, 10)]);
+            assert_eq!(scorer_table(&s, 1).len(), 1);
+            assert!(scorer_table(&s, 2).is_empty());
         });
     }
 }

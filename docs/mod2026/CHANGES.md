@@ -411,9 +411,11 @@ in `crates/bmp/src/game/league_stats.rs`, both mod-only.
   6 matches with their results, records (`league_stats::facts`). The tables rank by points
   (the layout's points per win), goal difference, goals scored; the records' ties go to the
   earlier match or the better-ranked club.
-- **Buttons**: 11 text buttons below the panel in three rows (8 pages in two rows, the 3
-  leagues in the third; 6 pages since PRD R13, 8 since R15), the selected ones in colour
-  0xb; the exit icon closes the screen. It opens on the current manager's league.
+- **Buttons**: 12 text buttons below the panel in three rows of four: the 9 pages in the
+  first three columns, the 3 leagues in the fourth (6 pages since PRD R13, 9 since R15), the
+  selected ones in colour 0xb; the exit icon closes the screen. It opens on the current
+  manager's league. The screen tests the clicks itself (`button_positions`, `button_hit`):
+  the original's text button widget keeps only ten buttons.
 
 ## Club reputation
 
@@ -552,9 +554,11 @@ pages in `crates/bmp/src/game/league_stats.rs`.
   player's assists with his goals when he joins a manager's club.
 - **Season end** (`match_stats::season_reset`, in `season::season_final` next to the
   reputation's update): all cards and assists are cleared.
-- **Pages** (`Page::Assists`, `Page::Cards`): `match_stats::assist_table` (assists, then
-  goals, fewer games, pool index; 20 rows; equal assists share a rank) and `card_table`
-  (fairness points 1 / 3 / 5, then fewer red and yellow-red cards, then the club id).
+- **Pages** (`Page::Scorers`, `Page::Assists`, `Page::Cards`): `match_stats::scorer_table`
+  (the league goals of `Player::counters`, then fewer games, more assists, pool index),
+  `assist_table` (assists, then goals, fewer games, pool index), both 20 rows with a shared
+  rank for equal values, and `card_table` (fairness points 1 / 3 / 5, then fewer red and
+  yellow-red cards, then the club id).
 
 ## Advertising contracts
 

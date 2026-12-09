@@ -477,11 +477,14 @@ play in.
   league goal (the original draws the assistant for the newspaper and the match rating but
   does not count him). A computer club's pool player gets one for two of three goals of a
   team-mate. A player who joins a manager's club starts again at 0, like his goals.
-- **Pages:** the league statistics (R10) get a seventh page "Vorlagen" (the 20 players of a
-  league with the most assists, with their club, league goals and games; equal assists share
-  a rank) and an eighth page "Karten", the fairness table (the clubs with their matches,
-  yellow, yellow-red and red cards and fairness points: 1, 3 and 5 a card; the fewest points
-  first). The eight pages fill the first two rows of buttons.
+- **Pages:** the league statistics (R10) get three pages: "Torjäger" (the 20 players of a
+  league with the most league goals, with their club, assists and games; the goals are the
+  ones the original's top scorer list counts), "Vorlagen" (the 20 players with the most
+  assists, with their club, league goals and games) and "Karten", the fairness table (the
+  clubs with their matches, yellow, yellow-red and red cards and fairness points: 1, 3 and
+  5 a card; the fewest points first). Players with the same goals or assists share a rank.
+- **Buttons:** the nine pages stand in three rows of three, the three leagues in a fourth
+  column beside them.
 - **Limits:** a computer club's players in the assist list are its players of the player
   pool (about two a club), as in the original's top scorer list; cards are counted per club,
   not per player.

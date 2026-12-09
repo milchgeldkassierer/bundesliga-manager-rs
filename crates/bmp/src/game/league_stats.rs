@@ -1,14 +1,14 @@
 //! MOD2026: the league statistics screen (PRD R10), Info entry 7 of the office in a mod game:
 //! the cross table, the tables of the first and the second half of the season, the form table,
 //! the season's records and the crowd table (PRD R13) of each league, computed by
-//! [`bmp_game::league_stats`] from the saved results, and the assist list and the fairness
-//! table of [`bmp_game::match_stats`] (PRD R15). Not part of the original.
+//! [`bmp_game::league_stats`] from the saved results, and the scorer list, the assist list
+//! and the fairness table of [`bmp_game::match_stats`] (PRD R15). Not part of the original.
 
 use bmp_game::league_layout::layout;
 use bmp_game::league_stats::{
     ClubCount, FORM_MATCHES, Facts, Match, Row, TableView, cross_table, crowd_table, facts, table,
 };
-use bmp_game::match_stats::{assist_table, assists, card_table};
+use bmp_game::match_stats::{PlayerRow, assist_table, assists, card_table, scorer_table};
 use bmp_game::rng::NumberFormat;
 use bmp_game::state::GameState;
 
@@ -30,39 +30,43 @@ pub enum Page {
     Form,
     Records,
     Crowd,
+    Scorers,
     Assists,
     Cards,
 }
 
-const PAGES: [Page; 8] = [
+const PAGES: [Page; 9] = [
     Page::Cross,
     Page::FirstHalf,
     Page::SecondHalf,
     Page::Form,
     Page::Records,
     Page::Crowd,
+    Page::Scorers,
     Page::Assists,
     Page::Cards,
 ];
-/// Button labels of the pages (game font: `]` = Ü).
-const PAGE_BUTTONS: [&[u8]; 8] = [
+/// Button labels of the pages (game font: `]` = Ü, `[` = Ä).
+const PAGE_BUTTONS: [&[u8]; 9] = [
     b"KREUZTAB.",
     b"HINRUNDE",
     b"R]CKRUNDE",
     b"FORM",
     b"REKORDE",
     b"ZUSCHAUER",
+    b"TORJ[GER",
     b"VORLAGEN",
     b"KARTEN",
 ];
 /// Page titles.
-const PAGE_TITLES: [&[u8]; 8] = [
+const PAGE_TITLES: [&[u8]; 9] = [
     b"Kreuztabelle",
     b"Hinrunde",
     b"R}ckrunde",
     b"Formtabelle (letzte 6 Spiele)",
     b"Rekorde der Saison",
     b"Zuschauer der Heimspiele",
+    b"Torj{ger",
     b"Vorlagen",
     b"Fairnesstabelle",
 ];
@@ -70,6 +74,7 @@ const PAGE_TITLES: [&[u8]; 8] = [
 const LEAGUE_BUTTONS: [&[u8]; 3] = [b"BUNDESLIGA", b"2. LIGA", b"3. LIGA"];
 const NO_MATCHES: &[u8] = b"NOCH KEINE SPIELE";
 const NO_ASSISTS: &[u8] = b"NOCH KEINE VORLAGEN";
+const NO_GOALS: &[u8] = b"NOCH KEINE TORE";
 const TABLE_HEAD: &[u8] = b"PL. VEREIN";
 
 /// Panel of the screen.
@@ -77,12 +82,31 @@ const PANEL: (i16, i16, i16, i16) = (1, 2, 0x13a, 0xb9);
 /// First text row of the panel and the row height (font 2).
 const TOP: i16 = 0x1c;
 const ROW: i16 = 7;
-/// Text buttons: four per row from x 4, rows at these y. The pages fill the first two rows,
-/// the leagues the third.
+/// Text buttons: four columns from x 4, three rows at these y. The pages fill the first
+/// three columns row by row, the leagues the fourth column.
 const BUTTON_X: [i16; 4] = [4, 0x40, 0x7c, 0xb8];
 const BUTTON_Y: [i16; 3] = [0xc2, 0xd0, 0xde];
-/// The first button slot of the leagues' row.
-const LEAGUE_ROW: usize = 8;
+/// Columns of the pages; the leagues stand in the column after them.
+const PAGE_COLUMNS: usize = 3;
+/// Width and height of a text button's hit area ([`TextButtons::hit`]).
+const BUTTON_HIT: (i16, i16) = (0x39, 0xc);
+
+/// The positions of the screen's text buttons in the order of their numbers: the pages
+/// (1..=9), then the leagues (10..=12).
+fn button_positions() -> Vec<(i16, i16)> {
+    let pages = (0..PAGES.len()).map(|i| (BUTTON_X[i % PAGE_COLUMNS], BUTTON_Y[i / PAGE_COLUMNS]));
+    let leagues = BUTTON_Y.iter().map(|&y| (BUTTON_X[PAGE_COLUMNS], y));
+    pages.chain(leagues).collect()
+}
+
+/// The number of the text button under the pointer, or 0. The screen tests its buttons
+/// itself: the original's widget ([`TextButtons`]) keeps only ten.
+fn button_hit(mx: i16, my: i16) -> usize {
+    button_positions()
+        .iter()
+        .position(|&(x, y)| x < mx && x + BUTTON_HIT.0 > mx && y < my && y + BUTTON_HIT.1 > my)
+        .map_or(0, |i| i + 1)
+}
 /// Colours: normal text, the human managers' clubs, headings, the selected button.
 const TEXT: u8 = 1;
 const HUMAN: u8 = 0xb;
@@ -128,7 +152,7 @@ pub fn screen_league_stats(
     let exit = icon(host, 0x10c, 0xc1, 0x22);
     let rects = [exit];
     loop {
-        let buttons = draw(host, state, league, page);
+        draw(host, state, league, page);
         host.screen_fade(1)?;
         loop {
             let ev = host.input_poll_mouse()?;
@@ -140,7 +164,7 @@ pub fn screen_league_stats(
             if ev != LEFT_DOWN {
                 continue;
             }
-            match buttons.hit(mx, my) {
+            match button_hit(mx, my) {
                 0 => continue,
                 b if b <= PAGES.len() => page = PAGES[b - 1],
                 b => league = (b - PAGES.len() - 1).min(2),
@@ -151,9 +175,8 @@ pub fn screen_league_stats(
     }
 }
 
-/// Draws the panel, the page of `league` and the buttons; returns the buttons (pages 1..8,
-/// leagues 9..11).
-fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextButtons {
+/// Draws the panel, the page of `league` and the buttons ([`button_positions`]).
+fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) {
     let (x, y, w, h) = PANEL;
     panel(host, x, y, w, h, false);
     fill(host, 6, 3, 0x13a, 0xd, 8);
@@ -172,21 +195,18 @@ fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) -> TextBu
         Page::Form => draw_table(host, state, league, TableView::Form),
         Page::Records => draw_records(host, state, league),
         Page::Crowd => draw_crowd(host, state, league),
+        Page::Scorers => draw_scorers(host, state, league),
         Page::Assists => draw_assists(host, state, league),
         Page::Cards => draw_cards(host, state, league),
     }
     fill(host, 0, 0xc0, 0x109, 0xef, 0);
-    let mut buttons = TextButtons::default();
-    for (i, label) in PAGE_BUTTONS.iter().enumerate() {
-        let color = if i == p { SELECTED } else { TEXT };
-        buttons.register(host, BUTTON_X[i % 4], BUTTON_Y[i / 4], label, color);
+    let labels = PAGE_BUTTONS.iter().chain(&LEAGUE_BUTTONS);
+    for (i, (label, (x, y))) in labels.zip(button_positions()).enumerate() {
+        let selected = i == p || i == PAGES.len() + league;
+        let color = if selected { SELECTED } else { TEXT };
+        // Drawn one by one: the widget's own list is not used.
+        TextButtons::default().register(host, x, y, label, color);
     }
-    for (i, label) in LEAGUE_BUTTONS.iter().enumerate() {
-        let slot = LEAGUE_ROW + i;
-        let color = if i == league { SELECTED } else { TEXT };
-        buttons.register(host, BUTTON_X[slot % 4], BUTTON_Y[slot / 4], label, color);
-    }
-    buttons
 }
 
 /// Column x positions of the crowd table: home matches, average, total, stadium, share.
@@ -242,20 +262,26 @@ fn draw_empty(host: &mut Host, text: &[u8]) {
     centered(host, text, PANEL.0, PANEL.0 + PANEL.2, 0x60, TEXT, 0xff);
 }
 
-/// Column x positions of the assist list: club, assists, goals, games.
-const ASSIST_COLS: [i16; 4] = [0x78, 0xe6, 0x106, 0x122];
+/// Column x positions of the player lists: club and three numbers.
+const PLAYER_COLS: [i16; 4] = [0x78, 0xe6, 0x106, 0x122];
 
-/// The assist list: the league's players by their assists, with their league goals and
-/// games.
-fn draw_assists(host: &mut Host, state: &GameState, league: usize) {
-    let rows = assist_table(state, league);
+/// A player list: rank, name and club of each row and the three numbers of `values` under
+/// `heads`; `empty` when there is no row.
+fn draw_players(
+    host: &mut Host,
+    state: &GameState,
+    rows: &[PlayerRow],
+    heads: [&[u8]; 3],
+    values: impl Fn(&bmp_game::state::Player) -> [u8; 3],
+    empty: &[u8],
+) {
     text_at(host, b"PL. SPIELER", 4, TOP - 4, HEAD);
-    let heads: [&[u8]; 4] = [b"VEREIN", b"VORL.", b"TORE", b"SP"];
-    for (x, head) in ASSIST_COLS.iter().zip(heads) {
+    text_at(host, b"VEREIN", PLAYER_COLS[0], TOP - 4, HEAD);
+    for (x, head) in PLAYER_COLS[1..].iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
     if rows.is_empty() {
-        draw_empty(host, NO_ASSISTS);
+        draw_empty(host, empty);
         return;
     }
     let fmt = host.number_format();
@@ -269,21 +295,34 @@ fn draw_assists(host: &mut Host, state: &GameState, league: usize) {
         let name = fit(
             host,
             &text_to_upper_de(player.name()),
-            ASSIST_COLS[0] - 0x16,
+            PLAYER_COLS[0] - 0x16,
         );
         text_at(host, &name, 0x12, y, color);
-        let club = short_name(
-            host,
-            state,
-            player.team,
-            ASSIST_COLS[1] - ASSIST_COLS[0] - 4,
-        );
-        text_at(host, &club, ASSIST_COLS[0], y, color);
-        let values = [assists(player), player.counters[0], player.counters[1]];
-        for (x, v) in ASSIST_COLS[1..].iter().zip(values) {
+        let width = PLAYER_COLS[1] - PLAYER_COLS[0] - 4;
+        let club = short_name(host, state, player.team, width);
+        text_at(host, &club, PLAYER_COLS[0], y, color);
+        for (x, v) in PLAYER_COLS[1..].iter().zip(values(player)) {
             text_at(host, &num(fmt, i32::from(v)), *x, y, color);
         }
     }
+}
+
+/// The scorer list: the league's players by their league goals, with their assists and
+/// games.
+fn draw_scorers(host: &mut Host, state: &GameState, league: usize) {
+    let rows = scorer_table(state, league);
+    let heads: [&[u8]; 3] = [b"TORE", b"VORL.", b"SP"];
+    let values = |p: &bmp_game::state::Player| [p.counters[0], assists(p), p.counters[1]];
+    draw_players(host, state, &rows, heads, values, NO_GOALS);
+}
+
+/// The assist list: the league's players by their assists, with their league goals and
+/// games.
+fn draw_assists(host: &mut Host, state: &GameState, league: usize) {
+    let rows = assist_table(state, league);
+    let heads: [&[u8]; 3] = [b"VORL.", b"TORE", b"SP"];
+    let values = |p: &bmp_game::state::Player| [assists(p), p.counters[0], p.counters[1]];
+    draw_players(host, state, &rows, heads, values, NO_ASSISTS);
 }
 
 /// Column x positions of the fairness table: matches, yellow, yellow-red and red cards,
@@ -534,4 +573,30 @@ fn draw_records(host: &mut Host, state: &GameState, league: usize) {
         text_at(host, &value, 0x6c, y, TEXT);
     }
     debug_assert!(layout().team_count[league] >= 18);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every one of the twelve buttons answers a click on it with its own number (the
+    /// original's widget would lose the eleventh and the twelfth).
+    #[test]
+    fn every_button_is_hit_by_its_own_number() {
+        let positions = button_positions();
+        assert_eq!(positions.len(), PAGES.len() + LEAGUE_BUTTONS.len());
+        for (i, &(x, y)) in positions.iter().enumerate() {
+            assert_eq!(button_hit(x + 0x1c, y + 6), i + 1);
+            assert_eq!(button_hit(x + 1, y + 1), i + 1);
+            assert_eq!(button_hit(x + 0x38, y + 0xb), i + 1);
+        }
+        // Between the buttons, on the panel and on the exit icon: nothing.
+        assert_eq!(button_hit(0x3e, 0xc8), 0);
+        assert_eq!(button_hit(0x20, 0xce), 0);
+        assert_eq!(button_hit(0xa0, 0x60), 0);
+        assert_eq!(button_hit(0x120, 0xd0), 0);
+        // The leagues stand in the fourth column, top to bottom.
+        assert_eq!(positions[9], (0xb8, 0xc2));
+        assert_eq!(positions[11], (0xb8, 0xde));
+    }
 }
