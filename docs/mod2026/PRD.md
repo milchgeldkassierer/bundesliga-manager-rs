@@ -389,9 +389,16 @@ skills follow the market values of `docs/mod2026/data/squads.json`.
   endless game, where the original leaves him without a club first.
 - **Transfer market:** a listed player of a mod game keeps his own playing skills instead of
   getting new ones from the listing club's strength.
-- **Human managers' squads:** unchanged. They keep the weak start of the original.
-- **Not part of R12:** the players' ages (the dataset holds birth dates), and the skills of
-  players created in later seasons.
+- **Human managers' squads:** their skills are unchanged. They keep the weak start of the
+  original.
+- **Real ages** (owner request 2026-12-09): every player of a new mod game who is named after
+  a player of the dataset, in a human manager's squad too, is as old as that player is on
+  1 July 2026, the first day of the season (15 to 40 years; the original draws 18..=33 years
+  for the pool and 19..=31 for a human squad). The mean age of the dataset is 24.8 years, the
+  original's human squad has 25, so fees and salaries, which fall with the age, stay at their
+  level (economy memory). A pool player older than 32 to 34 years is replaced by a young one
+  at the season end, as in the original.
+- **Not part of R12:** the skills and ages of players created in later seasons.
 
 ### R7 Verification
 

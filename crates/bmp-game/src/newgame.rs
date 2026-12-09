@@ -394,6 +394,7 @@ pub fn mana_pick_unused_player_name(
             state.players[usize::from(rec)].team = t;
             if rt.mod2026 {
                 mod_market_skills(state, rng, rec, t, slot as usize);
+                mod_real_age(state, rec, t, slot as usize);
             }
         }
         return name.to_vec();
@@ -418,6 +419,16 @@ fn mod_market_skills(state: &mut GameState, rng: &mut Rng, rec: u8, team: u8, sl
     p.average_skill = (p.skills.iter().map(|&s| u16::from(s)).sum::<u16>() / 3) as u8;
 }
 
+/// MOD2026: gives pool record `rec`, named after the player of name slot `slot` of the club
+/// in slot `team`, that player's real age at the start of the season
+/// ([`crate::mod2026::real_age`]). A name the mod's squads do not hold keeps the random age.
+fn mod_real_age(state: &mut GameState, rec: u8, team: u8, slot: usize) {
+    let identity = crate::reputation::club_identity(state, team);
+    if let Some(age) = crate::mod2026::real_age(identity, slot) {
+        state.players[usize::from(rec)].age = age;
+    }
+}
+
 /// Builds the 150 pool players of a new game: random age, skills and character for all,
 /// then 20 players for each human squad named after the club's MANA.DAT players, then names
 /// and Bundesliga clubs for the rest (no club in an endless game), and finally the goal talent
@@ -425,7 +436,9 @@ fn mod_market_skills(state: &mut GameState, rng: &mut Rng, rec: u8, team: u8, sl
 ///
 /// MOD2026: the rest of a mod game's pool takes its names from every German club, keeps that
 /// club in an endless game too and gets the skills of the real market value
-/// ([`mana_pick_unused_player_name`]).
+/// ([`mana_pick_unused_player_name`]). Every player named after a player of the mod's squads,
+/// in a human squad too, gets that player's real age ([`mod_real_age`]); the original's age
+/// draws stay.
 ///
 /// The human squads take their records from the top of each position group. The original
 /// counts these records down in a global it never resets; this port starts from the image
@@ -471,13 +484,18 @@ pub fn newgame_init_player_pool(
                 free[k] -= 1;
                 let team = state.managers[m].team;
                 let mut name = mana_team_player_name_ptr(mana, state, team, n).to_vec();
-                if name.is_empty() {
+                let own_name = !name.is_empty();
+                if !own_name {
                     name = mana_pick_unused_player_name(state, rt, rng, mana, k, 0xff);
                 }
                 strcpy(&mut state.players[p].name, &name);
-                n += 1;
                 state.players[p].owner_manager = m as u8;
                 state.players[p].age = rng.random_range(0x13, 0x1f) as u8;
+                // MOD2026: the club's own player has his real age.
+                if rt.mod2026 && own_name {
+                    mod_real_age(state, p as u8, team, n);
+                }
+                n += 1;
                 // The original ignores a refusal; a new squad never is full.
                 let _ = squad_insert_player(state, rng, p as u8, 2, 0, 0x18);
                 state.players[p].team = state.managers[m].team;
@@ -1775,6 +1793,50 @@ pub(crate) mod tests {
                 clubs.iter().any(|&c| c >= 36),
                 "names of every league: {clubs:?}"
             );
+        });
+    }
+
+    #[test]
+    fn mod_players_start_with_their_real_ages() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mana = synthetic_mana();
+            let c = choices(&[2, 20], MODE_ENDLESS, 2, 3);
+            let mut rt = Runtime::default();
+            let mut rng = Rng::default();
+            let mut draws = CupDraws(|_| false);
+            let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+            new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+            let (mut pool, mut squads) = (0u32, 0u32);
+            let mut ages = std::collections::BTreeSet::new();
+            for (i, p) in s.players.iter().enumerate().skip(1) {
+                let human = p.owner_manager < MANAGER_SLOTS as u8;
+                // The managers' squad loop also writes into pool record `carousel_pos`.
+                if !human && i == usize::from(c.carousel_pos as u16) {
+                    continue;
+                }
+                let name = std::str::from_utf8(p.name()).unwrap();
+                let club: u8 = name[1..3].parse().unwrap();
+                let slot: usize = name[4..6].parse().unwrap();
+                if human {
+                    let team = s.managers[usize::from(p.owner_manager)].team;
+                    // A gap in the club's names is filled with a name of another club, whose
+                    // player keeps the random age of a squad player.
+                    if crate::reputation::club_identity(&s, team) != club {
+                        assert!((19..=31).contains(&p.age), "{name}: {}", p.age);
+                        continue;
+                    }
+                    squads += 1;
+                } else {
+                    pool += 1;
+                }
+                assert_eq!(Some(p.age), crate::mod2026::real_age(club, slot), "{name}");
+                ages.insert(p.age);
+            }
+            assert!(pool >= 150 - 2 * 20 - 1, "{pool}");
+            assert!(squads >= 2 * 19, "{squads}");
+            // The real ages spread over many years.
+            assert!(ages.len() > 10, "{ages:?}");
         });
     }
 }

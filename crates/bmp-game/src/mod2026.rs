@@ -49,26 +49,60 @@ const MARKET_SKILLS: [(u32, u8); 13] = [
     (200_000_000, 97),
 ];
 
-/// The market values in euros of the mod's squads by club (the order of
-/// `docs/mod2026/data/clubs.json`, which is the club's crest number) and MANA.DAT name slot;
-/// 0 where the squad has no player.
-fn market_values() -> &'static [[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT] {
-    static VALUES: OnceLock<[[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT]> = OnceLock::new();
-    VALUES.get_or_init(|| {
-        let mut values = [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT];
+/// The day a new mod game counts the players' ages on (year, month, day): the first day of
+/// the season 2026/27.
+const AGE_DATE: (u16, u8, u8) = (2026, 7, 1);
+
+/// What a new mod game takes from the mod's squads, by club (the order of
+/// `docs/mod2026/data/clubs.json`, which is the club's crest number) and MANA.DAT name slot.
+struct SquadFacts {
+    /// The market value in euros; 0 where the squad has no player or he has no value.
+    values: [[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+    /// The age in years on [`AGE_DATE`]; 0 where the squad has no player.
+    ages: [[u8; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+}
+
+fn squad_facts() -> &'static SquadFacts {
+    static FACTS: OnceLock<SquadFacts> = OnceLock::new();
+    FACTS.get_or_init(|| {
+        let mut facts = SquadFacts {
+            values: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+            ages: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+        };
         // The embedded file is checked by the generator's tests; a slot it does not fill
-        // stays without a value.
+        // stays without a value and an age.
         let squads = dataset(SQUADS_JSON, "squads.json").unwrap_or_default();
-        for (row, squad) in values.iter_mut().zip(&squads) {
+        for (club, squad) in squads.iter().enumerate().take(GERMAN_CLUB_COUNT) {
             let players = squad["players"].as_array().map_or(&[][..], Vec::as_slice);
-            for (value, player) in row.iter_mut().zip(players) {
-                *value = player["market_value_eur"]
+            for (slot, player) in players.iter().enumerate().take(PLAYERS_PER_CLUB) {
+                facts.values[club][slot] = player["market_value_eur"]
                     .as_u64()
                     .map_or(0, |v| v.min(u64::from(u32::MAX)) as u32);
+                facts.ages[club][slot] = player["birth_date"]
+                    .as_str()
+                    .and_then(|date| age_on(date, AGE_DATE))
+                    .unwrap_or(0);
             }
         }
-        values
+        facts
     })
+}
+
+/// The age in whole years on the day `on` of somebody born on `birth_date` (`YYYY-MM-DD`);
+/// `None` for another text, a birth date after `on` or an age above 255.
+fn age_on(birth_date: &str, on: (u16, u8, u8)) -> Option<u8> {
+    let mut parts = birth_date.split('-');
+    let year: u16 = parts.next()?.parse().ok()?;
+    let month: u8 = parts.next()?.parse().ok()?;
+    let day: u8 = parts.next()?.parse().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    let before_birthday = (on.1, on.2) < (month, day);
+    let age =
+        on.0.checked_sub(year)?
+            .checked_sub(u16::from(before_birthday))?;
+    u8::try_from(age).ok()
 }
 
 /// The skill of a market value of `value` euros by [`MARKET_SKILLS`].
@@ -91,8 +125,16 @@ fn skill_of_value(value: u32) -> u8 {
 /// club with crest number `identity` ([`crate::reputation::club_identity`]); `None` where the
 /// mod's squads have no such player.
 pub fn market_skill(identity: u8, slot: usize) -> Option<u8> {
-    let value = *market_values().get(usize::from(identity))?.get(slot)?;
+    let value = *squad_facts().values.get(usize::from(identity))?.get(slot)?;
     (value != 0).then(|| skill_of_value(value))
+}
+
+/// The real age on the first day of the season 2026/27 ([`AGE_DATE`]) of the player of
+/// MANA.DAT name slot `slot` of the club with crest number `identity`; `None` where the
+/// mod's squads have no such player.
+pub fn real_age(identity: u8, slot: usize) -> Option<u8> {
+    let age = *squad_facts().ages.get(usize::from(identity))?.get(slot)?;
+    (age != 0).then_some(age)
 }
 
 /// The crest pictures `docs/mod2026/crests/<n>.png` as (picture number, PNG bytes), sorted by
@@ -1479,7 +1521,7 @@ mod tests {
     #[test]
     fn market_skill_reads_the_squads() {
         // Bayern's first player is worth 18 million euros.
-        assert_eq!(market_values()[0][0], 18_000_000);
+        assert_eq!(squad_facts().values[0][0], 18_000_000);
         assert_eq!(market_skill(0, 0), Some(78));
         assert_eq!(market_skill(0, PLAYERS_PER_CLUB), None);
         assert_eq!(market_skill(GERMAN_CLUB_COUNT as u8, 0), None);
@@ -1487,6 +1529,39 @@ mod tests {
         for club in 0..GERMAN_CLUB_COUNT as u8 {
             for slot in 0..PLAYERS_PER_CLUB {
                 assert!(market_skill(club, slot).is_some(), "{club} {slot}");
+            }
+        }
+    }
+
+    #[test]
+    fn age_counts_whole_years_up_to_the_day() {
+        assert_eq!(age_on("2000-07-01", (2026, 7, 1)), Some(26));
+        assert_eq!(age_on("2000-07-02", (2026, 7, 1)), Some(25));
+        assert_eq!(age_on("2000-06-30", (2026, 7, 1)), Some(26));
+        assert_eq!(age_on("2000-12-31", (2026, 7, 1)), Some(25));
+        assert_eq!(age_on("2026-07-01", (2026, 7, 1)), Some(0));
+        assert_eq!(age_on("2026-07-02", (2026, 7, 1)), None);
+        assert_eq!(age_on("2027-01-01", (2026, 7, 1)), None);
+        assert_eq!(age_on("1700-01-01", (2026, 7, 1)), None);
+        assert_eq!(age_on("2000-07", (2026, 7, 1)), None);
+        assert_eq!(age_on("2000-07-01-01", (2026, 7, 1)), None);
+        assert_eq!(age_on("born in 2000", (2026, 7, 1)), None);
+    }
+
+    #[test]
+    fn real_age_reads_the_squads() {
+        // Bayern's first player was born on 8 August 2003.
+        assert_eq!(real_age(0, 0), Some(22));
+        assert_eq!(real_age(0, PLAYERS_PER_CLUB), None);
+        assert_eq!(real_age(GERMAN_CLUB_COUNT as u8, 0), None);
+        // Every player of the dataset is between 15 and 45 years old.
+        for club in 0..GERMAN_CLUB_COUNT as u8 {
+            for slot in 0..PLAYERS_PER_CLUB {
+                let age = real_age(club, slot);
+                assert!(
+                    age.is_some_and(|a| (15..=45).contains(&a)),
+                    "{club} {slot}: {age:?}"
+                );
             }
         }
     }

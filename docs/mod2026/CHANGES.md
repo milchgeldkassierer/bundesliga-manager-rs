@@ -459,6 +459,14 @@ PRD R12 (owner decision 2026-12-09), mod-only.
   too. The yearly pool reshuffle still moves 5 to 15 players and drifts every skill by up to 3.
 - **Transfer market** (`transfer::refill_market_slot`): the draws of the original's fresh
   skills stay, but a mod game does not write them; only the third skill is new.
+- **Real ages** (`mod2026::real_age`, `newgame::mod_real_age`): the birth dates of
+  `data/squads.json` give the age in whole years on `AGE_DATE` (1 July 2026). A pool record
+  gets it with its name, a human squad's record right after the original's age draw
+  (`newgame_init_player_pool`), which stays. A name of another club that fills a gap in a
+  human squad keeps the drawn age. The ages enter the players' values, salaries and form, so
+  a mod game plays differently from earlier mod versions: the scripted endless playthrough
+  stops its automatic play earlier, its play-offs end after 90 minutes, and its golden frames
+  and the newspaper frame of the scripted match day were regenerated.
 
 ## Advertising contracts
 
