@@ -2266,6 +2266,11 @@ fn season_final<U: SeasonUi + ?Sized>(
     }
     ui.clear_screen();
     cups::league_shuffle_teams(state, rt, rng);
+    // MOD2026 (PRD R21): the season's results enter the five-year ranking, which gives
+    // Germany its places.
+    if rt.mod2026 && crate::euro_league::active(state) {
+        crate::euro_coeff::season_rollover(state);
+    }
     cups::euro_cup_qualifiers_build(state, rt);
     season_end_messages(state, rt, rng, &top_scorer[..n], ui);
     state.logged_rounds = state.logged_rounds.wrapping_add(1);
@@ -6103,7 +6108,8 @@ mod tests {
         with_layout(&MOD2026, || {
             let mut mana = tests::synthetic_mana();
             crate::mod2026::write_mod_clubs(&mut mana).unwrap();
-            // Sum of the places and number of clubs: strength 90 and more, 65 and less.
+            // Sum of the places and number of clubs: strength 90 and more, 75 and less (the
+            // weakest clubs that get a place there, PRD R21).
             let (mut rich, mut poor) = ((0u32, 0u32), (0u32, 0u32));
             for season in 0..12u16 {
                 let mut ui = Headless::new(&GameState::zeroed());
@@ -6126,14 +6132,14 @@ mod tests {
                     }
                     let sum = match mana.strength[club][0] {
                         90.. => &mut rich,
-                        ..=65 => &mut poor,
+                        ..=75 => &mut poor,
                         _ => continue,
                     };
                     sum.0 += place;
                     sum.1 += 1;
                 }
             }
-            assert!(rich.1 >= 60 && poor.1 >= 60, "{rich:?} {poor:?}");
+            assert!(rich.1 >= 60 && poor.1 >= 12, "{rich:?} {poor:?}");
             assert!(rich.0 / rich.1 <= 12, "the rich clubs' places: {rich:?}");
             assert!(poor.0 / poor.1 >= 25, "the poor clubs' places: {poor:?}");
         });

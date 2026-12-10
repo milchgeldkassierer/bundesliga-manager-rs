@@ -3,7 +3,7 @@
 Port-vs-port golden frames (PRD R7, #194): screenshots of the playthrough scripts
 `tests/mod2026/playthrough_endless.port.txt` (run A),
 `tests/mod2026/playthrough_one_year.port.txt` (run B), `tests/mod2026/faces_2026.port.txt`
-(run C, PRD R18) and `tests/mod2026/euro_2026.port.txt` (run D, PRD R19 and R20), written by
+(run C, PRD R18) and `tests/mod2026/euro_2026.port.txt` (run D, PRD R19, R20 and R21), written by
 `bmp run --script --shots` on
 Mod 2026 data built from `BMP_DATA`. `crates/bmp/tests/mod2026_playthrough.rs` requires every
 screenshot of the same name to equal its golden pixel for pixel; run B's office shot `b01-office`
@@ -28,6 +28,9 @@ no DOSBox reference; these frames take its place.
 | `d03-europa-league.png` | Run D: the Europa League's first match day (two German clubs) |
 | `d04-champions-league-table.png` | Run D: the Champions League's table before match day 1, places 1–18 |
 | `d05-champions-league-table-2.png` | Run D: the same table, places 19–36 |
+| `d06-champions-league-day-2.png` | Run D: the Champions League's second match day, shown by the list's right arrow (PRD R21) |
+| `d07-five-year-ranking.png` | Run D: the five-year ranking of the countries, ranks 1–20, behind the table's pages |
+| `d08-five-year-ranking-2.png` | Run D: the same ranking, ranks 21–40 |
 
 The frames show the game's artwork; they are screenshots of the port, not original files, and
 `tools/public-exclude.txt` keeps them out of a public copy.

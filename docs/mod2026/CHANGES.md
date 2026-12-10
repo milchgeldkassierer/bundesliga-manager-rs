@@ -759,9 +759,9 @@ PRD R20. The original draws 16 ties of 32 clubs as the first of five rounds
   0x11, German clubs highlighted, a click on a club opens its information). The history
   (`stats_screens`) names stage 1 of a European cup "Ligaphase" in a mod game; that also
   holds for seasons of a save from before R20.
-- **Deviations from the real format:** no pots, no country protection, tie-break without
-  goals scored (the store keeps the goal difference only), free draw from the
-  quarter-finals on.
+- **Deviations from the real format:** no pots, tie-break without goals scored (the store
+  keeps the goal difference only), free draw from the quarter-finals on. Country
+  protection came with PRD R21.
 - **Random numbers:** a mod game's stream differs from before R20 from the new game's
   draws on. On a relegation day a mod game no longer runs the minute events of cups 2
   and 3.
@@ -773,6 +773,65 @@ PRD R20. The original draws 16 ties of 32 clubs as the first of five rounds
   `tests/mod2026/euro_2026.port.txt` (goldens `d01`..`d05`).
 - **Playthrough script:** `playthrough_endless.port.txt` waits longer in automatic play
   (17 European days instead of nine).
+
+## Five-year ranking, country protection and match day arrows
+
+PRD R21. Not part of the original: its cups draw from all foreign clubs, and a list has no
+pages (`bmp-game/src/euro_coeff.rs`, `euro_league.rs`, `cup_screens.rs`).
+
+- **Data:** `docs/mod2026/data/foreign.json` names each club's country (`country`),
+  `coefficients.json` the 40 countries with their German names and the real coefficients
+  of 2021/22 to 2025/26. Both are compiled into `bmp-game` (`include_str!`); the original
+  data is not involved.
+- **Store:** `euro_coeff::store` uses the last three bytes of each of the 136 foreign name
+  fields (408 bytes): a marker (0xc5), the cup of every foreign club (two bits), and per
+  country five season coefficients in eighths of a point and the half points of the running
+  season's knock-out rounds. `ensure_ready` writes the real coefficients and cuts the
+  foreign names at 19 characters; without the marker all reads give the real ranking. The
+  original writes a name with `strcpy` and never reads behind its end.
+- **Clubs of the cups:** `euro_league::draw` calls `euro_coeff::allocate` once per season
+  (with the Champions League's draw). It orders each country's clubs by strength plus a
+  random 0..=9, gives the places of `quota` (and `performance_places`) to the first of
+  them, Champions League first, then Europa League, then Conference League, and draws the
+  places left among the next club of every country below its `cap` with the weight
+  `(strength - 29)^6`, doubled for a country without a club in the cup. `clubs` reads the
+  choice back from the store; the field mask of R20 in the cup's block is unused now.
+  `cups::MOD_EURO_FIELDS` only serves the knock-out draw of a save from before R20.
+- **German qualifiers:** `cups::mod_euro_qualifiers_build` takes Germany's places from
+  `euro_coeff::places` (4–1–2 in the order of the cup rows at a new game, so the first
+  season is the one of R19).
+- **Points:** `cups::cup_round_complete` reports every knock-out day
+  (`record_knockout_day`) and every winner of a tie from the quarter-finals on
+  (`round_bonus`), `euro_league::draw_round_of_16` the 16 clubs of that round. The league
+  phases' wins and draws come from the tables at the season end. `season_final` calls
+  `season_rollover` before the qualifiers are built, so the new season's places follow the
+  new ranking.
+- **Country protection:** `euro_league::league_order` places the clubs on the league
+  indices of the fixed schedule, the countries with the most clubs first, each on a random
+  index that meets no club of its country (up to 60 tries, then the plain shuffle; the
+  result is kept per seed). `apart` swaps the unseeded clubs of a pair of play-off ties
+  when that leaves fewer ties inside a country.
+- **Screens:** `cup_matches_page` draws the icons 0x28 and 0x27 of
+  `tables::screen_fixtures`. In a league phase they show another match day from a copy of
+  the state (`euro_league::with_day`, date from `day_week`); with two pages (DFB-Pokal's
+  first round) they turn the page, and the panel has the height of the longer page.
+  `screen_euro_league_table` pages through the table (2 × 18 clubs) and the ranking
+  (2 × 20 countries, `ranking_page_draw`) with the same icons; its OK icon closes it
+  (before R21 it led from the first page to the second).
+- **Deviations from the real rules:** no qualifying rounds (a draw by strength instead),
+  no place for a foreign title holder, a simplified bonus table, 40 countries instead of
+  55, the divisor of a country's coefficient is a fixed number of entered clubs.
+- **Random numbers:** a mod game's stream differs from before R21 from the new game's
+  European draws on.
+- **Tests:** `euro_coeff::tests` (data, real ranking, store and names, allocation by the
+  ranking, a season moves the ranking, small clubs stay out),
+  `euro_league::tests::the_league_phase_keeps_countries_apart`,
+  `the_playoff_draw_keeps_countries_apart`, `another_day_is_shown_from_a_copy`,
+  `tests/mod2026_foreign.rs` (`countries_have_a_five_year_coefficient`), and the scripted
+  run `tests/mod2026/euro_2026.port.txt` (goldens `d06`..`d08`).
+- **Playthrough script:** `playthrough_endless.port.txt` no longer closes an inbox in
+  week 2 (the new stream brings no message there) and waits shorter in automatic play: a
+  list of two pages and the table screen are one screen each now.
 
 ## Advertising contracts
 

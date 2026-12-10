@@ -139,3 +139,51 @@ fn every_club_names_a_dated_transfermarkt_source() {
         );
     }
 }
+
+const COEFFICIENTS_JSON: &str = include_str!("../../../docs/mod2026/data/coefficients.json");
+
+/// PRD R21: every club names its country, and the ranking has exactly the game's countries:
+/// Germany first, then every country of a foreign club, each with five seasons that add up
+/// to its total and with a dated source.
+#[test]
+fn countries_have_a_five_year_coefficient() {
+    let countries = match serde_json::from_str(COEFFICIENTS_JSON).unwrap() {
+        Value::Array(rows) => rows,
+        other => panic!("not an array: {other}"),
+    };
+    assert_eq!(countries.len(), bmp_game::euro_coeff::COUNTRIES);
+    assert_eq!(text(&countries[0], "code"), "GER");
+    let mut codes = HashSet::new();
+    let mut ranks = HashSet::new();
+    for country in &countries {
+        let code = text(country, "code");
+        assert!(codes.insert(code), "duplicate {code}");
+        assert!(ranks.insert(int(country, "uefa_rank")), "rank of {code}");
+        let name = text(country, "name");
+        let bytes = encode_cp437(name);
+        assert!(!bytes.is_empty() && bytes.len() <= 15, "{name}");
+        assert!(!bytes.contains(&0x7f), "unencodable character in {name}");
+        let seasons = country["seasons"].as_array().unwrap();
+        assert_eq!(seasons.len(), bmp_game::euro_coeff::SEASONS, "{code}");
+        let sum: f64 = seasons.iter().map(|s| s.as_f64().unwrap()).sum();
+        let total = country["total"].as_f64().unwrap();
+        // UEFA cuts every season at three decimals.
+        assert!((sum - total).abs() < 0.006, "{code}: {sum} {total}");
+        assert!(
+            seasons
+                .iter()
+                .all(|s| (0.0..=31.0).contains(&s.as_f64().unwrap()))
+        );
+        assert!(text(country, "source").starts_with("https://"), "{code}");
+        assert!(is_date(text(country, "fetched")), "{code}");
+    }
+    let mut used = HashSet::new();
+    let clubs = clubs();
+    for club in &clubs {
+        let code = text(club, "country");
+        assert!(codes.contains(code), "{}: {code}", text(club, "name"));
+        used.insert(code);
+    }
+    assert!(!used.contains("GER"));
+    assert_eq!(used.len() + 1, countries.len(), "a country without a club");
+}

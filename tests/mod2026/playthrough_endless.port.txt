@@ -97,11 +97,6 @@ move 293 213
 wait 100
 click 293 213
 wait 1000
-# The office opens with the inbox (a player got injured in training); "X" closes it.
-move 254 172
-wait 100
-click 254 172
-wait 1000
 shot a06-office-week-2
 # Automatic play through the season, stopped in the office of 13 June 2027.
 move 1 1
@@ -109,7 +104,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1727000
+wait 1535000
 move 0 0
 wait 120000
 move 160 120

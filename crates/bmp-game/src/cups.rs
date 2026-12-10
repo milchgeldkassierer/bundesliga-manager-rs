@@ -72,8 +72,6 @@ const LAST_FOREIGN_TEAM: u8 = (CLUB_COUNT - 1) as u8;
 pub const MOD_EURO_FIELDS: [(u8, u8); 3] = [(64, 108), (154, 199), (109, 153)];
 /// DS:226d: UEFA-Cup places of the Bundesliga table.
 const UEFA_PLACES: u8 = 4;
-/// MOD2026: Champions League places of the Bundesliga table (PRD R19).
-const MOD_CHAMPIONS_LEAGUE_PLACES: usize = 4;
 /// MOD2026: the German clubs a Champions League draw takes at most (PRD R19). The sixth cell
 /// of the row stays free: the first-round draw reads a row up to its first free cell, and a
 /// headline of the newspaper reads that cell as a selector.
@@ -717,16 +715,20 @@ pub fn euro_cup_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
     }
 }
 
-/// MOD2026 (PRD R19): the German qualifiers of a mod game, by the rules of 2026/27.
+/// MOD2026 (PRD R19, R21): the German qualifiers of a mod game, by the rules of 2026/27 and
+/// Germany's places in the five-year ranking ([`crate::euro_coeff::places`]; a country of
+/// the first four has four places in the Champions League, two in the Europa League and one
+/// in the Conference League).
 ///
-/// * Champions League (row 1): the first four of the Bundesliga, then the German holder of
-///   the Champions League and the German holder of the Europa League, each unless already
-///   qualified, [`MOD_CHAMPIONS_LEAGUE_CLUBS`] at most.
+/// * Champions League (row 1): the first clubs of the Bundesliga, as many as Germany has
+///   places (at least the champion), then the German holder of the Champions League and
+///   the German holder of the Europa League, each unless already qualified,
+///   [`MOD_CHAMPIONS_LEAGUE_CLUBS`] at most.
 /// * Europa League (row 3): the German holder of the Conference League and the DFB-Pokal
-///   winner, each unless already qualified, and the best Bundesliga club not yet qualified.
-///   A DFB-Pokal winner that is already qualified passes its place to the league, which
-///   then gives two places. The DFB-Pokal's runner-up gets nothing.
-/// * Conference League (row 2): the best Bundesliga club not yet qualified after those.
+///   winner, each unless already qualified, and the best Bundesliga clubs not yet qualified
+///   for the places left. A DFB-Pokal winner that is already qualified passes its place to
+///   the league. The DFB-Pokal's runner-up gets nothing.
+/// * Conference League (row 2): the best Bundesliga clubs not yet qualified after those.
 ///
 /// The rows and the list are filled as [`euro_cup_qualifiers_build`] fills them.
 fn mod_euro_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
@@ -751,7 +753,9 @@ fn mod_euro_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
     rt.euro_qualified_count = 0;
     state.competition_slots = [NO_QUALIFIER; 18];
 
-    for &team in &league[..MOD_CHAMPIONS_LEAGUE_PLACES] {
+    let places = crate::euro_coeff::places(state, crate::euro_coeff::GERMANY);
+    let champions = usize::from(places[CHAMPIONS]).clamp(1, MOD_CHAMPIONS_LEAGUE_CLUBS);
+    for &team in &league[..champions] {
         rows.qualify(state, rt, CHAMPIONS, team);
     }
     for team in [holder(state.winner_07ad), holder(state.winner_07af)]
@@ -771,21 +775,28 @@ fn mod_euro_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
         }
         _ => {}
     }
-    let mut league_places = 1;
+    // The cup winner takes one of the Europa League's places.
+    let mut league_places = usize::from(places[EUROPA]).saturating_sub(1);
     match holder(state.winner_07ac) {
-        Some(team) if !team_is_euro_qualified(state, rt, team) => {
+        Some(team) if !team_is_euro_qualified(state, rt, team) && places[EUROPA] != 0 => {
             rows.qualify(state, rt, EUROPA, team);
         }
-        _ => league_places += 1,
+        _ if places[EUROPA] != 0 => league_places += 1,
+        _ => {}
     }
-    // The last of the league's places is the Conference League's.
-    for place in (0..=league_places).rev() {
-        let next = league[MOD_CHAMPIONS_LEAGUE_PLACES..]
+    // The last of the league's places are the Conference League's.
+    let conference = usize::from(places[CONFERENCE]);
+    for place in (0..league_places + conference).rev() {
+        let next = league
             .iter()
             .copied()
             .find(|&team| !team_is_euro_qualified(state, rt, team));
         let Some(team) = next else { break };
-        let row = if place == 0 { CONFERENCE } else { EUROPA };
+        let row = if place < conference {
+            CONFERENCE
+        } else {
+            EUROPA
+        };
         rows.qualify(state, rt, row, team);
     }
 }
@@ -1004,6 +1015,11 @@ pub fn cup_round_complete(
             if playing && euro_league::in_playoffs(state, cup) {
                 steps[c] = Step::Playoff;
             }
+            // MOD2026 (PRD R21): the day's matches count for the five-year ranking.
+            let ranked = playing && rt.mod2026 && euro_league::active(state);
+            if ranked {
+                crate::euro_coeff::record_knockout_day(state, cup, n2);
+            }
             if state.euro_second_leg_pending[c - 1] == 0 {
                 state.euro_second_leg_pending[c - 1] = 1;
                 for s in (0..n2).step_by(2) {
@@ -1021,6 +1037,11 @@ pub fn cup_round_complete(
                         slots_mut(state, cup).swap(s, s + 1);
                     }
                     let winner = slots(state, cup)[s];
+                    // MOD2026 (PRD R21): the bonus of the round reached; the winners of the
+                    // play-offs get it with the draw of the round of 16.
+                    if ranked && steps[c] == Step::Knockout && n2 > 2 {
+                        crate::euro_coeff::round_bonus(state, cup, winner);
+                    }
                     let stage = state.event_state[c].wrapping_add(1);
                     for m in &mut state.managers[..managers] {
                         if m.team == winner && playing {

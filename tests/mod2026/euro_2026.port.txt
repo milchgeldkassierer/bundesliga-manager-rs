@@ -1,10 +1,11 @@
-# Mod 2026 playthrough, run D (PRD R19, R20): a new endless game 2026/27 on a mod data
+# Mod 2026 playthrough, run D (PRD R19, R20, R21): a new endless game 2026/27 on a mod data
 # directory (the clicks of office_2026.port.txt), then the office's "Pokal/Europa" submenu and
 # the first match day of the three European cups' league phase, 18 pairings each: the
 # Champions League with the Bundesliga's first four of 2025/26, the Conference League with its
 # seventh and the Europa League with its fifth and sixth (the DFB-Pokal winner is the champion,
-# so its place went to the league). After each list the two pages of the cup's table; the
-# Champions League's are kept.
+# so its place went to the league). The right arrow of the Champions League's list shows its
+# second match day. After each list the cup's table; the arrows of the Champions League's
+# turn its two pages and the two pages of the five-year ranking.
 # Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
 # hand on a mod data directory built outside the repo:
 #   bmp mod2026 build --from <original data> --out /tmp/bmp-mod2026
@@ -44,16 +45,31 @@ wait 100
 click 107 174
 wait 1000
 shot d01-champions-league
+move 84 213
+wait 100
+click 84 213
+wait 1000
+shot d06-champions-league-day-2
 move 293 213
 wait 100
 click 293 213
 wait 1000
 shot d04-champions-league-table
-move 293 213
+move 84 213
 wait 100
-click 293 213
+click 84 213
 wait 1000
 shot d05-champions-league-table-2
+move 84 213
+wait 100
+click 84 213
+wait 1000
+shot d07-five-year-ranking
+move 84 213
+wait 100
+click 84 213
+wait 1000
+shot d08-five-year-ranking-2
 move 293 213
 wait 100
 click 293 213
@@ -71,19 +87,11 @@ move 293 213
 wait 100
 click 293 213
 wait 1000
-move 293 213
-wait 100
-click 293 213
-wait 1000
 move 161 132
 wait 100
 click 161 132
 wait 1000
 shot d03-europa-league
-move 293 213
-wait 100
-click 293 213
-wait 1000
 move 293 213
 wait 100
 click 293 213

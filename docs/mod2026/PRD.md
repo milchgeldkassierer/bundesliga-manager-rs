@@ -508,7 +508,9 @@ clubs are those of 1992, and each cup draws its first round from all of them.
 - **Fields:** every cup draws its first round from its own field: the Champions League from
   45 clubs, the Europa League from 45 and the Conference League from 46. A field is the
   cup's league phase; the qualifying clubs fill the fields in the order of their squad
-  value, the Champions League first. No club is in two fields.
+  value, the Champions League first. No club is in two fields. (Since R21 the fields hold
+  only for a knock-out season of an old save: the league phases take their clubs by the
+  five-year ranking.)
 - **Strength:** a club's three strength values follow its squad value on Transfermarkt: 76
   at 150 million euros and 12 points for every 2.7 times the value, between 30 and 99. That
   is the scale of the German clubs' reputation (R11): a squad worth as much as FC Bayern
@@ -631,10 +633,11 @@ match days in the Conference League. R19 left it out because a cup row holds 32 
 keeps the table in save bytes the game does not use, so the save format stays.
 
 - **League phase:** each European cup starts with one table of 36 clubs: its German
-  qualifiers (R19) and foreign clubs drawn at random from the cup's field (R16). The
-  Champions League and the Europa League play eight match days, the Conference League six.
-  A club meets a different opponent on every match day, half of them at home. There are no
-  pots and no country protection: the opponents are drawn at random.
+  qualifiers (R19) and foreign clubs drawn at random from the cup's field (R16; since R21
+  chosen by the five-year ranking). The Champions League and the Europa League play eight
+  match days, the Conference League six. A club meets a different opponent on every match
+  day, half of them at home. There are no pots: the opponents are drawn at random (since
+  R21 without clubs of the own country).
 - **Table:** three points for a win, one for a draw; order by points, goal difference and
   wins. The table shows played matches, wins, draws, losses, goal difference and points on
   two pages of 18 clubs, with the places 1–8, 9–24 and 25–36 marked. It follows the cup's
@@ -659,8 +662,68 @@ keeps the table in save bytes the game does not use, so the save format stays.
   money; that is how the real format pays, too.
 - **Save format:** unchanged. A save from before R20 plays its knock-out season to the end
   and gets the league phase with the next season.
-- **Not part of R20:** pots and country protection, goals scored as a tie-break, a fixed
-  bracket after the round of 16, a neutral ground for the final, prize money.
+- **Not part of R20:** pots, goals scored as a tie-break, a fixed bracket after the round
+  of 16, a neutral ground for the final, prize money. (Country protection came with R21.)
+
+### R21 Five-year ranking, country protection and match day arrows (mod data only, owner requests 2026-12-10)
+
+Owner requests: clubs of one country must not meet in the league phase and in the
+play-offs; the clubs of the European cups follow the UEFA five-year ranking (at most four
+clubs of a country and so on) with some chance, because the qualifying rounds are not
+played; the ranking is shown in the game, but only if it moves with the results; a club of
+a country like Andorra must practically never reach a league phase; the list of a league
+phase gets the arrow icons of the league's fixtures to page through all match days, and so
+does the two-page list of the DFB-Pokal's first round.
+
+- **Countries:** the ranking has the 40 countries of the game's clubs: Germany and the 39
+  countries of the foreign clubs (`docs/mod2026/data/foreign.json`, field `country`). A new
+  game starts with the real coefficients of the seasons 2021/22 to 2025/26
+  (`docs/mod2026/data/coefficients.json`): England, Italy, Spain, Germany, France,
+  Portugal.
+- **Ranking moves:** at every season end each country gets the coefficient of the season
+  just played and its oldest season drops out. A season's coefficient is the points of the
+  country's clubs divided by the number of clubs it entered. Points: two for a win and one
+  for a draw in the league phases and the knock-out rounds (a match decided on penalties
+  is a draw), six for a club in the Champions League's league phase, and for every
+  knock-out round reached from the round of 16 on 1.5 in the Champions League, 1 in the
+  Europa League and 0.5 in the Conference League. A club that reached no league phase
+  counts one point, for qualifying rounds the game does not play. A country enters seven
+  clubs (ranks 1–5), six (rank 6), five (ranks 7–15) or four.
+- **Places by rank** (Champions League – Europa League – Conference League): ranks 1–4
+  4–2–1, rank 5 3–2–1, rank 6 2–2–1, ranks 7–10 1–1–1, ranks 11–15 0–1–1. The two
+  countries with the best coefficient of the last season get one more place in the
+  Champions League. A country's best clubs take these places; "best" is the strength with
+  a little luck, so the same clubs do not finish in the same order every season, and the
+  top clubs are there as a rule (owner: that is fine).
+- **Places left:** the other places stand for the qualifying rounds and are drawn. A
+  country gets at most 4–2–1 clubs (ranks 1–5), 3–2–2 (rank 6), 2–3–2 (ranks 7–15) or
+  1–2–2 (the rest). A club's chance grows with the sixth power of its strength, so the
+  clubs that stay out are the weakest ones nearly always: in 300 simulated seasons the
+  eight clubs below strength 45 reached a league phase 60 times between them (one of them
+  once the Champions League), the clubs of Andorra and Gibraltar never.
+- **German clubs:** Germany's places follow its rank like any country's. With four–two–one
+  the rules of R19 hold as they are; a fifth Champions League place goes to the
+  Bundesliga's fifth, and with fewer places fewer clubs qualify (the champion always
+  does). The holders' places of R19 stay.
+- **Country protection:** in the league phase no club meets a club of its own country. In
+  the play-offs the draw of each pair of ties takes the pairing with fewer ties inside a
+  country. From the round of 16 on clubs of a country may meet.
+- **Display:** the table of a league phase has the arrow icons; after its two pages they
+  show the ranking on two pages of 20 countries: rank, country, the five seasons, the sum
+  and the places in the three cups, Germany highlighted. The OK icon closes the screen.
+- **Match days:** in the office (and after the draw) the list of a league phase has the
+  arrow icons; they page through all eight (six) match days with their dates. A day
+  already played shows its pairings without results: the game keeps the table, not the
+  results. The list of the DFB-Pokal's first round (R9) shows its two pages with the same
+  icons instead of one after the other.
+- **Save format:** unchanged. The ranking and the clubs of the cups live in the last three
+  bytes of the 136 foreign name fields, which the mod's names (at most 19 characters) do
+  not use. A game from before R21 gets the real ranking when its next European season is
+  drawn; a league phase running in such a save has no club choice stored, so a new game
+  is needed to see R21 from the start.
+- **Not part of R21:** foreign title holders (the game does not keep a foreign winner, so
+  a holder gets no place of its own), pots, the association club coefficient, countries
+  without a club in the game.
 
 ### R7 Verification
 
@@ -673,5 +736,5 @@ keeps the table in save bytes the game does not use, so the save format stays.
 ## Out of scope for now
 
 - Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17,
-  R18, R19 and R20, unless the owner asks for them.
+  R18, R19, R20 and R21, unless the owner asks for them.
 - The English edition (#118).

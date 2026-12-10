@@ -1,9 +1,10 @@
 //! MOD2026 (PRD R20): the league phase of the European cups. Not part of the original, whose
 //! cups are knock-out rounds from the first day on.
 //!
-//! Each cup starts with one table of [`CLUBS`] clubs: the German qualifiers and foreign clubs
-//! of the cup's field ([`crate::cups::MOD_EURO_FIELDS`]). Every club plays [`MATCH_DAYS`]
-//! matches against different opponents, half of them at home. The first [`DIRECT_PLACES`]
+//! Each cup starts with one table of [`CLUBS`] clubs: the German qualifiers and the foreign
+//! clubs the five-year ranking sends ([`crate::euro_coeff::allocate`], PRD R21). Every club
+//! plays [`MATCH_DAYS`] matches against different opponents, half of them at home, and none
+//! against a club of its own country ([`league_order`]). The first [`DIRECT_PLACES`]
 //! clubs go to the round of 16, the clubs up to place [`PLAYOFF_PLACES`] play the play-offs
 //! for the other eight places, the rest is out. From the round of 16 on the cup is the
 //! knock-out cup of [`crate::cups`] with its single final (PRD R19).
@@ -15,8 +16,8 @@
 //! four-byte blocks and the upper half of each cup's first-leg goals (a round of 16 has 16
 //! slots, so cells 16.. are free once the cups have at most 16 clubs). Each cup has a block
 //! of [`BLOCK`] bytes: per club a byte of wins and draws and a byte of goal difference, the
-//! foreign clubs as a bit mask over the cup's field, the seed of the league order and the
-//! phase.
+//! seed of the league order and the phase. Which foreign clubs play in the cup is kept with
+//! the ranking ([`crate::euro_coeff::foreign_clubs`]).
 //!
 //! A cup row holds 32 clubs, a match day has 36: the row holds the 16 pairings with every
 //! German club, and the two others ([`EXTRA_PAIRINGS`]) are played in a pass of their own
@@ -25,10 +26,11 @@
 //! Whether a game plays this format is read from its calendar ([`active`]): a mod save from
 //! before it keeps its knock-out season and gets the format with the next season's calendar.
 
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
-use crate::cups::{self, CupDrawUi, FIRST_FOREIGN_TEAM, MOD_EURO_FIELDS, NO_QUALIFIER, NOT_IN_CUP};
-use crate::league_layout::{MOD_EURO_LEAGUE_WEEK, is_mod2026};
+use crate::cups::{self, CupDrawUi, FIRST_FOREIGN_TEAM, NO_QUALIFIER, NOT_IN_CUP};
+use crate::euro_coeff::{self, country_of};
+use crate::league_layout::{MOD_EURO_LEAGUE_WEEK, MOD_EURO_LEAGUE_WEEKS, is_mod2026};
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, TickerEvent, cup_row, matchday_play};
 use crate::rng::Rng;
 use crate::runtime::Runtime;
@@ -70,10 +72,13 @@ const BLOCK: usize = 80;
 const WINS_DRAWS: usize = 0;
 /// Block offset of the goal difference per club, a signed byte.
 const GOAL_DIFF: usize = CLUBS;
-/// Block offset of the bit mask of the cup's foreign clubs over its field.
-const FIELD_MASK: usize = 2 * CLUBS;
+/// Block offset of six bytes that are no longer used (a bit mask of the cup's foreign clubs
+/// before PRD R21).
+const UNUSED: usize = 2 * CLUBS;
 /// Block offset of the seed of the league order.
-const SEED: usize = FIELD_MASK + 6;
+const SEED: usize = UNUSED + 6;
+/// Tries of [`league_order`] to keep the clubs of a country apart.
+const ORDER_TRIES: usize = 60;
 /// Block offset of the phase.
 const PHASE: usize = SEED + 1;
 
@@ -188,30 +193,93 @@ fn german_clubs(state: &GameState, cup: u8) -> Vec<u8> {
         .collect()
 }
 
-/// The clubs of European cup `cup` in league order: the German qualifiers and the foreign
-/// clubs of the field mask, mixed by the cup's seed. A mask that does not give [`CLUBS`]
-/// clubs (a damaged save) is cut or filled up from the field.
+/// The clubs of European cup `cup` in league order ([`league_order`]): the German qualifiers
+/// and the foreign clubs chosen for the cup. A choice that does not give [`CLUBS`] clubs (a
+/// save from before PRD R21) is cut or filled up with foreign clubs of no cup.
 pub fn clubs(state: &GameState, cup: u8) -> [u8; CLUBS] {
-    let (lo, hi) = MOD_EURO_FIELDS[usize::from(cup) - 1];
     let mut list = german_clubs(state, cup);
-    let in_mask = |bit: usize| get(state, cup, FIELD_MASK + bit / 8) >> (bit % 8) & 1 != 0;
-    list.extend(
-        (lo..=hi)
-            .enumerate()
-            .filter(|&(bit, _)| in_mask(bit))
-            .map(|(_, id)| id),
-    );
+    list.extend(euro_coeff::foreign_clubs(state, cup));
     list.truncate(CLUBS);
-    let mut spare = (lo..=hi).enumerate().filter(|&(bit, _)| !in_mask(bit));
+    let mut spare = euro_coeff::foreign_clubs(state, 0).into_iter();
     while list.len() < CLUBS {
-        list.push(spare.next().map_or(NO_CLUB, |(_, id)| id));
+        list.push(spare.next().unwrap_or(NO_CLUB));
     }
-    let mut x = u32::from(get(state, cup, SEED)) << 8 | u32::from(cup);
-    for i in (1..CLUBS).rev() {
+    let list: [u8; CLUBS] = list.try_into().expect("a list of CLUBS clubs");
+    let key = (list, get(state, cup, SEED), cup);
+    /// A cup's clubs, seed and number, and the league order drawn for them.
+    type Order = (([u8; CLUBS], u8, u8), [u8; CLUBS]);
+    static ORDERS: Mutex<Vec<Order>> = Mutex::new(Vec::new());
+    let mut orders = ORDERS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&(_, order)) = orders.iter().find(|(k, _)| *k == key) {
+        return order;
+    }
+    let order = league_order(&list, key.1, cup);
+    if orders.len() >= 32 {
+        orders.clear();
+    }
+    orders.push((key, order));
+    order
+}
+
+/// Puts the clubs of `list` at the league indices of European cup `cup`'s schedule so that no
+/// two clubs of a country meet in the league phase; `seed` chooses among the orders. The
+/// clubs are placed one by one, those of the countries with the most clubs first, each at a
+/// random free index that meets no club of its country. A try that gets stuck starts again;
+/// after [`ORDER_TRIES`] tries the clubs keep a plain random order.
+fn league_order(list: &[u8; CLUBS], seed: u8, cup: u8) -> [u8; CLUBS] {
+    let days = usize::from(match_days(cup));
+    let mut meets = [[false; CLUBS]; CLUBS];
+    for day in &schedule()[..days] {
+        for &[a, b] in day {
+            meets[usize::from(a)][usize::from(b)] = true;
+            meets[usize::from(b)][usize::from(a)] = true;
+        }
+    }
+    let mut x = u32::from(seed) << 8 | u32::from(cup);
+    let mut random = |n: usize| {
         x = x.wrapping_mul(1_103_515_245).wrapping_add(12_345);
-        list.swap(i, (x >> 16) as usize % (i + 1));
+        (x >> 16) as usize % n
+    };
+    let mut plain = None;
+    for _ in 0..ORDER_TRIES {
+        let mut shuffled = *list;
+        for i in (1..CLUBS).rev() {
+            shuffled.swap(i, random(i + 1));
+        }
+        let size = |club: u8| {
+            let country = country_of(club);
+            shuffled
+                .iter()
+                .filter(|&&t| country_of(t) == country)
+                .count()
+        };
+        let mut by_size = shuffled;
+        by_size.sort_by_key(|&club| std::cmp::Reverse(size(club)));
+        let mut order = [NO_CLUB; CLUBS];
+        let mut used = [false; CLUBS];
+        let placed = by_size.iter().all(|&club| {
+            let country = country_of(club);
+            let free: Vec<usize> = (0..CLUBS)
+                .filter(|&k| {
+                    !used[k]
+                        && !(0..CLUBS)
+                            .any(|j| used[j] && meets[k][j] && country_of(order[j]) == country)
+                })
+                .collect();
+            if free.is_empty() {
+                return false;
+            }
+            let k = free[random(free.len())];
+            order[k] = club;
+            used[k] = true;
+            true
+        });
+        if placed {
+            return order;
+        }
+        plain.get_or_insert(shuffled);
     }
-    list.try_into().expect("a list of CLUBS clubs")
+    plain.unwrap_or(*list)
 }
 
 /// The pairings `[home, away]` of every match day by league index. Day `r` pairs the indices
@@ -313,6 +381,22 @@ pub fn extra_pairings(state: &GameState, cup: u8) -> Option<[[u8; 2]; EXTRA_PAIR
     in_league_phase(state, cup).then(|| day_pairings(state, cup, phase(state, cup)).1)
 }
 
+/// The calendar week of match day `day` (0-based) of European cup `cup`'s league phase. The
+/// Conference League plays on the last six of the eight days.
+pub fn day_week(cup: u8, day: u8) -> Option<u16> {
+    let first = MOD_EURO_LEAGUE_WEEKS.len() - usize::from(match_days(cup));
+    (day < match_days(cup)).then(|| MOD_EURO_LEAGUE_WEEKS[first + usize::from(day)] as u16)
+}
+
+/// A copy of `state` that stands before match day `day` (0-based) of European cup `cup`'s
+/// league phase: the lists show that day's pairings from it.
+pub fn with_day(state: &GameState, cup: u8, day: u8) -> Box<GameState> {
+    let mut shown = Box::new(state.clone());
+    set(&mut shown, cup, PHASE, day);
+    load_day(&mut shown, cup, day);
+    shown
+}
+
 fn row_mut(state: &mut GameState, cup: u8) -> &mut [u8] {
     &mut state.cup_pairings.as_flattened_mut()[cup_row(cup)]
 }
@@ -349,21 +433,17 @@ fn set_stages(state: &mut GameState, cup: u8, clubs: &[u8], stage: u8, out: u8) 
     }
 }
 
-/// Draws the league phase of European cup `cup`: the foreign clubs that fill the table up to
-/// [`CLUBS`], taken at random from the cup's field, and the league order. The table starts
-/// empty and the first match day stands in the cup row.
+/// Draws the league phase of European cup `cup`: the league order of its clubs. The foreign
+/// clubs of all three cups are chosen with the first cup's draw
+/// ([`euro_coeff::allocate`]). The table starts empty and the first match day stands in the
+/// cup row.
 pub fn draw(state: &mut GameState, rng: &mut Rng, cup: u8) {
     for k in 0..BLOCK {
         set(state, cup, k, 0);
     }
-    let (lo, hi) = MOD_EURO_FIELDS[usize::from(cup) - 1];
-    let mut field: Vec<u8> = (lo..=hi).collect();
-    cups::shuffle(&mut field, rng);
-    let foreign = CLUBS - german_clubs(state, cup).len().min(CLUBS);
-    for &id in field.iter().take(foreign) {
-        let bit = usize::from(id - lo);
-        let k = FIELD_MASK + bit / 8;
-        set(state, cup, k, get(state, cup, k) | 1 << (bit % 8));
+    let chosen = euro_coeff::foreign_clubs(state, cup).len() + german_clubs(state, cup).len();
+    if cup == 1 || chosen != CLUBS {
+        euro_coeff::allocate(state, rng);
     }
     set(state, cup, SEED, rng.random_range(0, 255) as u8);
     state.euro_second_leg_pending[usize::from(cup) - 1] = 0;
@@ -496,8 +576,9 @@ fn draw_ties(
 /// After a league match day of European cup `cup` ([`complete_day`]): the next match day into
 /// the cup row, or after the last one the play-offs. The places 9 to 16 are seeded and play
 /// the return leg at home: 9 and 10 meet 23 and 24, 11 and 12 meet 21 and 22, 13 and 14 meet
-/// 19 and 20, 15 and 16 meet 17 and 18, each pair drawn at random. The first eight wait in
-/// the row's slots 16..24 in table order.
+/// 19 and 20, 15 and 16 meet 17 and 18, each pair drawn at random; when the draw pairs two
+/// clubs of a country and the other pairing of the four clubs has fewer such ties, that one
+/// is taken (PRD R21). The first eight wait in the row's slots 16..24 in table order.
 pub(crate) fn next_day_or_playoffs(
     state: &mut GameState,
     rng: &mut Rng,
@@ -520,6 +601,7 @@ pub(crate) fn next_day_or_playoffs(
         if rng.random_range(0, 1) == 1 {
             unseeded.swap(0, 1);
         }
+        unseeded = apart(seeded, unseeded);
         for j in 0..2 {
             new_row[4 * g + 2 * j] = unseeded[j];
             new_row[4 * g + 2 * j + 1] = seeded[j];
@@ -535,6 +617,22 @@ pub(crate) fn next_day_or_playoffs(
         LEAGUE_ROUND,
     );
     draw_ties(state, cup, &new_row, ui);
+}
+
+/// The order of `unseeded` in which fewer of its clubs meet a club of their own country in
+/// `seeded`; the given order when the other one is no better.
+fn apart(seeded: [u8; 2], unseeded: [u8; 2]) -> [u8; 2] {
+    let same = |u: [u8; 2]| {
+        (0..2)
+            .filter(|&j| country_of(u[j]) == country_of(seeded[j]))
+            .count()
+    };
+    let other = [unseeded[1], unseeded[0]];
+    if same(other) < same(unseeded) {
+        other
+    } else {
+        unseeded
+    }
 }
 
 /// After the play-offs' return legs of European cup `cup`: the round of 16. The winners (the
@@ -561,6 +659,10 @@ pub(crate) fn draw_round_of_16(
         }
     }
     set(state, cup, PHASE, PHASE_KNOCKOUT);
+    // PRD R21: the round of 16 counts for the five-year ranking.
+    for &club in &new_row[..2 * DIRECT_PLACES] {
+        euro_coeff::round_bonus(state, cup, club);
+    }
     set_stages(
         state,
         cup,
@@ -713,14 +815,21 @@ mod tests {
     use crate::league_layout::{MOD2026, with_layout};
 
     fn drawn() -> (GameState, Rng) {
+        drawn_with(7)
+    }
+
+    fn drawn_with(seed: u16) -> (GameState, Rng) {
         let mut s = GameState::program_start();
+        for (i, club) in s.clubs.iter_mut().enumerate() {
+            club.base_strength = [30 + (i * 7 % 70) as u8; 3];
+        }
         s.manager_count = 1;
         s.managers[0].team = 3;
         s.competition_slots = [NO_QUALIFIER; 18];
         s.competition_slots[..4].copy_from_slice(&[0, 1, 2, 3]);
         s.competition_slots[6] = 6;
         s.competition_slots[12..14].copy_from_slice(&[4, 5]);
-        let mut rng = Rng::new(7);
+        let mut rng = Rng::new(seed);
         for cup in 1..4 {
             draw(&mut s, &mut rng, cup);
         }
@@ -753,7 +862,7 @@ mod tests {
     }
 
     #[test]
-    fn draw_fills_each_cup_from_its_own_field() {
+    fn draw_fills_each_cup_with_the_chosen_clubs() {
         with_layout(&MOD2026, || {
             let (s, _) = drawn();
             assert!(active(&s));
@@ -763,11 +872,10 @@ mod tests {
                 ids.sort_unstable();
                 ids.dedup();
                 assert_eq!(ids.len(), CLUBS, "cup {cup}");
-                let (lo, hi) = MOD_EURO_FIELDS[usize::from(cup) - 1];
                 let germans = german_clubs(&s, cup);
                 for &t in &clubs {
                     assert!(
-                        germans.contains(&t) || (lo..=hi).contains(&t),
+                        germans.contains(&t) || euro_coeff::cup_of(&s, t) == cup,
                         "cup {cup}: {t}"
                     );
                 }
@@ -795,6 +903,74 @@ mod tests {
             }
             assert_eq!(s.managers[0].values_132[1..4], [1, NOT_IN_CUP, NOT_IN_CUP]);
         });
+    }
+
+    /// PRD R21: no two clubs of a country meet in a league phase, whatever the draw.
+    #[test]
+    fn the_league_phase_keeps_countries_apart() {
+        with_layout(&MOD2026, || {
+            for seed in 1..80u16 {
+                let (s, _) = drawn_with(seed);
+                for cup in 1..4u8 {
+                    for day in 0..match_days(cup) {
+                        let (row, extra) = day_pairings(&s, cup, day);
+                        for pair in row.iter().chain(&extra) {
+                            assert_ne!(
+                                country_of(pair[0]),
+                                country_of(pair[1]),
+                                "seed {seed} cup {cup} day {day}: {pair:?}"
+                            );
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    /// PRD R21: the list of another match day comes from a copy; the game's state stays.
+    #[test]
+    fn another_day_is_shown_from_a_copy() {
+        with_layout(&MOD2026, || {
+            let (s, _) = drawn();
+            let before = s.clone();
+            for cup in 1..4u8 {
+                for day in 0..match_days(cup) {
+                    let shown = with_day(&s, cup, day);
+                    assert_eq!(phase(&shown, cup), day);
+                    assert_eq!(day_pairings(&shown, cup, day), day_pairings(&s, cup, day));
+                    let cells = crate::matchsim::CUP_ROW_CELLS;
+                    let (listed, _) = day_pairings(&s, cup, day);
+                    let row = &row(&shown, cup)[..cells.min(2 * listed.len())];
+                    assert_eq!(row, listed.as_flattened(), "cup {cup} day {day}");
+                }
+            }
+            assert!(s == before);
+            assert_eq!(day_week(1, 0), Some(MOD_EURO_LEAGUE_WEEK as u16));
+            assert_eq!(day_week(3, 7), Some(MOD_EURO_LEAGUE_WEEKS[7] as u16));
+            assert_eq!(day_week(1, 8), None);
+            // The Conference League starts on the third day.
+            assert_eq!(day_week(2, 0), Some(MOD_EURO_LEAGUE_WEEKS[2] as u16));
+            assert_eq!(day_week(2, 5), Some(MOD_EURO_LEAGUE_WEEKS[7] as u16));
+            assert_eq!(day_week(2, 6), None);
+            // A day's bits name its cups.
+            for cup in 1..4u8 {
+                for day in 0..match_days(cup) {
+                    let week = usize::from(day_week(cup, day).unwrap());
+                    assert_ne!(s.week_competitions[week] & (0x08 << cup), 0, "{cup} {day}");
+                }
+            }
+        });
+    }
+
+    /// PRD R21: the play-off draw takes the pairing with fewer ties inside a country.
+    #[test]
+    fn the_playoff_draw_keeps_countries_apart() {
+        // Clubs 0 and 1 are German, 64 is English.
+        assert_eq!(apart([0, 64], [1, 65]), [65, 1]);
+        assert_eq!(apart([0, 64], [65, 1]), [65, 1]);
+        // Both orders have a German tie: the drawn one stays.
+        assert_eq!(apart([0, 1], [2, 64]), [2, 64]);
+        assert_eq!(apart([64, 109], [154, 199]), [154, 199]);
     }
 
     #[test]

@@ -39,12 +39,26 @@ The 64 German club slots for the 2026/27 season (PRD R1, R3), checked by
   league (membership), fetched 2026-10-24 (2026-10-25 for the pool clubs added then). Aue and Ulm
   name their real 2026/27 Regionalliga as membership source.
 
+## coefficients.json
+
+The 40 countries of the five-year ranking (PRD R21): Germany first, then the 39 countries
+of the clubs in `foreign.json`. Checked by `crates/bmp-game/tests/mod2026_foreign.rs`.
+
+- **Fields:** `code` (three letters), `name` (the German name the game shows, upper case,
+  at most 15 characters), `uefa_rank` (the rank among all 55 associations), `seasons` (the
+  association coefficients of 2021/22 to 2025/26, oldest first), `total`, `source` and
+  `fetched`.
+- **Source:** Bert Kassies' UEFA coefficient tables, fetched 2026-12-10.
+- **Order:** the order of the rows is the country index in the save (`euro_coeff`); do not
+  reorder them.
+
 ## foreign.json
 
 The 136 foreign club slots 64..199 for the 2026/27 season (PRD R16), checked by
 `crates/bmp-game/tests/mod2026_foreign.rs`.
 
 - **Fields:** `slot`, `name` (the name in `MANA.DAT`), `club` (the name on Transfermarkt),
+  `country` (the code of the club's association in `coefficients.json`, PRD R21),
   `competition` (`CL`, `EL` or `UCOL`: the cup whose field the club is in), `entry` (`league
   phase` or `qualifying`), `transfermarkt_id`, `squad_value_eur`, `strength`, `source` (the
   Transfermarkt list of the competition's clubs the row comes from) and `fetched`.

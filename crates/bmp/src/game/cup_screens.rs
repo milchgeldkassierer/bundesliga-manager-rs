@@ -14,12 +14,12 @@ use bmp_game::cups::{
     CUP_ROUND_PAIRINGS, CupDrawUi, MOD_DFB_FIRST_HALF, MOD_DFB_SECOND_HALF,
     mod_dfb_first_played_row, mod_dfb_first_round, mod_dfb_load_half, mod_dfb_put_row,
 };
-use bmp_game::euro_league;
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::CUP_ROW_CELLS;
 use bmp_game::rng::NumberFormat;
 use bmp_game::season::calendar_compute_date;
 use bmp_game::state::GameState;
+use bmp_game::{euro_coeff, euro_league};
 
 use super::stats_screens::{DFB_STAGES, cup_names, dfb_stage};
 use super::tables::{
@@ -291,7 +291,7 @@ fn is_human_team(state: &GameState, t: u8) -> bool {
 /// its info, the OK icon closes the list.
 ///
 /// MOD2026: before the 64-club first round of the DFB-Pokal the list has two pages, 16 ties
-/// each.
+/// each; the arrow icons turn them (PRD R21).
 ///
 /// Origin: BMMAIN.EXE 27c2:1ccb (screen_cup_matches)
 pub fn screen_cup_matches(
@@ -310,13 +310,9 @@ pub fn screen_cup_matches(
         let mut other = state.clone();
         mod_dfb_put_row(&mut other, &row);
         if page == MOD_DFB_FIRST_HALF {
-            cup_matches_page(host, session, &mut other, c, minute, Some(1))?;
-            office_show_cached_background(host)?;
-            return cup_matches_page(host, session, state, c, minute, Some(2));
+            return cup_matches_page(host, session, &mut other, c, minute, Some(state));
         }
-        cup_matches_page(host, session, state, c, minute, Some(1))?;
-        office_show_cached_background(host)?;
-        return cup_matches_page(host, session, &mut other, c, minute, Some(2));
+        return cup_matches_page(host, session, state, c, minute, Some(&mut other));
     }
     let first_round = if c == 0 && minute == 0 {
         mod_dfb_first_round(state, &session.rt)
@@ -326,32 +322,186 @@ pub fn screen_cup_matches(
     let Some(field) = first_round else {
         return cup_matches_page(host, session, state, c, minute, None);
     };
-    cup_matches_page(host, session, state, c, minute, Some(1))?;
     let mut second = state.clone();
     mod_dfb_load_half(&mut second, &field, MOD_DFB_SECOND_HALF);
-    office_show_cached_background(host)?;
-    cup_matches_page(host, session, &mut second, c, minute, Some(2))
+    cup_matches_page(host, session, state, c, minute, Some(&mut second))
 }
 
-/// One page of [`screen_cup_matches`]; `page` is the page of two (MOD2026), `None` for the
-/// original's single list.
+/// The list of [`screen_cup_matches`] from `state`; `second` is the state of the second of
+/// two pages (MOD2026, the DFB-Pokal's first round), `None` for the original's single list.
+///
+/// MOD2026 (PRD R21): a list of two pages and, in the office, the list of a league phase
+/// have the arrow icons of the league's fixtures. They turn the two pages or page through
+/// the cup's match days. A day that was played shows its pairings without results (the game
+/// keeps the table, not the results).
 fn cup_matches_page(
     host: &mut Host,
     session: &mut Session,
     state: &mut GameState,
     c: u8,
     minute: u8,
-    page: Option<u8>,
+    mut second: Option<&mut GameState>,
 ) -> Run<()> {
+    let page = second.as_ref().map(|_| 1);
+    let mut on_second = false;
     // The title "Pokalspiele"/"Relegationsspiel" (DS:26a8/26ac) is copied but
     // never drawn. copy_protection_penalty: the protection is treated as passed.
     let euro = c != 0;
-    let layout = cup_matches_layout(state, c);
+    let browse = euro && minute == 0 && euro_league::in_league_phase(state, c);
+    let today = if browse {
+        euro_league::phase(state, c)
+    } else {
+        0
+    };
+    let mut day = today;
+    // The panel of two pages fits the longer one.
+    let mut layout = cup_matches_layout(state, c);
+    if let Some(other) = second.as_deref() {
+        let other = cup_matches_layout(other, c);
+        if other.height > layout.height {
+            layout = other;
+        }
+    }
     let top = i16::from(layout.top);
-    let mut rects = [[0i16; 4]; 2];
+    let mut rects = [[0i16; 4]; 4];
+    let mut count = 2;
     rects[0] = panel(host, 5, top + 5, 0x134, i16::from(layout.height) - 8, false).1;
     rects[1] = icon(host, 0x10c, 0xc1, 0x22 + i16::from(minute != 0));
+    if browse || second.is_some() {
+        rects[2] = icon(host, 1, 0xc1, 0x28);
+        rects[3] = icon(host, 0x3b, 0xc1, 0x27);
+        count = 4;
+    }
     line(host, 7, (top + 0xf) as u8, 0x137, (top + 0xf) as u8, 0xb);
+    let (mut row_y, mut clubs) = cup_list_draw(
+        host,
+        session,
+        state,
+        c,
+        minute,
+        ListPage {
+            page,
+            top,
+            other_day: None,
+        },
+    );
+    host.screen_fade(1)?;
+    loop {
+        let ev = host.input_poll_mouse()?;
+        let (mx, my) = host.mouse_xy();
+        let hit = Ui::hit_test_buttons(&rects, count, mx, my, Some(ev as i16));
+        if hit > 2 {
+            let x = if hit == 4 { 0x3b } else { 1 };
+            if browse {
+                let days = euro_league::match_days(c);
+                let step = if hit == 4 { 1 } else { days - 1 };
+                day = (day + step) % days;
+            } else {
+                on_second = !on_second;
+            }
+            ui_wait_right_click_button(host, x, 0xc1, session.auto_play)?;
+            let bottom = top + i16::from(layout.height) - 5;
+            fill(host, 7, top + 6, 0x138, top + 0xe, 8);
+            fill(host, 7, top + 0x10, 0x138, bottom, 8);
+            (row_y, clubs) = if let Some(other) = second.as_deref_mut().filter(|_| on_second) {
+                cup_list_draw(
+                    host,
+                    session,
+                    other,
+                    c,
+                    minute,
+                    ListPage {
+                        page: Some(2),
+                        top,
+                        other_day: None,
+                    },
+                )
+            } else if day == today {
+                cup_list_draw(
+                    host,
+                    session,
+                    state,
+                    c,
+                    minute,
+                    ListPage {
+                        page,
+                        top,
+                        other_day: None,
+                    },
+                )
+            } else {
+                let mut shown = euro_league::with_day(state, c, day);
+                let other = Some(day < today);
+                cup_list_draw(
+                    host,
+                    session,
+                    &mut shown,
+                    c,
+                    minute,
+                    ListPage {
+                        page,
+                        top,
+                        other_day: other,
+                    },
+                )
+            };
+        }
+        if hit == 1 && my > top + 5 {
+            let side = usize::from(mx > 0x82);
+            let row = row_y
+                .iter()
+                .position(|&ry| i16::from(ry) - 6 < my && my <= i16::from(ry));
+            if let Some(i) = row {
+                screen_opponent_info(host, state, clubs[side][i], side as u8, false, 0)?;
+            }
+        }
+        if hit == 2 || session.auto_play {
+            break;
+        }
+    }
+    ui_wait_right_click_button(host, 0x10c, 0xc1, session.auto_play)?;
+    host.screen_fade(0)?;
+    host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
+    host.g.rastport_clear(&host.rp, 0);
+    Ok(())
+}
+
+/// What [`cup_list_draw`] shows of a cup list: the page of two (`None` for a single list),
+/// the top of the panel's layout and whether it is a match day other than the current one
+/// (`Some(true)`: one already played).
+#[derive(Clone, Copy)]
+struct ListPage {
+    page: Option<u8>,
+    top: i16,
+    other_day: Option<bool>,
+}
+
+/// Draws the head and the lines of the cup list of `state` into its panel and returns the
+/// rows' positions and clubs for the click handler (32 entries, unused = 0). `view.top` is the
+/// top of the panel's layout, which may be that of a longer page. `view.other_day` is
+/// set for a match day of the league phase other than the current one (MOD2026, PRD R21):
+/// the head has that day's date, and `Some(true)`, a day already played, leaves the results
+/// out.
+fn cup_list_draw(
+    host: &mut Host,
+    session: &Session,
+    state: &mut GameState,
+    c: u8,
+    minute: u8,
+    view: ListPage,
+) -> ([u8; 32], [[u8; 32]; 2]) {
+    let ListPage {
+        page,
+        top,
+        other_day,
+    } = view;
+    let euro = c != 0;
+    let mut layout = cup_matches_layout(state, c);
+    let shift = top - i16::from(layout.top);
+    for l in &mut layout.lines {
+        let (CupLine::Label { y, .. } | CupLine::Pair { y, .. } | CupLine::Empty { y }) = l;
+        *y = y.wrapping_add_signed(shift);
+    }
     host.set_font(1);
     let late = state.day_counter >= RELEGATION_DAY;
     let mut head;
@@ -385,9 +535,16 @@ fn cup_matches_page(
         );
         append_ordinal_suffix(&mut head, minute, GAME_OPTION_A, GAME_OPTION_B);
         cat(&mut head, MINUTE);
-    } else if !late && DATE_LAST_WEEK[usize::from(euro)] >= state.season_week {
+    } else if other_day.is_some()
+        || (!late && DATE_LAST_WEEK[usize::from(euro)] >= state.season_week)
+    {
         cat(&mut head, b"    ");
-        let w = next_cup_week(&state.week_competitions, c, state.season_week);
+        let other_week =
+            other_day.and_then(|_| euro_league::day_week(c, euro_league::phase(state, c)));
+        let w = match other_week {
+            Some(w) => w,
+            None => next_cup_week(&state.week_competitions, c, state.season_week),
+        };
         // Overwrites the date globals, like the original.
         calendar_compute_date(state, w);
         let fmt = host.number_format();
@@ -442,8 +599,10 @@ fn cup_matches_page(
                 } else {
                     [cup_goal(state, c, s), cup_goal(state, c, s + 1)]
                 };
-                let res = cup_result_text(goals[0], goals[1], fmt);
-                text_at(host, &res, if euro { 0xf9 } else { 0x10c }, yi, 1);
+                if other_day != Some(true) {
+                    let res = cup_result_text(goals[0], goals[1], fmt);
+                    text_at(host, &res, if euro { 0xf9 } else { 0x10c }, yi, 1);
+                }
                 // MOD2026: the single final has no first leg to show (PRD R19), nor has a
                 // match day of the league phase (PRD R20).
                 let single_final = is_mod2026() && !late && state.event_state[1] == 5;
@@ -462,29 +621,7 @@ fn cup_matches_page(
             }
         }
     }
-    host.screen_fade(1)?;
-    loop {
-        let ev = host.input_poll_mouse()?;
-        let (mx, my) = host.mouse_xy();
-        let hit = Ui::hit_test_buttons(&rects, 2, mx, my, Some(ev as i16));
-        if hit == 1 && my > top + 5 {
-            let side = usize::from(mx > 0x82);
-            let row = row_y
-                .iter()
-                .position(|&ry| i16::from(ry) - 6 < my && my <= i16::from(ry));
-            if let Some(i) = row {
-                screen_opponent_info(host, state, clubs[side][i], side as u8, false, 0)?;
-            }
-        }
-        if hit == 2 || session.auto_play {
-            break;
-        }
-    }
-    ui_wait_right_click_button(host, 0x10c, 0xc1, session.auto_play)?;
-    host.screen_fade(0)?;
-    host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
-    host.g.rastport_clear(&host.rp, 0);
-    Ok(())
+    (row_y, clubs)
 }
 
 /// MOD2026 (PRD R20): the head of a league match day's list after its number, and of the
@@ -506,7 +643,7 @@ fn extra_goals(session: &Session, c: u8, pair: [u8; 2], minute: u8) -> [u8; 2] {
     }
 }
 
-/// MOD2026 (PRD R20): rows of a page of [`screen_euro_league_table`].
+/// MOD2026 (PRD R20): rows of a table page of [`screen_euro_league_table`].
 const TABLE_PAGE_ROWS: usize = 18;
 /// The texts of [`screen_euro_league_table`].
 const TABLE_TITLE: &[u8] = b"Tabelle ";
@@ -523,10 +660,26 @@ const TABLE_COLUMNS: [(&[u8], i16); 6] = [
 /// the relegation places).
 const TABLE_ZONE_COLORS: [u8; 3] = [0x0f, 0x0c, 0x11];
 
-/// MOD2026 (PRD R20): the table of the league phase of European cup `c` on two pages of
-/// [`TABLE_PAGE_ROWS`] clubs: place, club, matches, wins, draws, losses, goal difference and
-/// points. German clubs are highlighted like in the cup lists; a click on a club opens its
-/// info, the OK icon turns the page and closes the table. Not part of the original.
+/// MOD2026 (PRD R21): rows of a ranking page of [`screen_euro_league_table`].
+const RANKING_PAGE_ROWS: usize = 20;
+/// The texts of the five-year ranking: the title ("Fünfjahreswertung"), the heads of the
+/// columns of the sum and of the places in the Champions League, the Europa League and the
+/// Conference League.
+const RANKING_TITLE: &[u8] = b"F\x81nfjahreswertung";
+const RANKING_TOTAL: &[u8] = b"SUMME";
+const RANKING_PLACES: &[u8] = b"PL\x8eTZE";
+/// Left edge of the first season column, the columns' width and the edges of the last two
+/// columns.
+const RANKING_SEASON_X: i16 = 0x6a;
+const RANKING_SEASON_WIDTH: i16 = 0x1c;
+const RANKING_TOTAL_X: (i16, i16) = (0xf6, 0x11a);
+const RANKING_PLACES_X: (i16, i16) = (0x11a, 0x138);
+
+/// MOD2026 (PRD R20, R21): the table of the league phase of European cup `c` on two pages of
+/// [`TABLE_PAGE_ROWS`] clubs (place, club, matches, wins, draws, losses, goal difference and
+/// points), then the five-year ranking of the countries on two pages. The arrow icons turn
+/// the pages, the OK icon closes. German clubs are highlighted like in the cup lists; a click
+/// on a club opens its info. Not part of the original.
 pub fn screen_euro_league_table(
     host: &mut Host,
     session: &mut Session,
@@ -534,91 +687,196 @@ pub fn screen_euro_league_table(
     c: u8,
 ) -> Run<()> {
     let rows = euro_league::table(state, c);
-    let pages = rows.len().div_ceil(TABLE_PAGE_ROWS);
-    for page in 0..pages {
-        if page != 0 {
-            office_show_cached_background(host)?;
-        }
-        let frame = panel(host, 5, 8, 0x134, 0xb4, false).1;
-        let exit = icon(host, 0x10c, 0xc1, 0x22);
-        let rects = [frame, exit];
-        line(host, 7, 0x19, 0x137, 0x19, 1);
-        host.set_font(1);
-        let fmt = host.number_format();
-        let mut head = TABLE_TITLE.to_vec();
-        cat(&mut head, cup_names()[usize::from(c & 3)]);
-        cat(&mut head, b"    ");
-        cat(&mut head, &num(fmt, page as i32 + 1));
-        cat(&mut head, b"/");
-        cat(&mut head, &num(fmt, pages as i32));
-        centered(host, &head, 5, 0x139, 0x10, 0xb, 7);
-        host.set_font(2);
-        for (text, x) in TABLE_COLUMNS {
-            text_at(host, text, x, 0x17, 1);
-        }
-        let first = page * TABLE_PAGE_ROWS;
-        let shown = &rows[first..rows.len().min(first + TABLE_PAGE_ROWS)];
-        for (i, r) in shown.iter().enumerate() {
-            let place = first + i;
-            let y = i as i16 * 7 + 0x21;
-            let zone = if place < euro_league::DIRECT_PLACES {
-                0
-            } else if place < euro_league::PLAYOFF_PLACES {
-                1
+    let ranking = euro_coeff::ranking(state);
+    let table_pages = rows.len().div_ceil(TABLE_PAGE_ROWS);
+    let pages = table_pages + ranking.len().div_ceil(RANKING_PAGE_ROWS);
+    let mut page = 0;
+    let frame = panel(host, 5, 8, 0x134, 0xb4, false).1;
+    let exit = icon(host, 0x10c, 0xc1, 0x22);
+    let rects = [
+        frame,
+        exit,
+        icon(host, 1, 0xc1, 0x28),
+        icon(host, 0x3b, 0xc1, 0x27),
+    ];
+    let mut redraw = true;
+    loop {
+        if redraw {
+            fill(host, 7, 9, 0x138, 0xba, 8);
+            line(host, 7, 0x19, 0x137, 0x19, 1);
+            if page < table_pages {
+                table_page_draw(host, state, c, &rows, page, table_pages);
             } else {
-                2
-            };
-            fill(host, 9, y - 5, 0x13, y + 1, TABLE_ZONE_COLORS[zone]);
-            let color = if r.club < FIRST_FOREIGN { 0xb } else { 1 };
-            host.number_pad = 2;
-            let fmt = host.number_format();
-            let mut pos = num(fmt, place as i32 + 1);
-            cat(&mut pos, b".");
-            text_at(host, &pos, 9, y, 0x1d);
-            text_at(host, &club_name(state, r.club), 0x15, y, color);
-            let values = [r.played, r.wins, r.draws, r.losses].map(i32::from);
-            for (v, (_, x)) in values.into_iter().zip(TABLE_COLUMNS) {
-                text_at(host, &num(fmt, v), x, y, color);
+                ranking_page_draw(
+                    host,
+                    state,
+                    &ranking,
+                    page - table_pages,
+                    pages - table_pages,
+                );
             }
-            host.number_pad = 3;
-            let fmt = host.number_format();
-            text_at(
-                host,
-                &num(fmt, i32::from(r.goal_diff)),
-                TABLE_COLUMNS[4].1,
-                y,
-                color,
-            );
-            text_at(
-                host,
-                &num(fmt, i32::from(r.points)),
-                TABLE_COLUMNS[5].1,
-                y,
-                color,
-            );
+            redraw = false;
         }
-        host.number_pad = 1;
         host.screen_fade(1)?;
-        loop {
-            let ev = host.input_poll_mouse()?;
-            let (mx, my) = host.mouse_xy();
-            let hit = Ui::hit_test_buttons(&rects, 2, mx, my, Some(ev as i16));
-            if hit == 1 && my > 0x1a {
-                let row = ((my - 0x1a) / 7) as usize;
-                if let Some(r) = shown.get(row) {
-                    screen_opponent_info(host, state, r.club, 0, false, 0)?;
-                }
-            }
-            if hit == 2 || session.auto_play {
-                break;
+        let ev = host.input_poll_mouse()?;
+        let (mx, my) = host.mouse_xy();
+        let hit = Ui::hit_test_buttons(&rects, 4, mx, my, Some(ev as i16));
+        if hit > 2 {
+            let x = if hit == 4 {
+                page = (page + 1) % pages;
+                0x3b
+            } else {
+                page = (page + pages - 1) % pages;
+                1
+            };
+            ui_wait_right_click_button(host, x, 0xc1, session.auto_play)?;
+            redraw = true;
+        }
+        if hit == 1 && my > 0x1a && page < table_pages {
+            let row = page * TABLE_PAGE_ROWS + ((my - 0x1a) / 7) as usize;
+            if let Some(r) = rows
+                .get(row)
+                .filter(|_| (my - 0x1a) / 7 < TABLE_PAGE_ROWS as i16)
+            {
+                screen_opponent_info(host, state, r.club, 0, false, 0)?;
             }
         }
-        ui_wait_right_click_button(host, 0x10c, 0xc1, session.auto_play)?;
-        host.screen_fade(0)?;
-        host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
-        host.g.rastport_clear(&host.rp, 0);
+        if hit == 2 || session.auto_play {
+            break;
+        }
     }
+    ui_wait_right_click_button(host, 0x10c, 0xc1, session.auto_play)?;
+    host.screen_fade(0)?;
+    host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
+    host.g.rastport_clear(&host.rp, 0);
     Ok(())
+}
+
+/// The title of a page of [`screen_euro_league_table`]: `title`, then "page/pages".
+fn paged_title(host: &mut Host, mut title: Vec<u8>, page: usize, pages: usize) {
+    host.set_font(1);
+    host.number_pad = 1;
+    let fmt = host.number_format();
+    cat(&mut title, b"    ");
+    cat(&mut title, &num(fmt, page as i32 + 1));
+    cat(&mut title, b"/");
+    cat(&mut title, &num(fmt, pages as i32));
+    centered(host, &title, 5, 0x139, 0x10, 0xb, 7);
+    host.set_font(2);
+}
+
+/// Page `page` of the table of European cup `c`.
+fn table_page_draw(
+    host: &mut Host,
+    state: &GameState,
+    c: u8,
+    rows: &[euro_league::TableRow],
+    page: usize,
+    pages: usize,
+) {
+    let mut title = TABLE_TITLE.to_vec();
+    cat(&mut title, cup_names()[usize::from(c & 3)]);
+    paged_title(host, title, page, pages);
+    for (text, x) in TABLE_COLUMNS {
+        text_at(host, text, x, 0x17, 1);
+    }
+    let first = page * TABLE_PAGE_ROWS;
+    let shown = &rows[first..rows.len().min(first + TABLE_PAGE_ROWS)];
+    for (i, r) in shown.iter().enumerate() {
+        let place = first + i;
+        let y = i as i16 * 7 + 0x21;
+        let zone = if place < euro_league::DIRECT_PLACES {
+            0
+        } else if place < euro_league::PLAYOFF_PLACES {
+            1
+        } else {
+            2
+        };
+        fill(host, 9, y - 5, 0x13, y + 1, TABLE_ZONE_COLORS[zone]);
+        let color = if r.club < FIRST_FOREIGN { 0xb } else { 1 };
+        host.number_pad = 2;
+        let fmt = host.number_format();
+        let mut pos = num(fmt, place as i32 + 1);
+        cat(&mut pos, b".");
+        text_at(host, &pos, 9, y, 0x1d);
+        text_at(host, &club_name(state, r.club), 0x15, y, color);
+        let values = [r.played, r.wins, r.draws, r.losses].map(i32::from);
+        for (v, (_, x)) in values.into_iter().zip(TABLE_COLUMNS) {
+            text_at(host, &num(fmt, v), x, y, color);
+        }
+        host.number_pad = 3;
+        let fmt = host.number_format();
+        let diff = num(fmt, i32::from(r.goal_diff));
+        text_at(host, &diff, TABLE_COLUMNS[4].1, y, color);
+        let points = num(fmt, i32::from(r.points));
+        text_at(host, &points, TABLE_COLUMNS[5].1, y, color);
+    }
+    host.number_pad = 1;
+}
+
+/// A coefficient of `eighths` eighths of a point with `decimals` decimals (1 or 3).
+fn coefficient_text(eighths: u16, decimals: u8) -> Vec<u8> {
+    if decimals == 3 {
+        format!("{}.{:03}", eighths / 8, eighths % 8 * 125).into_bytes()
+    } else {
+        let tenths = (u32::from(eighths) * 10 + 4) / 8;
+        format!("{}.{}", tenths / 10, tenths % 10).into_bytes()
+    }
+}
+
+/// Page `page` of the five-year ranking: rank, country, the coefficients of the five seasons,
+/// their sum and the country's places in the Champions League, the Europa League and the
+/// Conference League. The bars mark the first four countries and the countries with a sure
+/// place in the Champions League; Germany is highlighted.
+fn ranking_page_draw(
+    host: &mut Host,
+    state: &GameState,
+    ranking: &[euro_coeff::RankRow],
+    page: usize,
+    pages: usize,
+) {
+    paged_title(host, RANKING_TITLE.to_vec(), page, pages);
+    let season_x = |i: usize| RANKING_SEASON_X + i as i16 * RANKING_SEASON_WIDTH;
+    for i in 0..euro_coeff::SEASONS {
+        // The seasons before the running one, as "21/22".
+        let first = u32::from(state.start_year) + i as u32 - euro_coeff::SEASONS as u32;
+        let label = format!("{:02}/{:02}", first % 100, (first + 1) % 100).into_bytes();
+        centered(host, &label, season_x(i), season_x(i + 1), 0x17, 1, 0);
+    }
+    let (total, places) = (RANKING_TOTAL_X, RANKING_PLACES_X);
+    centered(host, RANKING_TOTAL, total.0, total.1, 0x17, 1, 0);
+    centered(host, RANKING_PLACES, places.0, places.1, 0x17, 1, 0);
+    let first = page * RANKING_PAGE_ROWS;
+    let shown = &ranking[first..ranking.len().min(first + RANKING_PAGE_ROWS)];
+    for (i, r) in shown.iter().enumerate() {
+        let rank = first + i;
+        let y = i as i16 * 7 + 0x21;
+        if r.places[0] != 0 {
+            let zone = usize::from(rank >= 4);
+            fill(host, 9, y - 5, 0x13, y + 1, TABLE_ZONE_COLORS[zone]);
+        }
+        let color = if r.country == euro_coeff::GERMANY {
+            0xb
+        } else {
+            1
+        };
+        host.number_pad = 2;
+        let mut pos = num(host.number_format(), rank as i32 + 1);
+        cat(&mut pos, b".");
+        text_at(host, &pos, 9, y, 0x1d);
+        text_at(host, euro_coeff::country_name(r.country), 0x15, y, color);
+        for (k, &v) in r.seasons.iter().enumerate() {
+            let text = coefficient_text(u16::from(v), 1);
+            centered(host, &text, season_x(k), season_x(k + 1), y, color, 0);
+        }
+        let sum = coefficient_text(r.total, 3);
+        centered(host, &sum, total.0, total.1, y, color, 0);
+        // Champions League, Europa League, Conference League.
+        let p = r.places;
+        let text = format!("{}-{}-{}", p[0], p[2], p[1]).into_bytes();
+        centered(host, &text, places.0, places.1, y, color, 0);
+    }
+    host.number_pad = 1;
 }
 
 /// `DS:269c`, `DS:4da0`, `DS:4d7c[10]`, `DS:4d7c[26]`, `DS:4d7c[0x17]`, `DS:4ddc`, `DS:4de0`:
@@ -1233,6 +1491,17 @@ mod tests {
         assert_eq!(cup_result_text(2, 1, fmt()), b"(2:1)");
         assert_eq!(cup_result_text(13, 3, fmt()), b"(3:3)n.V.");
         assert_eq!(cup_result_text(24, 3, fmt()), b"(4:3)n.E.");
+    }
+
+    /// MOD2026 (PRD R21): coefficients are kept in eighths of a point.
+    #[test]
+    fn coefficients_show_one_or_three_decimals() {
+        // Germany's 92.902 points of 2021/22 to 2025/26 are 743 eighths.
+        assert_eq!(coefficient_text(743, 3), b"92.875");
+        assert_eq!(coefficient_text(8, 3), b"1.000");
+        assert_eq!(coefficient_text(130, 1), b"16.3");
+        assert_eq!(coefficient_text(255, 1), b"31.9");
+        assert_eq!(coefficient_text(0, 1), b"0.0");
     }
 
     #[test]
