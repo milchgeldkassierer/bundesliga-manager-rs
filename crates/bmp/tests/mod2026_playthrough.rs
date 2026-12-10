@@ -1,6 +1,8 @@
-//! The Mod 2026 playthrough (PRD R7, #194): the scripts `tests/mod2026/playthrough_*.port.txt`
-//! and `tests/mod2026/faces_2026.port.txt` (PRD R18) run headless on Mod 2026 data built from `BMP_DATA`, and their key screenshots must equal the
-//! port-vs-port golden frames in `tests/mod2026/golden/` pixel for pixel. Needs `BMP_DATA`.
+//! The Mod 2026 playthrough (PRD R7, #194): the scripts `tests/mod2026/playthrough_*.port.txt`,
+//! `tests/mod2026/faces_2026.port.txt` (PRD R18) and `tests/mod2026/euro_2026.port.txt`
+//! (PRD R19) run headless on Mod 2026 data built from `BMP_DATA`, and their key screenshots
+//! must equal the port-vs-port golden frames in `tests/mod2026/golden/` pixel for pixel. Needs
+//! `BMP_DATA`.
 //!
 //! Regenerate the goldens after an intended change of these screens and review them before
 //! committing: `BMP_PLAYTHROUGH_GOLDEN_WRITE=1 cargo test -p bmp --test mod2026_playthrough`.
@@ -212,4 +214,25 @@ fn start_menu_chooses_the_managers_faces() {
     let state = GameState::from_savegame(&save).unwrap();
     let faces: Vec<u8> = state.managers.iter().take(4).map(|m| m.slot).collect();
     assert_eq!(faces, [6, 5, 3, 4]);
+}
+
+/// Run D (PRD R19): the first-round lists of the European cups of a new game hold the German
+/// clubs of 2026/27: four in the Champions League, one in the Conference League and two in
+/// the Europa League.
+#[test]
+fn new_game_draws_the_european_cups_of_2026() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = play(&original, "euro_2026");
+    assert_goldens(
+        &run,
+        &[
+            "d01-champions-league",
+            "d02-conference-league",
+            "d03-europa-league",
+        ]
+        .map(|shot| (shot, shot)),
+    );
 }

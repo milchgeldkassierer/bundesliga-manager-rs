@@ -1034,6 +1034,13 @@ pub fn match_gate_receipts_and_aftermath(
                 let r = &mut state.managers[m];
                 r.balance = r.balance.wrapping_add(FIXED_GATE_MONEY);
             }
+            // MOD2026 (PRD R19): the single final of a European cup pays the away club the
+            // gate of the home leg it would have had.
+            if cup_mask > 1 && cups::mod_single_final(state, rt) {
+                let own = match_attendance_estimate(state, rt, rng, mi, away, home, 3, false, 0);
+                let r = &mut state.managers[m];
+                r.balance = r.balance.wrapping_add(lmul(i32::from(r.value_10a), own));
+            }
             last = mi;
         }
 
@@ -4790,6 +4797,32 @@ mod tests {
         }
     }
 
+    /// MOD2026: the away club of a European cup's single final gets the gate of a final at
+    /// home (PRD R19); the original's away club, an earlier round's and the play-off's do not.
+    #[test]
+    fn mod_single_final_pays_the_away_club_its_home_gate() {
+        let away_gate = |mod2026: bool, round: u8, relegation_mode: u8| {
+            let (mut s, mut rt) = gate_state();
+            rt.mod2026 = mod2026;
+            rt.relegation_mode = relegation_mode;
+            s.event_state[1] = round;
+            s.clubs[70].strength = [90, 90, 90];
+            s.clubs[70].base_strength = [90, 90, 90];
+            let mut probe = Rng::new(8);
+            let att = match_attendance_estimate(&s, &rt, &mut probe, 0, 3, 70, 3, false, 0);
+            let price = i32::from(s.managers[0].value_10a);
+            assert!(att > 1000 && price > 0, "{att} {price}");
+            let mut rng = Rng::new(8);
+            assert_eq!(gate(&mut s, &mut rt, &mut rng, 70, 3, 2, 1), (0, vec![]));
+            (s.managers[0].balance, price * att)
+        };
+        let (balance, gate) = away_gate(true, 5, 0);
+        assert_eq!(balance, gate);
+        assert_eq!(away_gate(false, 5, 0).0, 0);
+        assert_eq!(away_gate(true, 4, 0).0, 0);
+        assert_eq!(away_gate(true, 5, 1).0, 0);
+    }
+
     #[test]
     fn the_dfb_cup_final_pays_a_fixed_gate_to_both_clubs() {
         let (mut s, mut rt) = gate_state();
@@ -5871,6 +5904,62 @@ mod tests {
                 s.ds_05b8
             );
             assert_eq!(s.ds_05b8[cups::SECOND_PLAYOFF_RETURN_LEG], 0);
+        });
+    }
+
+    /// MOD2026: a new game's qualifiers are those of 2026/27 (the cup winner is the champion),
+    /// and the European cups play four rounds of two legs and their finals as one match
+    /// (PRD R19).
+    #[test]
+    fn mod_season_plays_single_european_finals() {
+        use crate::cups::NO_QUALIFIER;
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::newgame::{CupDraws, startup, tests};
+        with_layout(&MOD2026, || {
+            let (mut rt, mut rng) = (Runtime::default(), Rng::default());
+            let mana = tests::synthetic_mana();
+            let s = startup(&mana, &mut rt, &mut rng, 35372, &mut CupDraws(|_| false));
+            let league = s.league_teams[0];
+            assert_eq!(s.winner_07ac, league[0] + 1);
+            assert_eq!(s.dfb_cup_runner_up, league[3] + 1);
+            let free = NO_QUALIFIER;
+            let mut rows = league[..4].to_vec();
+            rows.extend([free, free, league[6], free, free, free, free, free]);
+            rows.extend([league[4], league[5], free, free, free, free]);
+            assert_eq!(s.competition_slots[..], rows[..]);
+            for (cup, clubs) in [(1, &league[..4]), (2, &league[6..7]), (3, &league[4..6])] {
+                let drawn: Vec<u8> = s.cup_pairings[cup * 16..(cup + 1) * 16]
+                    .as_flattened()
+                    .iter()
+                    .copied()
+                    .filter(|&t| usize::from(t) < crate::state::GERMAN_CLUBS)
+                    .collect();
+                let mut sorted = (drawn, clubs.to_vec());
+                sorted.0.sort_unstable();
+                sorted.1.sort_unstable();
+                assert_eq!(sorted.0, sorted.1, "cup {cup}");
+            }
+
+            let mut ui = Headless::new(&GameState::zeroed());
+            ui.stop_at_season_end = true;
+            let (s, end) = play_mod_game(&mut ui);
+            assert_eq!(end, Err(Done));
+            let days = ui
+                .titles
+                .iter()
+                .filter(|&&t| t == Title::EuropeanCup)
+                .count();
+            assert_eq!(days, 9, "four rounds of two legs and the finals");
+            assert_eq!(s.week_competitions, MOD2026.week_competitions);
+            assert_eq!(s.event_state[1..4], [5; 3]);
+            assert_eq!(s.euro_second_leg_pending, [0; 3]);
+            for cup in 1..4 {
+                // The finals' results stay: decided in 90 or 120 minutes or by the shoot-out.
+                let [home, away] = s.cup_results[cup * 16];
+                let home = if home >= 0x14 { home - 0x14 } else { home % 10 };
+                assert_ne!(home, away, "cup {cup}: {:?}", s.cup_results[cup * 16]);
+                assert_eq!(s.cup_first_leg_goals[(cup - 1) * 32..][..2], [0, 0]);
+            }
         });
     }
 

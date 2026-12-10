@@ -131,14 +131,20 @@ pub const MOD2026: LeagueLayout = LeagueLayout {
 /// original's calendar.
 pub const MOD_DFB_FIRST_ROUND_WEEK: usize = 3;
 
+/// MOD2026: the week of the first leg of the European finals, free in the mod's calendar: the
+/// finals are one match on the day of the original's return leg (PRD R19).
+pub const MOD_EURO_FREE_WEEK: usize = 77;
+
 /// MOD2026: the original calendar with the 2. Bundesliga playing on the Bundesliga's days, so
 /// that it plays 34 rounds: the week with only a Bundesliga round (0x01) gets a 2. Bundesliga
 /// round, and the weeks with only rounds of the two lower tiers (0x06) keep only the round of
 /// the lowest tier. The free week [`MOD_DFB_FIRST_ROUND_WEEK`] gets the DFB-Pokal's extra
-/// first round (0x08).
+/// first round (0x08), and [`MOD_EURO_FREE_WEEK`] loses its European day (0x70).
 const fn mod_calendar(mut weeks: [u8; 95]) -> [u8; 95] {
     assert!(weeks[MOD_DFB_FIRST_ROUND_WEEK] == 0);
     weeks[MOD_DFB_FIRST_ROUND_WEEK] = 0x08;
+    assert!(weeks[MOD_EURO_FREE_WEEK] == 0x70);
+    weeks[MOD_EURO_FREE_WEEK] = 0;
     let mut i = 0;
     while i < weeks.len() {
         weeks[i] = match weeks[i] {
@@ -272,7 +278,25 @@ mod tests {
         let changed: Vec<usize> = (0..95)
             .filter(|&i| ORIGINAL.week_competitions[i] != MOD2026.week_competitions[i])
             .collect();
-        assert_eq!(changed, [MOD_DFB_FIRST_ROUND_WEEK, 7, 13, 23, 25, 29, 69]);
+        assert_eq!(
+            changed,
+            [
+                MOD_DFB_FIRST_ROUND_WEEK,
+                7,
+                13,
+                23,
+                25,
+                29,
+                69,
+                MOD_EURO_FREE_WEEK
+            ]
+        );
+        // The European cups keep four rounds of two legs and get one day for their finals.
+        let euro_days =
+            |l: &LeagueLayout| l.week_competitions.iter().filter(|&&w| w == 0x70).count();
+        assert_eq!((euro_days(&ORIGINAL), euro_days(&MOD2026)), (10, 9));
+        let last = MOD2026.week_competitions.iter().rposition(|&w| w == 0x70);
+        assert!(last > Some(MOD_EURO_FREE_WEEK));
     }
 
     #[test]

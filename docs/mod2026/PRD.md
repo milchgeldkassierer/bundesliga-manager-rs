@@ -150,8 +150,8 @@ Everything else plays like version 1.0.0.
   than the names they replace, so their width is measured against the field or the screen at each
   place, not against the original text. The full name is shown wherever it fits there, otherwise
   "CONFERENCE L." / "EUROPA L.". The Champions League stays no wider than the original.
-- **Format:** the competitions keep the original's format and qualification. Only the names
-  change, and the foreign clubs (R16).
+- **Format:** the competitions keep the original's format of five knock-out rounds. Their
+  foreign clubs (R16), their qualification, the away goals rule and the final (R19) change.
 - **Text widths:** every renamed text must fit its original field. Where it does not, a shorter
   form is used and recorded in `docs/mod2026/CHANGES.md`.
 
@@ -515,8 +515,8 @@ clubs are those of 1992, and each cup draws its first round from all of them.
   München's gives 99.
 - **Names:** upper case in the style of `MANA.DAT`, as the German names of the original
   (`INTER MAILAND`, `ROTER STERN BELGRAD`), at most 19 characters.
-- **Format:** unchanged (32 clubs, two legs, R1c). The German qualifiers replace foreign
-  clubs of the draw as in the original.
+- **Format:** unchanged here (32 clubs, two legs; R19 changes the final). The German
+  qualifiers replace foreign clubs of the draw as in the original.
 - **Save format:** unchanged. A save from before R16 keeps its 1992 clubs; a new game gets
   the new ones.
 
@@ -581,6 +581,46 @@ perfect likeness matters less.
   allow the adaptation; whether the persons' likenesses may ship in a public copy is the
   owner's decision before publishing.
 
+### R19 Modern rules of the European cups, first step (mod data only, owner decision 2026-12-10)
+
+Owner request: modernise the European cups. Their league phase (36 clubs, eight match days)
+does not fit the save format (a cup row holds 32 clubs); the owner chose the cheap first
+step, the rules that fit the original's knock-out format.
+
+- **Qualification** (the rules of 2026/27, at every season end and for a new game):
+  - Champions League: the first four of the Bundesliga, and a German holder of the
+    Champions League or of the Europa League who is not among them. At most five German
+    clubs; with two such holders the Champions League's holder goes first.
+  - Europa League: the DFB-Pokal winner, the best Bundesliga club not yet qualified (the
+    fifth, as a rule) and a German holder of the Conference League. A DFB-Pokal winner that
+    is already qualified passes its place to the league, which then sends two clubs.
+  - Conference League: the next Bundesliga club not yet qualified (the sixth, or the seventh
+    when the cup winner's place went to the league).
+  - The DFB-Pokal's runner-up no longer qualifies.
+- **Season 2026/27:** a new game knows the DFB-Pokal final of 2025/26 (FC Bayern München
+  beat VfB Stuttgart), so its European cups hold the real German clubs: Bayern, Dortmund,
+  Leipzig and Stuttgart in the Champions League, Hoffenheim and Leverkusen in the Europa
+  League, Freiburg in the Conference League. (The original starts with the cup winner of
+  1992 in slot 6.)
+- **No away goals rule:** a tie that is level on aggregate after the return leg goes to
+  extra time and penalties, whatever the away goals. After a shoot-out its score alone
+  decides. (The original adds the shoot-out's score to the first leg's goals, so the club
+  that lost the shoot-out could go through; the mod's relegation play-offs are free of that
+  too.)
+- **Final as one match:** the finals of the three cups are one match on the day of the
+  original's return leg (9 May); the day of the first leg (25 April) is free. A level final
+  goes to extra time and penalties. The club drawn first is the home side, as in the
+  DFB-Pokal's final of the original; the other finalist's manager books the gate of a final
+  in the own stadium, so both finalists earn what the two legs gave them.
+- **Unchanged:** five rounds of 32 clubs, two legs up to the semi-finals, the draws, the
+  money, the prestige of the cups.
+- **Save format:** unchanged. A save from before R19 gets the free day when it is loaded,
+  and a final that was drawn but not played becomes one match; a final whose first leg was
+  played keeps its return leg. The qualification applies from the next season end, the
+  running season's draws stay.
+- **Not part of R19:** the league phase, pots and country protection, a neutral ground for
+  the final in the match engine, prize money.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -591,7 +631,8 @@ perfect likeness matters less.
 
 ## Out of scope for now
 
-- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17
-  and R18, unless the owner asks for them.
-- The format of the European cups (only their names and clubs change, R1c and R16).
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17,
+  R18 and R19, unless the owner asks for them.
+- The league phase of the European cups (R19 is the first step; the knock-out format of 32
+  clubs stays).
 - The English edition (#118).

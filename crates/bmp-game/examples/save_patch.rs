@@ -10,6 +10,10 @@
 //!   at its final (round 5) between clubs `home` and `away`, with no goals; a European final
 //!   is at its return leg after a first leg the club `home` won 9:0 (stored per slot of the
 //!   return leg, as `cup_round_complete` 27c2:16dc leaves it).
+//! * `single-final <cup> <home> <away>`: MOD2026: European cup `cup` (1..3) is at its single
+//!   final (PRD R19) between clubs `home` and `away`, as the mod's draw leaves it: round 5,
+//!   played as the return leg of a goalless first leg, a human manager of either club at
+//!   that stage.
 //! * `weak <team>`: club `team` gets the lowest form and strengths (1), so it hardly wins.
 //! * `slider <v>`: manager 0's tactic slider (0..=34, the base of the match aggression).
 //! * `id <n>`: the save id becomes `n`; the game refuses to load a save whose id it loaded or
@@ -136,6 +140,25 @@ fn apply(s: &mut GameState, ops: &[String]) -> Result<(), String> {
                     first.fill(0);
                     // Stored per slot of the return leg: the club of `home` won the first leg.
                     first[..2].copy_from_slice(&[9, 0]);
+                }
+            }
+            "single-final" => {
+                let cup: usize = arg(&mut it)?;
+                let (home, away): (u8, u8) = (arg(&mut it)?, arg(&mut it)?);
+                if !(1..=3).contains(&cup) {
+                    return Err("cup must be 1..3".into());
+                }
+                s.event_state[cup] = 5;
+                let slots = &mut s.cup_pairings.as_flattened_mut()[row(cup)];
+                slots.fill(0);
+                slots[..2].copy_from_slice(&[home, away]);
+                s.cup_results.as_flattened_mut()[row(cup)].fill(0);
+                s.euro_second_leg_pending[cup - 1] = 1;
+                s.cup_first_leg_goals[row(cup - 1)].fill(0);
+                for m in &mut s.managers {
+                    if m.team == home || m.team == away {
+                        m.values_132[cup] = 5;
+                    }
                 }
             }
             "weak" => {

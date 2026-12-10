@@ -415,7 +415,9 @@ fn cup_matches_page(
                 let s = 2 * j;
                 let res = cup_result_text(cup_goal(state, c, s), cup_goal(state, c, s + 1), fmt);
                 text_at(host, &res, if euro { 0xf9 } else { 0x10c }, yi, 1);
-                if euro {
+                // MOD2026: the single final has no first leg to show (PRD R19).
+                let single_final = is_mod2026() && !late && state.event_state[1] == 5;
+                if euro && !single_final {
                     let mut buf = b"(".to_vec();
                     cat(&mut buf, &num(fmt, i32::from(first_leg_goal(state, c, s))));
                     cat(&mut buf, b":");

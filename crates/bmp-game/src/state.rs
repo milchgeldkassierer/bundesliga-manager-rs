@@ -1155,6 +1155,11 @@ impl GameState {
         s.level = 2;
         s.match_options = 0x28;
         s.week_competitions = crate::league_layout::layout().week_competitions;
+        if crate::league_layout::is_mod2026() {
+            // MOD2026: the DFB-Pokal final of 2025/26 (PRD R19).
+            s.winner_07ac = crate::mod2026::DFB_POKAL_WINNER_2026 + 1;
+            s.dfb_cup_runner_up = crate::mod2026::DFB_POKAL_RUNNER_UP_2026 + 1;
+        }
         s.ds_0620 = [-80, -50, -100, -60, 80, 50, 70, 60];
         s.ds_05fa = [1, 1, 1, 2];
         s.ds_05d6 = [0x0b, 0x0e, 0x0b, 0x0b];

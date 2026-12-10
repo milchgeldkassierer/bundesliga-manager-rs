@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use bmp_formats::savegame::{self, SaveGame};
-use bmp_game::league_layout::{layout, saved_layout};
+use bmp_game::league_layout::{is_mod2026, layout, saved_layout};
 use bmp_game::rng::format_long_thousands;
 use bmp_game::state::{GameState, StateError};
 
@@ -558,6 +558,10 @@ pub fn read_save(saves: &mut SaveSession, path: &Path) -> Result<GameState, Load
     result.map(|mut state| {
         if tail_short {
             state.ds_05fa[0] = 1;
+        }
+        // MOD2026: a save from before the single final of the European cups (PRD R19).
+        if is_mod2026() {
+            bmp_game::cups::mod_single_final_fixup(&mut state);
         }
         state
     })

@@ -657,6 +657,51 @@ PRD R18 (owner requests 2026-12-10), mod-only.
   `tests/mod2026/faces_2026.port.txt` (`mod2026_playthrough.rs`, goldens `c01-faces`,
   `c02-office`, face numbers in the save).
 
+## Modern rules of the European cups
+
+PRD R19. The original qualifies the champion (Champions' Cup), the DFB-Pokal winner or its
+runner-up (Cup Winners' Cup) and the next four of the Bundesliga (UEFA Cup), decides a level
+tie by away goals and plays its finals over two legs (`cups::euro_cup_qualifiers_build`,
+`cup_tie_winner`, `cup_round_complete`).
+
+- **Qualification:** `cups::mod_euro_qualifiers_build` fills the same rows
+  (`competition_slots`, six cells per cup) and the same list by the rules of 2026/27. The
+  Champions League's row takes five clubs at most: its sixth cell stays free, because the
+  first-round draw reads a row up to its first free cell and a newspaper headline reads
+  that cell as a selector.
+- **New game:** `GameState::program_start` sets the DFB-Pokal's holder and runner-up of
+  2025/26 (`mod2026::DFB_POKAL_WINNER_2026`, `DFB_POKAL_RUNNER_UP_2026`) in a mod game; the
+  league shuffle moves the bytes with the clubs.
+- **Away goals:** in a mod game `cup_tie_winner` gives `TIE_LEVEL` for every level
+  aggregate, and after a shoot-out (home goals with the mark 0x14) its score decides alone.
+  This also holds for the mod's relegation play-offs, which had no away goals rule already.
+- **Single final:** `cup_draw_next_round` marks a drawn final as a return leg
+  (`euro_second_leg_pending`) with the goalless first leg the draw leaves. The match day
+  then runs the original's return-leg code: extra time, penalties, winner, holder byte and
+  title screen. `league_layout::MOD_EURO_FREE_WEEK` (77) has no European day in the mod's
+  calendar, so the finals are played in week 81.
+- **Gate:** `season::match_gate_receipts_and_aftermath` books for the away manager of a
+  single final (`cups::mod_single_final`) the gate of a final at home
+  (`match_attendance_estimate` with the manager's club as home club). It draws random
+  numbers the original does not draw.
+- **Screen:** the cup list shows no first-leg result for the single final
+  (`cup_screens`).
+- **Saves:** `cups::mod_single_final_fixup` runs when a mod game is loaded
+  (`load_game`): it frees week 77 and marks a final that waits for its first leg while a
+  European day is still ahead.
+- **Random numbers:** a mod game's draws differ from before R19 from the first European
+  draw of a new game on (seven German clubs are placed).
+- **Tests:** `cups::tests::mod_qualifiers_follow_the_rules_of_2026`,
+  `mod_ties_have_no_away_goals_rule`, `mod_final_is_one_match`,
+  `mod_fixup_frees_the_first_final_day`,
+  `season::tests::mod_season_plays_single_european_finals` (a new game's rows and draws, nine
+  European days, three decided finals), `mod_single_final_pays_the_away_club_its_home_gate`,
+  `mod2026::tests::the_cup_final_of_2026_names_its_clubs`, and the scripted run
+  `tests/mod2026/euro_2026.port.txt` (`mod2026_playthrough.rs`, goldens `d01`..`d03`).
+  `save_patch single-final` builds a save at a final for a check by hand.
+- **Playthrough script:** `playthrough_endless.port.txt` closes an inbox the new draws
+  bring up in week 2 and waits longer in automatic play (the season's timing changed).
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

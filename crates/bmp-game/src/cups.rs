@@ -42,8 +42,8 @@
 //! qualifiers, the goal clearing and the draws `(c, false)` for c = 1..=3, and later
 //! `(0, false)` and `(c, true)` for c = 1..=3 (§9.4).
 
-use crate::league_layout::MOD_DFB_FIRST_ROUND_WEEK;
-use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, layout};
+use crate::league_layout::{MOD_DFB_FIRST_ROUND_WEEK, MOD_EURO_FREE_WEEK};
+use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, is_mod2026, layout};
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, cup_row, match_penalty_shootout, matchday_play};
 use crate::rng::Rng;
 use crate::runtime::Runtime;
@@ -71,6 +71,19 @@ const LAST_FOREIGN_TEAM: u8 = (CLUB_COUNT - 1) as u8;
 pub const MOD_EURO_FIELDS: [(u8, u8); 3] = [(64, 108), (154, 199), (109, 153)];
 /// DS:226d: UEFA-Cup places of the Bundesliga table.
 const UEFA_PLACES: u8 = 4;
+/// MOD2026: Champions League places of the Bundesliga table (PRD R19).
+const MOD_CHAMPIONS_LEAGUE_PLACES: usize = 4;
+/// MOD2026: the German clubs a Champions League draw takes at most (PRD R19). The sixth cell
+/// of the row stays free: the first-round draw reads a row up to its first free cell, and a
+/// headline of the newspaper reads that cell as a selector.
+const MOD_CHAMPIONS_LEAGUE_CLUBS: usize = 5;
+/// Added to the home goals of a tie that went to a penalty shoot-out
+/// ([`crate::matchsim::match_penalty_shootout`]).
+const SHOOTOUT_MARK: u8 = 0x14;
+/// Round counter of a cup's final.
+const FINAL_ROUND: u8 = 5;
+/// [`GameState::week_competitions`] of a day of the European cups.
+const EURO_DAY: u8 = 0x70;
 /// Last day of the season on which a level European tie goes by away goals.
 const PLAYOFF_DAY: i32 = 315;
 /// Index of DS:0608 ("show the DFB-Pokal draw") in [`GameState::options`]; DS:0609 (European
@@ -178,11 +191,28 @@ fn amateur_home_swaps(state: &mut GameState, rt: &Runtime, n: u8) {
 /// aggregate is [`TIE_LEVEL`]. The return-leg goals of `slot` lose their extra-time and
 /// penalty markers; the sums are 16-bit, as in the original.
 ///
+/// MOD2026 (PRD R19): a mod game has no away goals rule, so every level aggregate is
+/// [`TIE_LEVEL`], and after a penalty shoot-out its score alone decides. (The original adds
+/// the shoot-out's score to the first leg's goals, which lets the club that lost the
+/// shoot-out go through when the two clubs scored differently in the first leg.)
+///
 /// Origin: BMMAIN.EXE 27c2:15e8 (cup_tie_winner)
 pub fn cup_tie_winner(state: &GameState, cup: u8, slot: u8) -> u8 {
     let s = usize::from(slot);
     let goals = goals(state, cup);
     let first = &state.cup_first_leg_goals[first_leg_range(cup)];
+    if is_mod2026() {
+        if goals[s] >= SHOOTOUT_MARK {
+            return u8::from(goals[s + 1] > goals[s] - SHOOTOUT_MARK);
+        }
+        let home = u16::from(first[s]) + u16::from(goals[s] % 10);
+        let away = u16::from(first[s + 1]) + u16::from(goals[s + 1]);
+        return match away.cmp(&home) {
+            std::cmp::Ordering::Greater => 1,
+            std::cmp::Ordering::Equal => TIE_LEVEL,
+            std::cmp::Ordering::Less => 0,
+        };
+    }
     let mut e = goals[s];
     while e > 9 {
         e -= 10;
@@ -612,6 +642,10 @@ pub fn euro_cup_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
         state.euro_qualified_list[usize::from(rt.euro_qualified_count)] = team;
         rt.euro_qualified_count += 1;
     }
+    if rt.mod2026 {
+        mod_euro_qualifiers_build(state, rt);
+        return;
+    }
     const CHAMPIONS: usize = 0;
     const CUP_WINNERS: usize = 6;
     const UEFA: usize = 12;
@@ -673,6 +707,102 @@ pub fn euro_cup_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
         }
         src += 1;
     }
+}
+
+/// MOD2026 (PRD R19): the German qualifiers of a mod game, by the rules of 2026/27.
+///
+/// * Champions League (row 1): the first four of the Bundesliga, then the German holder of
+///   the Champions League and the German holder of the Europa League, each unless already
+///   qualified, [`MOD_CHAMPIONS_LEAGUE_CLUBS`] at most.
+/// * Europa League (row 3): the German holder of the Conference League and the DFB-Pokal
+///   winner, each unless already qualified, and the best Bundesliga club not yet qualified.
+///   A DFB-Pokal winner that is already qualified passes its place to the league, which
+///   then gives two places. The DFB-Pokal's runner-up gets nothing.
+/// * Conference League (row 2): the best Bundesliga club not yet qualified after those.
+///
+/// The rows and the list are filled as [`euro_cup_qualifiers_build`] fills them.
+fn mod_euro_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
+    const ROW_CELLS: usize = 6;
+    const CHAMPIONS: usize = 0;
+    const CONFERENCE: usize = 1;
+    const EUROPA: usize = 2;
+    struct Rows([usize; 3]);
+    impl Rows {
+        fn qualify(&mut self, state: &mut GameState, rt: &mut Runtime, row: usize, team: u8) {
+            state.competition_slots[row * ROW_CELLS + self.0[row]] = team;
+            self.0[row] += 1;
+            state.euro_qualified_list[usize::from(rt.euro_qualified_count)] = team;
+            rt.euro_qualified_count += 1;
+        }
+    }
+    let league = state.league_teams[0];
+    let league = &league[..usize::from(layout().team_count[0])];
+    // A holder byte is the club + 1, 0 without a German holder.
+    let holder = |byte: u8| byte.checked_sub(1);
+    let mut rows = Rows([0; 3]);
+    rt.euro_qualified_count = 0;
+    state.competition_slots = [NO_QUALIFIER; 18];
+
+    for &team in &league[..MOD_CHAMPIONS_LEAGUE_PLACES] {
+        rows.qualify(state, rt, CHAMPIONS, team);
+    }
+    for team in [holder(state.winner_07ad), holder(state.winner_07af)]
+        .into_iter()
+        .flatten()
+    {
+        if rows.0[CHAMPIONS] < MOD_CHAMPIONS_LEAGUE_CLUBS
+            && !team_is_euro_qualified(state, rt, team)
+        {
+            rows.qualify(state, rt, CHAMPIONS, team);
+        }
+    }
+
+    match holder(state.winner_07ae) {
+        Some(team) if !team_is_euro_qualified(state, rt, team) => {
+            rows.qualify(state, rt, EUROPA, team);
+        }
+        _ => {}
+    }
+    let mut league_places = 1;
+    match holder(state.winner_07ac) {
+        Some(team) if !team_is_euro_qualified(state, rt, team) => {
+            rows.qualify(state, rt, EUROPA, team);
+        }
+        _ => league_places += 1,
+    }
+    // The last of the league's places is the Conference League's.
+    for place in (0..=league_places).rev() {
+        let next = league[MOD_CHAMPIONS_LEAGUE_PLACES..]
+            .iter()
+            .copied()
+            .find(|&team| !team_is_euro_qualified(state, rt, team));
+        let Some(team) = next else { break };
+        let row = if place == 0 { CONFERENCE } else { EUROPA };
+        rows.qualify(state, rt, row, team);
+    }
+}
+
+/// MOD2026 (PRD R19): brings the cup state of a loaded mod game to the single final of the
+/// European cups. A save from before it still has both days of the final in its calendar,
+/// and a final drawn before it still waits for a first leg: the first day becomes free
+/// ([`MOD_EURO_FREE_WEEK`]) and such a final is played on the day left. A final whose first
+/// leg was played keeps its return leg.
+pub fn mod_single_final_fixup(state: &mut GameState) {
+    let weeks = &mut state.week_competitions;
+    if weeks[MOD_EURO_FREE_WEEK] == EURO_DAY {
+        weeks[MOD_EURO_FREE_WEEK] = 0;
+    }
+    let ahead = weeks[usize::from(state.season_week)..].contains(&EURO_DAY);
+    for cup in 1..4 {
+        if ahead && state.event_state[cup] == FINAL_ROUND {
+            state.euro_second_leg_pending[cup - 1] = 1;
+        }
+    }
+}
+
+/// MOD2026 (PRD R19): whether the European cups of a mod game are at their single final.
+pub fn mod_single_final(state: &GameState, rt: &Runtime) -> bool {
+    rt.mod2026 && rt.relegation_mode == 0 && state.event_state[1] == FINAL_ROUND
 }
 
 /// Marks the ties of the cups in `mask` (1 = DFB-Pokal, 2 = relegation, 0x0e = European
@@ -762,12 +892,17 @@ pub fn cup_draw_next_round(
 ) {
     let c = usize::from(cup);
     let round = state.event_state[c];
-    if round == 5 {
+    if round == FINAL_ROUND {
         return;
     }
     let n = round_pairings(round);
     if cup != 0 {
         state.cup_first_leg_goals = [0; 96];
+        // MOD2026 (PRD R19): the final is one match. It is played as the return leg of a
+        // goalless first leg, which gives it extra time, penalties and a winner.
+        if rt.mod2026 && round + 1 == FINAL_ROUND {
+            state.euro_second_leg_pending[c - 1] = 1;
+        }
     }
     let shown = cup_draw_screen_open(state, cup, ui);
     state.event_state[c] = round.wrapping_add(1);
@@ -1321,6 +1456,226 @@ mod tests {
         assert_eq!(tie(0, 3, 14, 0, 100), 0);
         // b + d - a wraps to 0xfffb and never equals a stripped goal count.
         assert_eq!(tie(5, 0, 0, 0, 316), 0);
+    }
+
+    /// The clubs of a mod game's rows: Champions League, Conference League, Europa League.
+    fn mod_qualifiers(holders: [u8; 4]) -> [Vec<u8>; 3] {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mut s = GameState::zeroed();
+            for (i, t) in s.league_teams[0][..18].iter_mut().enumerate() {
+                *t = 17 - i as u8;
+            }
+            [s.winner_07ac, s.winner_07ad, s.winner_07ae, s.winner_07af] = holders;
+            s.dfb_cup_runner_up = 12;
+            let mut rt = Runtime::default();
+            euro_cup_qualifiers_build(&mut s, &mut rt);
+            let rows: [Vec<u8>; 3] = std::array::from_fn(|r| {
+                s.competition_slots[r * 6..(r + 1) * 6]
+                    .iter()
+                    .copied()
+                    .take_while(|&t| t != NO_QUALIFIER)
+                    .collect()
+            });
+            let listed: Vec<u8> = rows.concat();
+            assert_eq!(usize::from(rt.euro_qualified_count), listed.len());
+            let mut list = s.euro_qualified_list[..listed.len()].to_vec();
+            let mut sorted = listed.clone();
+            list.sort_unstable();
+            sorted.sort_unstable();
+            sorted.dedup();
+            assert_eq!(list, sorted, "every club once");
+            assert_eq!(s.competition_slots[5], NO_QUALIFIER);
+            rows
+        })
+    }
+
+    /// The table is 17, 16, .. 0, so the club of rank `r` is `18 - r`; a holder byte is the
+    /// club + 1.
+    #[test]
+    fn mod_qualifiers_follow_the_rules_of_2026() {
+        let rank = |r: u8| 18 - r;
+        let holder = |r: u8| rank(r) + 1;
+        // 2026/27: the cup winner is the champion, so the league gives two Europa League places.
+        assert_eq!(
+            mod_qualifiers([holder(1), 0, 0, 0]),
+            [
+                vec![rank(1), rank(2), rank(3), rank(4)],
+                vec![rank(7)],
+                vec![rank(5), rank(6)]
+            ]
+        );
+        // No cup winner at all counts like one that is qualified.
+        assert_eq!(mod_qualifiers([0; 4])[2], [rank(5), rank(6)]);
+        // A cup winner from further down, here the 10th and a club outside the Bundesliga.
+        for winner in [rank(10), 40] {
+            assert_eq!(
+                mod_qualifiers([winner + 1, 0, 0, 0]),
+                [
+                    vec![rank(1), rank(2), rank(3), rank(4)],
+                    vec![rank(6)],
+                    vec![winner, rank(5)]
+                ]
+            );
+        }
+        // The cup winner is the 5th: the 6th follows it, the 7th plays the Conference League.
+        assert_eq!(
+            mod_qualifiers([holder(5), 0, 0, 0])[1..],
+            [vec![rank(7)], vec![rank(5), rank(6)]]
+        );
+        // The holders of the Champions League (9th) and the Europa League (8th) play the
+        // Champions League, only one of them when both come on top of the four.
+        assert_eq!(
+            mod_qualifiers([holder(1), holder(9), 0, 0])[0],
+            [rank(1), rank(2), rank(3), rank(4), rank(9)]
+        );
+        assert_eq!(
+            mod_qualifiers([holder(1), 0, 0, holder(8)])[0],
+            [rank(1), rank(2), rank(3), rank(4), rank(8)]
+        );
+        assert_eq!(
+            mod_qualifiers([holder(1), holder(9), 0, holder(8)]),
+            [
+                vec![rank(1), rank(2), rank(3), rank(4), rank(9)],
+                vec![rank(7)],
+                vec![rank(5), rank(6)]
+            ]
+        );
+        assert_eq!(
+            mod_qualifiers([holder(1), holder(2), 0, holder(3)])[0].len(),
+            4
+        );
+        // The holder of the Conference League (11th) plays the Europa League.
+        assert_eq!(
+            mod_qualifiers([holder(12), 0, holder(11), 0])[1..],
+            [vec![rank(6)], vec![rank(11), rank(12), rank(5)]]
+        );
+        // The runner-up of the DFB-Pokal (club 12, the 6th) gets nothing for it.
+        assert_eq!(mod_qualifiers([holder(2), 0, 0, 0])[2], [rank(5), rank(6)]);
+    }
+
+    #[test]
+    fn mod_ties_have_no_away_goals_rule() {
+        use crate::league_layout::{MOD2026, with_layout};
+        // First leg 2:1 for the club of slot 1, return leg 1:0 for the club of slot 0: the
+        // original sends the club with the away goal through, the mod plays on.
+        assert_eq!(tie(1, 2, 1, 0, 100), 0);
+        with_layout(&MOD2026, || {
+            assert_eq!(tie(1, 2, 1, 0, 100), TIE_LEVEL);
+            assert_eq!(tie(0, 0, 1, 1, 100), TIE_LEVEL);
+            assert_eq!(tie(1, 2, 2, 0, 100), 0);
+            assert_eq!(tie(1, 2, 1, 1, 100), 1);
+            // Level after extra time (+10 on the home goals).
+            assert_eq!(tie(1, 2, 12, 1, 100), TIE_LEVEL);
+            // After the shoot-out its score decides, whatever the first leg was.
+            assert_eq!(tie(1, 2, 0x14 + 4, 3, 100), 0);
+            assert_eq!(tie(1, 2, 0x14 + 3, 4, 100), 1);
+            assert_eq!(tie(2, 1, 0x14 + 11, 12, 100), 1);
+        });
+        // The original adds the shoot-out to the first leg.
+        assert_eq!(tie(1, 2, 0x14 + 4, 3, 100), 1);
+    }
+
+    /// A mod game at the semi-finals' return legs of the European cups, the clubs of slot
+    /// `2k` leading by a goal.
+    fn mod_semi_final_state() -> GameState {
+        let mut s = GameState::zeroed();
+        s.manager_count = 1;
+        s.managers[0].team = 2;
+        s.event_state[1..4].fill(4);
+        s.euro_second_leg_pending = [1; 3];
+        for cup in 1..4u8 {
+            for (i, slot) in slots_mut(&mut s, cup)[..4].iter_mut().enumerate() {
+                *slot = 70 + 10 * cup + i as u8;
+            }
+            goals_mut(&mut s, cup)[..4].copy_from_slice(&[1, 0, 1, 0]);
+        }
+        slots_mut(&mut s, 1)[0] = 2;
+        s
+    }
+
+    #[test]
+    fn mod_final_is_one_match() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let rt = Runtime::default();
+            let mut rng = Rng::new(5);
+            let mut s = mod_semi_final_state();
+            cup_round_complete(&mut s, &rt, &mut rng, 1, &mut never_asked);
+            assert_eq!(s.event_state[1..4], [5; 3]);
+            // The final waits as the return leg of a goalless first leg.
+            assert_eq!(s.euro_second_leg_pending, [1; 3]);
+            assert_eq!(s.cup_first_leg_goals, [0; 96]);
+            let finalists: [[u8; 2]; 3] =
+                std::array::from_fn(|c| [slots(&s, c as u8 + 1)[0], slots(&s, c as u8 + 1)[1]]);
+            assert!(finalists[0].contains(&2));
+
+            // A level final goes to extra time and to penalties; no first leg is waited for.
+            let mut level = s.clone();
+            let mut rt2 = Runtime::default();
+            assert!(cup_check_ties_extra_time(
+                &mut level,
+                &mut rt2,
+                &mut rng,
+                &mut CupHooks::default(),
+                0x0e,
+                2,
+                false
+            ));
+            assert_eq!(goals(&level, 1)[..2], [10, 0]);
+
+            // The away club wins cup 1's final 2:1, the home clubs the others.
+            goals_mut(&mut s, 1)[..2].copy_from_slice(&[1, 2]);
+            goals_mut(&mut s, 2)[..2].copy_from_slice(&[1, 0]);
+            goals_mut(&mut s, 3)[..2].copy_from_slice(&[0x14 + 5, 4]);
+            cup_round_complete(&mut s, &rt, &mut rng, 1, &mut never_asked);
+            assert_eq!(s.euro_second_leg_pending, [0; 3]);
+            assert_eq!(s.event_state[1..4], [5; 3]);
+            let german = |club: u8| {
+                if club < FIRST_FOREIGN_TEAM {
+                    club + 1
+                } else {
+                    0
+                }
+            };
+            assert_eq!(s.winner_07ad, german(finalists[0][1]));
+            assert_eq!(s.winner_07ae, german(finalists[1][0]));
+            assert_eq!(s.winner_07af, german(finalists[2][0]));
+            // The pairing and the result stay for the lists.
+            assert_eq!(slots(&s, 1)[..2], finalists[0]);
+            assert_eq!(goals(&s, 1)[..2], [1, 2]);
+        });
+    }
+
+    #[test]
+    fn mod_fixup_frees_the_first_final_day() {
+        use crate::league_layout::{MOD_EURO_FREE_WEEK, MOD2026, ORIGINAL, with_layout};
+        with_layout(&MOD2026, || {
+            // A save from before the single final: both days, the final drawn, no leg played.
+            let mut s = GameState::program_start();
+            s.week_competitions[MOD_EURO_FREE_WEEK] = 0x70;
+            s.season_week = 70;
+            s.event_state[1..4].fill(5);
+            mod_single_final_fixup(&mut s);
+            assert_eq!(s.week_competitions, MOD2026.week_competitions);
+            assert_eq!(s.euro_second_leg_pending, [1; 3]);
+            // Earlier in the season nothing but the calendar changes.
+            let mut s = GameState::program_start();
+            s.week_competitions[MOD_EURO_FREE_WEEK] = 0x70;
+            s.season_week = 40;
+            s.event_state[1..4].fill(3);
+            mod_single_final_fixup(&mut s);
+            assert_eq!(s.week_competitions, MOD2026.week_competitions);
+            assert_eq!(s.euro_second_leg_pending, [0; 3]);
+            // After the final (the play-off's days are no European days) nothing changes.
+            let mut s = GameState::program_start();
+            s.season_week = 85;
+            s.event_state[1..4].fill(5);
+            let before = s.clone();
+            mod_single_final_fixup(&mut s);
+            assert!(s == before);
+        });
+        assert_eq!(ORIGINAL.week_competitions[MOD_EURO_FREE_WEEK], 0x70);
     }
 
     #[test]

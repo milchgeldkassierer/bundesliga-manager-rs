@@ -32,6 +32,12 @@ const SQUADS_JSON: &str = include_str!("../../../docs/mod2026/data/squads.json")
 /// The foreign clubs of slots 64..199: the fields of the three European cups 2026/27.
 const FOREIGN_JSON: &str = include_str!("../../../docs/mod2026/data/foreign.json");
 
+/// The club slot of the DFB-Pokal winner of 2025/26, FC Bayern München: a new game's holder,
+/// whose place in the Europa League passes to the league (PRD R19).
+pub const DFB_POKAL_WINNER_2026: u8 = 0;
+/// The club slot of the DFB-Pokal's runner-up of 2025/26, VfB Stuttgart.
+pub const DFB_POKAL_RUNNER_UP_2026: u8 = 3;
+
 /// Market values in euros and the skill a pool player of a new game gets for them
 /// ([`market_skill`]); between two entries the skill rises evenly with the value. The steps
 /// are about 5 skill points per doubling of the value at the bottom and per two and a half
@@ -986,6 +992,14 @@ pub fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
 mod tests {
     use super::*;
     use bmp_formats::mana;
+
+    #[test]
+    fn the_cup_final_of_2026_names_its_clubs() {
+        let clubs = dataset(CLUBS_JSON, "clubs.json").unwrap();
+        let name = |slot: u8| clubs[usize::from(slot)]["name"].as_str().unwrap();
+        assert_eq!(name(DFB_POKAL_WINNER_2026), "FC BAYERN MÜNCHEN");
+        assert_eq!(name(DFB_POKAL_RUNNER_UP_2026), "VFB STUTTGART");
+    }
 
     #[test]
     fn currency_is_dm_or_euro() {
