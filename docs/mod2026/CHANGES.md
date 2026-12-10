@@ -933,7 +933,15 @@ list; a one-year game then swaps it into a qualifier's slot.
   by the original's rule.
 - **Random numbers:** without the slot draw the stream of such a new game differs from the
   manager setup on.
+- **Cup stages** (`euro_league::enter_qualified_cups`): `init_manager` sets the manager's
+  stage (`Manager::values_132`) of every European cup whose row of `competition_slots`
+  holds the club to the league phase's round. The draw of a new game runs in `startup`,
+  before the start menu, and marks only managers who hold a club then; with stage 0 the
+  office banner read "Spielfrei" on the cup's days although the match was played.
+  `euro_league::league_stage_fixup`, called by `load_game` for mod data, sets the stage in
+  a save of a game started before this while the cup's league phase runs.
 - **Tests:** `newgame::tests::mod_own_league_keeps_the_club_where_it_stands`,
+  `euro_league::tests::draw_fills_each_cup_with_the_chosen_clubs`,
   `tests/mod2026_cli.rs` (`own_league_needs_mod_data`).
 
 ## Choice between the original and Mod 2026 at the start

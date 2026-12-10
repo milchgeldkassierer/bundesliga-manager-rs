@@ -716,6 +716,10 @@ fn init_manager(
         });
         move_club(state, m, r);
     }
+    // MOD2026 (PRD R24): the club keeps the European cup places it qualified for.
+    if own_tier.is_some() {
+        crate::euro_league::enter_qualified_cups(state, m);
+    }
 
     // The count comes from squad `i`, the records written are always those of squad `m`.
     let pool = *bp4 as usize;
@@ -1359,6 +1363,7 @@ pub(crate) mod tests {
         use crate::league_layout::{MOD2026, with_layout};
         with_layout(&MOD2026, || {
             let mana = synthetic_mana();
+            let mut in_a_cup = false;
             for length in [MODE_ONE_YEAR, MODE_THREE_YEARS, MODE_ENDLESS] {
                 for (club, tier) in [(0u8, 0u8), (20, 1), (40, 2)] {
                     let what = format!("length {length}, club {club}");
@@ -1366,15 +1371,29 @@ pub(crate) mod tests {
                     let (mut s, mut rt, mut rng) = up_to_manager_loop(&mana, 3, &c);
                     rt.mod_own_league = true;
                     let before = s.clubs[usize::from(club)].clone();
+                    let stage_before = s.managers[0].values_132;
                     let mut bp4 = c.carousel_pos;
                     manager_init_loop(&mut s, &rt, &mut rng, 0, &mut bp4, None);
                     let m = &s.managers[0];
                     assert_eq!((m.team, m.league), (club, tier), "{what}");
                     assert_eq!(s.clubs[usize::from(club)], before, "{what}");
-                    assert_eq!(m.values_132[3], 0, "{what}");
+                    // The manager is in the first stage of the cups the club qualified
+                    // for, and of no other.
+                    let rows = s.competition_slots.chunks(6);
+                    for (row, cup) in rows.zip(1..4usize) {
+                        let qualified = row
+                            .iter()
+                            .take_while(|&&t| t != crate::cups::NO_QUALIFIER)
+                            .any(|&t| t == club);
+                        in_a_cup |= qualified;
+                        let before = stage_before[cup];
+                        let stage = if qualified { 1 } else { before };
+                        assert_eq!(m.values_132[cup], stage, "{what}, cup {cup}");
+                    }
                     assert_eq!(m.fans, 50 - 20 * u16::from(tier), "{what}");
                 }
             }
+            assert!(in_a_cup, "one of the clubs is in a European cup");
             // Without the switch the endless game still starts in the third tier.
             let c = choices(&[0], MODE_ENDLESS, 2, 33);
             let (mut s, rt, mut rng) = up_to_manager_loop(&mana, 3, &c);

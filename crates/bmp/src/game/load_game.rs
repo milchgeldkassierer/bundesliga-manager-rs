@@ -562,6 +562,8 @@ pub fn read_save(saves: &mut SaveSession, path: &Path) -> Result<GameState, Load
         // MOD2026: a save from before the single final of the European cups (PRD R19).
         if is_mod2026() {
             bmp_game::cups::mod_single_final_fixup(&mut state);
+            // A game started with `--own-league` before the fix of PRD R24.
+            bmp_game::euro_league::league_stage_fixup(&mut state);
         }
         state
     })

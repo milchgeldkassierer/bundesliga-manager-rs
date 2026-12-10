@@ -803,6 +803,12 @@ stands, and an endless game always starts at the bottom.
 - **Start values:** the manager's league, stadium, fans, costs and squad skills are those
   the original gives a start in that tier (the Bundesliga values of a three-year game,
   the third-tier values of an endless game, values in between for the 2. Bundesliga).
+- **European cups:** the manager is in the league phase of every cup the club qualified
+  for: the office announces the cup's days ("Europapokal") and the season log counts them.
+  (Fix of 2026-12-11, owner report: the first Champions League day read "Spielfrei". The
+  match itself was played; the cups of a new game are drawn before a manager holds a club,
+  so the manager's cup stage was never set.) A save of a game started before the fix gets
+  the stage when it is loaded.
 - **Two managers with one club:** the second one is placed by the original's rule.
 - **Without the switch** nothing changes, and the start menu is unchanged. The switch is
   not saved: a save made in such a game plays on without it.

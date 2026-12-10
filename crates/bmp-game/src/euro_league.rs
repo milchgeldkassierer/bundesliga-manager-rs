@@ -197,6 +197,42 @@ fn german_clubs(state: &GameState, cup: u8) -> Vec<u8> {
         .collect()
 }
 
+/// MOD2026 (PRD R24): puts manager `m`, who takes a club over where it stands, into the
+/// first stage of every European cup the club qualified for. The cups of a new game are
+/// drawn before the start menu, when no manager holds a club, so the draw itself left the
+/// stages unset; without them the manager's club would have no match on the cups' days.
+pub(crate) fn enter_qualified_cups(state: &mut GameState, m: usize) {
+    let team = state.managers[m].team;
+    for cup in 1..4 {
+        if german_clubs(state, cup).contains(&team) {
+            state.managers[m].values_132[usize::from(cup)] = LEAGUE_ROUND;
+        }
+    }
+}
+
+/// MOD2026 (PRD R24): a game started with `--own-league` before [`enter_qualified_cups`]
+/// existed has its managers outside the cups their clubs play: while a cup's league phase
+/// runs, every manager whose club is among its clubs is in its stage. Called for a loaded
+/// mod game.
+pub fn league_stage_fixup(state: &mut GameState) {
+    if !active(state) {
+        return;
+    }
+    for cup in 1..4u8 {
+        let c = usize::from(cup);
+        if state.event_state[c] != LEAGUE_ROUND || phase(state, cup) >= match_days(cup) {
+            continue;
+        }
+        let clubs = clubs(state, cup);
+        let n = state.active_managers().len();
+        for m in &mut state.managers[..n] {
+            if clubs.contains(&m.team) {
+                m.values_132[c] = LEAGUE_ROUND;
+            }
+        }
+    }
+}
+
 /// The clubs of a pot of European cup `cup`'s league phase: four pots of nine with eight match
 /// days, six pots of six with six (PRD R22).
 pub fn pot_size(cup: u8) -> usize {
@@ -929,7 +965,7 @@ mod tests {
     #[test]
     fn draw_fills_each_cup_with_the_chosen_clubs() {
         with_layout(&MOD2026, || {
-            let (s, _) = drawn();
+            let (mut s, _) = drawn();
             assert!(active(&s));
             for cup in 1..4u8 {
                 let clubs = clubs(&s, cup);
@@ -967,6 +1003,23 @@ mod tests {
                 }
             }
             assert_eq!(s.managers[0].values_132[1..4], [1, NOT_IN_CUP, NOT_IN_CUP]);
+            // PRD R24: a manager who takes the club over after the draw of a new game gets
+            // the stages the draw gives a manager who already holds it.
+            let drawn = s.managers[0].values_132;
+            s.managers[0].values_132 = [0, 0, NOT_IN_CUP, NOT_IN_CUP, NOT_IN_CUP];
+            enter_qualified_cups(&mut s, 0);
+            assert_eq!(s.managers[0].values_132[1..4], drawn[1..4]);
+            assert_eq!(s.managers[0].values_132[1], LEAGUE_ROUND);
+            // A save of a game started before that gets the stage when it is loaded, as
+            // long as the league phase runs.
+            s.managers[0].values_132 = [0; 5];
+            s.event_state[1..4].fill(LEAGUE_ROUND);
+            league_stage_fixup(&mut s);
+            assert_eq!(s.managers[0].values_132, [0, LEAGUE_ROUND, 0, 0, 0]);
+            s.managers[0].values_132 = [0; 5];
+            set(&mut s, 1, PHASE, PHASE_PLAYOFF);
+            league_stage_fixup(&mut s);
+            assert_eq!(s.managers[0].values_132, [0; 5]);
         });
     }
 
