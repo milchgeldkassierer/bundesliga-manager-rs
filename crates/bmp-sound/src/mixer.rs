@@ -16,7 +16,16 @@ pub struct Mixer {
     next: i16,
     /// Native samples owed by [`Mixer::advance`] (fractional part).
     owed: f64,
+    /// Quiet native samples in a row since the tune's driver stopped.
+    silent: u32,
 }
+
+/// Quiet native samples after which a stopped tune is dropped (one second): its chip
+/// would otherwise be emulated for the rest of the run.
+const SILENCE_ENDS_MUSIC: u32 = NATIVE_RATE as u32;
+/// A sample below this level counts as quiet. The stopped title tune does not fade to
+/// zero: operators that never release leave a tone of level 11 (-69 dB), which is cut.
+const QUIET: u16 = 32;
 
 impl Mixer {
     pub fn new(rate: u32) -> Self {
@@ -28,6 +37,7 @@ impl Mixer {
             prev: 0,
             next: 0,
             owed: 0.0,
+            silent: 0,
         }
     }
 
@@ -48,6 +58,11 @@ impl Mixer {
                         self.prev = self.next;
                         m.render(&mut one);
                         self.next = one[0];
+                        self.silent = if one[0].unsigned_abs() < QUIET && !m.drv.playing() {
+                            self.silent + 1
+                        } else {
+                            0
+                        };
                     }
                     let a = f64::from(self.prev);
                     let b = f64::from(self.next);
@@ -55,6 +70,11 @@ impl Mixer {
                 }
             }
             None => out.fill(0),
+        }
+        // The stopped tune has faded out: from here on it adds nothing but zeros.
+        if self.silent >= SILENCE_ENDS_MUSIC {
+            self.music = None;
+            self.silent = 0;
         }
         if let Some(v) = &mut self.voices {
             v.mix(out, self.rate);
@@ -72,5 +92,38 @@ impl Mixer {
         if let Some(v) = &mut self.voices {
             v.advance(samples, self.rate);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A stopped tune is dropped once it has faded out, and not while it plays.
+    #[test]
+    fn a_stopped_tune_is_dropped_after_its_silence() {
+        let Some(dir) = bmp_formats::data_dir() else {
+            return;
+        };
+        let bytes = std::fs::read(dir.join("SOUND/BM2TITLE.CMF")).unwrap();
+        let cmf = bmp_formats::cmf::Cmf::parse(&bytes).unwrap();
+        let mut mixer = Mixer::new(44100);
+        mixer.music = Some(Music::start(&cmf));
+        let mut second = vec![0i16; 44100];
+        for _ in 0..3 {
+            mixer.fill(&mut second);
+        }
+        assert!(mixer.music.is_some());
+        assert!(second.iter().any(|&s| s != 0));
+
+        mixer.music.as_mut().unwrap().stop();
+        let mut seconds = 0;
+        while mixer.music.is_some() {
+            mixer.fill(&mut second);
+            seconds += 1;
+            assert!(seconds < 20, "the stopped tune never falls silent");
+        }
+        mixer.fill(&mut second);
+        assert!(second.iter().all(|&s| s == 0));
     }
 }

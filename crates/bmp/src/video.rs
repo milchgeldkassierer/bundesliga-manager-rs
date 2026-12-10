@@ -85,10 +85,13 @@ impl Vga {
 
 /// Expands palette indices to packed RGB24 through `dac`.
 pub fn rgb24(pixels: &[u8], dac: &[[u8; 3]; 256]) -> Vec<u8> {
-    pixels
-        .iter()
-        .flat_map(|&idx| dac[idx as usize].map(Vga::dac_to_rgb8))
-        .collect()
+    // The 256 colours are converted once, not per pixel: a window run converts every frame.
+    let colours = dac.map(|rgb| rgb.map(Vga::dac_to_rgb8));
+    let mut out = Vec::with_capacity(pixels.len() * 3);
+    for &idx in pixels {
+        out.extend_from_slice(&colours[idx as usize]);
+    }
+    out
 }
 
 /// Writes packed 8-bit RGB24 pixels, rows top to bottom, as a PNG.
@@ -112,6 +115,9 @@ pub struct Window {
     pub events: sdl2::EventPump,
     mouse: sdl2::mouse::MouseUtil,
     sdl: sdl2::Sdl,
+    /// The frame the window shows: its width, indexed pixels and DAC. A frame equal to it
+    /// is not presented again ([`Window::invalidate`] forgets it).
+    shown: Option<(usize, Vec<u8>, [[u8; 3]; 256])>,
     /// Test support: the texture size of every presented frame.
     #[cfg(test)]
     pub(crate) presented: Vec<(usize, usize)>,
@@ -127,11 +133,10 @@ impl Window {
             .resizable()
             .build()
             .map_err(|e| e.to_string())?;
-        let canvas = window
-            .into_canvas()
-            .present_vsync()
-            .build()
-            .map_err(|e| e.to_string())?;
+        // No `present_vsync()`: the game's frames come at their own pace, and waiting for
+        // the monitor on every one of them keeps a processor core busy with some drivers.
+        // SDL's hint `SDL_RENDER_VSYNC=1` in the environment switches the wait on.
+        let canvas = window.into_canvas().build().map_err(|e| e.to_string())?;
         let creator = canvas.texture_creator();
         let events = sdl.event_pump()?;
         Ok(Self {
@@ -140,6 +145,7 @@ impl Window {
             events,
             mouse: sdl.mouse(),
             sdl,
+            shown: None,
             #[cfg(test)]
             presented: Vec::new(),
         })
@@ -162,12 +168,55 @@ impl Window {
     }
 
     pub fn present(&mut self, vga: &Vga) -> Result<(), String> {
-        self.present_rgb(WIDTH, vga.height(), &vga.to_rgb24())
+        let pixels = &vga.pixels[..WIDTH * vga.height()];
+        self.present_indexed(WIDTH, pixels, &vga.dac)
     }
 
     /// MOD2026: presents the 2x display frame in place of the logical frame.
     pub fn present_display(&mut self, frame: &DisplayFrame) -> Result<(), String> {
-        self.present_rgb(DISPLAY_W, frame.height, &frame.to_rgb24())
+        let pixels = &frame.pixels[..DISPLAY_W * frame.height];
+        self.present_indexed(DISPLAY_W, pixels, &frame.dac)
+    }
+
+    /// Makes the next frame be presented even if it equals the shown one: the window
+    /// was uncovered or resized and has lost its picture.
+    pub fn invalidate(&mut self) {
+        self.shown = None;
+    }
+
+    /// Whether the window has no frame to show: none was presented yet, or
+    /// [`Window::invalidate`] was called since.
+    pub fn needs_frame(&self) -> bool {
+        self.shown.is_none()
+    }
+
+    /// Presents the rows `pixels` of `width` indexed pixels through `dac`, unless the
+    /// window shows exactly this frame already: most of the time the game waits for a
+    /// click and its screen does not change.
+    fn present_indexed(
+        &mut self,
+        width: usize,
+        pixels: &[u8],
+        dac: &[[u8; 3]; 256],
+    ) -> Result<(), String> {
+        if let Some((w, shown, shown_dac)) = &self.shown
+            && *w == width
+            && shown == pixels
+            && shown_dac == dac
+        {
+            return Ok(());
+        }
+        self.present_rgb(width, pixels.len() / width, &rgb24(pixels, dac))?;
+        match &mut self.shown {
+            Some((w, shown, shown_dac)) => {
+                *w = width;
+                shown.clear();
+                shown.extend_from_slice(pixels);
+                *shown_dac = *dac;
+            }
+            None => self.shown = Some((width, pixels.to_vec(), *dac)),
+        }
+        Ok(())
     }
 
     fn present_rgb(&mut self, width: usize, height: usize, rgb: &[u8]) -> Result<(), String> {

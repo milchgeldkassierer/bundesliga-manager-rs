@@ -839,6 +839,27 @@ each with a short description of what the game is, drawn in the look of the orig
 - **Not part of R25:** a way back from a running game to the choice, keyboard control of
   the screen, a choice inside the team editor.
 
+### R26 Processor load of a window run (owner request 2026-12-11)
+
+Owner request after the finding that the game keeps one processor core busy in its window
+although it mostly waits for a click. Host code only; the game's logic, screens and sound
+are the same, with either data directory.
+
+- **Frames only when the screen changed:** the window composes and presents a frame only
+  when the video memory, the palette or the shown page changed since the last one, or the
+  window lost its picture (uncovered, resized).
+- **No wait for the monitor:** the window no longer synchronises every frame with the
+  monitor's refresh, which kept a core busy with some graphics drivers. SDL's environment
+  hint `SDL_RENDER_VSYNC=1` switches the wait back on.
+- **Title tune:** once the tune has stopped and its output has stayed below level 32 (of
+  32768) for a second, the emulated sound chip is dropped instead of running to the end of
+  the program. The stopped tune leaves a tone of level 11, which is cut then.
+- **Debug build:** built with `opt-level = 1`, since it is the build played during
+  development.
+- **Measured** on the start menu of the mod in a window: 16 % of a core before the first
+  point, 2 % after it (debug build, virtual display); the owner's screen showed about 100 %
+  before all of it.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

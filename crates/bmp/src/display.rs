@@ -16,7 +16,9 @@
 
 use bmp_formats::vga::VgaImage;
 
-use crate::video::{self, MAX_HEIGHT, WIDTH};
+#[cfg(test)]
+use crate::video;
+use crate::video::{MAX_HEIGHT, WIDTH};
 
 /// Width of the display frame in pixels.
 pub const DISPLAY_W: usize = 2 * WIDTH;
@@ -123,7 +125,8 @@ impl DisplayFrame {
         self.pixels[top + DISPLAY_W..top + DISPLAY_W + 2].copy_from_slice(&block[2..]);
     }
 
-    /// Renders the visible rows to packed RGB24.
+    /// Test support: renders the visible rows to packed RGB24.
+    #[cfg(test)]
     pub fn to_rgb24(&self) -> Vec<u8> {
         video::rgb24(&self.pixels[..DISPLAY_W * self.height], &self.dac)
     }

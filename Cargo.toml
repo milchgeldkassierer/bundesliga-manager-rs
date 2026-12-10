@@ -7,6 +7,11 @@ edition = "2024"
 version = "1.0.0"
 license = "MIT"
 
+# The debug build is the one played during development: without any optimisation the
+# window's frame conversion and the sound chip take most of a processor core.
+[profile.dev]
+opt-level = 1
+
 [workspace.dependencies]
 bmp-formats = { path = "crates/bmp-formats" }
 bmp-game = { path = "crates/bmp-game" }

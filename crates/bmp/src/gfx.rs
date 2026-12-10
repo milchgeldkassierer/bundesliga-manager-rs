@@ -223,10 +223,24 @@ pub struct Pointer {
 }
 
 /// The library state plus the emulated VGA.
+/// What decides the picture on the monitor ([`Gfx::frame_stamp`]): while it stays the same,
+/// [`Gfx::to_vga`] and [`Gfx::to_display`] give the same frame.
+#[derive(Clone, PartialEq)]
+pub struct FrameStamp {
+    writes: u64,
+    display: bool,
+    crtc_start: u16,
+    blanked: bool,
+    visible_lines: i16,
+    dac: [[u8; 3]; 256],
+}
+
 pub struct Gfx {
     /// Four VGA planes of 64 KiB. Private so that every write goes through the
     /// [`Gfx::vram_write`] family, which keeps [`Gfx::display`] in step.
     planes: [Vec<u8>; 4],
+    /// Counts the writes to [`Gfx::planes`] and the display layer, for [`FrameStamp`].
+    vram_writes: u64,
     /// MOD2026: the 2x display buffer, `None` when the layer is off.
     display: Option<Display>,
     /// CRTC start address (page shown).
@@ -433,6 +447,7 @@ impl Gfx {
                 vec![0; 0x10000],
             ],
             display: None,
+            vram_writes: 0,
             crtc_start: 0,
             draw_page: 0,
             busy: false,
@@ -673,6 +688,7 @@ impl Gfx {
     }
 
     fn vram_put(&mut self, plane: usize, off: u16, v: u8, block: Block) {
+        self.vram_writes += 1;
         self.planes[plane & 3][off as usize] = v;
         // MOD2026: the display layer mirrors every VRAM write.
         if let Some(display) = &mut self.display {
@@ -683,6 +699,7 @@ impl Gfx {
     /// Read-modify-write of plane `p` at `off`; the display applies `op` to each of its
     /// pixels, so an XOR applied twice restores it exactly.
     fn vram_update(&mut self, plane: usize, off: u16, op: impl Fn(u8) -> u8) {
+        self.vram_writes += 1;
         let p = &mut self.planes[plane & 3][off as usize];
         *p = op(*p);
         if let Some(display) = &mut self.display {
@@ -873,6 +890,19 @@ impl Gfx {
         vga.dac = self.shown_dac();
     }
 
+    /// The state the monitor's picture depends on. A window run composes and presents a
+    /// frame only when it has changed: most of the time the game waits for a click.
+    pub fn frame_stamp(&self) -> FrameStamp {
+        FrameStamp {
+            writes: self.vram_writes,
+            display: self.display.is_some(),
+            crtc_start: self.crtc_start,
+            blanked: self.blanked,
+            visible_lines: self.visible_lines,
+            dac: self.shown_dac(),
+        }
+    }
+
     /// The DAC as the monitor sees it: black while the refresh is off.
     fn shown_dac(&self) -> [[u8; 3]; 256] {
         if self.blanked {
@@ -894,6 +924,7 @@ impl Gfx {
 
     #[cfg(test)]
     pub(crate) fn display_mut(&mut self) -> Option<&mut Display> {
+        self.vram_writes += 1;
         self.display.as_mut()
     }
 
@@ -1284,6 +1315,7 @@ impl Gfx {
             self.vram_put(plane, off, v, block);
             return;
         }
+        self.vram_writes += 1;
         if v != 0 {
             self.planes[plane & 3][off as usize] = v;
         }
@@ -2667,6 +2699,34 @@ mod tests {
 
     fn screen_px(g: &Gfx, x: i16, y: i16) -> u8 {
         g.page_pixel(if g.draw_page != 0 { PAGE_SIZE } else { 0 }, x, y)
+    }
+
+    /// The frame stamp stays while nothing the monitor shows changes, and changes with a
+    /// write to the video memory, the palette, the shown page, the blanking and the
+    /// display layer.
+    #[test]
+    fn frame_stamp_follows_the_picture() {
+        let (mut g, _rp) = gfx_with_screen();
+        let mut stamp = g.frame_stamp();
+        assert!(stamp == g.frame_stamp());
+        let mut changed = |g: &Gfx, what: &str| {
+            let now = g.frame_stamp();
+            assert!(now != stamp, "{what}");
+            stamp = now;
+        };
+        g.vram_write(0, 0, 5);
+        changed(&g, "a write");
+        // The same value written again counts too: the stamp does not compare pixels.
+        g.vram_write(0, 0, 5);
+        changed(&g, "a second write");
+        g.vga_set_dac_color(3, 1, 2, 3);
+        changed(&g, "the palette");
+        g.crtc_start = PAGE_SIZE;
+        changed(&g, "the shown page");
+        g.blanked = true;
+        changed(&g, "the blanking");
+        g.display_on();
+        changed(&g, "the display layer");
     }
 
     #[test]

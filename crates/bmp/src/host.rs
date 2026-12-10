@@ -136,6 +136,9 @@ enum Backend {
         last_present: Instant,
         /// MOD2026: the presented 2x display frame (unused while the layer is off).
         display_frame: Box<DisplayFrame>,
+        /// The state of the video memory the window shows; an equal state is not
+        /// composed and presented again.
+        composed: Option<Box<crate::gfx::FrameStamp>>,
     },
     Script {
         now_ms: u64,
@@ -323,6 +326,7 @@ impl Host {
                 start: now,
                 last_present: now,
                 display_frame: Box::default(),
+                composed: None,
             },
             card,
             lowres,
@@ -373,6 +377,7 @@ impl Host {
                 start,
                 last_present,
                 display_frame,
+                composed,
             } => {
                 use sdl2::event::Event;
                 use sdl2::keyboard::Keycode;
@@ -381,6 +386,8 @@ impl Host {
                 for ev in events {
                     match ev {
                         Event::Quit { .. } => return Err(Quit),
+                        // Uncovered, resized, restored: the window needs its frame again.
+                        Event::Window { .. } => win.invalidate(),
                         Event::MouseMotion { x, y, .. } => {
                             let y = self.g.mouse_window_y(y.max(0) as i16);
                             self.g
@@ -436,13 +443,22 @@ impl Host {
                 }
                 if last_present.elapsed() >= Duration::from_millis(14) {
                     *last_present = Instant::now();
-                    if !self.raw_video && self.g.to_display(display_frame) {
-                        win.present_display(display_frame).map_err(|_| Quit)?;
-                    } else {
-                        if !self.raw_video {
-                            self.g.to_vga(&mut self.vga);
-                        }
+                    if self.raw_video {
+                        // The picture is written into `self.vga` directly.
+                        *composed = None;
                         win.present(&self.vga).map_err(|_| Quit)?;
+                    } else {
+                        let stamp = self.g.frame_stamp();
+                        let same = composed.as_deref() == Some(&stamp);
+                        if !same || win.needs_frame() {
+                            if self.g.to_display(display_frame) {
+                                win.present_display(display_frame).map_err(|_| Quit)?;
+                            } else {
+                                self.g.to_vga(&mut self.vga);
+                                win.present(&self.vga).map_err(|_| Quit)?;
+                            }
+                            *composed = Some(Box::new(stamp));
+                        }
                     }
                 } else {
                     std::thread::sleep(Duration::from_micros(500));

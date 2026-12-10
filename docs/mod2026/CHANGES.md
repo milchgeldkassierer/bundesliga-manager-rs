@@ -4,8 +4,9 @@ Every change of the port's v1.0.0 behaviour made for Mod 2026 (`PRD.md`) is list
 marked `// MOD2026:` in the code. All of them switch on only when the data directory contains
 the marker file `MOD2026.DAT`; without it the port behaves exactly like v1.0.0, except that it
 refuses a Mod 2026 save (an obvious-bug fix of MISSION invariant 1, "Saves of the other league
-layout") and that a window run first asks which of the two games to play ("Choice between the
-original and Mod 2026 at the start").
+layout"), that a window run first asks which of the two games to play ("Choice between the
+original and Mod 2026 at the start") and that the window takes less of the processor
+("Processor load of a window run").
 
 ## Generator and mod switch
 
@@ -970,6 +971,33 @@ data directory.
   (`game_names_the_original_or_the_mod`), `tests/mod2026_playthrough.rs`
   (`start_offers_the_original_and_mod_2026` with the goldens `e01`..`e03`,
   `the_original_tile_plays_the_original`).
+
+## Processor load of a window run
+
+PRD R26. Host code, for both data directories; no game logic, screen or scripted run
+changes.
+
+- **Frames** (`crates/bmp/src/host.rs`, `Host::pump`; `crates/bmp/src/gfx.rs`,
+  `Gfx::frame_stamp`): v1.0.0 composed, converted and presented a frame every 14 ms.
+  `Gfx` now counts the writes of the `vram_write` family (`vram_put`, `vram_update`, the
+  transparent `vram_blit_put`); `FrameStamp` holds that count, the display layer's state,
+  the CRTC start, the blanking, the visible lines and the shown DAC. The window composes
+  (`to_vga`, `to_display`) and presents only when the stamp differs from the last one or
+  `Window::needs_frame` (first frame, or a window event since: `Window::invalidate`). The
+  intro's raw video frames go to `Window::present` every time; `present_indexed` skips a
+  frame whose indexed pixels and DAC equal the shown one.
+- **Colour conversion** (`crates/bmp/src/video.rs`, `rgb24`): the 256 colours are converted
+  once per frame instead of once per pixel.
+- **Vsync** (`Window::open`): the renderer is created without `present_vsync()`; SDL's hint
+  `SDL_RENDER_VSYNC=1` switches it on.
+- **Title tune** (`crates/bmp-sound/src/mixer.rs`, `Mixer::fill`): after the driver has
+  stopped and 49716 native samples in a row stayed below `QUIET` (32), `Mixer::music`
+  becomes `None`. `music_poll_status` reads 0 then, as for a stopped tune. Deviation: the
+  stopped tune's remaining tone of level 11 ends there.
+- **Build** (`Cargo.toml`): `[profile.dev] opt-level = 1`; overflow checks and debug
+  assertions stay on.
+- **Tests:** `mixer::tests::a_stopped_tune_is_dropped_after_its_silence`; the window tests
+  of `host.rs` still get their first frame.
 
 ## Advertising contracts
 
