@@ -57,11 +57,11 @@ list) and make a new copy. Warnings do not stop the script. Whenever the script 
 run.
 
 The copy keeps the screenshots of `docs/screenshots/`, which the README of both branches embeds,
-and on `mod_2026` the golden frames of `tests/mod2026/golden/`, which
+and the golden frames of `tests/mod2026/golden/`, which
 `crates/bmp/tests/mod2026_playthrough.rs` compares with. Both are port renderings showing the
 original game's artwork; the owner decided on 2026-10-26 to publish them for illustration (#270).
 
-Known gap in the copy: on `mod_2026` the tests `crates/bmp-game/tests/mod2026_clubs.rs` and
+Known gap in the copy: the tests `crates/bmp-game/tests/mod2026_clubs.rs` and
 `mod2026_squads.rs` include files of `docs/mod2026/research/`; in the copy those files are missing
 and the two tests do not build.
 
@@ -71,7 +71,7 @@ and the two tests do not build.
    push does not conflict).
 2. In the copy: `git remote add origin <url>`, then
    `git push origin main mod_2026 --tags`.
-3. Set the default branch on GitHub (`main`, the 1:1 port).
+3. Set the default branch on GitHub (`main`: the port and, since 2026-12-11, Mod 2026).
 
 Only the git history moves over. Issues, pull requests, releases, wiki pages and other GitHub
 settings of this repository stay here; recreate on the new repository what the public one needs

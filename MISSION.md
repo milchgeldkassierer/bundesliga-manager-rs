@@ -57,9 +57,14 @@ BMP Remake is not an "inspired by" remake and not a new football manager.
 
 ## Branch `mod_2026` -- owner decision 2026-10-24
 
-Version 1.0.0 (tag `v1.0.0`) completes the 1:1 port. On the branch `mod_2026`, and only there,
-the owner opens the scope for the **Mod 2026** described in `docs/mod2026/PRD.md`. This branch is
-never merged into `main`.
+Version 1.0.0 (tag `v1.0.0`) completes the 1:1 port. On the branch `mod_2026` the owner opens
+the scope for the **Mod 2026** described in `docs/mod2026/PRD.md`.
+
+**Owner decision 2026-12-11:** the mod is merged into `main`. Since the choice at the start
+(PRD R25) one program plays the original game and Mod 2026, so `main` holds both, and
+`mod_2026` is kept at the state of `main`. The tag `v1.0.0` stays the 1:1 port without the mod.
+The rules below hold on `main` as they held on `mod_2026`; "on `mod_2026`" now reads "for the
+mod".
 
 **Allowed on `mod_2026`**, as specified in the PRD, despite "Out of scope" above:
 - **Content:** updated squads, real player names, the 2026/27 season, the league structure
