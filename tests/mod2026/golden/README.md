@@ -3,7 +3,7 @@
 Port-vs-port golden frames (PRD R7, #194): screenshots of the playthrough scripts
 `tests/mod2026/playthrough_endless.port.txt` (run A),
 `tests/mod2026/playthrough_one_year.port.txt` (run B), `tests/mod2026/faces_2026.port.txt`
-(run C, PRD R18) and `tests/mod2026/euro_2026.port.txt` (run D, PRD R19), written by
+(run C, PRD R18) and `tests/mod2026/euro_2026.port.txt` (run D, PRD R19 and R20), written by
 `bmp run --script --shots` on
 Mod 2026 data built from `BMP_DATA`. `crates/bmp/tests/mod2026_playthrough.rs` requires every
 screenshot of the same name to equal its golden pixel for pixel; run B's office shot `b01-office`
@@ -23,9 +23,11 @@ no DOSBox reference; these frames take its place.
 | `b02-table-bundesliga.png` | Run B: the Bundesliga table after match day 1 |
 | `c01-faces.png` | Run C: the start menu with the faces chosen for slots 1 and 2 |
 | `c02-office.png` | Run C: the office of the new game with the manager's chosen portrait |
-| `d01-champions-league.png` | Run D: the Champions League's first round of 2026/27 (four German clubs) |
-| `d02-conference-league.png` | Run D: the Conference League's first round (one German club) |
-| `d03-europa-league.png` | Run D: the Europa League's first round (two German clubs) |
+| `d01-champions-league.png` | Run D: the Champions League's first match day of 2026/27 (18 pairings, four German clubs) |
+| `d02-conference-league.png` | Run D: the Conference League's first match day (one German club) |
+| `d03-europa-league.png` | Run D: the Europa League's first match day (two German clubs) |
+| `d04-champions-league-table.png` | Run D: the Champions League's table before match day 1, places 1–18 |
+| `d05-champions-league-table-2.png` | Run D: the same table, places 19–36 |
 
 The frames show the game's artwork; they are screenshots of the port, not original files, and
 `tools/public-exclude.txt` keeps them out of a public copy.

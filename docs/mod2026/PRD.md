@@ -150,8 +150,8 @@ Everything else plays like version 1.0.0.
   than the names they replace, so their width is measured against the field or the screen at each
   place, not against the original text. The full name is shown wherever it fits there, otherwise
   "CONFERENCE L." / "EUROPA L.". The Champions League stays no wider than the original.
-- **Format:** the competitions keep the original's format of five knock-out rounds. Their
-  foreign clubs (R16), their qualification, the away goals rule and the final (R19) change.
+- **Format:** the competitions get new foreign clubs (R16), a new qualification, no away
+  goals rule and a single final (R19) and a league phase in place of the first round (R20).
 - **Text widths:** every renamed text must fit its original field. Where it does not, a shorter
   form is used and recorded in `docs/mod2026/CHANGES.md`.
 
@@ -515,8 +515,9 @@ clubs are those of 1992, and each cup draws its first round from all of them.
   München's gives 99.
 - **Names:** upper case in the style of `MANA.DAT`, as the German names of the original
   (`INTER MAILAND`, `ROTER STERN BELGRAD`), at most 19 characters.
-- **Format:** unchanged here (32 clubs, two legs; R19 changes the final). The German
-  qualifiers replace foreign clubs of the draw as in the original.
+- **Format:** unchanged here (32 clubs, two legs; R19 changes the final, R20 brings the
+  league phase of 36 clubs). The German qualifiers replace foreign clubs of the draw as in
+  the original.
 - **Save format:** unchanged. A save from before R16 keeps its 1992 clubs; a new game gets
   the new ones.
 
@@ -618,8 +619,46 @@ step, the rules that fit the original's knock-out format.
   and a final that was drawn but not played becomes one match; a final whose first leg was
   played keeps its return leg. The qualification applies from the next season end, the
   running season's draws stay.
-- **Not part of R19:** the league phase, pots and country protection, a neutral ground for
-  the final in the match engine, prize money.
+- **Not part of R19:** the league phase (R20), pots and country protection, a neutral
+  ground for the final in the match engine, prize money.
+
+### R20 League phase of the European cups (mod data only, owner decision 2026-12-10)
+
+Owner request: the league phase after all, 36 clubs and eight match days as in reality, six
+match days in the Conference League. R19 left it out because a cup row holds 32 clubs; R20
+keeps the table in save bytes the game does not use, so the save format stays.
+
+- **League phase:** each European cup starts with one table of 36 clubs: its German
+  qualifiers (R19) and foreign clubs drawn at random from the cup's field (R16). The
+  Champions League and the Europa League play eight match days, the Conference League six.
+  A club meets a different opponent on every match day, half of them at home. There are no
+  pots and no country protection: the opponents are drawn at random.
+- **Table:** three points for a win, one for a draw; order by points, goal difference and
+  wins. The table shows played matches, wins, draws, losses, goal difference and points on
+  two pages of 18 clubs, with the places 1–8, 9–24 and 25–36 marked. It follows the cup's
+  list in the office's "Pokal/Europa" submenu.
+- **Play-offs:** the places 1–8 go to the round of 16, the places 25–36 are out. The places
+  9–24 play two legs: 9/10 against 23/24, 11/12 against 21/22, 13/14 against 19/20, 15/16
+  against 17/18 (which of the two is drawn); the better placed club plays the return leg at
+  home.
+- **Round of 16:** 1/2 against the winners of the ties of 15–18, 3/4 against those of
+  13/14/19/20, 5/6 against those of 11/12/21/22, 7/8 against those of 9/10/23/24; the club
+  of the top eight plays the return leg at home. Quarter-finals and semi-finals are drawn
+  freely as before (no fixed bracket), the final is one match (R19).
+- **Calendar:** match days on 6 and 20 September (Champions League and Europa League only),
+  4 and 11 October, 1, 15, 22 and 29 November; play-offs on 28 February and 7 March, round
+  of 16 on 21 March and 4 April, quarter-finals on 11 and 18 April, semi-finals on 25 April
+  and 9 May, finals on 23 May. No league match day moves.
+- **Lists:** a match day's list holds all 18 pairings, headed "n.Spieltag"; the play-offs
+  are headed "Play-offs". The history calls a club's exit after the league phase
+  "Ligaphase".
+- **Money and prestige:** unchanged per match. A club in a European cup plays more matches
+  than before (four or three home matches in the league phase), so it earns more gate
+  money; that is how the real format pays, too.
+- **Save format:** unchanged. A save from before R20 plays its knock-out season to the end
+  and gets the league phase with the next season.
+- **Not part of R20:** pots and country protection, goals scored as a tie-break, a fixed
+  bracket after the round of 16, a neutral ground for the final, prize money.
 
 ### R7 Verification
 
@@ -632,7 +671,5 @@ step, the rules that fit the original's knock-out format.
 ## Out of scope for now
 
 - Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17,
-  R18 and R19, unless the owner asks for them.
-- The league phase of the European cups (R19 is the first step; the knock-out format of 32
-  clubs stays).
+  R18, R19 and R20, unless the owner asks for them.
 - The English edition (#118).

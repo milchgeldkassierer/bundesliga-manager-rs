@@ -702,6 +702,70 @@ tie by away goals and plays its finals over two legs (`cups::euro_cup_qualifiers
 - **Playthrough script:** `playthrough_endless.port.txt` closes an inbox the new draws
   bring up in week 2 and waits longer in automatic play (the season's timing changed).
 
+## League phase of the European cups
+
+PRD R20. The original draws 16 ties of 32 clubs as the first of five rounds
+(`cups::cup_draw_first_round`). A mod game plays a league phase of 36 clubs first
+(`bmp-game/src/euro_league.rs`).
+
+- **Rounds:** the round counter (`event_state`) keeps its five values: 1 is the league
+  phase, 2 the play-offs and then the round of 16, 3 to 5 the quarter-finals, semi-finals
+  and the final. A phase byte per cup tells them apart: the number of match days played,
+  then `PHASE_PLAYOFF`, then `PHASE_KNOCKOUT`.
+- **Store:** 80 bytes per cup in save bytes no traced code reads: the managers'
+  `unknown_01f` and `unknown_1c4`, `far_90c2`, `ds_05d6`, `ds_061c` and the upper halves of
+  the `cup_first_leg_goals` rows (a mod cup has at most eight two-leg ties once the league
+  phase is over, and none during it). A block holds wins and draws (one byte per club), the
+  goal difference, a bit mask of the cup's foreign clubs over its field, the seed of the
+  league order and the phase. The original writes none of these bytes; a save of the
+  original loaded by the mod has zeros there.
+- **Clubs and schedule:** `euro_league::draw` takes the German qualifiers of
+  `competition_slots` and shuffles the field for the rest. `clubs` rebuilds the 36 clubs
+  from the mask and the seed; `schedule` (the circle method, fixed for all cups) gives
+  every league index eight different opponents, four at home; the Conference League plays
+  its first six days.
+- **Match day:** a cup row holds 16 pairings, a match day has 18. `load_day` puts 16
+  of them into the row, among them every pairing with a German club; the other two are
+  played by `play_extra_pairings` in a silent pass of the match engine before the
+  day's matches, and `Runtime::euro_extra` keeps their half-time and full-time scores for
+  the lists. `cups::cup_round_complete` records the day (`complete_day`) and loads the next
+  one or draws the play-offs (`next_day_or_playoffs`), later the round of 16
+  (`draw_round_of_16`).
+- **Managers:** `values_132` keeps its meaning (the round a club is in, or the round it
+  went out in): 1 in the league phase; after it 1 for the places 25–36 and 2 for the rest.
+  A club of the top eight has no match on the play-off days; the office shows the league's
+  day or "Spielfrei" then.
+- **Calendar:** `league_layout::mod_calendar` holds the days of
+  `MOD_EURO_LEAGUE_WEEKS` and `MOD_EURO_KNOCKOUT_WEEKS`. A day's bits name the cups that
+  play: the first two league days are 0x50, without the Conference League. In a mod game
+  `season::play_slot_matches` and the minute loop of the match engine honour that mask (the
+  original plays all three cups on every European day).
+- **Format switch:** there is no marker in the save. `euro_league::active` reads the
+  calendar: week 11 is a European day only in the league format. `season_final` installs
+  the layout's calendar in a mod game, so a save from before R20
+  (`league_layout::mod_knockout_calendar`) finishes its knock-out season and draws the
+  league phase at the season end.
+- **Screens:** `cup_screens::cup_matches_layout` lists 18 pairings with the head
+  "n.Spieltag" or "Play-offs" and no first-leg column in the league phase;
+  `screen_euro_league_table` is new (two pages, zone bars in the colours 0x0f, 0x0c and
+  0x11, German clubs highlighted, a click on a club opens its information). The history
+  (`stats_screens`) names stage 1 of a European cup "Ligaphase" in a mod game; that also
+  holds for seasons of a save from before R20.
+- **Deviations from the real format:** no pots, no country protection, tie-break without
+  goals scored (the store keeps the goal difference only), free draw from the
+  quarter-finals on.
+- **Random numbers:** a mod game's stream differs from before R20 from the new game's
+  draws on. On a relegation day a mod game no longer runs the minute events of cups 2
+  and 3.
+- **Tests:** `euro_league::tests` (schedule, draw, store, table, seeding of the play-offs
+  and the round of 16), `league_layout::tests::calendars_give_each_tier_its_rounds`,
+  `season::tests::mod_season_plays_single_european_finals` (17 European days, three full
+  tables), `mod_league_phase_with_a_human_club`,
+  `mod_knockout_season_is_followed_by_the_league_phase`, and the scripted run
+  `tests/mod2026/euro_2026.port.txt` (goldens `d01`..`d05`).
+- **Playthrough script:** `playthrough_endless.port.txt` waits longer in automatic play
+  (17 European days instead of nine).
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

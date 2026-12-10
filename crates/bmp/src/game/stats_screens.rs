@@ -1291,11 +1291,16 @@ mod tests {
         let modded: Vec<_> = (1..4).map(texts).collect();
         set_layout(&ORIGINAL);
         let original: Vec<_> = (1..4).map(texts).collect();
-        for (m, o) in modded[0].iter().zip(&original[0]) {
-            assert!(width(m) <= width(o), "{:?}", String::from_utf8_lossy(m));
+        // Stage 1 is the league phase (PRD R20), wider than the first round's text.
+        for (i, (m, o)) in modded[0].iter().zip(&original[0]).enumerate() {
+            assert!(
+                i == 1 || width(m) <= width(o),
+                "{:?}",
+                String::from_utf8_lossy(m)
+            );
         }
         // Centred on 0xb4..0x139 in the list panel 5..0x139.
-        for text in modded[1..].iter().flatten() {
+        for text in modded[1..].iter().flatten().chain(&modded[0][1..2]) {
             let fits = centered_fits(&g, MICRO4, text, (0xb4, 0x139), 6..=0x138);
             assert!(fits, "{:?}", String::from_utf8_lossy(text));
         }
