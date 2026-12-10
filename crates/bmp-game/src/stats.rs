@@ -351,14 +351,13 @@ fn pool_record_offset(cm: i8, slot: u8) -> u16 {
     (index.wrapping_mul(SquadPlayer::LEN as i16) as u16).wrapping_add(SQUADS_FAR as u16)
 }
 
-/// The reshuffle of the player pool of a new game: every player's two skills drift,
+/// The reshuffle of the player pool, at the start of a new game and twice at every season
+/// end ([`crate::season::season_rebalance_player_clubs`]): every player's two skills drift,
 /// 5..=15 random players of clubs no human runs get a new German club (while
 /// more than four players play abroad, the drawn foreigners go back to a
 /// German club instead), and the result is the number of free players each
 /// league tier may take: the tier's share of the human squads applied to the
 /// players neither abroad nor in a human squad.
-///
-/// MOD2026: a mod game moves nobody and does not draw the move count.
 ///
 /// RNG: 2 per player (skill drift), the move count, then per move the player
 /// draws, the value draws of [`player_value_calc`](crate::transfer::player_value_calc)
@@ -366,6 +365,16 @@ fn pool_record_offset(cm: i8, slot: u8) -> u16 {
 ///
 /// Origin: BMMAIN.EXE 24a4:1798 (player_pool_season_shuffle)
 pub fn player_pool_season_shuffle(state: &mut GameState, rng: &mut Rng) -> [i16; 3] {
+    player_pool_shuffle(state, rng, true)
+}
+
+/// [`player_pool_season_shuffle`]; without `moves` nobody gets a new club and the move count
+/// is not drawn.
+///
+/// MOD2026: a new mod game shuffles without moves, so every pool player starts at the club
+/// he is named after (PRD R12). The season ends keep the moves: they are the transfers
+/// between the computer clubs.
+pub fn player_pool_shuffle(state: &mut GameState, rng: &mut Rng, moves: bool) -> [i16; 3] {
     let mut per_tier = [0u8; 3];
     let mut total = 0u8;
     let mut foreign = 0u8;
@@ -384,12 +393,10 @@ pub fn player_pool_season_shuffle(state: &mut GameState, rng: &mut Rng) -> [i16;
             foreign += 1;
         }
     }
-    // MOD2026: the pool players of a mod game start at the club they are named after
-    // (PRD R12); the moves to a club that suits the player's value are left out.
-    let moves = if is_mod2026() {
-        0
-    } else {
+    let moves = if moves {
         rng.random_range(5, 15) as u8
+    } else {
+        0
     };
     for _ in 0..moves {
         let p = loop {
@@ -1206,6 +1213,29 @@ mod tests {
         assert_eq!(q(&[0, 2]), [55, 0, 55]);
         // 40 * 100 / 60 = 66, * 90 / 100 = 59; 20 * 100 / 60 = 33, * 90 / 100 = 29.
         assert_eq!(q(&[0, 0, 1]), [59, 29, 0]);
+    }
+
+    /// MOD2026: the shuffle of a new mod game drifts the skills but moves nobody; the
+    /// season end's shuffle still does.
+    #[test]
+    fn pool_shuffle_without_moves_keeps_every_club() {
+        let pool = || {
+            let mut s = GameState::zeroed();
+            for p in 1..PLAYER_COUNT {
+                s.players[p].team = (p % 60) as u8;
+                s.players[p].skills = [50, 50, 50];
+            }
+            s
+        };
+        let teams = |s: &GameState| s.players.iter().map(|p| p.team).collect::<Vec<u8>>();
+        let mut s = pool();
+        let quota = player_pool_shuffle(&mut s, &mut Rng::new(9), false);
+        assert_eq!(teams(&s), teams(&pool()));
+        assert!(s.players[1..].iter().any(|p| p.skills[0] != 50));
+        let mut moved = pool();
+        let moved_quota = player_pool_shuffle(&mut moved, &mut Rng::new(9), true);
+        assert_ne!(teams(&moved), teams(&pool()));
+        assert_eq!(quota, moved_quota);
     }
 
     #[test]

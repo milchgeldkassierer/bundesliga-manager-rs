@@ -29,7 +29,7 @@ use crate::state::{
     GERMAN_CLUBS, GameState, Layout, MANAGER_SLOTS, Manager, MatchHistory, NO_OWNER, PLAYER_COUNT,
     SQUAD_SIZE, strcpy,
 };
-use crate::stats::{advertising_offers_generate, mana_load_club_table, player_pool_season_shuffle};
+use crate::stats::{advertising_offers_generate, mana_load_club_table, player_pool_shuffle};
 use crate::transfer::{player_value_calc, transfer_market_refresh};
 
 /// DS:9438: players per position group (keepers, defenders, midfielders, forwards) of a new
@@ -538,7 +538,8 @@ pub fn newgame_init_player_pool(
 ///
 /// Origin: BMMAIN.EXE 24a4:19fb (assign_pool_players_to_teams)
 pub fn assign_pool_players_to_teams(state: &mut GameState, rt: &Runtime, rng: &mut Rng) {
-    let mut quota = player_pool_season_shuffle(state, rng);
+    // MOD2026: the pool players of a new mod game stay at the club of their name.
+    let mut quota = player_pool_shuffle(state, rng, !rt.mod2026);
     // The original ranks the tiers here for the club pick, which never reads the ranking and
     // draws nothing (rank_tier_teams_by_strength).
     for p in 1..PLAYER_COUNT {
@@ -1169,7 +1170,7 @@ pub(crate) mod tests {
         let c = choices(&[4, 10], MODE_THREE_YEARS | MODE_HISTORICAL, 2, 0);
         let (mut s, rt, mut rng) = up_to_manager_loop(&mana, 5, &c);
         let mut shuffled = s.clone();
-        let quota = player_pool_season_shuffle(&mut shuffled, &mut rng.clone());
+        let quota = crate::stats::player_pool_season_shuffle(&mut shuffled, &mut rng.clone());
         assert!(quota.iter().any(|&q| q != 0));
         assign_pool_players_to_teams(&mut s, &rt, &mut rng);
         for (p, player) in s.players.iter().enumerate().skip(1) {
