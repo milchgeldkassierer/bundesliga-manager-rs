@@ -20,6 +20,7 @@ The 64 German club slots for the 2026/27 season (PRD R1, R3), checked by
   slot order puts them after TSV Havelse (16th): 1. FC Saarbrücken, Havelse, Aue and Ulm hold
   slots 48..51, and their crests and squads moved with them.
 - **Crests:** `crest` = 80 + `slot`. The converted crest pictures are `docs/mod2026/crests/<crest>.png`.
+  The foreign clubs' crests are `docs/mod2026/crests/foreign/<slot>.png` (PRD R23).
 - **Regionalliga pool (56..63):** the 8 first teams of the Regionalligen 2026/27 with the best
   average rank in fans, followers and relevance (PRD R1), from the ranked candidate list
   `docs/mod2026/research/pool-candidates.json`; BFC Dynamo is ranked there but excluded from the

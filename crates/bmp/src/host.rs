@@ -193,6 +193,9 @@ pub struct Host {
     /// MOD2026: the data directory holds Mod 2026 data, read once at start-up; switches
     /// the 2x display layer on in a window.
     pub mod2026: bool,
+    /// MOD2026 (PRD R24): `bmp run --own-league`: a new game leaves each manager's club in
+    /// its own league.
+    pub own_league: bool,
     /// MOD2026: loaded mod crest pictures get their 2x version as display side; set with
     /// the display layer by [`Host::enable_display_layer`].
     hires_crests: bool,
@@ -255,6 +258,7 @@ impl Host {
             card,
             fatal: None,
             mod2026,
+            own_league: false,
             hires_crests: false,
             #[cfg(test)]
             display_shots: Vec::new(),
@@ -891,6 +895,12 @@ impl Host {
             self.g.set_display_side(id, side);
         }
         Ok(id)
+    }
+
+    /// MOD2026: whether the data directory has `PIC\<n>.VGA`. For pictures only newer mod
+    /// data holds: [`Host::load_picture`] ends the game on a missing file.
+    pub fn has_picture(&self, n: u16) -> bool {
+        self.data.join("PIC").join(format!("{n}.VGA")).is_file()
     }
 
     /// [`Host::load_picture`] for callers that end the run on a failure.

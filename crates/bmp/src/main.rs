@@ -17,7 +17,8 @@ use video::{Mode, Vga, Window};
 const USAGE: &str = "usage: bmp [--data <dir>] [--version]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
        bmp [--data <dir>] run [--script <file> --shots <dir>] [--time <seconds>] [--time2 <seconds>]
-                              [--nosound] [--skip-intro] [--lowres] [--hires-fonts] [0]
+                              [--nosound] [--skip-intro] [--lowres] [--hires-fonts]
+                              [--own-league] [0]
        bmp [--data <dir>] teamed [--script <file> --shots <dir>] [--lowres] [--hires-fonts]
        bmp [--data <dir>] render-music <out.wav> [--tail <ms>] [--opl-log <out.txt>]
        bmp [--data <dir>] play-sound music|1..5
@@ -37,6 +38,8 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
   display; the 2x display is used only with Mod 2026 data in a window
   --hires-fonts (run, teamed) draws the text of the Mod 2026 2x display with the 2x fonts
   instead of the original fonts pixel-doubled
+  --own-league (run, Mod 2026 data only) lets a new game leave each manager's club in its
+  own league (the original moves it into the third tier in an endless game)
   render-music writes the title tune (SOUND/BM2TITLE.CMF) as rendered by the OPL2
   emulation to a 16-bit mono WAV file at 49716 Hz, plus <ms> (default 1000) of release;
   --opl-log lists the OPL register writes as \"<ms> <register> <value>\" lines (hex)
@@ -208,11 +211,16 @@ fn run_game(args: &Args) -> Result<(), String> {
     let skip_intro = take_flag(&mut rest, "--skip-intro");
     let lowres = take_flag(&mut rest, "--lowres");
     let hires_fonts = take_flag(&mut rest, "--hires-fonts");
+    let own_league = take_flag(&mut rest, "--own-league");
     let sound = sound_enabled(&mut rest);
     if let Some(extra) = rest.first() {
         return Err(format!("unexpected argument '{extra}'\n{USAGE}"));
     }
     let dir = data_dir(args)?;
+    // MOD2026 (PRD R24): the switch means nothing to the original's data.
+    if own_league && !bmp_game::mod2026::is_active(&dir) {
+        return Err("--own-league needs a Mod 2026 data directory".into());
+    }
     let mut host = match script {
         Some(path) => {
             let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -221,6 +229,7 @@ fn run_game(args: &Args) -> Result<(), String> {
         }
         None => host::Host::with_window(&dir, 3, sound, lowres, hires_fonts)?,
     };
+    host.own_league = own_league;
     // BMP.BAT: `bmintro`, then `bmmain %1`.
     if !skip_intro && intro::run(&mut host)?.is_err() {
         return Ok(());

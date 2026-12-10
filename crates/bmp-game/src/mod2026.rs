@@ -289,6 +289,34 @@ pub fn currency(mod2026: bool) -> &'static [u8] {
 pub const HIRES_CRESTS: &[(u8, &[u8])] =
     include!(concat!(env!("OUT_DIR"), "/mod2026_hires_crests.rs"));
 
+/// MOD2026 (PRD R23): the crests of the foreign clubs `docs/mod2026/crests/foreign/<slot>.png`
+/// as (club number 64..199, PNG bytes), sorted by number (embedded by `build.rs`). The
+/// original has four pictures for all foreign clubs (`PIC/144.VGA`..`PIC/147.VGA`).
+pub const FOREIGN_CRESTS: &[(u8, &[u8])] =
+    include!(concat!(env!("OUT_DIR"), "/mod2026_foreign_crests.rs"));
+
+/// The 2x versions `docs/mod2026/crests/foreign/hires/<slot>.png` of [`FOREIGN_CRESTS`].
+pub const FOREIGN_HIRES_CRESTS: &[(u8, &[u8])] =
+    include!(concat!(env!("OUT_DIR"), "/mod2026_foreign_hires_crests.rs"));
+
+/// The picture number of the first foreign club's crest: the original's pictures end at 229,
+/// so club 64..199 gets `PIC/300.VGA`..`PIC/435.VGA`.
+const FOREIGN_CREST_FIRST: u16 = 300;
+/// The first foreign club ([`crate::cups::FIRST_FOREIGN_TEAM`]).
+const FIRST_FOREIGN: u8 = crate::cups::FIRST_FOREIGN_TEAM;
+
+/// The picture number of foreign club `team`'s crest in mod data, `None` for a German club.
+pub fn foreign_crest_picture(team: u8) -> Option<u16> {
+    let slot = team.checked_sub(FIRST_FOREIGN)?;
+    Some(FOREIGN_CREST_FIRST + u16::from(slot))
+}
+
+/// The file of picture `n` below a data directory, for the mod's pictures above 255
+/// ([`vga::file_name`] takes the original's one-byte numbers).
+pub fn picture_file(n: u16) -> String {
+    format!("PIC/{n}.VGA")
+}
+
 /// Whether `data_dir` holds mod data, i.e. contains [`MARKER`].
 pub fn is_active(data_dir: &Path) -> bool {
     data_dir.join(MARKER).is_file()
@@ -296,7 +324,8 @@ pub fn is_active(data_dir: &Path) -> bool {
 
 /// Writes the mod data directory `out`: a copy of every file below `from` with the mod clubs
 /// written into `MANA.DAT` and every crest of [`CRESTS`] written as `PIC/<n>.VGA` (replacing
-/// the copied original picture; numbers without a PNG keep it), the icon sheet `PIC/3.VGA`
+/// the copied original picture; numbers without a PNG keep it), the crests of
+/// [`FOREIGN_CRESTS`] as the new pictures of [`foreign_crest_picture`], the icon sheet `PIC/3.VGA`
 /// with [`third_tier_captions`] and [`cup_captions`] (when `from` has one), `PIC/1.PAL` with
 /// the [`crest_colours`] and the [`portrait_colours`] (when `from` has one), the portrait
 /// sheet `PIC/0.VGA` with the portraits of [`PORTRAIT_SHEET`] behind its own (when `from` has
@@ -342,15 +371,20 @@ fn build_guarding(from: &Path, out: &Path, play_dir: &Path) -> Result<(), String
         }
     }
     let mana = mod_mana(&source)?;
-    let crests = CRESTS
-        .iter()
-        .map(|&(n, png)| {
-            Ok((
-                n,
-                vga::encode(&decode_crest(png).map_err(|e| format!("crest {n}.png: {e}"))?),
-            ))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
+    let encoded = |n: u8, png: &[u8], kind: &str| {
+        decode_crest(png)
+            .map(|crest| vga::encode(&crest))
+            .map_err(|e| format!("{kind} {n}.png: {e}"))
+    };
+    let mut crests = Vec::with_capacity(CRESTS.len() + FOREIGN_CRESTS.len());
+    for &(n, png) in CRESTS {
+        crests.push((vga::file_name(n), encoded(n, png, "crest")?));
+    }
+    // MOD2026 (PRD R23): a crest for every foreign club.
+    for &(slot, png) in FOREIGN_CRESTS {
+        let n = foreign_crest_picture(slot).ok_or(format!("foreign crest {slot}.png: no club"))?;
+        crests.push((picture_file(n), encoded(slot, png, "foreign crest")?));
+    }
     // MOD2026: the office's third-tier buttons read "3. LIGA" instead of "AM-OBERL.".
     let icon_sheet = mod_icon_sheet(&source)?;
     // MOD2026: the crest colours in palette entries 64..127, the portrait colours after them.
@@ -359,8 +393,8 @@ fn build_guarding(from: &Path, out: &Path, play_dir: &Path) -> Result<(), String
     let portraits = mod_portraits(&source)?;
     copy_tree(&source, &target).map_err(|e| format!("{}: {e}", out.display()))?;
     fs::write(target.join("MANA.DAT"), mana).map_err(|e| format!("{}: {e}", out.display()))?;
-    for (n, bytes) in crests {
-        let path = target.join(vga::file_name(n));
+    for (file, bytes) in crests {
+        let path = target.join(file);
         fs::create_dir_all(path.parent().expect("PIC/<n>.VGA has a parent"))
             .and_then(|()| fs::write(&path, bytes))
             .map_err(|e| format!("{}: {e}", path.display()))?;
@@ -543,16 +577,24 @@ pub fn decode_crest(png: &[u8]) -> Result<VgaImage, String> {
 /// The 2x version of picture `n` from [`HIRES_CRESTS`], when `low` is exactly the mod crest
 /// `n` of [`CRESTS`]. A picture with the same number that is not the mod crest (the original
 /// crest, or one changed in the team editor) has no 2x version: it would show another crest.
+/// A foreign club's picture ([`foreign_crest_picture`]) is looked up in [`FOREIGN_CRESTS`]
+/// and [`FOREIGN_HIRES_CRESTS`] alike.
 pub fn hires_crest(n: u16, low: &VgaImage) -> Option<VgaImage> {
-    let n = u8::try_from(n).ok()?;
+    let foreign = n
+        .checked_sub(FOREIGN_CREST_FIRST)
+        .and_then(|slot| u8::try_from(slot).ok()?.checked_add(FIRST_FOREIGN));
+    let (n, crests, hires) = match foreign {
+        Some(slot) => (slot, FOREIGN_CRESTS, FOREIGN_HIRES_CRESTS),
+        None => (u8::try_from(n).ok()?, CRESTS, HIRES_CRESTS),
+    };
     let png = |table: &[(u8, &'static [u8])]| {
         let i = table.binary_search_by_key(&n, |&(m, _)| m).ok()?;
         decode_crest(table[i].1).ok()
     };
-    if png(CRESTS)? != *low {
+    if png(crests)? != *low {
         return None;
     }
-    png(HIRES_CRESTS)
+    png(hires)
 }
 
 /// The columns of a cell that a button shows.
@@ -1584,8 +1626,29 @@ mod tests {
         }
         let (n, png) = CRESTS[0];
         let low = decode_crest(png).unwrap();
-        for other in [0, 22, 144, 256 + u16::from(n)] {
+        for other in [0, 22, 144, 256 + u16::from(n), 300, 435, 436] {
             assert_eq!(hires_crest(other, &low), None, "picture {other}");
+        }
+    }
+
+    /// PRD R23: every foreign club has a crest picture above the original's numbers, with a
+    /// 2x version of its own.
+    #[test]
+    fn foreign_clubs_have_crest_pictures() {
+        assert_eq!(foreign_crest_picture(63), None);
+        assert_eq!(foreign_crest_picture(64), Some(300));
+        assert_eq!(foreign_crest_picture(199), Some(435));
+        assert_eq!(picture_file(300), "PIC/300.VGA");
+        let slots: Vec<u8> = FOREIGN_CRESTS.iter().map(|&(slot, _)| slot).collect();
+        assert_eq!(slots, (64..=199).collect::<Vec<u8>>());
+        for &(slot, png) in FOREIGN_CRESTS {
+            let low = decode_crest(png).unwrap();
+            let n = foreign_crest_picture(slot).unwrap();
+            let hires = hires_crest(n, &low).unwrap();
+            assert_eq!((hires.width, hires.height), (2 * low.width, 2 * low.height));
+            assert_eq!(hires_picture(n, &low), Some(hires));
+            // The German crest with the club's number is another picture.
+            assert_eq!(hires_crest(slot.into(), &low), None, "picture {slot}");
         }
     }
 
@@ -1612,6 +1675,14 @@ mod tests {
             .iter()
             .map(|&(n, _)| PathBuf::from(vga::file_name(n)))
             .collect();
+        let foreign: Vec<PathBuf> = (FIRST_FOREIGN..=199)
+            .map(|slot| PathBuf::from(picture_file(foreign_crest_picture(slot).unwrap())))
+            .collect();
+        for file in &foreign {
+            assert!(!original.iter().any(|f| &f.0 == file), "{}", file.display());
+            let crest = vga::parse(&fs::read(out.join(file)).unwrap()).unwrap();
+            assert_eq!((crest.width, crest.height), (38, 38), "{}", file.display());
+        }
         for file in &original {
             if file.0 == Path::new("MANA.DAT")
                 || file.0 == Path::new(&vga::file_name(ICON_SHEET))
@@ -1627,7 +1698,7 @@ mod tests {
         assert!(is_active(&out));
         assert_eq!(
             copied.len(),
-            original.len() + usize::from(!is_active(&data))
+            original.len() + foreign.len() + usize::from(!is_active(&data))
         );
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -1802,7 +1873,7 @@ mod tests {
         build(&from, &dir.join("b")).unwrap();
         let a = tree(&dir.join("a"));
         // MANA.DAT, the marker, the icon sheet and the crests; PIC/80.VGA is one of them.
-        assert_eq!(a.len(), 3 + CRESTS.len());
+        assert_eq!(a.len(), 3 + CRESTS.len() + FOREIGN_CRESTS.len());
         assert_eq!(a, tree(&dir.join("b")));
         assert_ne!(
             fs::read(dir.join("a").join(vga::file_name(ICON_SHEET))).unwrap(),

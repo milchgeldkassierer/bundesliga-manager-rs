@@ -886,6 +886,53 @@ PRD R22. Not part of the original (`bmp-game/src/euro_schedule.rs`, `euro_league
   and both relegation return legs go into extra time in the new stream (four more
   "WEITER").
 
+## Crests of the foreign clubs
+
+PRD R23. The original draws a foreign club in a live match with `PIC/<row + 0x90>.VGA`,
+one of four pictures chosen by the match's row on the screen
+(`match_draw_live_screen` `2a58:042f`).
+
+- **Pictures:** `docs/mod2026/crests/foreign/<slot>.png` (38x38, the palette of the German
+  crests) and `foreign/hires/<slot>.png` (76x76), one per club of `foreign.json`, made by
+  `tools/crest-convert.py --foreign` (and `--hires`) from the logos of
+  `foreign/SOURCES.md`. The logos were found through the clubs' Transfermarkt numbers in
+  Wikidata (property P7223) as the picture of the club's Wikipedia article; three rows
+  were set by hand (a missing page picture, a stadium photo, a WebP file).
+- **Program** (`bmp-game/build.rs`, `mod2026.rs`): `FOREIGN_CRESTS` and
+  `FOREIGN_HIRES_CRESTS` embed the PNGs by club number. `foreign_crest_picture(team)` is
+  the picture number `team + 236` (300..435; the original's numbers end at 229, and the
+  one-byte numbers left free are too few). `mod2026::build` writes the pictures;
+  `hires_crest` finds a foreign picture's 2x version like a German crest's.
+- **Live match** (`live_match.rs`, `mod_foreign_crest`): a computer club of 64 and up loads
+  its own picture in a mod game when the data directory has it (`Host::has_picture`), else
+  the original's picture of the row. The badge cache and the event panel copy it as
+  before.
+- **Tests:** `tests/mod2026_foreign_crests.rs` (one crest and one 2x crest per club,
+  embedded, listed in `SOURCES.md`, size, palette and colour indices, no two alike),
+  `mod2026::tests::foreign_clubs_have_crest_pictures`,
+  `build_copies_the_data_and_writes_the_marker` (the 136 new pictures).
+
+## Start in the club's own league
+
+PRD R24. The original's `start_menu_new_or_load` (label `18bc:3950`, the port's
+`newgame::init_manager`) takes the start tier from the game's length (2 for an endless
+game, else 0), keeps the chosen club only when it is a third-tier club of an endless game,
+and otherwise swaps it into a random slot of the start tier that is in no European cup
+list; a one-year game then swaps it into a qualifier's slot.
+
+- **Switch:** `bmp run --own-league` sets `Host::own_league`, which `game::run` copies
+  into `Runtime::mod_own_league` (mod data only; `main.rs` refuses the switch with other
+  data).
+- **New game** (`newgame::own_league_tier`): with the switch the start tier is the tier of
+  the manager's club (`Runtime::tier_of_club`), no slot is drawn and no club is swapped,
+  also not for the one-year game's qualifier slot. Everything `init_manager` derives from
+  the start tier follows it. A manager who chose a club an earlier manager holds is placed
+  by the original's rule.
+- **Random numbers:** without the slot draw the stream of such a new game differs from the
+  manager setup on.
+- **Tests:** `newgame::tests::mod_own_league_keeps_the_club_where_it_stands`,
+  `tests/mod2026_cli.rs` (`own_league_needs_mod_data`).
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

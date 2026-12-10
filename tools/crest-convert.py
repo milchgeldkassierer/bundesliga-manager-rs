@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Converts the Mod 2026 club logos into crest pictures of the original size and palette.
 
-Usage: tools/crest-convert.py [--data DIR] [--cache DIR] [--hires] [CREST ...]
+Usage: tools/crest-convert.py [--data DIR] [--cache DIR] [--hires] [--foreign] [CREST ...]
 
 Reads the logo URLs from docs/mod2026/crests/SOURCES.md, downloads each logo once into the
 cache directory (default ~/.cache/bmp-crest-logos; the logos are never committed) and writes
@@ -25,6 +25,11 @@ With --hires the tool writes docs/mod2026/crests/hires/<crest>.png instead: the 
 twice the crest width and height, for the 2x display layer. Its pixels may use only the colour
 indices the committed crests docs/mod2026/crests/<n>.png use, so the 2x crest never shows a
 colour its crest lacks.
+
+With --foreign the tool makes the crests of the foreign clubs instead (PRD R23): the rows of
+docs/mod2026/crests/foreign/SOURCES.md, numbered by the club's slot 64..199, written to
+docs/mod2026/crests/foreign/<slot>.png (with --hires to foreign/hires/<slot>.png). They use
+the crest colours of the committed crests.
 """
 import argparse
 from collections import Counter
@@ -92,21 +97,21 @@ def crest_format(data_dir):
     return size, sorted(used), palette
 
 
-def crest_indices(rows):
-    """The colour indices the committed crests of `rows` use together."""
+def crest_indices(rows, directory):
+    """The colour indices the committed crests of `rows` in `directory` use together."""
     used = set()
     for crest in rows:
-        path = CRESTS / f"{crest}.png"
+        path = directory / f"{crest}.png"
         if not path.exists():
             sys.exit(f"{path} is missing: make the crests before their 2x versions")
         used.update(Image.open(path).getdata())
     return sorted(used)
 
 
-def sources():
+def sources(directory):
     rows = {}
-    for line in (CRESTS / "SOURCES.md").read_text(encoding="utf-8").splitlines():
-        if not line.startswith("|") or line.startswith(("| Crest |", "|---")):
+    for line in (directory / "SOURCES.md").read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|") or line.startswith(("| Crest |", "| Slot |", "|---")):
             continue
         match = SOURCE_ROW.match(line)
         if not match:
@@ -301,12 +306,18 @@ def main():
     parser.add_argument(
         "--new-colours", action="store_true", help="compute the crest colours first"
     )
+    parser.add_argument(
+        "--foreign", action="store_true", help="make the crests of the foreign clubs"
+    )
     parser.add_argument("crests", type=int, nargs="*")
     args = parser.parse_args()
     if args.data is None:
         sys.exit("no data directory: pass --data or set BMP_DATA")
     size, allowed, palette = crest_format(args.data)
-    rows = sources()
+    if args.foreign and args.new_colours:
+        sys.exit("--foreign uses the crest colours of the committed crests")
+    out = CRESTS / "foreign" if args.foreign else CRESTS
+    rows = sources(out)
     if args.new_colours:
         logos = [fetch(rows[crest], args.cache) for crest in sorted(rows)]
         colours = new_colours(logos, (2 * size[0], 2 * size[1]), allowed, palette)
@@ -314,11 +325,10 @@ def main():
         colours = committed_colours()
     palette = png_palette(palette, colours)
     allowed = allowed + list(range(MOD_FIRST, PNG_ENTRIES))
-    out = CRESTS
     if args.hires:
         size = (2 * size[0], 2 * size[1])
-        allowed = crest_indices(sorted(rows))
-        out = CRESTS / "hires"
+        allowed = crest_indices(sorted(rows), out)
+        out = out / "hires"
         out.mkdir(exist_ok=True)
     for crest in args.crests or sorted(rows):
         if crest not in rows:

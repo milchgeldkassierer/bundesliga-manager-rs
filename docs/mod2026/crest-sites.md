@@ -78,7 +78,8 @@ covers the top half (panels 2, 3) or the bottom half (panels 0, 1).
 
 Picture source of M1..M8: the club of a manager `j` copies cell `41j` of the crest cache
 `FAR:5354` (`live_match.rs:424`); a computer club loads `PIC/<(crest & 0x7f) + 0x50>.VGA`, or
-`PIC/<row + 0x90>.VGA` for a foreign club (`live_match.rs:431`, `:433`), on the first draw of the screen
+`PIC/<row + 0x90>.VGA` for a foreign club (`live_match.rs:431`, `:433`; in a mod game the
+club's own crest `PIC/<team + 236>.VGA`, PRD R23), on the first draw of the screen
 (`live_match.rs:438`, also cached by X5) and copies the badge cache `DS:05b4` on later draws
 (`live_match.rs:445`).
 

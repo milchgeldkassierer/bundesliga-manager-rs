@@ -457,6 +457,14 @@ fn match_draw_live_screen(
     match_draw_live_screen_slots(ui, state, rt, cup_mode, 0xff)
 }
 
+/// MOD2026 (PRD R23): the picture of foreign club `team`'s own crest, `None` outside the mod
+/// and with mod data built before these crests (the original's picture of the live match's
+/// row is drawn then).
+fn mod_foreign_crest(host: &Host, team: u8) -> Option<u16> {
+    let pic = bmp_game::mod2026::foreign_crest_picture(team)?;
+    (host.mod2026 && host.has_picture(pic)).then_some(pic)
+}
+
 /// [`match_draw_live_screen`] for `only_slot` 0xff (every live match) or 0 (only the first
 /// one, as the penalty shoot-out draws it).
 ///
@@ -500,6 +508,8 @@ fn match_draw_live_screen_slots(
                 if !live.badges_valid {
                     let pic = if team < 0x40 {
                         u16::from(state.clubs[usize::from(team)].crest & 0x7f) + 0x50
+                    } else if let Some(pic) = mod_foreign_crest(host, team) {
+                        pic
                     } else {
                         u16::from(rt.live_matches[i].row) + 0x90
                     };

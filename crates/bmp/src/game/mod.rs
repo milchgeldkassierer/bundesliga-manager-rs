@@ -243,6 +243,8 @@ fn run_main(
     host.voice_init()?;
     let mana = load_mana(host)?;
     let session = session_slot.insert(Session::new(Rng::default()));
+    // MOD2026 (PRD R24): the command line's switch for the new game.
+    session.rt.mod_own_league = host.own_league && host.mod2026;
     // The European draws before the start menu show no screen.
     let world = state_slot.insert(newgame::startup(
         &mana,

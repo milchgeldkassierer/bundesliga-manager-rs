@@ -98,6 +98,23 @@ fn run_and_teamed_accept_lowres() {
     }
 }
 
+/// PRD R24: `run --own-league` is listed in the help and refused without Mod 2026 data.
+#[test]
+fn own_league_needs_mod_data() {
+    let help = bmp(["--help".as_ref()]);
+    assert!(String::from_utf8_lossy(&help.stdout).contains("--own-league"));
+    let data = std::env::temp_dir().join(format!("bmp-own-league-{}", std::process::id()));
+    std::fs::create_dir_all(&data).unwrap();
+    let output = bmp(["--data", data.to_str().unwrap(), "run", "--own-league"].map(OsStr::new));
+    std::fs::remove_dir_all(&data).unwrap();
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("--own-league needs a Mod 2026 data directory"),
+        "{stderr}"
+    );
+}
+
 #[test]
 fn build_writes_the_copy_and_the_marker() {
     let from = source("build");

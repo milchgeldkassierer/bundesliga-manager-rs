@@ -763,6 +763,50 @@ arrows, it needs a menu entry; the button of the league statistics shows the cap
 - **Not part of R22:** pots by a club coefficient, the real draw's rule of at most two
   opponents from one country.
 
+### R23 Crests of the foreign clubs (mod data only, owner request 2026-12-10)
+
+Owner request: the European clubs need their logos, too. The original has four pictures
+for all foreign clubs and shows them by the place of the match on the live screen, so a
+foreign club has no crest of its own.
+
+- **Crests:** each of the 136 foreign clubs (R16) gets a crest picture in its current
+  design, in the size and with the colours of the German clubs' crests (R5, R5b: the
+  original's crest colours and the mod's 64 crest colours; no new palette entries).
+- **Where:** the live match shows the foreign club's own crest wherever it shows a
+  computer club's crest: the four panels and the event panel. Other screens show no crest
+  of an opponent, in the original and in the mod.
+- **2x display:** every foreign crest has a 2x version, shown by the 2x display layer like
+  the German ones (R5b).
+- **Sources:** `docs/mod2026/crests/foreign/SOURCES.md` lists the logo of every club; the
+  crests are committed as PNG under `docs/mod2026/crests/foreign/` (2x versions under
+  `hires/`). The logos themselves are not committed.
+- **Data:** the generator writes the crests as new pictures `PIC/300.VGA`..`PIC/435.VGA`
+  (club number + 236); the original's pictures are untouched. A data directory built
+  before R23 has no such pictures and shows the original's four.
+- **Save format:** unchanged; a running game shows the crests once the data is rebuilt.
+- **Not part of R23:** crests on other screens (lists, tables, draws), the team editor for
+  foreign clubs.
+
+### R24 Start in the club's own league (mod data only, owner request 2026-12-10)
+
+Owner request: a save in which the manager starts the season with Bayern in the Bundesliga
+and the Champions League. The original moves the chosen club into a random slot: of the
+third tier in an endless game, of the Bundesliga otherwise (a one-year game then into the
+slot of a European cup qualifier). So the club of the start menu never plays where it
+stands, and an endless game always starts at the bottom.
+
+- **Switch:** `bmp run --own-league` (Mod 2026 data only; refused with other data). A new
+  game started in that run leaves every manager's club in its slot: its league, its table
+  place, its cup places of 2026/27. Bayern starts in the Bundesliga and in the Champions
+  League.
+- **Start values:** the manager's league, stadium, fans, costs and squad skills are those
+  the original gives a start in that tier (the Bundesliga values of a three-year game,
+  the third-tier values of an endless game, values in between for the 2. Bundesliga).
+- **Two managers with one club:** the second one is placed by the original's rule.
+- **Without the switch** nothing changes, and the start menu is unchanged. The switch is
+  not saved: a save made in such a game plays on without it.
+- **Not part of R24:** a choice in the start menu, the club's real stadium for the manager.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
