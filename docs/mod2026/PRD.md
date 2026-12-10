@@ -318,7 +318,8 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 
 ### R10 League statistics (mod data only, owner decision 2026-12-09)
 
-- **Where:** a 7th entry of the office's Info submenu (with the Tables' league table button).
+- **Where:** a 7th entry of the office's Info submenu (with the Tables' league table button;
+  since R22 a button of its own with the caption "STATISTIK").
 - **What:** per league (Bundesliga, 2. Bundesliga, 3. Liga, switched by buttons) five pages
   of the current season: the cross table of all results, the tables of the first and the
   second half of the season, the form table of the last 6 matches and the season's records
@@ -636,8 +637,8 @@ keeps the table in save bytes the game does not use, so the save format stays.
   qualifiers (R19) and foreign clubs drawn at random from the cup's field (R16; since R21
   chosen by the five-year ranking). The Champions League and the Europa League play eight
   match days, the Conference League six. A club meets a different opponent on every match
-  day, half of them at home. There are no pots: the opponents are drawn at random (since
-  R21 without clubs of the own country).
+  day, half of them at home. The opponents are drawn at random (since R21 without clubs of
+  the own country, since R22 from pots by strength).
 - **Table:** three points for a win, one for a draw; order by points, goal difference and
   wins. The table shows played matches, wins, draws, losses, goal difference and points on
   two pages of 18 clubs, with the places 1–8, 9–24 and 25–36 marked. It follows the cup's
@@ -663,7 +664,8 @@ keeps the table in save bytes the game does not use, so the save format stays.
 - **Save format:** unchanged. A save from before R20 plays its knock-out season to the end
   and gets the league phase with the next season.
 - **Not part of R20:** pots, goals scored as a tie-break, a fixed bracket after the round
-  of 16, a neutral ground for the final, prize money. (Country protection came with R21.)
+  of 16, a neutral ground for the final, prize money. (Country protection came with R21,
+  pots with R22.)
 
 ### R21 Five-year ranking, country protection and match day arrows (mod data only, owner requests 2026-12-10)
 
@@ -711,6 +713,7 @@ does the two-page list of the DFB-Pokal's first round.
 - **Display:** the table of a league phase has the arrow icons; after its two pages they
   show the ranking on two pages of 20 countries: rank, country, the five seasons, the sum
   and the places in the three cups, Germany highlighted. The OK icon closes the screen.
+  (Since R22 the ranking is a screen of its own with a button in the cup submenu.)
 - **Match days:** in the office (and after the draw) the list of a league phase has the
   arrow icons; they page through all eight (six) match days with their dates. A day
   already played shows its pairings without results: the game keeps the table, not the
@@ -722,8 +725,43 @@ does the two-page list of the DFB-Pokal's first round.
   drawn; a league phase running in such a save has no club choice stored, so a new game
   is needed to see R21 from the start.
 - **Not part of R21:** foreign title holders (the game does not keep a foreign winner, so
-  a holder gets no place of its own), pots, the association club coefficient, countries
-  without a club in the game.
+  a holder gets no place of its own), pots (R22), the association club coefficient,
+  countries without a club in the game.
+
+### R22 Pots of the league phase, buttons for the ranking and the statistics (mod data only, owner requests 2026-12-10)
+
+Owner requests: a club's eight opponents must not all be top clubs, there has to be one of
+every group, as in reality; the five-year ranking cannot be found behind the table's
+arrows, it needs a menu entry; the button of the league statistics shows the caption
+"BUNDESLIGA" of the league table and should say "STATISTIK".
+
+- **Pots:** the 36 clubs of a league phase are ordered by strength and cut into pots: four
+  pots of nine clubs in the Champions League and the Europa League, six pots of six in the
+  Conference League. With eight match days a club meets two clubs of every pot, its own
+  included, one of them at home and one away. With six match days it meets one club of
+  every pot and plays three matches at home.
+- **Strength:** a foreign club's strength (R16), which does not change. A German club takes
+  the strength it has when the league phase is drawn and keeps that pot for the season.
+  Real pots follow the clubs' five-year coefficients; the game keeps none per club.
+- **Country protection** (R21) holds inside the pots: a club is placed in its pot so that
+  it meets no club of its country.
+- **Home and away:** no club plays more than three matches in a row at home or away
+  (Conference League: two).
+- **Table before the first match day:** the clubs stand in their pots, the strongest first.
+- **Five-year ranking:** a fifth button "5-JAHRE WERTUNG" in the office's "Pokal/Europa"
+  submenu opens the ranking's two pages (R21). The table of a league phase shows its own
+  two pages only.
+- **League statistics:** the 7th button of the Info submenu (R10) shows the table picture
+  with the caption "STATISTIK".
+- **Icons:** both buttons are new cells of the mod's icon sheet, built by the generator
+  from the league table button (R1 captions). A data directory built before R22 shows the
+  old pictures on these buttons until it is built again.
+- **Save format:** unchanged. The strengths of the German clubs at the draw use six bytes
+  of the cup's block that were free since R21. A league phase running in a save from
+  before R22 gets another order of its clubs, so its table no longer fits: a new game is
+  needed.
+- **Not part of R22:** pots by a club coefficient, the real draw's rule of at most two
+  opponents from one country.
 
 ### R7 Verification
 

@@ -17,7 +17,7 @@ use bmp_game::state::{GameState, Manager, RESCHEDULED_GAMES_DAY};
 
 use super::contract::screen_manager_contract;
 use super::credits::screen_credits;
-use super::cup_screens::{screen_cup_matches, screen_euro_league_table};
+use super::cup_screens::{screen_cup_matches, screen_euro_league_table, screen_five_year_ranking};
 use super::disk::{
     HIGHSCORES_DISABLED, HighscoreMode, highscore_screen, quit_game_confirm, screen_save_game,
     screen_settings,
@@ -105,9 +105,23 @@ const SUB_BASE: [i16; 7] = [0, 0x00, 0x06, 0x0f, 0x15, 0x19, 0x00];
 const SUB_COUNT: [i16; 7] = [0, 0x06, 0x09, 0x06, 0x04, 0x05, 0x00];
 
 /// The icon count of main icon `si`'s submenu ([`SUB_COUNT`]); MOD2026: Info has a 7th entry,
-/// the league statistics, whose button code is that of the Tables' first entry.
+/// the league statistics (PRD R10), and the cups a 5th, the five-year ranking (PRD R21).
 fn sub_count(si: i16, mod2026: bool) -> i16 {
-    SUB_COUNT[si as usize] + i16::from(mod2026 && si == 1)
+    SUB_COUNT[si as usize] + i16::from(mod2026 && (si == 1 || si == 4))
+}
+
+/// MOD2026: the button code of entry `cnt` of main icon `si`'s submenu when it is one of the
+/// mod's own entries. Their buttons are in an eighth row of the icon sheet; `rows` is the
+/// number of rows the loaded sheet has. Mod data built before that row existed shows the
+/// Tables' first button and the DFB-Pokal's instead.
+fn mod_submenu_icon_code(si: i16, cnt: i16, rows: i16) -> Option<i16> {
+    use bmp_game::mod2026::{RANKING_CELL, STATISTICS_CELL};
+    let (cell, old) = match (si, cnt) {
+        (1, 6) => (STATISTICS_CELL, submenu_icon_code(2, 0)),
+        (4, 4) => (RANKING_CELL, submenu_icon_code(4, 0)),
+        _ => return None,
+    };
+    Some(if cell / 6 < rows { cell } else { old })
 }
 
 /// The button code of entry `cnt` (`0x63` = the empty slots after the last) of main icon
@@ -622,7 +636,16 @@ pub fn office_menu_dispatcher(
             for col in 0..3i16 {
                 for row in 0..3i16 {
                     let (x, y) = (col * 0x36 + 0x52, row * 0x2a + 0x70);
-                    let code = (i16::from(quick) << 14) + submenu_icon_code(si, cnt);
+                    let sheet_rows = host.ui.icons.map_or(0, |icons| {
+                        (host.g.bitmap(icons).height + 1) / bmp_formats::vga::ICON_CELL.1
+                    });
+                    let own = if host.mod2026 {
+                        mod_submenu_icon_code(si, cnt, sheet_rows)
+                    } else {
+                        None
+                    };
+                    let code = (i16::from(quick) << 14)
+                        + own.unwrap_or_else(|| submenu_icon_code(si, cnt));
                     let r = host
                         .ui
                         .draw_button(&mut host.g, &mut host.rp, x, y, 0, code, false, 8)
@@ -739,6 +762,8 @@ pub fn office_menu_dispatcher(
                             screen_euro_league_table(host, session, state, cup)?;
                         }
                     }
+                    // MOD2026: the five-year ranking of the countries (PRD R21).
+                    (4, 5) if host.mod2026 => screen_five_year_ranking(host, session, state)?,
                     (5, 1) => {
                         let cur = (state.current_manager as usize).min(3);
                         let who = state.managers[cur].name().to_vec();
@@ -788,16 +813,33 @@ pub fn office_menu_dispatcher(
 mod tests {
     use super::*;
 
-    /// MOD2026: the Info submenu has a 7th entry, the league statistics, drawn with the
-    /// Tables' first button; the other submenus keep their counts.
+    /// MOD2026: the Info submenu has a 7th entry, the league statistics, and the cup submenu
+    /// a 5th, the five-year ranking; the other submenus keep their counts. Their buttons are
+    /// the mod's own cells of the icon sheet, or original ones when the sheet lacks them.
     #[test]
-    fn mod_info_has_the_league_statistics() {
+    fn mod_submenus_have_the_statistics_and_the_ranking() {
+        use bmp_game::mod2026::{RANKING_CELL, STATISTICS_CELL};
         assert_eq!(sub_count(1, false), 6);
         assert_eq!(sub_count(1, true), 7);
-        for si in 2..6 {
+        assert_eq!(sub_count(4, false), 4);
+        assert_eq!(sub_count(4, true), 5);
+        for si in [2, 3, 5] {
             assert_eq!(sub_count(si, true), sub_count(si, false));
         }
-        assert_eq!(submenu_icon_code(1, 6), submenu_icon_code(2, 0));
+        assert_eq!(mod_submenu_icon_code(1, 6, 8), Some(STATISTICS_CELL));
+        assert_eq!(mod_submenu_icon_code(4, 4, 8), Some(RANKING_CELL));
+        assert_eq!(
+            mod_submenu_icon_code(1, 6, 7),
+            Some(submenu_icon_code(2, 0))
+        );
+        assert_eq!(
+            mod_submenu_icon_code(4, 4, 7),
+            Some(submenu_icon_code(4, 0))
+        );
+        assert_eq!(mod_submenu_icon_code(4, 3, 8), None);
+        assert_eq!(mod_submenu_icon_code(2, 4, 8), None);
+        // The cells are free in the original's sheet of seven rows.
+        const { assert!(STATISTICS_CELL / 6 == 7 && RANKING_CELL / 6 == 7) };
     }
 
     /// The mod generator's caption cells are the tables submenu's second- and third-tier

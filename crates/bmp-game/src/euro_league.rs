@@ -4,10 +4,12 @@
 //! Each cup starts with one table of [`CLUBS`] clubs: the German qualifiers and the foreign
 //! clubs the five-year ranking sends ([`crate::euro_coeff::allocate`], PRD R21). Every club
 //! plays [`MATCH_DAYS`] matches against different opponents, half of them at home, and none
-//! against a club of its own country ([`league_order`]). The first [`DIRECT_PLACES`]
-//! clubs go to the round of 16, the clubs up to place [`PLAYOFF_PLACES`] play the play-offs
-//! for the other eight places, the rest is out. From the round of 16 on the cup is the
-//! knock-out cup of [`crate::cups`] with its single final (PRD R19).
+//! against a club of its own country ([`league_order`]). The clubs are cut into pots by
+//! strength, and a club meets clubs of every pot ([`crate::euro_schedule`], PRD R22). The
+//! first [`DIRECT_PLACES`] clubs go to the round of 16, the clubs up to place
+//! [`PLAYOFF_PLACES`] play the play-offs for the other eight places, the rest is out. From
+//! the round of 16 on the cup is the knock-out cup of [`crate::cups`] with its single final
+//! (PRD R19).
 //!
 //! # Where it lives in the save
 //!
@@ -16,7 +18,7 @@
 //! four-byte blocks and the upper half of each cup's first-leg goals (a round of 16 has 16
 //! slots, so cells 16.. are free once the cups have at most 16 clubs). Each cup has a block
 //! of [`BLOCK`] bytes: per club a byte of wins and draws and a byte of goal difference, the
-//! seed of the league order and the phase. Which foreign clubs play in the cup is kept with
+//! strength of the German qualifiers at the draw, the seed of the league order and the phase. Which foreign clubs play in the cup is kept with
 //! the ranking ([`crate::euro_coeff::foreign_clubs`]).
 //!
 //! A cup row holds 32 clubs, a match day has 36: the row holds the 16 pairings with every
@@ -26,10 +28,11 @@
 //! Whether a game plays this format is read from its calendar ([`active`]): a mod save from
 //! before it keeps its knock-out season and gets the format with the next season's calendar.
 
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 
 use crate::cups::{self, CupDrawUi, FIRST_FOREIGN_TEAM, NO_QUALIFIER, NOT_IN_CUP};
 use crate::euro_coeff::{self, country_of};
+use crate::euro_schedule::{EIGHT_DAY_POT, EIGHT_DAYS, SIX_DAY_POT, SIX_DAYS};
 use crate::league_layout::{MOD_EURO_LEAGUE_WEEK, MOD_EURO_LEAGUE_WEEKS, is_mod2026};
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, TickerEvent, cup_row, matchday_play};
 use crate::rng::Rng;
@@ -72,13 +75,14 @@ const BLOCK: usize = 80;
 const WINS_DRAWS: usize = 0;
 /// Block offset of the goal difference per club, a signed byte.
 const GOAL_DIFF: usize = CLUBS;
-/// Block offset of six bytes that are no longer used (a bit mask of the cup's foreign clubs
-/// before PRD R21).
-const UNUSED: usize = 2 * CLUBS;
+/// Block offset of the strength of the cup's German qualifiers when the league phase was
+/// drawn, one byte per cell of the cup's row of [`GameState::competition_slots`] (PRD R22; a
+/// bit mask of the cup's foreign clubs before PRD R21).
+const DRAW_STRENGTH: usize = 2 * CLUBS;
 /// Block offset of the seed of the league order.
-const SEED: usize = UNUSED + 6;
+const SEED: usize = DRAW_STRENGTH + 6;
 /// Tries of [`league_order`] to keep the clubs of a country apart.
-const ORDER_TRIES: usize = 60;
+const ORDER_TRIES: usize = 200;
 /// Block offset of the phase.
 const PHASE: usize = SEED + 1;
 
@@ -193,9 +197,38 @@ fn german_clubs(state: &GameState, cup: u8) -> Vec<u8> {
         .collect()
 }
 
+/// The clubs of a pot of European cup `cup`'s league phase: four pots of nine with eight match
+/// days, six pots of six with six (PRD R22).
+pub fn pot_size(cup: u8) -> usize {
+    if usize::from(match_days(cup)) == EIGHT_DAYS.len() {
+        EIGHT_DAY_POT
+    } else {
+        SIX_DAY_POT
+    }
+}
+
+/// The strength that puts `club` into its pot of European cup `cup`: a foreign club's own
+/// strength, which does not move, and for a German qualifier the strength it had when the
+/// league phase was drawn ([`draw`] keeps it, because a German club's strength drifts).
+fn pot_strength(state: &GameState, cup: u8, club: u8) -> u8 {
+    if club >= FIRST_FOREIGN_TEAM {
+        return strength_byte(state, club);
+    }
+    let cell = german_clubs(state, cup).iter().position(|&t| t == club);
+    cell.map_or(0, |j| get(state, cup, DRAW_STRENGTH + j))
+}
+
+fn strength_byte(state: &GameState, club: u8) -> u8 {
+    if usize::from(club) >= state.clubs.len() {
+        return 0;
+    }
+    euro_coeff::club_strength(state, club).clamp(0, 255) as u8
+}
+
 /// The clubs of European cup `cup` in league order ([`league_order`]): the German qualifiers
-/// and the foreign clubs chosen for the cup. A choice that does not give [`CLUBS`] clubs (a
-/// save from before PRD R21) is cut or filled up with foreign clubs of no cup.
+/// and the foreign clubs chosen for the cup, the strongest in the first pot. A choice that
+/// does not give [`CLUBS`] clubs (a save from before PRD R21) is cut or filled up with
+/// foreign clubs of no cup.
 pub fn clubs(state: &GameState, cup: u8) -> [u8; CLUBS] {
     let mut list = german_clubs(state, cup);
     list.extend(euro_coeff::foreign_clubs(state, cup));
@@ -204,9 +237,10 @@ pub fn clubs(state: &GameState, cup: u8) -> [u8; CLUBS] {
     while list.len() < CLUBS {
         list.push(spare.next().unwrap_or(NO_CLUB));
     }
+    list.sort_by_key(|&club| (std::cmp::Reverse(pot_strength(state, cup, club)), club));
     let list: [u8; CLUBS] = list.try_into().expect("a list of CLUBS clubs");
     let key = (list, get(state, cup, SEED), cup);
-    /// A cup's clubs, seed and number, and the league order drawn for them.
+    /// A cup's clubs by strength, seed and number, and the league order drawn for them.
     type Order = (([u8; CLUBS], u8, u8), [u8; CLUBS]);
     static ORDERS: Mutex<Vec<Order>> = Mutex::new(Vec::new());
     let mut orders = ORDERS.lock().unwrap_or_else(|e| e.into_inner());
@@ -221,15 +255,17 @@ pub fn clubs(state: &GameState, cup: u8) -> [u8; CLUBS] {
     order
 }
 
-/// Puts the clubs of `list` at the league indices of European cup `cup`'s schedule so that no
-/// two clubs of a country meet in the league phase; `seed` chooses among the orders. The
-/// clubs are placed one by one, those of the countries with the most clubs first, each at a
-/// random free index that meets no club of its country. A try that gets stuck starts again;
-/// after [`ORDER_TRIES`] tries the clubs keep a plain random order.
-fn league_order(list: &[u8; CLUBS], seed: u8, cup: u8) -> [u8; CLUBS] {
-    let days = usize::from(match_days(cup));
+/// Puts the clubs of `sorted` (the strongest first) at the league indices of European cup
+/// `cup`'s schedule: each [`pot_size`] clubs of the order share a pot, and inside its pot a
+/// club gets a place where it meets no club of its country; `seed` chooses among the
+/// orders. The clubs are placed one by one, those of the countries with the most clubs
+/// first, each at a random free place of its pot among those with the fewest opponents of
+/// its country. The first of [`ORDER_TRIES`] tries without such a meeting is taken, else the
+/// try with the fewest.
+fn league_order(sorted: &[u8; CLUBS], seed: u8, cup: u8) -> [u8; CLUBS] {
+    let pot = pot_size(cup);
     let mut meets = [[false; CLUBS]; CLUBS];
-    for day in &schedule()[..days] {
+    for day in schedule(cup) {
         for &[a, b] in day {
             meets[usize::from(a)][usize::from(b)] = true;
             meets[usize::from(b)][usize::from(a)] = true;
@@ -240,100 +276,62 @@ fn league_order(list: &[u8; CLUBS], seed: u8, cup: u8) -> [u8; CLUBS] {
         x = x.wrapping_mul(1_103_515_245).wrapping_add(12_345);
         (x >> 16) as usize % n
     };
-    let mut plain = None;
+    let size = |club: u8| {
+        let country = country_of(club);
+        sorted.iter().filter(|&&t| country_of(t) == country).count()
+    };
+    let mut best: Option<(usize, [u8; CLUBS])> = None;
     for _ in 0..ORDER_TRIES {
-        let mut shuffled = *list;
+        // The clubs with their pots, in a random order, big countries first.
+        let mut turn: Vec<(usize, u8)> = sorted.iter().copied().enumerate().collect();
         for i in (1..CLUBS).rev() {
-            shuffled.swap(i, random(i + 1));
+            turn.swap(i, random(i + 1));
         }
-        let size = |club: u8| {
-            let country = country_of(club);
-            shuffled
-                .iter()
-                .filter(|&&t| country_of(t) == country)
-                .count()
-        };
-        let mut by_size = shuffled;
-        by_size.sort_by_key(|&club| std::cmp::Reverse(size(club)));
+        turn.sort_by_key(|&(_, club)| std::cmp::Reverse(size(club)));
         let mut order = [NO_CLUB; CLUBS];
         let mut used = [false; CLUBS];
-        let placed = by_size.iter().all(|&club| {
+        let mut same_country = 0;
+        for (at, club) in turn {
             let country = country_of(club);
-            let free: Vec<usize> = (0..CLUBS)
-                .filter(|&k| {
-                    !used[k]
-                        && !(0..CLUBS)
-                            .any(|j| used[j] && meets[k][j] && country_of(order[j]) == country)
-                })
+            let first = at / pot * pot;
+            let cost = |k: usize| {
+                (0..CLUBS)
+                    .filter(|&j| used[j] && meets[k][j] && country_of(order[j]) == country)
+                    .count()
+            };
+            let free: Vec<(usize, usize)> = (first..first + pot)
+                .filter(|&k| !used[k])
+                .map(|k| (cost(k), k))
                 .collect();
-            if free.is_empty() {
-                return false;
-            }
+            let least = free.iter().map(|&(c, _)| c).min().unwrap_or(0);
+            let free: Vec<usize> = free
+                .into_iter()
+                .filter(|&(c, _)| c == least)
+                .map(|(_, k)| k)
+                .collect();
             let k = free[random(free.len())];
             order[k] = club;
             used[k] = true;
-            true
-        });
-        if placed {
+            same_country += least;
+        }
+        if same_country == 0 {
             return order;
         }
-        plain.get_or_insert(shuffled);
+        if best.is_none_or(|(least, _)| same_country < least) {
+            best = Some((same_country, order));
+        }
     }
-    plain.unwrap_or(*list)
+    best.map_or(*sorted, |(_, order)| order)
 }
 
-/// The pairings `[home, away]` of every match day by league index. Day `r` pairs the indices
-/// by the circle method, so no two clubs meet twice; each two days are oriented along the
-/// cycles their pairings form, which gives every club one home match in each two days.
-fn schedule() -> &'static [[[u8; 2]; PAIRINGS]; MAX_MATCH_DAYS] {
-    static SCHEDULE: OnceLock<[[[u8; 2]; PAIRINGS]; MAX_MATCH_DAYS]> = OnceLock::new();
-    SCHEDULE.get_or_init(|| {
-        let ring = CLUBS - 1;
-        let mut days = [[[0u8; 2]; PAIRINGS]; MAX_MATCH_DAYS];
-        for (r, day) in days.iter_mut().enumerate() {
-            day[0] = [r as u8, ring as u8];
-            for (i, pair) in day.iter_mut().enumerate().skip(1) {
-                *pair = [((r + i) % ring) as u8, ((r + ring - i) % ring) as u8];
-            }
-        }
-        let partners = |day: &[[u8; 2]; PAIRINGS]| {
-            let mut p = [0usize; CLUBS];
-            for &[x, y] in day {
-                p[usize::from(x)] = usize::from(y);
-                p[usize::from(y)] = usize::from(x);
-            }
-            p
-        };
-        for two in days.chunks_mut(2) {
-            let (first, second) = (partners(&two[0]), partners(&two[1]));
-            let mut home_first = [false; CLUBS];
-            let mut seen = [false; CLUBS];
-            for start in 0..CLUBS {
-                if seen[start] {
-                    continue;
-                }
-                let mut club = start;
-                loop {
-                    seen[club] = true;
-                    home_first[club] = true;
-                    let guest = first[club];
-                    seen[guest] = true;
-                    club = second[guest];
-                    if club == start {
-                        break;
-                    }
-                }
-            }
-            for (d, day) in two.iter_mut().enumerate() {
-                for pair in day.iter_mut() {
-                    if home_first[usize::from(pair[0])] != (d == 0) {
-                        pair.swap(0, 1);
-                    }
-                }
-            }
-        }
-        days
-    })
+/// The pairings `[home, away]` of every match day of European cup `cup` by league index
+/// ([`crate::euro_schedule`]).
+fn schedule(cup: u8) -> &'static [[[u8; 2]; PAIRINGS]] {
+    if usize::from(match_days(cup)) == EIGHT_DAYS.len() {
+        &EIGHT_DAYS
+    } else {
+        &SIX_DAYS
+    }
 }
 
 /// The pairings `[home, away]` of match day `day` (0-based) of European cup `cup`: those of
@@ -345,7 +343,8 @@ pub fn day_pairings(
     day: u8,
 ) -> ([[u8; 2]; ROW_PAIRINGS], [[u8; 2]; EXTRA_PAIRINGS]) {
     let clubs = clubs(state, cup);
-    let day = &schedule()[usize::from(day).min(MAX_MATCH_DAYS - 1)];
+    let days = schedule(cup);
+    let day = &days[usize::from(day).min(days.len() - 1)];
     let all = day.map(|p| p.map(|i| clubs[usize::from(i)]));
     let foreign = |p: &[u8; 2]| p.iter().all(|&t| t >= FIRST_FOREIGN_TEAM);
     let mut extra_at: Vec<usize> = (0..PAIRINGS).rev().filter(|&i| foreign(&all[i])).collect();
@@ -433,8 +432,8 @@ fn set_stages(state: &mut GameState, cup: u8, clubs: &[u8], stage: u8, out: u8) 
     }
 }
 
-/// Draws the league phase of European cup `cup`: the league order of its clubs. The foreign
-/// clubs of all three cups are chosen with the first cup's draw
+/// Draws the league phase of European cup `cup`: the league order of its clubs in their pots
+/// ([`clubs`]). The foreign clubs of all three cups are chosen with the first cup's draw
 /// ([`euro_coeff::allocate`]). The table starts empty and the first match day stands in the
 /// cup row.
 pub fn draw(state: &mut GameState, rng: &mut Rng, cup: u8) {
@@ -446,6 +445,10 @@ pub fn draw(state: &mut GameState, rng: &mut Rng, cup: u8) {
         euro_coeff::allocate(state, rng);
     }
     set(state, cup, SEED, rng.random_range(0, 255) as u8);
+    for (j, club) in german_clubs(state, cup).into_iter().enumerate() {
+        let strength = strength_byte(state, club);
+        set(state, cup, DRAW_STRENGTH + j, strength);
+    }
     state.euro_second_leg_pending[usize::from(cup) - 1] = 0;
     clear_first_legs(state, cup);
     let n = state.active_managers().len();
@@ -836,29 +839,91 @@ mod tests {
         (s, rng)
     }
 
+    /// PRD R22: the clubs are cut into pots by strength, and every club meets clubs of every
+    /// pot: two of each with eight match days, one of each with six.
     #[test]
-    fn schedule_gives_every_club_eight_opponents_and_four_home_matches() {
-        let mut met = [[false; CLUBS]; CLUBS];
-        let mut home = [0u8; CLUBS];
-        for (d, day) in schedule().iter().enumerate() {
-            let mut playing = [false; CLUBS];
-            for &[h, a] in day {
-                let (h, a) = (usize::from(h), usize::from(a));
-                assert!(!playing[h] && !playing[a], "a club plays once a day");
-                playing[h] = true;
-                playing[a] = true;
-                assert!(!met[h][a], "no pairing twice");
-                met[h][a] = true;
-                met[a][h] = true;
-                home[h] += 1;
+    fn every_club_meets_every_pot() {
+        with_layout(&MOD2026, || {
+            for seed in [3u16, 7, 11] {
+                let (s, _) = drawn_with(seed);
+                for cup in 1..4u8 {
+                    let clubs = clubs(&s, cup);
+                    let pot = pot_size(cup);
+                    let pots = CLUBS / pot;
+                    let strength = |i: usize| pot_strength(&s, cup, clubs[i]);
+                    for k in 1..pots {
+                        let weakest = (0..pot).map(|i| strength((k - 1) * pot + i)).min();
+                        let strongest = (0..pot).map(|i| strength(k * pot + i)).max();
+                        assert!(weakest >= strongest, "cup {cup} pot {k}");
+                    }
+                    let at = |t: u8| clubs.iter().position(|&c| c == t).unwrap() / pot;
+                    let mut met = vec![vec![0usize; pots]; CLUBS];
+                    for day in 0..match_days(cup) {
+                        let (row, extra) = day_pairings(&s, cup, day);
+                        for pair in row.iter().chain(&extra) {
+                            let (a, b) = (at(pair[0]), at(pair[1]));
+                            let index = |t: u8| clubs.iter().position(|&c| c == t).unwrap();
+                            met[index(pair[0])][b] += 1;
+                            met[index(pair[1])][a] += 1;
+                        }
+                    }
+                    let per_pot = usize::from(match_days(cup)) / pots;
+                    assert!(met.iter().all(|m| m == &vec![per_pot; pots]), "cup {cup}");
+                }
             }
-            assert!(playing.iter().all(|&p| p));
-            // After every second day each club had as many home as away matches, so a
-            // league phase of six days is balanced too.
-            if d % 2 == 1 {
-                assert_eq!(home, [(d as u8).div_ceil(2); CLUBS]);
+        });
+    }
+
+    /// PRD R21, R22: with the mod's real clubs, whose strongest come from few countries and
+    /// share the first pot, the league order still keeps every country apart.
+    #[test]
+    fn the_mods_clubs_stay_apart_in_their_pots() {
+        with_layout(&MOD2026, || {
+            let mut mana = crate::newgame::tests::synthetic_mana();
+            crate::mod2026::write_mod_clubs(&mut mana).unwrap();
+            let mut same_country = 0;
+            for seed in 1..120u16 {
+                let mut s = GameState::program_start();
+                for (club, strength) in s.clubs.iter_mut().zip(&mana.strength) {
+                    club.base_strength = *strength;
+                }
+                // Five strong German clubs in the Champions League.
+                for (i, club) in s.clubs[..7].iter_mut().enumerate() {
+                    club.base_strength = [99 - 5 * i as u8; 3];
+                }
+                s.competition_slots = [NO_QUALIFIER; 18];
+                s.competition_slots[..5].copy_from_slice(&[0, 1, 2, 3, 4]);
+                s.competition_slots[6] = 6;
+                s.competition_slots[12..14].copy_from_slice(&[5, 7]);
+                let mut rng = Rng::new(seed);
+                for cup in 1..4u8 {
+                    draw(&mut s, &mut rng, cup);
+                    for day in 0..match_days(cup) {
+                        let (row, extra) = day_pairings(&s, cup, day);
+                        for pair in row.iter().chain(&extra) {
+                            if country_of(pair[0]) == country_of(pair[1]) {
+                                same_country += 1;
+                                println!("seed {seed} cup {cup} day {day}: {pair:?}");
+                            }
+                        }
+                    }
+                }
             }
-        }
+            assert_eq!(same_country, 0);
+        });
+    }
+
+    /// PRD R22: a German club keeps the pot of the draw when its strength drifts.
+    #[test]
+    fn a_german_club_keeps_its_pot() {
+        with_layout(&MOD2026, || {
+            let (mut s, _) = drawn();
+            let before = [1u8, 2, 3].map(|cup| clubs(&s, cup));
+            for club in &mut s.clubs[..FIRST_FOREIGN_TEAM as usize] {
+                club.base_strength = [30; 3];
+            }
+            assert_eq!([1u8, 2, 3].map(|cup| clubs(&s, cup)), before);
+        });
     }
 
     #[test]

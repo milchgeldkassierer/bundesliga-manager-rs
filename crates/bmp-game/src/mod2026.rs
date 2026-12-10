@@ -678,9 +678,12 @@ const LINE_ROWS: usize = 5;
 const SIEGER: (&[u8], usize) = (b"SIEGER", 6);
 /// The 4-row font of the two-line captions: `W` white, `a` dark and `b` light anti-alias, `.`
 /// background. Letters of the original's two-line captions are drawn as there; `C`, `F`, `H`,
-/// `U` and `.` are new in the same style.
-const SMALL_FONT: [(u8, [&[u8]; 4]); 16] = [
+/// `U` and `.` are new in the same style, and so are `-`, `5`, `J`, `K`, `T` and `W` of the
+/// mod's own buttons ([`mod_buttons`]).
+const SMALL_FONT: [(u8, [&[u8]; 4]); 22] = [
+    (b'-', [b"..", b"WW", b"..", b".."]),
     (b'.', [b".", b".", b".", b"W"]),
+    (b'5', [b"WWW", b"WWa", b"..W", b"WWa"]),
     (b'A', [b"aWa", b"W.W", b"WWW", b"W.W"]),
     (b'C', [b"aWW", b"W..", b"W..", b"aWW"]),
     (b'E', [b"WWW", b"WWa", b"W..", b"WWW"]),
@@ -688,6 +691,8 @@ const SMALL_FONT: [(u8, [&[u8]; 4]); 16] = [
     (b'G', [b"aWW", b"W..", b"W.W", b"aWa"]),
     (b'H', [b"W.W", b"WWW", b"W.W", b"W.W"]),
     (b'I', [b"W", b"W", b"W", b"W"]),
+    (b'J', [b"..W", b"..W", b"W.W", b"aWa"]),
+    (b'K', [b"W.W", b"WW.", b"WW.", b"W.W"]),
     (b'L', [b"W..", b"W..", b"W..", b"WWW"]),
     (b'M', [b"WaW", b"WWW", b"W.W", b"W.W"]),
     (b'N', [b"WaW", b"WWW", b"WWW", b"WaW"]),
@@ -695,7 +700,9 @@ const SMALL_FONT: [(u8, [&[u8]; 4]); 16] = [
     (b'P', [b"WWa", b"W.W", b"WWa", b"W.."]),
     (b'R', [b"WWa", b"W.W", b"WWa", b"W.W"]),
     (b'S', [b"bWW", b"Wa.", b".bW", b"WWb"]),
+    (b'T', [b"WWW", b".W.", b".W.", b".W."]),
     (b'U', [b"W.W", b"W.W", b"W.W", b"aWa"]),
+    (b'W', [b"W.W.W", b"W.W.W", b"W.W.W", b"aWaWa"]),
 ];
 
 /// The glyph of `c` in [`SMALL_FONT`].
@@ -756,8 +763,9 @@ fn cup_caption(lines: [&[u8]; 2], roles: [u8; 5]) -> Vec<[u8; ICON_WIDTH]> {
 /// `EUROPA LEAGUE` ([`CUP_CAPTIONS`]): replaces the caption band of each [`CUP_CELLS`] icon by
 /// two lines in the font of the original's two-line captions, in their own colours. Refuses,
 /// leaving `sheet` unchanged, a sheet whose cup buttons are not laid out as in the original
-/// (checked by redrawing `SIEGER` from [`SMALL_FONT`]).
-fn cup_captions(sheet: &mut VgaImage) -> Result<(), String> {
+/// (checked by redrawing `SIEGER` from [`SMALL_FONT`]). Returns the captions' colours:
+/// background, white, dark and light anti-alias, shadow.
+fn cup_captions(sheet: &mut VgaImage) -> Result<[u8; 5], String> {
     let (width, height) = (usize::from(sheet.width), usize::from(sheet.height));
     let (left, top) = CUP_CELLS
         .map(vga::icon_origin)
@@ -800,11 +808,99 @@ fn cup_captions(sheet: &mut VgaImage) -> Result<(), String> {
             }
         }
     }
+    Ok(roles)
+}
+
+/// The rows of a cell that a button shows.
+const ICON_HEIGHT: usize = vga::ICON_SIZE.1 as usize;
+/// The icon codes of the mod's own buttons (PRD R10, R21): the league statistics in the Info
+/// submenu and the five-year ranking in the cup submenu. They are the first cells of an
+/// eighth row that [`mod_buttons`] adds to the sheet (pinned to the office's submenus by a
+/// test in `bmp`).
+pub const STATISTICS_CELL: i16 = 42;
+pub const RANKING_CELL: i16 = 43;
+/// The `BUNDESL.` button of the tables submenu: its table is the picture of both buttons.
+const TABLE_CELL: i16 = 12;
+/// The rows of the table's picture; the caption follows ([`CAPTION_ROWS`]).
+const TABLE_ROWS: std::ops::Range<usize> = 0..16;
+/// The statistics button's caption, one line of [`SMALL_FONT`] below the table.
+const STATISTICS_CAPTION: &[u8] = b"STATISTIK";
+/// The row of the statistics caption's first glyph row.
+const STATISTICS_CAPTION_ROW: usize = 17;
+/// The ranking button's two-line caption ([`CUP_CAPTION_ROWS`]).
+const RANKING_CAPTION: [&[u8]; 2] = [b"5-JAHRE", b"WERTUNG"];
+/// The rows of the table's picture that make the ranking button's shorter table above its
+/// two-line caption: the top of the frame, three of the five lines, the bottom and its shadow.
+const SHORT_TABLE_ROWS: [usize; 12] = [2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15];
+
+/// Adds the mod's own buttons to the sheet ([`STATISTICS_CELL`], [`RANKING_CELL`]): an eighth
+/// row of cells with the table of the `BUNDESL.` button over the caption `STATISTIK`, and a
+/// shorter table over `5-JAHRE WERTUNG`, in the colours `roles` of the two-line captions.
+/// Refuses a sheet whose `BUNDESL.` and `2. LIGA` buttons do not show the same table.
+fn mod_buttons(sheet: &mut VgaImage, roles: [u8; 5]) -> Result<(), String> {
+    let width = usize::from(sheet.width);
+    let (left, top) = vga::icon_origin(RANKING_CELL);
+    if width < index(left) + ICON_WIDTH {
+        return Err(format!("{width} columns are too few for the mod's buttons"));
+    }
+    let at = |code, x, y| icon_index(width, code, x, y);
+    let table: Vec<Vec<u8>> = TABLE_ROWS
+        .map(|y| {
+            (0..ICON_WIDTH)
+                .map(|x| sheet.pixels[at(TABLE_CELL, x, y)])
+                .collect()
+        })
+        .collect();
+    let second_tier = CAPTION_CELLS[0].0;
+    for (y, row) in table.iter().enumerate() {
+        if (0..ICON_WIDTH).any(|x| sheet.pixels[at(second_tier, x, y)] != row[x]) {
+            return Err(format!(
+                "the pictures of icons {TABLE_CELL} and {second_tier} differ"
+            ));
+        }
+    }
+    let background = roles[0];
+    let height = index(top) + ICON_HEIGHT;
+    if usize::from(sheet.height) < height {
+        sheet.pixels.resize(width * height, background);
+        sheet.height = u16::try_from(height).map_err(|_| "the sheet is too high".to_string())?;
+    }
+    for code in [STATISTICS_CELL, RANKING_CELL] {
+        for y in 0..ICON_HEIGHT {
+            for x in 0..ICON_WIDTH {
+                sheet.pixels[at(code, x, y)] = background;
+            }
+        }
+    }
+    for (y, row) in table.iter().enumerate() {
+        for (x, &p) in row.iter().enumerate() {
+            sheet.pixels[at(STATISTICS_CELL, x, y)] = p;
+        }
+    }
+    let x = (ICON_WIDTH - 1 - small_text_width(STATISTICS_CAPTION)) / 2;
+    for (dy, row) in caption_line(STATISTICS_CAPTION, x, roles)
+        .iter()
+        .enumerate()
+    {
+        for (x, &p) in row.iter().enumerate() {
+            sheet.pixels[at(STATISTICS_CELL, x, STATISTICS_CAPTION_ROW + dy)] = p;
+        }
+    }
+    for (y, &from) in SHORT_TABLE_ROWS.iter().enumerate() {
+        for (x, &p) in table[from].iter().enumerate() {
+            sheet.pixels[at(RANKING_CELL, x, y)] = p;
+        }
+    }
+    for (dy, row) in cup_caption(RANKING_CAPTION, roles).iter().enumerate() {
+        for (x, &p) in row.iter().enumerate() {
+            sheet.pixels[at(RANKING_CELL, x, CUP_CAPTION_ROWS.start + dy)] = p;
+        }
+    }
     Ok(())
 }
 
-/// [`ICON_SHEET`] of `source` with [`third_tier_captions`] and [`cup_captions`] applied, as file
-/// bytes; `None` when `source` has none.
+/// [`ICON_SHEET`] of `source` with [`third_tier_captions`], [`cup_captions`] and
+/// [`mod_buttons`] applied, as file bytes; `None` when `source` has none.
 fn mod_icon_sheet(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let path = source.join(vga::file_name(ICON_SHEET));
     let bytes = match fs::read(&path) {
@@ -815,6 +911,7 @@ fn mod_icon_sheet(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let mut sheet = vga::parse(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     third_tier_captions(&mut sheet)
         .and_then(|()| cup_captions(&mut sheet))
+        .and_then(|roles| mod_buttons(&mut sheet, roles))
         .map_err(|e| format!("{}: not the original icon sheet: {e}", path.display()))?;
     Ok(Some(vga::encode(&sheet)))
 }
@@ -1419,7 +1516,7 @@ mod tests {
         build(&data, &out).unwrap();
         assert_eq!(fs::read(data.join(&file)).unwrap(), before);
         let after = fs::read(out.join(&file)).unwrap();
-        assert_eq!(after[..4], before[..4], "width and height bytes");
+        assert_eq!(after[..2], before[..2], "width bytes");
         for bytes in [&before, &after] {
             let header = vga::parse_header(bytes).unwrap();
             assert_eq!(
@@ -1428,7 +1525,31 @@ mod tests {
             );
         }
         let original = vga::parse(&before).unwrap();
-        let patched = vga::parse(&after).unwrap();
+        let mut patched = vga::parse(&after).unwrap();
+        // The mod's own buttons are an eighth row below the original's cells.
+        let (_, top) = vga::icon_origin(RANKING_CELL);
+        assert_eq!(usize::from(patched.height), index(top) + ICON_HEIGHT);
+        assert!(index(top) >= usize::from(original.height));
+        let width = usize::from(patched.width);
+        let cell = |sheet: &VgaImage, code: i16, rows: std::ops::Range<usize>| -> Vec<u8> {
+            rows.flat_map(|y| (0..ICON_WIDTH).map(move |x| (x, y)))
+                .map(|(x, y)| sheet.pixels[icon_index(width, code, x, y)])
+                .collect()
+        };
+        assert_eq!(
+            cell(&patched, STATISTICS_CELL, TABLE_ROWS),
+            cell(&original, TABLE_CELL, TABLE_ROWS)
+        );
+        assert_eq!(
+            cell(&patched, RANKING_CELL, 0..2),
+            cell(&original, TABLE_CELL, 2..4)
+        );
+        assert_ne!(
+            cell(&patched, RANKING_CELL, CUP_CAPTION_ROWS),
+            cell(&patched, CUP_CELLS[0], CUP_CAPTION_ROWS)
+        );
+        patched.pixels.truncate(original.pixels.len());
+        patched.height = original.height;
         let without_cups = restored(&patched, &original, &cup_bands(original.width));
         let digits = assert_captions_copied_from_2_liga(&original, &without_cups);
         let third_tier: Vec<usize> = (0..original.pixels.len())

@@ -398,8 +398,8 @@ PRD R10 (owner decision 2026-12-09). Logic in `crates/bmp-game/src/league_stats.
 in `crates/bmp/src/game/league_stats.rs`, both mod-only.
 
 - **Menu** (`office.rs`, `sub_count`): in a mod game the Info submenu has 7 entries; the 7th
-  draws button code 12, the Tables' league table button (no new icon art), and opens
-  `screen_league_stats`.
+  draws button code 12, the Tables' league table button (no new icon art; since PRD R22 a
+  cell of its own with the caption "STATISTIK"), and opens `screen_league_stats`.
 - **Data** (`league_stats::played_matches`): the rounds before `competition_rounds` of a
   league, paired by `league::round_pairings` (the fixture list of
   `fixtures_build_round_pairings`, built on a scratch state) with the goals of
@@ -731,7 +731,8 @@ PRD R20. The original draws 16 ties of 32 clubs as the first of five rounds
   `competition_slots` and shuffles the field for the rest. `clubs` rebuilds the 36 clubs
   from the mask and the seed; `schedule` (the circle method, fixed for all cups) gives
   every league index eight different opponents, four at home; the Conference League plays
-  its first six days.
+  its first six days. (Since PRD R22 the schedule comes from `euro_schedule.rs` and
+  differs by the number of match days.)
 - **Match day:** a cup row holds 16 pairings, a match day has 18. `load_day` puts 16
   of them into the row, among them every pairing with a German club; the other two are
   played by `play_extra_pairings` in a silent pass of the match engine before the
@@ -759,9 +760,9 @@ PRD R20. The original draws 16 ties of 32 clubs as the first of five rounds
   0x11, German clubs highlighted, a click on a club opens its information). The history
   (`stats_screens`) names stage 1 of a European cup "Ligaphase" in a mod game; that also
   holds for seasons of a save from before R20.
-- **Deviations from the real format:** no pots, tie-break without goals scored (the store
-  keeps the goal difference only), free draw from the quarter-finals on. Country
-  protection came with PRD R21.
+- **Deviations from the real format:** no pots (they came with PRD R22), tie-break without
+  goals scored (the store keeps the goal difference only), free draw from the
+  quarter-finals on. Country protection came with PRD R21.
 - **Random numbers:** a mod game's stream differs from before R20 from the new game's
   draws on. On a relegation day a mod game no longer runs the minute events of cups 2
   and 3.
@@ -835,6 +836,55 @@ pages (`bmp-game/src/euro_coeff.rs`, `euro_league.rs`, `cup_screens.rs`).
 - **Playthrough script:** `playthrough_endless.port.txt` no longer closes an inbox in
   week 2 (the new stream brings no message there) and waits shorter in automatic play: a
   list of two pages and the table screen are one screen each now.
+
+## Pots of the league phase, buttons for the ranking and the statistics
+
+PRD R22. Not part of the original (`bmp-game/src/euro_schedule.rs`, `euro_league.rs`,
+`mod2026.rs`, `bmp/src/game/office.rs`, `cup_screens.rs`).
+
+- **Fixture lists** (`euro_schedule.rs`, written by `tools/euro-schedule.py`): `EIGHT_DAYS`
+  for four pots of nine (league index `9 * pot + i`) and `SIX_DAYS` for six pots of six
+  (`6 * pot + i`) replace the circle method of R20. Eight days: inside a pot club `i`
+  hosts club `i + 1` (a ring of nine), and two pots are joined by two matchings with
+  different shifts, one of them at home for each side. Six days: one day inside the pots
+  (`i` against `i + 3`) and five days on which the pots play a round robin. The script
+  only spreads these pairings over the match days (seeded, so its output is fixed) and
+  keeps the spread with the shortest rows of home or away matches.
+- **Pots** (`euro_league::clubs`): the cup's clubs are sorted by `pot_strength` (falling,
+  then by club number) before `league_order` places them. A foreign club's strength is its
+  `base_strength`; a German club's is stored at the draw in the cup's block (bytes 72..78,
+  one per cell of the cup's row of `competition_slots`; the field mask of R20 lived
+  there), because a German club's strength drifts during the season and the table is kept
+  by league index.
+- **Country protection** (`league_order`): a club gets a random free place of its own pot
+  among those that meet the fewest clubs of its country, the countries with the most clubs
+  first. The first of 200 tries without such a meeting is taken, else the try with the
+  fewest. With the mod's clubs and five German clubs in the Champions League 119 draws of
+  all three cups gave no meeting inside a country
+  (`the_mods_clubs_stay_apart_in_their_pots`).
+- **Ranking screen:** `screen_five_year_ranking` is a screen of its own;
+  `screen_euro_league_table` shows the table's two pages only. Both use `paged_screen`.
+- **Menu** (`office.rs`): `sub_count` gives the cup submenu a fifth entry in a mod game;
+  `mod_submenu_icon_code` draws the cells `mod2026::RANKING_CELL` (43) and
+  `STATISTICS_CELL` (42) for it and for the Info submenu's seventh entry. An icon sheet
+  without that row (mod data built before R22) falls back to the old button codes.
+- **Icon sheet** (`mod2026::mod_buttons`): the generator adds an eighth row of cells to
+  `PIC/3.VGA`. Cell 42 is the league table button with "STATISTIK" in place of
+  "BUNDESLIGA"; cell 43 keeps twelve rows of the table picture above "5-JAHRE" and
+  "WERTUNG". The small font got the glyphs `-`, `5`, `J`, `K`, `T` and `W`. The generator
+  refuses a sheet whose cells 12 and 13 do not show the same table picture.
+- **Random numbers:** a mod game's stream differs from before R22 from the first European
+  match day on (other pairings).
+- **Tests:** `euro_schedule::tests` (every pairing once, the opponents per pot, home and
+  away), `euro_league::tests::every_club_meets_every_pot`, `a_german_club_keeps_its_pot`,
+  `the_mods_clubs_stay_apart_in_their_pots`,
+  `mod2026::tests::build_writes_mod_captions_into_the_icon_sheet`,
+  `office::tests::mod_submenus_have_the_statistics_and_the_ranking`, and the scripted run
+  `tests/mod2026/euro_2026.port.txt` (goldens `d09`, `d10`; `d07`, `d08` through the new
+  button).
+- **Playthrough script:** `playthrough_endless.port.txt` waits longer in automatic play,
+  and both relegation return legs go into extra time in the new stream (four more
+  "WEITER").
 
 ## Advertising contracts
 

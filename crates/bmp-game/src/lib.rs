@@ -5,6 +5,7 @@ pub mod crowd;
 pub mod cups;
 pub mod euro_coeff;
 pub mod euro_league;
+mod euro_schedule;
 pub mod finance;
 pub mod highscore;
 pub mod league;

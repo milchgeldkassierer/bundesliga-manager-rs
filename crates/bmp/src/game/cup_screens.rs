@@ -673,7 +673,7 @@ const TABLE_COLUMNS: [(&[u8], i16); 6] = [
 /// the relegation places).
 const TABLE_ZONE_COLORS: [u8; 3] = [0x0f, 0x0c, 0x11];
 
-/// MOD2026 (PRD R21): rows of a ranking page of [`screen_euro_league_table`].
+/// MOD2026 (PRD R21): rows of a page of [`screen_five_year_ranking`].
 const RANKING_PAGE_ROWS: usize = 20;
 /// The texts of the five-year ranking: the title ("Fünfjahreswertung"), the heads of the
 /// columns of the sum and of the places in the Champions League, the Europa League and the
@@ -688,11 +688,11 @@ const RANKING_SEASON_WIDTH: i16 = 0x1c;
 const RANKING_TOTAL_X: (i16, i16) = (0xf6, 0x11a);
 const RANKING_PLACES_X: (i16, i16) = (0x11a, 0x138);
 
-/// MOD2026 (PRD R20, R21): the table of the league phase of European cup `c` on two pages of
+/// MOD2026 (PRD R20): the table of the league phase of European cup `c` on two pages of
 /// [`TABLE_PAGE_ROWS`] clubs (place, club, matches, wins, draws, losses, goal difference and
-/// points), then the five-year ranking of the countries on two pages. The arrow icons turn
-/// the pages, the OK icon closes. German clubs are highlighted like in the cup lists; a click
-/// on a club opens its info. Not part of the original.
+/// points). The arrow icons turn the pages, the OK icon closes (PRD R21). German clubs are
+/// highlighted like in the cup lists; a click on a club opens its info. Not part of the
+/// original.
 pub fn screen_euro_league_table(
     host: &mut Host,
     session: &mut Session,
@@ -700,9 +700,64 @@ pub fn screen_euro_league_table(
     c: u8,
 ) -> Run<()> {
     let rows = euro_league::table(state, c);
+    let pages = rows.len().div_ceil(TABLE_PAGE_ROWS);
+    paged_screen(
+        host,
+        session,
+        state,
+        pages,
+        &mut |host, state, page, click| {
+            match click {
+                None => table_page_draw(host, state, c, &rows, page, pages),
+                Some(row) if row < TABLE_PAGE_ROWS => {
+                    if let Some(r) = rows.get(page * TABLE_PAGE_ROWS + row) {
+                        screen_opponent_info(host, state, r.club, 0, false, 0)?;
+                    }
+                }
+                Some(_) => {}
+            }
+            Ok(())
+        },
+    )
+}
+
+/// MOD2026 (PRD R21): the five-year ranking of the countries on two pages of
+/// [`RANKING_PAGE_ROWS`], the cup submenu's fifth entry. The arrow icons turn the pages, the
+/// OK icon closes. Not part of the original.
+pub fn screen_five_year_ranking(
+    host: &mut Host,
+    session: &mut Session,
+    state: &mut GameState,
+) -> Run<()> {
     let ranking = euro_coeff::ranking(state);
-    let table_pages = rows.len().div_ceil(TABLE_PAGE_ROWS);
-    let pages = table_pages + ranking.len().div_ceil(RANKING_PAGE_ROWS);
+    let pages = ranking.len().div_ceil(RANKING_PAGE_ROWS);
+    paged_screen(
+        host,
+        session,
+        state,
+        pages,
+        &mut |host, state, page, click| {
+            if click.is_none() {
+                ranking_page_draw(host, state, &ranking, page, pages);
+            }
+            Ok(())
+        },
+    )
+}
+
+/// What [`paged_screen`] asks of its page: draw page `page` (no row), or answer a click on
+/// row `row` of it.
+type PageAction<'a> = dyn FnMut(&mut Host, &mut GameState, usize, Option<usize>) -> Run<()> + 'a;
+
+/// A panel with `pages` pages of rows, the arrow icons of the league's fixtures to turn them
+/// and the OK icon to close.
+fn paged_screen(
+    host: &mut Host,
+    session: &mut Session,
+    state: &mut GameState,
+    pages: usize,
+    action: &mut PageAction,
+) -> Run<()> {
     let mut page = 0;
     let frame = panel(host, 5, 8, 0x134, 0xb4, false).1;
     let exit = icon(host, 0x10c, 0xc1, 0x22);
@@ -717,17 +772,7 @@ pub fn screen_euro_league_table(
         if redraw {
             fill(host, 7, 9, 0x138, 0xba, 8);
             line(host, 7, 0x19, 0x137, 0x19, 1);
-            if page < table_pages {
-                table_page_draw(host, state, c, &rows, page, table_pages);
-            } else {
-                ranking_page_draw(
-                    host,
-                    state,
-                    &ranking,
-                    page - table_pages,
-                    pages - table_pages,
-                );
-            }
+            action(host, state, page, None)?;
             redraw = false;
         }
         host.screen_fade(1)?;
@@ -745,14 +790,8 @@ pub fn screen_euro_league_table(
             ui_wait_right_click_button(host, x, 0xc1, session.auto_play)?;
             redraw = true;
         }
-        if hit == 1 && my > 0x1a && page < table_pages {
-            let row = page * TABLE_PAGE_ROWS + ((my - 0x1a) / 7) as usize;
-            if let Some(r) = rows
-                .get(row)
-                .filter(|_| (my - 0x1a) / 7 < TABLE_PAGE_ROWS as i16)
-            {
-                screen_opponent_info(host, state, r.club, 0, false, 0)?;
-            }
+        if hit == 1 && my > 0x1a {
+            action(host, state, page, Some(((my - 0x1a) / 7) as usize))?;
         }
         if hit == 2 || session.auto_play {
             break;
@@ -765,7 +804,7 @@ pub fn screen_euro_league_table(
     Ok(())
 }
 
-/// The title of a page of [`screen_euro_league_table`]: `title`, then "page/pages".
+/// The title of a page of [`paged_screen`]: `title`, then "page/pages".
 fn paged_title(host: &mut Host, mut title: Vec<u8>, page: usize, pages: usize) {
     host.set_font(1);
     host.number_pad = 1;

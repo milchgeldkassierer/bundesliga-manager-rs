@@ -326,8 +326,9 @@ const fn entries(rank: usize) -> u8 {
     }
 }
 
-/// The strength of foreign club `club` that places it in its own league and in the draws.
-fn club_strength(state: &GameState, club: u8) -> i16 {
+/// The strength of club `club` that places a foreign club in its own league and in the
+/// draws, and any club in its pot of a league phase.
+pub(crate) fn club_strength(state: &GameState, club: u8) -> i16 {
     let c = &state.clubs[usize::from(club)];
     c.base_strength.iter().map(|&v| i16::from(v)).sum::<i16>() / 3
 }

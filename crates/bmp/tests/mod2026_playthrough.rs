@@ -216,11 +216,12 @@ fn start_menu_chooses_the_managers_faces() {
     assert_eq!(faces, [6, 5, 3, 4]);
 }
 
-/// Run D (PRD R19, R20, R21): the first match days of the European cups' league phase of a
-/// new game hold the German clubs of 2026/27: four in the Champions League, one in the
-/// Conference League and two in the Europa League. The list's arrow shows the second match
-/// day; the Champions League's table has 36 clubs on two pages, and the five-year ranking of
-/// the countries follows on two more.
+/// Run D (PRD R19 to R22): the first match days of the European cups' league phase of a new
+/// game hold the German clubs of 2026/27: four in the Champions League, one in the Conference
+/// League and two in the Europa League. The list's arrow shows the second match day; the
+/// Champions League's table has 36 clubs on two pages, in their pots before the first match
+/// day. The cup submenu has the button of the five-year ranking of the countries (two pages),
+/// the Info submenu the one of the league statistics.
 #[test]
 fn new_game_draws_the_european_cups_of_2026() {
     let Some(original) = bmp_formats::data_dir() else {
@@ -239,6 +240,8 @@ fn new_game_draws_the_european_cups_of_2026() {
             "d06-champions-league-day-2",
             "d07-five-year-ranking",
             "d08-five-year-ranking-2",
+            "d09-cup-menu",
+            "d10-info-menu",
         ]
         .map(|shot| (shot, shot)),
     );
