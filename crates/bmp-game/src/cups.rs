@@ -42,6 +42,7 @@
 //! qualifiers, the goal clearing and the draws `(c, false)` for c = 1..=3, and later
 //! `(0, false)` and `(c, true)` for c = 1..=3 (§9.4).
 
+use crate::euro_league;
 use crate::league_layout::{MOD_DFB_FIRST_ROUND_WEEK, MOD_EURO_FREE_WEEK};
 use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, is_mod2026, layout};
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, cup_row, match_penalty_shootout, matchday_play};
@@ -320,6 +321,13 @@ pub fn cup_draw_first_round(
     let c = usize::from(cup);
     let mut shown = false;
     state.event_state[c] = 0;
+    // MOD2026 (PRD R20): a European cup starts with its league phase; the draw is the table's
+    // clubs and the first match day.
+    if cup != 0 && !redisplay && rt.mod2026 && euro_league::active(state) {
+        euro_league::draw(state, rng, cup);
+        state.event_state[c] = 1;
+        return;
+    }
     if cup == 0 || redisplay {
         shown = cup_draw_screen_open(state, cup, ui);
     }
@@ -452,7 +460,7 @@ pub fn cup_draw_first_round(
 }
 
 /// MOD2026: shuffles `v` with `random_range` draws (Fisher-Yates from the back).
-fn shuffle(v: &mut [u8], rng: &mut Rng) {
+pub(crate) fn shuffle(v: &mut [u8], rng: &mut Rng) {
     for i in (1..v.len()).rev() {
         let j = rng.random_range(0, i as i16) as usize;
         v.swap(i, j);
@@ -788,6 +796,11 @@ fn mod_euro_qualifiers_build(state: &mut GameState, rt: &mut Runtime) {
 /// ([`MOD_EURO_FREE_WEEK`]) and such a final is played on the day left. A final whose first
 /// leg was played keeps its return leg.
 pub fn mod_single_final_fixup(state: &mut GameState) {
+    // A game with the league phase (PRD R20) has its own calendar and draws its final as one
+    // match.
+    if euro_league::active(state) {
+        return;
+    }
     let weeks = &mut state.week_competitions;
     if weeks[MOD_EURO_FREE_WEEK] == EURO_DAY {
         weeks[MOD_EURO_FREE_WEEK] = 0;
@@ -897,7 +910,14 @@ pub fn cup_draw_next_round(
     }
     let n = round_pairings(round);
     if cup != 0 {
-        state.cup_first_leg_goals = [0; 96];
+        // MOD2026 (PRD R20): the upper halves of the first-leg rows hold the league phase.
+        if euro_league::active(state) {
+            for euro in 1..4 {
+                euro_league::clear_first_legs(state, euro);
+            }
+        } else {
+            state.cup_first_leg_goals = [0; 96];
+        }
         // MOD2026 (PRD R19): the final is one match. It is played as the return leg of a
         // goalless first leg, which gives it extra time, penalties and a winner.
         if rt.mod2026 && round + 1 == FINAL_ROUND {
@@ -959,10 +979,31 @@ pub fn cup_round_complete(
     let n2 = usize::from(round_slots(state.event_state[usize::from(euro != 0)]));
     let managers = state.active_managers().len();
     let playing = rt.relegation_mode == 0;
+    // MOD2026 (PRD R20): what the league phase does with each cup after this day.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Step {
+        Knockout,
+        LeagueDay,
+        Playoff,
+    }
+    let mut steps = [Step::Knockout; 4];
+    // MOD2026 (PRD R20): `euro` + 1 is the day's cup mask; a mod day may leave a cup out.
+    let played = |cup: u8| !rt.mod2026 || euro.wrapping_add(1) >> cup & 1 != 0;
     if euro != 0 {
         let last = if playing { 4 } else { 2 };
         for cup in 1..last {
+            if !played(cup) {
+                continue;
+            }
             let c = usize::from(cup);
+            if playing && euro_league::in_league_phase(state, cup) {
+                steps[c] = Step::LeagueDay;
+                euro_league::complete_day(state, cup);
+                continue;
+            }
+            if playing && euro_league::in_playoffs(state, cup) {
+                steps[c] = Step::Playoff;
+            }
             if state.euro_second_leg_pending[c - 1] == 0 {
                 state.euro_second_leg_pending[c - 1] = 1;
                 for s in (0..n2).step_by(2) {
@@ -1066,8 +1107,15 @@ pub fn cup_round_complete(
     }
     let cups = if euro != 0 { 1..4 } else { 0..1 };
     for cup in cups {
-        if playing && (cup == 0 || state.euro_second_leg_pending[usize::from(cup) - 1] == 0) {
-            cup_draw_next_round(state, rt, rng, cup, ui);
+        if !playing || (cup != 0 && !played(cup)) {
+            continue;
+        }
+        let decided = cup == 0 || state.euro_second_leg_pending[usize::from(cup) - 1] == 0;
+        match steps[usize::from(cup)] {
+            Step::LeagueDay => euro_league::next_day_or_playoffs(state, rng, cup, ui),
+            Step::Playoff if decided => euro_league::draw_round_of_16(state, rng, cup, ui),
+            Step::Knockout if decided => cup_draw_next_round(state, rt, rng, cup, ui),
+            _ => {}
         }
     }
 }
@@ -1601,7 +1649,7 @@ mod tests {
             let rt = Runtime::default();
             let mut rng = Rng::new(5);
             let mut s = mod_semi_final_state();
-            cup_round_complete(&mut s, &rt, &mut rng, 1, &mut never_asked);
+            cup_round_complete(&mut s, &rt, &mut rng, 0x0d, &mut never_asked);
             assert_eq!(s.event_state[1..4], [5; 3]);
             // The final waits as the return leg of a goalless first leg.
             assert_eq!(s.euro_second_leg_pending, [1; 3]);
@@ -1628,7 +1676,7 @@ mod tests {
             goals_mut(&mut s, 1)[..2].copy_from_slice(&[1, 2]);
             goals_mut(&mut s, 2)[..2].copy_from_slice(&[1, 0]);
             goals_mut(&mut s, 3)[..2].copy_from_slice(&[0x14 + 5, 4]);
-            cup_round_complete(&mut s, &rt, &mut rng, 1, &mut never_asked);
+            cup_round_complete(&mut s, &rt, &mut rng, 0x0d, &mut never_asked);
             assert_eq!(s.euro_second_leg_pending, [0; 3]);
             assert_eq!(s.event_state[1..4], [5; 3]);
             let german = |club: u8| {
@@ -1649,27 +1697,42 @@ mod tests {
 
     #[test]
     fn mod_fixup_frees_the_first_final_day() {
-        use crate::league_layout::{MOD_EURO_FREE_WEEK, MOD2026, ORIGINAL, with_layout};
+        use crate::league_layout::{
+            MOD_EURO_FREE_WEEK, MOD2026, ORIGINAL, mod_knockout_calendar, with_layout,
+        };
         with_layout(&MOD2026, || {
-            // A save from before the single final: both days, the final drawn, no leg played.
-            let mut s = GameState::program_start();
-            s.week_competitions[MOD_EURO_FREE_WEEK] = 0x70;
+            // A knock-out season from before the single final: both days of the final.
+            let old = || {
+                let mut s = GameState::program_start();
+                s.week_competitions = mod_knockout_calendar();
+                s.week_competitions[MOD_EURO_FREE_WEEK] = 0x70;
+                s
+            };
+            // The final drawn, no leg played.
+            let mut s = old();
             s.season_week = 70;
             s.event_state[1..4].fill(5);
             mod_single_final_fixup(&mut s);
-            assert_eq!(s.week_competitions, MOD2026.week_competitions);
+            assert_eq!(s.week_competitions, mod_knockout_calendar());
             assert_eq!(s.euro_second_leg_pending, [1; 3]);
             // Earlier in the season nothing but the calendar changes.
-            let mut s = GameState::program_start();
-            s.week_competitions[MOD_EURO_FREE_WEEK] = 0x70;
+            let mut s = old();
             s.season_week = 40;
             s.event_state[1..4].fill(3);
             mod_single_final_fixup(&mut s);
-            assert_eq!(s.week_competitions, MOD2026.week_competitions);
+            assert_eq!(s.week_competitions, mod_knockout_calendar());
             assert_eq!(s.euro_second_leg_pending, [0; 3]);
             // After the final (the play-off's days are no European days) nothing changes.
-            let mut s = GameState::program_start();
+            let mut s = old();
+            s.week_competitions = mod_knockout_calendar();
             s.season_week = 85;
+            s.event_state[1..4].fill(5);
+            let before = s.clone();
+            mod_single_final_fixup(&mut s);
+            assert!(s == before);
+            // A season with the league phase has its own calendar: nothing changes.
+            let mut s = GameState::program_start();
+            s.season_week = 80;
             s.event_state[1..4].fill(5);
             let before = s.clone();
             mod_single_final_fixup(&mut s);

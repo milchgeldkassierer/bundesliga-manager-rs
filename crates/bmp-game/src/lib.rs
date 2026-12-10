@@ -3,6 +3,7 @@
 pub mod ai;
 pub mod crowd;
 pub mod cups;
+pub mod euro_league;
 pub mod finance;
 pub mod highscore;
 pub mod league;

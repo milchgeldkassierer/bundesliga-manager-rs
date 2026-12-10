@@ -131,20 +131,66 @@ pub const MOD2026: LeagueLayout = LeagueLayout {
 /// original's calendar.
 pub const MOD_DFB_FIRST_ROUND_WEEK: usize = 3;
 
-/// MOD2026: the week of the first leg of the European finals, free in the mod's calendar: the
-/// finals are one match on the day of the original's return leg (PRD R19).
+/// MOD2026: the week of the first leg of the European finals in the original's calendar. A
+/// mod save from before the league phase (PRD R20) plays its knock-out season with this week
+/// free and the final as one match on the day of the original's return leg (PRD R19).
 pub const MOD_EURO_FREE_WEEK: usize = 77;
+
+/// MOD2026: the weeks of the European cups with a league phase (PRD R20): eight match days
+/// of the league phase from September to the winter break, of which the Conference League
+/// plays the last six, then both legs of the play-offs, the round of 16, the quarter-finals and the
+/// semi-finals, and the finals.
+pub const MOD_EURO_LEAGUE_WEEKS: [usize; 8] = [11, 15, 19, 21, 27, 31, 33, 35];
+pub const MOD_EURO_KNOCKOUT_WEEKS: [usize; 9] = [61, 63, 67, 71, 73, 75, 77, 81, 85];
+/// MOD2026: the league match days that the Conference League (bit 0x20) does not play.
+const MOD_EURO_TWO_CUP_DAYS: usize = 2;
+/// MOD2026: a week of the league phase that is free in the original's calendar and in the
+/// calendar of a mod save from before the league phase; its European day tells that a game
+/// plays the league phase ([`crate::euro_league::active`]).
+pub const MOD_EURO_LEAGUE_WEEK: usize = MOD_EURO_LEAGUE_WEEKS[0];
 
 /// MOD2026: the original calendar with the 2. Bundesliga playing on the Bundesliga's days, so
 /// that it plays 34 rounds: the week with only a Bundesliga round (0x01) gets a 2. Bundesliga
 /// round, and the weeks with only rounds of the two lower tiers (0x06) keep only the round of
 /// the lowest tier. The free week [`MOD_DFB_FIRST_ROUND_WEEK`] gets the DFB-Pokal's extra
-/// first round (0x08), and [`MOD_EURO_FREE_WEEK`] loses its European day (0x70).
-const fn mod_calendar(mut weeks: [u8; 95]) -> [u8; 95] {
+/// first round (0x08). The European days (0x70) are those of the cups with a league phase
+/// ([`MOD_EURO_LEAGUE_WEEKS`], [`MOD_EURO_KNOCKOUT_WEEKS`]): the original's ten and seven
+/// weeks that are free in the original's calendar.
+const fn mod_calendar(weeks: [u8; 95]) -> [u8; 95] {
+    let mut weeks = mod_league_calendar(weeks);
+    let mut i = 0;
+    while i < weeks.len() {
+        if weeks[i] == 0x70 {
+            weeks[i] = 0;
+        }
+        i += 1;
+    }
+    let mut i = 0;
+    while i < MOD_EURO_LEAGUE_WEEKS.len() {
+        let week = MOD_EURO_LEAGUE_WEEKS[i];
+        assert!(weeks[week] == 0);
+        weeks[week] = if i < MOD_EURO_TWO_CUP_DAYS {
+            0x50
+        } else {
+            0x70
+        };
+        i += 1;
+    }
+    let mut i = 0;
+    while i < MOD_EURO_KNOCKOUT_WEEKS.len() {
+        let week = MOD_EURO_KNOCKOUT_WEEKS[i];
+        assert!(weeks[week] == 0);
+        weeks[week] = 0x70;
+        i += 1;
+    }
+    weeks
+}
+
+/// MOD2026: the league rounds and the DFB-Pokal days of the mod's calendar, with the
+/// original's European days.
+const fn mod_league_calendar(mut weeks: [u8; 95]) -> [u8; 95] {
     assert!(weeks[MOD_DFB_FIRST_ROUND_WEEK] == 0);
     weeks[MOD_DFB_FIRST_ROUND_WEEK] = 0x08;
-    assert!(weeks[MOD_EURO_FREE_WEEK] == 0x70);
-    weeks[MOD_EURO_FREE_WEEK] = 0;
     let mut i = 0;
     while i < weeks.len() {
         weeks[i] = match weeks[i] {
@@ -154,6 +200,16 @@ const fn mod_calendar(mut weeks: [u8; 95]) -> [u8; 95] {
         };
         i += 1;
     }
+    weeks
+}
+
+/// MOD2026: the calendar of a mod season from before the league phase of the European cups
+/// (PRD R19): the original's European days without [`MOD_EURO_FREE_WEEK`]. A save of such a
+/// season keeps it until the season ends.
+pub const fn mod_knockout_calendar() -> [u8; 95] {
+    let mut weeks = mod_league_calendar(ORIGINAL.week_competitions);
+    assert!(weeks[MOD_EURO_FREE_WEEK] == 0x70);
+    weeks[MOD_EURO_FREE_WEEK] = 0;
     weeks
 }
 
@@ -281,22 +337,30 @@ mod tests {
         assert_eq!(
             changed,
             [
-                MOD_DFB_FIRST_ROUND_WEEK,
-                7,
-                13,
-                23,
-                25,
-                29,
-                69,
-                MOD_EURO_FREE_WEEK
+                1, 3, 5, 7, 11, 13, 15, 21, 23, 25, 27, 29, 33, 61, 69, 71, 73, 75, 85
             ]
         );
-        // The European cups keep four rounds of two legs and get one day for their finals.
-        let euro_days =
-            |l: &LeagueLayout| l.week_competitions.iter().filter(|&&w| w == 0x70).count();
-        assert_eq!((euro_days(&ORIGINAL), euro_days(&MOD2026)), (10, 9));
-        let last = MOD2026.week_competitions.iter().rposition(|&w| w == 0x70);
-        assert!(last > Some(MOD_EURO_FREE_WEEK));
+        // The European cups: eight league match days (the Conference League plays six), four
+        // rounds of two legs and one day for the finals.
+        let days = |l: &LeagueLayout, bit: u8| {
+            l.week_competitions
+                .iter()
+                .filter(|&&w| w & 0x70 != 0x10 && w & bit != 0)
+                .count()
+        };
+        assert_eq!([0x10, 0x20, 0x40].map(|bit| days(&ORIGINAL, bit)), [10; 3]);
+        assert_eq!(
+            [0x10, 0x20, 0x40].map(|bit| days(&MOD2026, bit)),
+            [17, 15, 17]
+        );
+        assert_eq!(MOD2026.week_competitions[MOD_EURO_LEAGUE_WEEK], 0x50);
+        assert_eq!(ORIGINAL.week_competitions[MOD_EURO_LEAGUE_WEEK], 0);
+        // The knock-out season of an older mod save: the original's days without the first
+        // day of the finals.
+        let old = mod_knockout_calendar();
+        assert_eq!(old[MOD_EURO_LEAGUE_WEEK], 0);
+        assert_eq!(old.iter().filter(|&&w| w == 0x70).count(), 9);
+        assert_eq!(old[MOD_EURO_FREE_WEEK], 0);
     }
 
     #[test]

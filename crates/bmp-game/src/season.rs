@@ -2079,7 +2079,15 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
         }
     } else if wf & 0x70 != 0 {
         ui.title(state, Title::EuropeanCup)?;
-        matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, 0x0e);
+        // MOD2026 (PRD R20): with a league phase the day's bits are its cups, and a league
+        // match day first plays the pairings that the cup rows do not hold.
+        let mask = if crate::euro_league::active(state) {
+            (wf & 0x70) >> 3
+        } else {
+            0x0e
+        };
+        crate::euro_league::play_extra_pairings(state, rt, rng, mask);
+        matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, mask);
     }
     if wf & RESCHEDULED_GAMES_DAY != 0 && has_rescheduled_match_today(state, slot) {
         ui.title(state, Title::Rescheduled)?;
@@ -2290,6 +2298,11 @@ fn season_final<U: SeasonUi + ?Sized>(
     state.league_results = [[[0; 20]; 38]; 3];
     for i in 0..n {
         manager_compute_wage_budget(state, rng, i);
+    }
+    // MOD2026 (PRD R20): the season starts with the mod's calendar, which a save from before
+    // the league phase of the European cups does not have yet.
+    if rt.mod2026 {
+        state.week_competitions = layout().week_competitions;
     }
     cups::cup_clear_match_goals(state);
     // UI: office_free_bitmaps(3) 18bc:02ef and office_load_bitmaps(3) 18bc:034d around the draws.
@@ -5649,6 +5662,14 @@ mod tests {
     /// A new mod game with managers at clubs 2 (Bundesliga) and 20 (2. Bundesliga), played by
     /// `ui`. Call inside `with_layout(&MOD2026, ..)`.
     fn play_mod_game(ui: &mut Headless) -> (GameState, Result<GameOver, Done>) {
+        play_mod_game_from(ui, |_, _, _| ())
+    }
+
+    /// [`play_mod_game`] with `prepare` changing the new game before its first season.
+    fn play_mod_game_from(
+        ui: &mut Headless,
+        prepare: impl FnOnce(&mut GameState, &mut Runtime, &mut Rng),
+    ) -> (GameState, Result<GameOver, Done>) {
         use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
         let mana = tests::synthetic_mana();
         let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
@@ -5657,6 +5678,7 @@ mod tests {
         let mut draws = CupDraws(|_| false);
         let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
         new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+        prepare(&mut s, &mut rt, &mut rng);
         ui.start_year = s.start_year;
         let end = season_main_loop(&mut s, &mut rt, &mut Rng::new(0x2026), ui, false);
         (s, end)
@@ -5908,8 +5930,8 @@ mod tests {
     }
 
     /// MOD2026: a new game's qualifiers are those of 2026/27 (the cup winner is the champion),
-    /// and the European cups play four rounds of two legs and their finals as one match
-    /// (PRD R19).
+    /// and the European cups play their league phase, four rounds of two legs and their
+    /// finals as one match (PRD R19, R20).
     #[test]
     fn mod_season_plays_single_european_finals() {
         use crate::cups::NO_QUALIFIER;
@@ -5949,10 +5971,38 @@ mod tests {
                 .iter()
                 .filter(|&&t| t == Title::EuropeanCup)
                 .count();
-            assert_eq!(days, 9, "four rounds of two legs and the finals");
+            assert_eq!(
+                days, 17,
+                "eight league days, four rounds of two legs and the finals"
+            );
             assert_eq!(s.week_competitions, MOD2026.week_competitions);
             assert_eq!(s.event_state[1..4], [5; 3]);
             assert_eq!(s.euro_second_leg_pending, [0; 3]);
+            for cup in 1..4u8 {
+                use crate::euro_league::{CLUBS, PHASE_KNOCKOUT, match_days, phase, table};
+                assert_eq!(phase(&s, cup), PHASE_KNOCKOUT);
+                let table = table(&s, cup);
+                assert_eq!(table.len(), CLUBS);
+                let days = match_days(cup);
+                assert!(table.iter().all(|r| r.played == days));
+                assert!(
+                    table.iter().all(|r| r.wins + r.draws <= days),
+                    "cup {cup}: {table:?}"
+                );
+                // Every match gives its points and goals to both tables' sides.
+                let wins: u32 = table.iter().map(|r| u32::from(r.wins)).sum();
+                let draws: u32 = table.iter().map(|r| u32::from(r.draws)).sum();
+                let losses: u32 = table.iter().map(|r| u32::from(r.losses)).sum();
+                assert_eq!(wins, losses, "cup {cup}");
+                assert_eq!(
+                    2 * wins + draws,
+                    CLUBS as u32 * u32::from(days),
+                    "cup {cup}"
+                );
+                let diff: i32 = table.iter().map(|r| i32::from(r.goal_diff)).sum();
+                assert_eq!(diff, 0, "cup {cup}");
+                assert!(table.windows(2).all(|w| w[0].points >= w[1].points));
+            }
             for cup in 1..4 {
                 // The finals' results stay: decided in 90 or 120 minutes or by the shoot-out.
                 let [home, away] = s.cup_results[cup * 16];
@@ -5960,6 +6010,85 @@ mod tests {
                 assert_ne!(home, away, "cup {cup}: {:?}", s.cup_results[cup * 16]);
                 assert_eq!(s.cup_first_leg_goals[(cup - 1) * 32..][..2], [0, 0]);
             }
+        });
+    }
+
+    /// MOD2026 (PRD R20): a human club plays the league phase of the Champions League; its
+    /// manager's stage follows the table and the knock-out rounds.
+    #[test]
+    fn mod_league_phase_with_a_human_club() {
+        use crate::euro_league::{DIRECT_PLACES, PLAYOFF_PLACES, place};
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mut ui = Headless::new(&GameState::zeroed());
+            ui.stop_at_season_end = true;
+            let mut club = 0;
+            let (s, end) = play_mod_game_from(&mut ui, |s, _, _| {
+                club = s.competition_slots[0];
+                assert!(usize::from(club) < crate::state::GERMAN_CLUBS);
+                // Manager 0 takes over a club of the Champions League.
+                s.managers[0].team = club;
+                s.managers[0].league = 0;
+                s.managers[0].values_132[1] = 1;
+            });
+            assert_eq!(end, Err(Done));
+            let place = place(&s, 1, club).expect("the club is in the table");
+            let stage = s.managers[0].values_132[1];
+            if place > PLAYOFF_PLACES {
+                assert_eq!(stage, 1, "place {place}");
+            } else if place <= DIRECT_PLACES {
+                assert!((2..=6).contains(&stage), "place {place}, stage {stage}");
+            } else {
+                assert!((1..=6).contains(&stage), "place {place}, stage {stage}");
+            }
+            // The club's home matches of the league phase had a gate.
+            assert!(s.managers[0].records[0] > 0);
+            let won = s.winner_07ad == club + 1;
+            assert_eq!(stage == 6, won, "stage {stage}");
+        });
+    }
+
+    /// MOD2026 (PRD R20): a mod save from before the league phase plays its knock-out season
+    /// to the end and starts the next season with the league phase.
+    #[test]
+    fn mod_knockout_season_is_followed_by_the_league_phase() {
+        use crate::euro_league::{CLUBS, active, clubs, in_league_phase};
+        use crate::league_layout::{MOD2026, mod_knockout_calendar, with_layout};
+        with_layout(&MOD2026, || {
+            let mut ui = Headless::new(&GameState::zeroed());
+            // Two managers have an office turn per slot: into the second season.
+            ui.stop_at = 2 * 95 + 30;
+            let (s, end) = play_mod_game_from(&mut ui, |s, rt, rng| {
+                s.week_competitions = mod_knockout_calendar();
+                assert!(!active(s));
+                for cup in 1..4 {
+                    cups::cup_draw_first_round(s, rt, rng, cup, false, &mut |_: u8| false);
+                }
+                // The knock-out draw: 16 ties, no table.
+                assert_eq!(s.event_state[1..4], [1; 3]);
+                assert!(!in_league_phase(s, 1));
+            });
+            assert_eq!(end, Err(Done));
+            assert_eq!(s.start_year, ui.start_year + 1, "the second season");
+            assert_eq!(s.week_competitions, MOD2026.week_competitions);
+            assert!(active(&s));
+            for cup in 1..4u8 {
+                assert!(in_league_phase(&s, cup), "cup {cup}");
+                let mut ids = clubs(&s, cup).to_vec();
+                ids.sort_unstable();
+                ids.dedup();
+                assert_eq!(ids.len(), CLUBS, "cup {cup}");
+                assert_eq!(s.event_state[usize::from(cup)], 1);
+            }
+            let knockout_days = ui
+                .titles
+                .iter()
+                .filter(|&&t| t == Title::EuropeanCup)
+                .count();
+            assert!(
+                knockout_days >= 9,
+                "the knock-out season's nine days: {knockout_days}"
+            );
         });
     }
 

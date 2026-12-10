@@ -142,6 +142,9 @@ pub(crate) const DFB_STAGES: [&[u8]; 8] = [
 /// the original's first round the second one.
 const MOD2026_DFB_STAGES: [&[u8]; 2] = [b"1.Runde ", b"2.Runde "];
 
+/// MOD2026: the name of stage 1 of a European cup (PRD R20).
+const MOD2026_LEAGUE_PHASE: &[u8] = b"Ligaphase ";
+
 /// The DFB-Pokal's stage name `i` of [`DFB_STAGES`] (1 = the first round, 6 = the final);
 /// MOD2026: the mod's names for stages 1 and 2.
 pub(crate) fn dfb_stage(i: usize) -> &'static [u8] {
@@ -797,6 +800,10 @@ pub fn history_cup_texts(league: u8, dfb: u8, euro: u8) -> ((Vec<u8>, u8), (Vec<
     } else if euro & 7 != 0 {
         // UI[121 + stage]: the stage names without the empty first entry.
         scratch = ui_stage_text(121 + usize::from(euro & 7)).to_vec();
+        // MOD2026 (PRD R20): a mod game's European cups start with the league phase.
+        if is_mod2026() && euro & 7 == 1 {
+            scratch = MOD2026_LEAGUE_PHASE.to_vec();
+        }
     }
     if euro & 0xf8 == 0 {
         scratch = NOT_TAKING_PART.to_vec();

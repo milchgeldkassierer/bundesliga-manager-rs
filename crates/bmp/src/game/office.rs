@@ -17,7 +17,7 @@ use bmp_game::state::{GameState, Manager, RESCHEDULED_GAMES_DAY};
 
 use super::contract::screen_manager_contract;
 use super::credits::screen_credits;
-use super::cup_screens::screen_cup_matches;
+use super::cup_screens::{screen_cup_matches, screen_euro_league_table};
 use super::disk::{
     HIGHSCORES_DISABLED, HighscoreMode, highscore_screen, quit_game_confirm, screen_save_game,
     screen_settings,
@@ -173,7 +173,15 @@ pub fn office_banner(
     {
         RELEGATION.to_vec()
     } else {
-        let euro = (1..4).any(|i| state.event_state[i] == m.values_132[i]);
+        // MOD2026 (PRD R20): with a league phase a day may leave a cup out, and the first
+        // eight of a table have no match in the play-offs.
+        let league = bmp_game::euro_league::active(state);
+        let euro = (1..4).any(|i| {
+            state.event_state[i] == m.values_132[i]
+                && (!league
+                    || (wk >> (3 + i) & 1 != 0
+                        && bmp_game::euro_league::plays(state, i as u8, m.team)))
+        });
         if euro && wk & 0x70 != 0 && wk != 0x10 {
             max_lineup_slot = 15;
             cup_day = true;
@@ -722,7 +730,15 @@ pub fn office_menu_dispatcher(
                     (3, 6) => {
                         screen_top_scorers(host, session, state, false)?;
                     }
-                    (4, 1..=4) => screen_cup_matches(host, session, state, (si - 1) as u8, 0)?,
+                    (4, 1..=4) => {
+                        let cup = (si - 1) as u8;
+                        screen_cup_matches(host, session, state, cup, 0)?;
+                        // MOD2026 (PRD R20): the table of the cup's league phase follows.
+                        if cup != 0 && bmp_game::euro_league::has_table(state, cup) {
+                            office_show_cached_background(host)?;
+                            screen_euro_league_table(host, session, state, cup)?;
+                        }
+                    }
                     (5, 1) => {
                         let cur = (state.current_manager as usize).min(3);
                         let who = state.managers[cur].name().to_vec();

@@ -140,6 +140,12 @@ pub struct Runtime {
     /// screens show both halves. Not saved.
     pub dfb_first_played_half: u8,
     pub dfb_first_half_periods: Vec<crate::cups::DfbRow>,
+    /// MOD2026: the match engine plays the pairings of a European league match day that the
+    /// cup rows do not hold ([`crate::euro_league::play_extra_pairings`]). Not saved.
+    pub euro_extra_pass: bool,
+    /// MOD2026: those pairings of the current match day by cup row - 1, with their goals, for
+    /// the day's result lists. Not saved.
+    pub euro_extra: [[crate::euro_league::ExtraResult; crate::euro_league::EXTRA_PAIRINGS]; 3],
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -190,6 +196,8 @@ impl Default for Runtime {
             dfb_first_half_winners: [0; 16],
             dfb_first_played_half: 0,
             dfb_first_half_periods: Vec::new(),
+            euro_extra_pass: false,
+            euro_extra: Default::default(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,

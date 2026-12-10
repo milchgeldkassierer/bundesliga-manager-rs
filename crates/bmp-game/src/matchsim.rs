@@ -872,7 +872,12 @@ pub fn match_penalty_shootout<H: MatchHooks + ?Sized>(
 
 /// Pairing bytes of the cup round of a cup day: the European round (FAR:0009) for
 /// `cup_mask > 1`, else the DFB cup round (FAR:0008).
-fn cup_pairing_bytes(state: &GameState, cup_mask: u8) -> u8 {
+///
+/// MOD2026 (PRD R20): the pass over the pairings outside the cup rows plays only those.
+fn cup_pairing_bytes(state: &GameState, rt: &Runtime, cup_mask: u8) -> u8 {
+    if cup_mask > 1 && rt.euro_extra_pass {
+        return 2 * crate::euro_league::EXTRA_PAIRINGS as u8;
+    }
     round_slots(state.event_state[usize::from(cup_mask > 1)])
 }
 
@@ -880,9 +885,9 @@ fn cup_pairing_bytes(state: &GameState, cup_mask: u8) -> u8 {
 /// (BMMAIN.EXE 1310:2303) and [`matchday_play`] (BMMAIN.EXE 1310:15db): `cup_mask == 0` is a
 /// league day, which has no cup pairing bytes, so it gives 0; otherwise
 /// [`cup_pairing_bytes`].
-fn matchday_cup_bytes(state: &GameState, cup_mask: u8) -> u8 {
+fn matchday_cup_bytes(state: &GameState, rt: &Runtime, cup_mask: u8) -> u8 {
     if cup_mask != 0 {
-        cup_pairing_bytes(state, cup_mask)
+        cup_pairing_bytes(state, rt, cup_mask)
     } else {
         0
     }
@@ -1024,7 +1029,7 @@ pub fn match_live_period<H: MatchHooks + ?Sized>(
     let active = if league_mask == 0 { 1 } else { league_mask };
     let managers = usize::from(state.manager_count).min(MANAGER_SLOTS);
     rt.period_chances_used[..managers].fill([0; 2]);
-    let cup_bytes = matchday_cup_bytes(state, cup_mask);
+    let cup_bytes = matchday_cup_bytes(state, rt, cup_mask);
     let tiers = league_tier_count(league_mask);
 
     if cup_mask == 0 {
@@ -1116,6 +1121,11 @@ pub fn match_live_period<H: MatchHooks + ?Sized>(
                 if (cup_mask == 1 && cup != 0) || (cup_mask > 1 && cup == 0) {
                     continue;
                 }
+                // MOD2026 (PRD R20): a European day may leave a cup out, whose row then holds
+                // the pairings of a later day.
+                if rt.mod2026 && (1 << cup) & cup_mask == 0 {
+                    continue;
+                }
                 for slot in (0..cup_bytes).step_by(2) {
                     let (h, a) = cup_pairing(state, cup, slot);
                     let comp = cup + 10;
@@ -1187,7 +1197,7 @@ pub fn matchday_play<H: MatchHooks + ?Sized>(
     // not kept: FAR:3052 (live managers), FAR:4bf1 and FAR:5140 (event counters of the panel).
     let managers = usize::from(state.manager_count).min(MANAGER_SLOTS);
     rt.period_chances_used[..managers].fill([0; 2]);
-    let cup_bytes = matchday_cup_bytes(state, cup_mask);
+    let cup_bytes = matchday_cup_bytes(state, rt, cup_mask);
 
     if cup_mask == 0 {
         let tiers = league_tier_count(league_mask);
