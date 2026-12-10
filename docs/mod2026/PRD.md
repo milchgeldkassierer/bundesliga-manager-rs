@@ -716,8 +716,7 @@ does the two-page list of the DFB-Pokal's first round.
   (Since R22 the ranking is a screen of its own with a button in the cup submenu.)
 - **Match days:** in the office (and after the draw) the list of a league phase has the
   arrow icons; they page through all eight (six) match days with their dates. A day
-  already played shows its pairings without results: the game keeps the table, not the
-  results. The list of the DFB-Pokal's first round (R9) shows its two pages with the same
+  already played showed its pairings without results; since R27 it shows them. The list of the DFB-Pokal's first round (R9) shows its two pages with the same
   icons instead of one after the other.
 - **Save format:** unchanged. The ranking and the clubs of the cups live in the last three
   bytes of the 136 foreign name fields, which the mod's names (at most 19 characters) do
@@ -865,6 +864,34 @@ are the same, with either data directory.
 - **Measured** on the start menu of the mod in a window: 16 % of a core before the first
   point, 2 % after it (debug build, virtual display); the owner's screen showed about 100 %
   before all of it.
+
+### R27 European match days: results, table and the manager's cup (mod data only, owner requests 2026-12-11)
+
+Owner requests while playing the league phase: a match day that is over should show its
+results when the list is turned back to it, the table should follow the results of a
+European match day, and that day should show the cup of the manager's club only.
+
+- **Results of the match days played:** the list of a cup's match days (R21) shows the
+  results of every day that is over, all 18 pairings. A day played before this change, or
+  in a save written before it, shows its pairings without results as before.
+- **Table after a match day:** after the results list at the end of a league match day the
+  cup's table is shown, with the day in it (two pages, as in the cup menu). It follows the
+  option that shows the European lists.
+- **The manager's cup only:** on a European match day the lists and tables are those of the
+  cups a manager's club is still in. When no manager's club is in one of the day's cups,
+  all of them are shown as before. The cup menu of the office still offers every cup.
+- **Final table in the play-offs:** the cup menu shows the league phase's table after the
+  cup's list until the season ends (R20), so also during the play-offs and the knock-out
+  rounds; nothing changed here.
+- **Fix, saves from the play-offs on:** the play-off draw and the draw of the round of 16
+  leave the cells of the cup's row behind their clubs empty, and the loader refused such a
+  save as damaged ("Spielstand ist fehlerhaft"). It now accepts the empty cells in the
+  rows of the European cups of a game with a league phase; such saves written before load
+  again.
+- **Save format:** the original's format is unchanged. A mod save carries 873 more bytes
+  after its last byte (a mark, a version and the results of 3 cups x 8 days x 18
+  pairings); the original's loader reads nothing there, and a save without them loads as
+  before. The game's own state still keeps the tables only.
 
 ### R7 Verification
 

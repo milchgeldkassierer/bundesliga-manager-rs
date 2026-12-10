@@ -1221,7 +1221,7 @@ impl GameState {
     /// every value the game writes (sentinels included).
     // DEVIATION: the original loads such a save and reads past the indexed
     // table (`state.md` §1.1 lists the fields); the port would panic.
-    fn check_saved_indices(&self) -> Result<(), StateError> {
+    pub(crate) fn check_saved_indices(&self) -> Result<(), StateError> {
         let clubs = self.clubs.len();
         let german_clubs = self.team_tables.len();
         let tiers = self.league_teams.len();
@@ -1272,8 +1272,14 @@ impl GameState {
         for (i, &t) in self.league_teams.as_flattened().iter().enumerate() {
             check("league_teams", i, usize::from(t) < german_clubs)?;
         }
+        // MOD2026 (PRD R20): from the play-offs on a European cup's row has empty cells behind
+        // the clubs of its round ([`crate::euro_league::NO_CLUB`]).
+        let league_phase = crate::euro_league::active(self);
         for (i, &t) in self.cup_pairings.as_flattened().iter().enumerate() {
-            check("cup_pairings", i, usize::from(t) < clubs)?;
+            let empty = league_phase
+                && i >= crate::matchsim::CUP_ROW_CELLS
+                && t == crate::euro_league::NO_CLUB;
+            check("cup_pairings", i, usize::from(t) < clubs || empty)?;
         }
         for (i, e) in self.rescheduled_matches.iter().enumerate() {
             check(

@@ -65,7 +65,7 @@ const LEAGUE_ROUND: u8 = 1;
 /// Cup round counter of the play-offs and of the round of 16.
 const ROUND_OF_16: u8 = 2;
 /// A row cell without a club.
-const NO_CLUB: u8 = 0xff;
+pub(crate) const NO_CLUB: u8 = 0xff;
 /// [`GameState::week_competitions`] bits of a day of the European cups.
 const EURO_DAY: u8 = 0x70;
 
@@ -719,6 +719,126 @@ pub fn plays(state: &GameState, cup: u8, team: u8) -> bool {
     row(state, cup)[..n].contains(&team)
 }
 
+/// A pairing without a kept result in [`DayResults`].
+const NO_RESULT: u8 = 0xff;
+/// The first bytes of the block a mod save carries after the original's last byte, and the
+/// version of its content.
+const TRAILER_MAGIC: &[u8; 8] = b"BMPMOD26";
+const TRAILER_VERSION: u8 = 1;
+/// Bytes of [`DayResults`] and of the whole block.
+const RESULTS_LEN: usize = 3 * MAX_MATCH_DAYS * PAIRINGS * 2;
+const TRAILER_LEN: usize = TRAILER_MAGIC.len() + 1 + RESULTS_LEN;
+
+/// MOD2026 (PRD R27): the results of the league match days played, by cup row - 1, match day
+/// and pairing in the order of [`day_pairings`] (the cup row's, then those played outside
+/// it). The game's own state keeps the tables, not the results; these are for the list of a
+/// day that is over. They live in [`Runtime::euro_results`], and a mod save carries them
+/// after the original format's last byte, where the original's loader reads nothing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DayResults([[[[u8; 2]; PAIRINGS]; MAX_MATCH_DAYS]; 3]);
+
+impl Default for DayResults {
+    fn default() -> Self {
+        Self([[[[NO_RESULT; 2]; PAIRINGS]; MAX_MATCH_DAYS]; 3])
+    }
+}
+
+impl DayResults {
+    /// The result of `pair` on match day `day` (0-based) of European cup `cup`, `None` when
+    /// none was kept (the day was played before the game kept them).
+    pub fn of(&self, state: &GameState, cup: u8, day: u8, pair: [u8; 2]) -> Option<[u8; 2]> {
+        if day >= match_days(cup) {
+            return None;
+        }
+        let (row, extra) = day_pairings(state, cup, day);
+        let i = row.iter().chain(&extra).position(|p| *p == pair)?;
+        let goals = self.0[usize::from(cup) - 1][usize::from(day)][i];
+        (goals[0] != NO_RESULT).then_some(goals)
+    }
+
+    /// The block a mod save ends with.
+    pub fn to_trailer(&self) -> Vec<u8> {
+        let mut out = TRAILER_MAGIC.to_vec();
+        out.push(TRAILER_VERSION);
+        out.extend_from_slice(self.0.as_flattened().as_flattened().as_flattened());
+        out
+    }
+
+    /// The results at the end of the save file `bytes`; `None` for a save without the block
+    /// (an older one) or with another version of it.
+    pub fn from_save(bytes: &[u8]) -> Option<Self> {
+        let block = bytes.get(bytes.len().checked_sub(TRAILER_LEN)?..)?;
+        let (head, results) = block.split_at(TRAILER_MAGIC.len() + 1);
+        if head[..TRAILER_MAGIC.len()] != TRAILER_MAGIC[..]
+            || head[TRAILER_MAGIC.len()] != TRAILER_VERSION
+        {
+            return None;
+        }
+        let mut kept = Self::default();
+        kept.0
+            .as_flattened_mut()
+            .as_flattened_mut()
+            .as_flattened_mut()
+            .copy_from_slice(results);
+        Some(kept)
+    }
+}
+
+/// MOD2026 (PRD R27): keeps the results of the league match day just played by the cups of
+/// `cup_mask` (bit `c` for cup `c`): the cup rows' goals and those of the pairings played
+/// outside them ([`Runtime::euro_extra`]). Called after the day's last period, before the
+/// rows get the next day.
+pub(crate) fn remember_day(state: &GameState, rt: &mut Runtime, cup_mask: u8) {
+    if rt.euro_extra_pass || rt.relegation_mode != 0 {
+        return;
+    }
+    for cup in 1..4u8 {
+        if cup_mask >> cup & 1 == 0 || !in_league_phase(state, cup) {
+            continue;
+        }
+        let c = usize::from(cup) - 1;
+        let goals = &state.cup_results.as_flattened()[cup_row(cup)];
+        let kept = &mut rt.euro_results.0[c][usize::from(phase(state, cup))];
+        for j in 0..ROW_PAIRINGS {
+            kept[j] = [goals[2 * j], goals[2 * j + 1]];
+        }
+        for j in 0..EXTRA_PAIRINGS {
+            kept[ROW_PAIRINGS + j] = rt.euro_extra[c][j].full;
+        }
+    }
+}
+
+/// MOD2026 (PRD R27): a copy of `state` whose table of European cup `cup` holds the match
+/// day that was just played. The game enters a day's results after its result screens; the
+/// table shown among them comes from this copy.
+pub fn with_day_played(state: &GameState, cup: u8) -> Box<GameState> {
+    let mut shown = Box::new(state.clone());
+    complete_day(&mut shown, cup);
+    shown
+}
+
+/// MOD2026 (PRD R27): of the cup rows in `rows`, those whose lists and tables a European
+/// match day shows: the cups a manager's club is in (its stage is the cup's round, the
+/// office's test for a match day of its own). All of `rows` when no manager's club is in
+/// one of them, in a game without a league phase and from the relegation days on.
+pub fn managers_cups(state: &GameState, rows: Vec<u8>) -> Vec<u8> {
+    const RELEGATION_DAY: i32 = 0x13c;
+    if !active(state) || state.day_counter >= RELEGATION_DAY {
+        return rows;
+    }
+    let managers = state.active_managers();
+    let own = |&cup: &u8| {
+        let round = state.event_state[usize::from(cup)];
+        cup != 0
+            && round != NOT_IN_CUP
+            && managers
+                .iter()
+                .any(|m| m.values_132[usize::from(cup)] == round)
+    };
+    let kept: Vec<u8> = rows.iter().copied().filter(own).collect();
+    if kept.is_empty() { rows } else { kept }
+}
+
 /// A pairing of a league match day played outside the cup row, as the result lists show it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ExtraResult {
@@ -1080,6 +1200,111 @@ mod tests {
         });
     }
 
+    /// PRD R27: a league match day's results are kept when it is over, per cup and day, the
+    /// pairings outside the cup row among them; a mod save carries them after its last byte.
+    #[test]
+    fn a_played_day_keeps_its_results() {
+        with_layout(&MOD2026, || {
+            let (mut s, _) = drawn();
+            let mut rt = Runtime::default();
+            set(&mut s, 1, PHASE, 2);
+            load_day(&mut s, 1, 2);
+            let (listed, extra) = day_pairings(&s, 1, 2);
+            for j in 0..ROW_PAIRINGS {
+                let goals = &mut s.cup_results.as_flattened_mut()[cup_row(1)];
+                goals[2 * j] = j as u8;
+                goals[2 * j + 1] = 9;
+            }
+            for (j, pair) in extra.iter().enumerate() {
+                rt.euro_extra[0][j] = ExtraResult {
+                    pair: *pair,
+                    half: [1, 0],
+                    full: [4, j as u8],
+                };
+            }
+            // The pass of the pairings outside the rows keeps nothing.
+            rt.euro_extra_pass = true;
+            remember_day(&s, &mut rt, 0x02);
+            assert_eq!(rt.euro_results, DayResults::default());
+            rt.euro_extra_pass = false;
+            remember_day(&s, &mut rt, 0x02);
+            for (j, pair) in listed.iter().enumerate() {
+                assert_eq!(rt.euro_results.of(&s, 1, 2, *pair), Some([j as u8, 9]));
+            }
+            for (j, pair) in extra.iter().enumerate() {
+                assert_eq!(rt.euro_results.of(&s, 1, 2, *pair), Some([4, j as u8]));
+            }
+            // Another day, another cup and a pairing the day does not have: nothing.
+            let first = |cup, day| day_pairings(&s, cup, day).0[0];
+            assert_eq!(rt.euro_results.of(&s, 1, 1, first(1, 1)), None);
+            assert_eq!(rt.euro_results.of(&s, 3, 2, first(3, 2)), None);
+            let swapped = [listed[0][1], listed[0][0]];
+            assert_eq!(rt.euro_results.of(&s, 1, 2, swapped), None);
+            assert_eq!(rt.euro_results.of(&s, 1, 8, listed[0]), None);
+
+            // The block at the end of a save.
+            let mut file = vec![0x5a; 4000];
+            assert_eq!(DayResults::from_save(&file), None);
+            file.extend(rt.euro_results.to_trailer());
+            assert_eq!(DayResults::from_save(&file), Some(rt.euro_results.clone()));
+            let version = file.len() - RESULTS_LEN - 1;
+            file[version] += 1;
+            assert_eq!(DayResults::from_save(&file), None);
+            assert_eq!(DayResults::from_save(b"short"), None);
+        });
+    }
+
+    /// PRD R27: the table shown after a league match day has the day in it; the game's own
+    /// table gets it afterwards.
+    #[test]
+    fn the_table_after_a_day_comes_from_a_copy() {
+        with_layout(&MOD2026, || {
+            let (mut s, _) = drawn();
+            let home = row(&s, 1)[0];
+            s.cup_results.as_flattened_mut()[cup_row(1)][0] = 3;
+            let before = s.clone();
+            let shown = with_day_played(&s, 1);
+            assert!(s == before);
+            assert_eq!(phase(&shown, 1), 1);
+            let t = table(&shown, 1);
+            assert_eq!((t[0].club, t[0].played, t[0].points), (home, 1, 3));
+            assert_eq!(table(&s, 1)[0].points, 0);
+        });
+    }
+
+    /// PRD R27: a European match day shows the cups of the managers' clubs, all of the day's
+    /// cups when none of them is in one.
+    #[test]
+    fn a_match_day_shows_the_managers_cups() {
+        with_layout(&MOD2026, || {
+            let (mut s, _) = drawn();
+            s.event_state[1..4].fill(LEAGUE_ROUND);
+            // Club 3 plays the Champions League.
+            assert_eq!(
+                s.managers[0].values_132[1..4],
+                [LEAGUE_ROUND, NOT_IN_CUP, NOT_IN_CUP]
+            );
+            assert_eq!(managers_cups(&s, vec![1, 3]), [1]);
+            assert_eq!(managers_cups(&s, vec![2, 3]), [2, 3]);
+            assert_eq!(managers_cups(&s, vec![0]), [0]);
+            // A second manager's club plays the Europa League.
+            s.manager_count = 2;
+            s.managers[1].team = 4;
+            s.managers[1].values_132[3] = LEAGUE_ROUND;
+            assert_eq!(managers_cups(&s, vec![1, 2, 3]), [1, 3]);
+            // Out of the cup: its round has moved on.
+            s.event_state[1] = ROUND_OF_16;
+            assert_eq!(managers_cups(&s, vec![1, 2, 3]), [3]);
+            // The relegation days use the rows for their own matches.
+            s.day_counter = 0x13c;
+            assert_eq!(managers_cups(&s, vec![1, 2, 3]), [1, 2, 3]);
+        });
+        with_layout(&crate::league_layout::ORIGINAL, || {
+            let s = GameState::program_start();
+            assert_eq!(managers_cups(&s, vec![1, 2, 3]), [1, 2, 3]);
+        });
+    }
+
     /// PRD R21: the play-off draw takes the pairing with fewer ties inside a country.
     #[test]
     fn the_playoff_draw_keeps_countries_apart() {
@@ -1168,6 +1393,25 @@ mod tests {
                     );
                 }
             }
+            // A save of the play-offs loads: the empty cells of the row are no bad clubs, but
+            // only in a European cup's row.
+            let loads = |s: &GameState| {
+                // The managers of this test hold foreign clubs, which no save has.
+                let mut saved = s.clone();
+                saved.managers[0].team = 3;
+                saved.managers[1].team = 4;
+                saved.check_saved_indices()
+            };
+            loads(&s).unwrap();
+            let mut bad = s.clone();
+            bad.cup_pairings[0][0] = NO_CLUB;
+            assert!(matches!(
+                loads(&bad),
+                Err(crate::state::StateError::SavedIndex {
+                    field: "cup_pairings",
+                    index: 0
+                })
+            ));
             // The first of the table waits: in the cup, without a match.
             assert_eq!(s.managers[0].values_132[1], 2);
             assert!(!plays(&s, 1, clubs[0]));
@@ -1181,6 +1425,7 @@ mod tests {
             }
             draw_round_of_16(&mut s, &mut rng, 1, &mut |_| false);
             assert_eq!(phase(&s, 1), PHASE_KNOCKOUT);
+            loads(&s).unwrap();
             assert_eq!(s.event_state[1], 2);
             let r = row(&s, 1).to_vec();
             for g in 0..4 {

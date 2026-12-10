@@ -150,6 +150,9 @@ pub struct Runtime {
     /// MOD2026: those pairings of the current match day by cup row - 1, with their goals, for
     /// the day's result lists. Not saved.
     pub euro_extra: [[crate::euro_league::ExtraResult; crate::euro_league::EXTRA_PAIRINGS]; 3],
+    /// MOD2026 (PRD R27): the results of the league match days played, for the lists of days
+    /// that are over. Not part of the original's save; a mod save carries them after it.
+    pub euro_results: crate::euro_league::DayResults,
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -203,6 +206,7 @@ impl Default for Runtime {
             dfb_first_half_periods: Vec::new(),
             euro_extra_pass: false,
             euro_extra: Default::default(),
+            euro_results: Default::default(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,

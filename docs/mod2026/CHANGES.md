@@ -1007,6 +1007,52 @@ changes.
 - **Tests:** `mixer::tests::a_stopped_tune_is_dropped_after_its_silence`; the window tests
   of `host.rs` still get their first frame.
 
+## European match days: results, table and the manager's cup
+
+PRD R27. Mod games with a league phase only.
+
+- **Kept results** (`crates/bmp-game/src/euro_league.rs`, `DayResults`, `remember_day`;
+  `Runtime::euro_results`): the store of the league phase is full, so the results live in
+  the runtime: goals by cup, match day and pairing in the order of `day_pairings`, `0xff`
+  for none. `matchday_play` calls `remember_day` after the day's last period, before
+  `cup_round_complete` loads the next day: it copies the cup row's goals and the results
+  of the pairings played outside the row (`Runtime::euro_extra`). The pass of those
+  pairings and the relegation mode keep nothing.
+- **In the save** (`crates/bmp/src/game/disk.rs`, `mod_trailer`, `savegame_write_man`;
+  `crates/bmp/src/game/load_game.rs`, `screen_load_game`): a mod game's save ends with
+  `DayResults::to_trailer`: `BMPMOD26`, the version byte 1 and 864 result bytes, after the
+  twelve tail bytes of the original format. `SaveGame::parse` ignores what follows the
+  tail, as the original's loader does. The load screen reads the block with
+  `DayResults::from_save`; without it (an older save, another version) the results start
+  empty. The original's saves get no block and stay byte-identical.
+- **List** (`crates/bmp/src/game/cup_screens.rs`, `cup_list_draw`): a day already played
+  (`ListPage::other_day == Some(true)`) draws `DayResults::of` for each pairing, nothing
+  for a pairing without a kept result.
+- **Table after the day** (`crates/bmp/src/game/live_match.rs`, `matchday_results`): after
+  the shoot-out lists, for each listed cup in its league phase, `screen_euro_league_table`
+  on `euro_league::with_day_played`, a copy of the state with `complete_day` applied (the
+  game itself enters the day afterwards, in `cup_round_complete`). The cups are those of
+  `period_end_cup_rows`, so the option of the European lists rules the table too.
+- **The managers' cups** (`euro_league::managers_cups`; `period_end`, `matchday_results`):
+  the rows of `period_end_cup_rows` and `shootout_cup_rows` are cut down to the cups in
+  which a manager's stage (`values_132`) equals the cup's round, the office's test for a
+  match day of its own. No such cup, no league phase or a relegation day: all rows, as in
+  the original.
+- **Loading a save of the play-offs** (`crates/bmp-game/src/state.rs`,
+  `check_saved_indices`): `next_day_or_playoffs` and `draw_round_of_16` fill the rest of
+  the cup row with `NO_CLUB` (`0xff`), which the index check of `cup_pairings` refused
+  (`SavedIndex`), so every save from the play-offs on was reported as damaged. The check
+  accepts `NO_CLUB` in the cells of the European rows when `euro_league::active`.
+- **Tests:** `euro_league::tests::a_played_day_keeps_its_results`,
+  `the_table_after_a_day_comes_from_a_copy`, `a_match_day_shows_the_managers_cups`, the
+  load checks in `the_table_seeds_the_playoffs_and_the_round_of_16`;
+  `disk::tests::a_save_carries_the_kept_results_after_its_last_byte`. Checked by hand in
+  scripted runs: a Bayern game's autosave of 30 September shows the results of the first
+  two Champions League days when turned back; its third day lists the Champions League
+  only, then the table with three matches; an autosave of the play-offs written before
+  the fix loads and shows the final table after the play-offs' list. No golden run covers
+  these screens.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

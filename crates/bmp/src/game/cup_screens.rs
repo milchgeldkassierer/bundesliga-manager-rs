@@ -333,8 +333,7 @@ pub fn screen_cup_matches(
 ///
 /// MOD2026 (PRD R21): a list of two pages and, in the office, the list of a league phase
 /// have the arrow icons of the league's fixtures. They turn the two pages or page through
-/// the cup's match days. A day that was played shows its pairings without results (the game
-/// keeps the table, not the results).
+/// the cup's match days. A day that was played shows its results (PRD R27).
 fn cup_matches_page(
     host: &mut Host,
     session: &mut Session,
@@ -493,8 +492,8 @@ struct ListPage {
 /// rows' positions and clubs for the click handler (32 entries, unused = 0). `view.top` is the
 /// top of the panel's layout, which may be that of a longer page. `view.other_day` is
 /// set for a match day of the league phase other than the current one (MOD2026, PRD R21):
-/// the head has that day's date, and `Some(true)`, a day already played, leaves the results
-/// out.
+/// the head has that day's date, and `Some(true)`, a day already played, has its results
+/// from the runtime (PRD R27).
 fn cup_list_draw(
     host: &mut Host,
     session: &Session,
@@ -612,7 +611,16 @@ fn cup_list_draw(
                 } else {
                     [cup_goal(state, c, s), cup_goal(state, c, s + 1)]
                 };
-                if other_day != Some(true) {
+                // MOD2026 (PRD R27): a league match day that is over has its results in the
+                // runtime; a day played before the game kept them shows none.
+                let goals = if other_day == Some(true) {
+                    let day = euro_league::phase(state, c);
+                    let kept = &session.rt.euro_results;
+                    kept.of(state, c, day, [home, away])
+                } else {
+                    Some(goals)
+                };
+                if let Some(goals) = goals {
                     let res = cup_result_text(goals[0], goals[1], fmt);
                     text_at(host, &res, if euro { 0xf9 } else { 0x10c }, yi, 1);
                 }

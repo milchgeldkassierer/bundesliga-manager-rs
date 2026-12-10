@@ -1270,6 +1270,8 @@ pub fn matchday_play<H: MatchHooks + ?Sized>(
     }
     hooks.matchday_results(state, rt, rng, league_mask, cup_mask, penalties);
     if cup_mask != 0 {
+        // MOD2026 (PRD R27): the lists of a league match day keep its results.
+        crate::euro_league::remember_day(state, rt, cup_mask);
         hooks.cup_round_complete(state, rt, rng, cup_mask.wrapping_sub(1));
     }
     hooks.match_rate_players_and_newspaper(state, rt, rng, cup_mask);

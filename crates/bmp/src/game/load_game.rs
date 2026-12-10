@@ -684,6 +684,12 @@ pub fn screen_load_game(
     };
     session.saves.last_name = name;
     session.copy_protection_ok = state.ds_05fa[0] != 0;
+    // MOD2026 (PRD R27): the results of the league match days that a mod save carries after
+    // the original's last byte; a save without them shows those days without results.
+    session.rt.euro_results = std::fs::read(&path)
+        .ok()
+        .and_then(|bytes| bmp_game::euro_league::DayResults::from_save(&bytes))
+        .unwrap_or_default();
     // The save sets `DS:060c` ("Blenden") with the other options.
     host.sync_options(&state);
     let screen_crest = pics.crest_cache;

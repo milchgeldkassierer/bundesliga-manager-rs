@@ -176,6 +176,7 @@ mod tests {
             &mut ref_session.rng,
             &mut ref_session.saves,
             ref_session.copy_protection_ok,
+            &[],
         )
         .unwrap();
         let expected = std::fs::read(&reference).unwrap();

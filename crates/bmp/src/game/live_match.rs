@@ -6,6 +6,7 @@
 
 use bmp_formats::mana::ManaDat;
 use bmp_game::crowd::{home_crowd, stadium_capacity};
+use bmp_game::euro_league;
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::TickerEvent;
 use bmp_game::newgame::mana_team_player_name_ptr;
@@ -17,7 +18,7 @@ use bmp_game::squad::squad_count_starters;
 use bmp_game::state::{GameState, Layout, NewsRecord};
 use bmp_game::stats::INJURY_NAMES;
 
-use super::cup_screens::screen_cup_matches;
+use super::cup_screens::{screen_cup_matches, screen_euro_league_table};
 use super::season::ScreenSeason;
 use super::squad_screen::{MatchSubs, screen_squad_lineup};
 use super::stats_screens::cup_names;
@@ -824,7 +825,7 @@ pub fn period_end(
             }
         }
         None if cup_mask != 0 => {
-            for c in period_end_cup_rows(state, cup_mask) {
+            for c in euro_league::managers_cups(state, period_end_cup_rows(state, cup_mask)) {
                 office_show_cached_background(ui.host)?;
                 screen_cup_matches(ui.host, ui.session, state, c, to)?;
             }
@@ -929,10 +930,21 @@ pub fn matchday_results(
     relegation: bool,
 ) -> Run<()> {
     if penalties {
-        for c in shootout_cup_rows(state, cup_mask, relegation) {
+        for c in euro_league::managers_cups(state, shootout_cup_rows(state, cup_mask, relegation)) {
             office_show_cached_background(ui.host)?;
             screen_cup_matches(ui.host, ui.session, state, c, 0x78)?;
             ui.host.screen_fade(0)?;
+        }
+    }
+    // MOD2026 (PRD R27): after a league match day of the European cups the tables of the
+    // cups whose lists were shown, with the day in them.
+    if cup_mask > 1 && !relegation {
+        for c in euro_league::managers_cups(state, period_end_cup_rows(state, cup_mask)) {
+            if euro_league::in_league_phase(state, c) {
+                let mut shown = euro_league::with_day_played(state, c);
+                office_show_cached_background(ui.host)?;
+                screen_euro_league_table(ui.host, ui.session, &mut shown, c)?;
+            }
         }
     }
     let live = &mut ui.live;

@@ -109,18 +109,34 @@ pub fn savegame_bytes(
 /// case.
 ///
 /// Origin: BMMAIN.EXE 422b:07fe (screen_save_game, 422b:0973..11cf)
+///
+/// MOD2026 (PRD R27): `trailer` follows the save's last byte ([`mod_trailer`]); empty for
+/// the original, whose file stays as it was.
 pub fn savegame_write_man(
     path: &Path,
     state: &mut GameState,
     rng: &mut Rng,
     saves: &mut SaveSession,
     copy_protection_ok: bool,
+    trailer: &[u8],
 ) -> std::io::Result<()> {
     let file = std::fs::File::create(path)?;
     let header = draw_save_header(rng);
     saves.record_id(header.save_id);
-    let bytes = savegame_bytes(state, header, copy_protection_ok);
+    let mut bytes = savegame_bytes(state, header, copy_protection_ok);
+    bytes.extend_from_slice(trailer);
     std::io::Write::write_all(&mut &file, &bytes)
+}
+
+/// MOD2026 (PRD R27): what a save of `session`'s game carries after the original format: the
+/// results of the European cups' league match days in a mod game, nothing otherwise. The
+/// original's loader reads nothing after the save's tail.
+pub(crate) fn mod_trailer(session: &Session) -> Vec<u8> {
+    if session.rt.mod2026 {
+        session.rt.euro_results.to_trailer()
+    } else {
+        Vec::new()
+    }
 }
 
 /// `DS:9440 = 1` and the four-line disk error message.
@@ -194,12 +210,14 @@ pub fn screen_save_game(
             .join(String::from_utf8_lossy(&text_to_upper_de(fixed_name)).to_string());
         find_case_insensitive(&path).unwrap_or(path)
     };
+    let trailer = mod_trailer(session);
     if let Err(e) = savegame_write_man(
         &path,
         state,
         &mut session.rng,
         &mut session.saves,
         session.copy_protection_ok,
+        &trailer,
     ) {
         eprintln!("screen_save_game: {}: {e}", path.display());
         disk_error_dialog(host)?;
@@ -682,12 +700,51 @@ mod tests {
             let mut rng = Rng::from_state(rng_state);
             let mut saves = SaveSession::default();
             let protection_ok = state.ds_05fa[0] != 0;
-            savegame_write_man(&path, &mut state, &mut rng, &mut saves, protection_ok).unwrap();
+            savegame_write_man(&path, &mut state, &mut rng, &mut saves, protection_ok, &[])
+                .unwrap();
             let written = std::fs::read(&path).unwrap();
             assert_eq!(saves.loaded_ids, vec![save.save_id], "{name}");
             assert_eq!(written.len(), bytes.len(), "{name}");
             assert!(written == bytes, "the save differs from {name}");
         }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// MOD2026 (PRD R27): the block after a save's last byte leaves the save itself as it
+    /// is, and the kept results are read back from it.
+    #[test]
+    fn a_save_carries_the_kept_results_after_its_last_byte() {
+        use bmp_game::euro_league::DayResults;
+        let Some(bytes) = shipped(SHIPPED_SAVES[0].0) else {
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("bmp-save-trailer-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let save = SaveGame::parse(&bytes).unwrap();
+        let mut state = GameState::from_savegame(&save).unwrap();
+        let path = dir.join("TEST.MAN");
+        let mut rng = Rng::from_state(SHIPPED_SAVES[0].1);
+        let trailer = DayResults::default().to_trailer();
+        let protection_ok = state.ds_05fa[0] != 0;
+        let mut saves = SaveSession::default();
+        savegame_write_man(
+            &path,
+            &mut state,
+            &mut rng,
+            &mut saves,
+            protection_ok,
+            &trailer,
+        )
+        .unwrap();
+        let written = std::fs::read(&path).unwrap();
+        assert_eq!(written.len(), bytes.len() + trailer.len());
+        assert!(written[..bytes.len()] == bytes[..]);
+        assert!(SaveGame::parse(&written).unwrap() == save);
+        assert_eq!(DayResults::from_save(&written), Some(DayResults::default()));
+        assert_eq!(DayResults::from_save(&bytes), None);
+        // The original's game writes no block.
+        let session = Session::new(Rng::new(1));
+        assert!(!session.rt.mod2026 && mod_trailer(&session).is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
