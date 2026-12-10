@@ -694,7 +694,11 @@ pub fn screen_load_game(
     let sheet = host.picture(0)?;
     for i in 0..4usize {
         // FAR:4bec[i] = 0 (per-manager flag, not modelled yet).
-        if state.managers[i].slot == 0 {
+        // DEVIATION (MOD2026): a face the sheet does not hold (a save of the mod with one of
+        // its portraits, loaded with the original's sheet) is repaired like slot 0; the
+        // original would copy whatever follows the sheet in memory.
+        let faces = bmp_game::mod2026::portrait_count(host.g.bitmap(sheet).width as u16);
+        if state.managers[i].slot == 0 || u16::from(state.managers[i].slot) > faces {
             state.managers[i].slot = i as u8 + 1;
         }
         let slot = i16::from(state.managers[i].slot);

@@ -1,5 +1,5 @@
 //! The Mod 2026 playthrough (PRD R7, #194): the scripts `tests/mod2026/playthrough_*.port.txt`
-//! run headless on Mod 2026 data built from `BMP_DATA`, and their key screenshots must equal the
+//! and `tests/mod2026/faces_2026.port.txt` (PRD R18) run headless on Mod 2026 data built from `BMP_DATA`, and their key screenshots must equal the
 //! port-vs-port golden frames in `tests/mod2026/golden/` pixel for pixel. Needs `BMP_DATA`.
 //!
 //! Regenerate the goldens after an intended change of these screens and review them before
@@ -196,4 +196,20 @@ fn one_year_game_plays_match_day_1_in_the_bundesliga() {
             ("b02-table-bundesliga", "b02-table-bundesliga"),
         ],
     );
+}
+
+/// Run C (PRD R18): the start menu gives two slots faces of the mod's portrait sheet; the
+/// office shows the manager's, and the save keeps the face numbers.
+#[test]
+fn start_menu_chooses_the_managers_faces() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = play(&original, "faces_2026");
+    assert_goldens(&run, &["c01-faces", "c02-office"].map(|shot| (shot, shot)));
+    let save = SaveGame::parse(&std::fs::read(run.data.join("FACES.MAN")).unwrap()).unwrap();
+    let state = GameState::from_savegame(&save).unwrap();
+    let faces: Vec<u8> = state.managers.iter().take(4).map(|m| m.slot).collect();
+    assert_eq!(faces, [6, 5, 3, 4]);
 }

@@ -1,0 +1,64 @@
+# Mod 2026 manager portraits (PRD R18): the start menu of a new game on a mod data directory.
+# A click on the right half of a slot's portrait gives it the next face of the sheet no other
+# slot shows, one on the left half the previous one. Slot 1 gets faces 5, 6 and 7 and goes
+# back to 6; slot 2 skips faces 3 and 4, which slots 3 and 4 show, and gets face 5. Then
+# manager "ADI" with the centre club as in office_2026.port.txt, the office (which shows the
+# manager's portrait) and the game saved as FACES.MAN.
+# Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
+# hand on a mod data directory built outside the repo:
+#   bmp mod2026 build --from <original data> --out /tmp/bmp-mod2026
+#   bmp --data /tmp/bmp-mod2026 run --script tests/mod2026/faces_2026.port.txt \
+#       --shots /tmp/bmp-mod2026-shots --time 45817 --time2 45841
+# seed: 45817
+# seed2: 45841
+key space
+wait 500
+click 160 120
+wait 4000
+click 50 190
+wait 300
+click 50 190
+wait 300
+click 50 190
+wait 300
+click 30 190
+wait 300
+click 130 190
+wait 300
+click 40 220
+wait 200
+type adi
+key enter
+wait 200
+click 40 120
+wait 300
+shot c01-faces
+rclick 160 120
+wait 500
+rclick 160 120
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 4000
+shot c02-office
+move 291 173
+wait 100
+click 291 173
+wait 500
+move 107 174
+wait 100
+click 107 174
+wait 1000
+move 100 178
+wait 100
+click 100 178
+wait 250
+type faces
+wait 250
+key enter
+wait 1000

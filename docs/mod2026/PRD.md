@@ -550,6 +550,37 @@ who retires comes back as a young player under the same name.
   abroad; the youth player of a human manager's squad.
 - **Save format:** unchanged.
 
+### R18 Manager portraits (mod data only, owner requests 2026-12-10)
+
+Owner requests: the manager faces in high resolution like the club crests; more faces to
+choose from, made after real coaches (Klopp, Mourinho, Kompany, Ancelotti, Guardiola, Kovač,
+Rehhagel, Hitzfeld, Trapattoni, Sammer, Lattek, Beckenbauer, Löw, Vogts, Nagelsmann, Ribbeck
+and every coach who won the Bundesliga since 1990); they have to look good in the game, a
+perfect likeness matters less.
+
+- **Portraits:** the mod's portrait sheet holds the original's four portraits and 26 new
+  ones, one per coach: the 16 the owner named, the other champions' coaches since 1990
+  (Heynckes, Feldkamp, Daum, Schaaf, Magath, Veh, van Gaal, Flick, Tuchel, Alonso). Each is
+  made from a freely licensed photo of Wikimedia Commons (`docs/mod2026/portraits/SOURCES.md`
+  with licence and author) by `tools/portrait-make.py`: the person cut out and set on the
+  blue background of the original portraits, the faces brought to one brightness and skin
+  tone, smoothed into flat patches. The sheet names nobody. The repository holds only the
+  new portraits; the generator puts them behind the four of the original data.
+- **Colours:** 48 portrait colours of their own in palette entries 128..175, after the crest
+  colours (R5); they fade with the screen like these.
+- **High resolution:** every portrait has a 2x version (80x80) in the 2x display layer
+  (R5b), made from the same photo; the original's four show as their Scale2x image.
+- **Choice:** in the start menu of a mod game a click on the right half of a slot's portrait
+  gives the slot the next face of the sheet, a click on the left half the previous one; a
+  face another slot shows is skipped. This replaces the original's swap of two portraits by
+  two clicks, which the choice covers. A new game starts with the original's four faces.
+- **Save format:** unchanged. The manager's face number is the byte the original stores
+  (1..4 there, 1..30 in the mod). A face the sheet of the data does not hold falls back to
+  the slot's own number when the game is loaded.
+- **Open for a public release:** the portraits show real persons. The photos' licences
+  allow the adaptation; whether the persons' likenesses may ship in a public copy is the
+  owner's decision before publishing.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -560,7 +591,7 @@ who retires comes back as a young player under the same name.
 
 ## Out of scope for now
 
-- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16 and
-  R17, unless the owner asks for them.
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17
+  and R18, unless the owner asks for them.
 - The format of the European cups (only their names and clubs change, R1c and R16).
 - The English edition (#118).

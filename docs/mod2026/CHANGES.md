@@ -615,6 +615,48 @@ PRD R17 (owner request 2026-12-10), mod-only. Logic in `crates/bmp-game/src/pool
 - **Random numbers:** a mod game's season end draws other numbers than the original's.
 - **New game:** unchanged (`newgame::assign_pool_players_to_teams`, PRD R12).
 
+## Manager portraits
+
+PRD R18 (owner requests 2026-12-10), mod-only.
+
+- **Sheets** (`docs/mod2026/portraits/sheet.png`, `hires/sheet.png`, `SOURCES.md`,
+  `tools/portrait-make.py`): the original's `PIC/0.VGA` is 163x40, four portraits of 40x40 in
+  cells of 41 pixels. `sheet.png` holds the mod's 26 portraits, made from photos of coaches,
+  in the same cells, and `hires/sheet.png` the same at twice the size. Both are indexed PNGs
+  embedded in the program (`mod2026::PORTRAIT_SHEET`, `HIRES_PORTRAIT_SHEET`); the original's
+  portraits are not in the repository. The tool needs Pillow, NumPy and rembg (model
+  `u2net_human_seg`, which removes the photo's background).
+- **Generator** (`mod2026::build`, `mod_portraits`, `mod_palette`): writes `PIC/0.VGA` as
+  the source's sheet with one empty column and the mod's portraits behind it (30 faces,
+  1229x40) and the 48 portrait colours (`mod2026::portrait_colours`, the sheet's palette
+  entries 128..175) into all three palettes of `PIC/1.PAL`. A source whose `PIC/0.VGA` is
+  not a sheet of four portraits is refused before anything is written.
+- **Fade** (`Host::screen_fade`): the entries `mod2026::MOD_COLOURS` (64..175, crest and
+  portrait colours) fade with entries 0..31.
+- **2x display** (`mod2026::hires_portraits`, `hires_picture`, `display::hires_side`,
+  `Host::load_picture`): picture 0 gets a 2x sheet as its display side when the loaded sheet
+  ends with the mod's portraits: the Scale2x images of its first four portraits, computed
+  from the loaded sheet, then the mod's 2x portraits; the
+  blits of every screen that shows a portrait carry it along (start menu, office and the
+  others draw the cell of the manager's slot of the loaded sheet, as in the original).
+- **Choice** (`start_menu.rs` `Screen::change_face`, `next_face`): in the original two
+  clicks on two portraits swap them (`start_menu_swap_portraits`), and the manager's `slot`
+  byte (1..4) names his portrait in the file. With the mod's sheet a click on a portrait
+  instead gives the slot the next (right half) or previous (left half) face no other slot
+  shows: the face is copied from the file's sheet into the slot's cell of the loaded sheet
+  and onto the screen, and `slot` becomes its number. Loading a game copies the faces by
+  `slot` as before (`load_game.rs`), which works for any face of the sheet.
+- **DEVIATION** (`load_game.rs`): a `slot` beyond the sheet (a mod save with one of the
+  mod's portraits, loaded with the original's sheet) is repaired like slot 0, to the slot's
+  own number; the original would copy what follows the sheet in memory.
+- **Tests:** `crates/bmp-game/tests/mod2026_portraits.rs` (sizes, palette, entries used,
+  sources), `mod2026::tests::build_writes_the_portrait_sheet`,
+  `hires_portraits_need_the_mod_sheet`,
+  `display::tests::load_picture_gives_the_portrait_sheet_its_2x_version`,
+  `start_menu::tests::next_face_skips_the_other_slots_faces`, and the scripted run
+  `tests/mod2026/faces_2026.port.txt` (`mod2026_playthrough.rs`, goldens `c01-faces`,
+  `c02-office`, face numbers in the save).
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

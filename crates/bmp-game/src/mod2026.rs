@@ -189,26 +189,69 @@ pub const CREST_COLOUR_FIRST: usize = 64;
 /// The number of crest colours.
 pub const CREST_COLOUR_COUNT: usize = 64;
 
-/// The crest colours as 6-bit DAC values: entries 64..127 of the palette every crest PNG
-/// carries (`tools/crest-convert.py` writes them as `(v << 2) | (v >> 4)`).
-pub fn crest_colours() -> Result<[[u8; 3]; CREST_COLOUR_COUNT], String> {
-    let &(n, png) = CRESTS.first().ok_or("no crest PNG")?;
+/// MOD2026: the mod's own manager portraits (`docs/mod2026/portraits/sheet.png`, written by
+/// `tools/portrait-make.py`), in cells of [`PORTRAIT_PITCH`] pixels as in the original's
+/// portrait sheet `PIC/0.VGA`; the generator puts them behind the original's
+/// [`ORIGINAL_PORTRAITS`] (PRD R18). The original's portraits are not embedded.
+pub const PORTRAIT_SHEET: &[u8] = include_bytes!("../../../docs/mod2026/portraits/sheet.png");
+/// The 2x version of [`PORTRAIT_SHEET`] for the 2x display layer.
+pub const HIRES_PORTRAIT_SHEET: &[u8] =
+    include_bytes!("../../../docs/mod2026/portraits/hires/sheet.png");
+/// The picture number of the portrait sheet.
+pub const PORTRAIT_PICTURE: u8 = 0;
+/// The number of portraits of the original's sheet.
+pub const ORIGINAL_PORTRAITS: u16 = 4;
+/// The width of a portrait's cell in the sheet: 40 pixels of portrait and one of gap, none
+/// after the last.
+pub const PORTRAIT_PITCH: u16 = 41;
+/// MOD2026: the first palette entry of the mod's portrait colours, right after the crest
+/// colours.
+pub const PORTRAIT_COLOUR_FIRST: usize = CREST_COLOUR_FIRST + CREST_COLOUR_COUNT;
+/// The number of portrait colours.
+pub const PORTRAIT_COLOUR_COUNT: usize = 48;
+/// MOD2026: the palette entries of the mod's own colours, the crest colours and the portrait
+/// colours.
+pub const MOD_COLOURS: std::ops::Range<usize> =
+    CREST_COLOUR_FIRST..PORTRAIT_COLOUR_FIRST + PORTRAIT_COLOUR_COUNT;
+
+/// The number of portraits a sheet of `width` pixels holds.
+pub fn portrait_count(width: u16) -> u16 {
+    (width + 1) / PORTRAIT_PITCH
+}
+
+/// `N` palette entries of the indexed PNG `png` from entry `first` on, as 6-bit DAC values
+/// (the tools write them as `(v << 2) | (v >> 4)`).
+fn png_colours<const N: usize>(png: &[u8], first: usize) -> Result<[[u8; 3]; N], String> {
     let reader = png::Decoder::new(png)
         .read_info()
-        .map_err(|e| format!("crest {n}.png: {e}"))?;
+        .map_err(|e| e.to_string())?;
     let palette = reader.info().palette.as_deref().unwrap_or_default();
     let bytes = palette
-        .get(3 * CREST_COLOUR_FIRST..3 * (CREST_COLOUR_FIRST + CREST_COLOUR_COUNT))
-        .ok_or_else(|| format!("crest {n}.png: no crest colours in its palette"))?;
-    let mut colours = [[0; 3]; CREST_COLOUR_COUNT];
+        .get(3 * first..3 * (first + N))
+        .ok_or_else(|| format!("no palette entries {first}..{}", first + N))?;
+    let mut colours = [[0; 3]; N];
     for (colour, [r, g, b]) in colours.iter_mut().zip(bytes.as_chunks::<3>().0) {
         *colour = [r >> 2, g >> 2, b >> 2];
     }
     Ok(colours)
 }
 
-/// `PIC/1.PAL` of `source` with the crest colours in entries 64..127 of all three palettes,
-/// or `None` when `source` has no palette file.
+/// The crest colours as 6-bit DAC values: entries 64..127 of the palette every crest PNG
+/// carries (`tools/crest-convert.py`).
+pub fn crest_colours() -> Result<[[u8; 3]; CREST_COLOUR_COUNT], String> {
+    let &(n, png) = CRESTS.first().ok_or("no crest PNG")?;
+    png_colours(png, CREST_COLOUR_FIRST).map_err(|e| format!("crest {n}.png: {e}"))
+}
+
+/// The portrait colours as 6-bit DAC values: the entries from 128 on of the palette of
+/// [`PORTRAIT_SHEET`] (`tools/portrait-make.py`).
+pub fn portrait_colours() -> Result<[[u8; 3]; PORTRAIT_COLOUR_COUNT], String> {
+    png_colours(PORTRAIT_SHEET, PORTRAIT_COLOUR_FIRST).map_err(|e| format!("portrait sheet: {e}"))
+}
+
+/// `PIC/1.PAL` of `source` with the crest colours in entries 64..127 and the portrait
+/// colours in the entries after them, in all three palettes, or `None` when `source` has no
+/// palette file.
 fn mod_palette(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let path = source.join(pal::PAL_FILE_PATH);
     if !path.is_file() {
@@ -217,10 +260,13 @@ fn mod_palette(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut file = pal::PalFile::parse(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     let colours = crest_colours()?;
+    let portrait = portrait_colours()?;
     let mut out = Vec::with_capacity(bytes.len());
     for palette in &mut file.palettes {
         palette.entries[CREST_COLOUR_FIRST..CREST_COLOUR_FIRST + CREST_COLOUR_COUNT]
             .copy_from_slice(&colours);
+        palette.entries[PORTRAIT_COLOUR_FIRST..PORTRAIT_COLOUR_FIRST + PORTRAIT_COLOUR_COUNT]
+            .copy_from_slice(&portrait);
         out.extend_from_slice(&palette.to_dac_bytes());
     }
     Ok(Some(out))
@@ -246,13 +292,16 @@ pub fn is_active(data_dir: &Path) -> bool {
 /// written into `MANA.DAT` and every crest of [`CRESTS`] written as `PIC/<n>.VGA` (replacing
 /// the copied original picture; numbers without a PNG keep it), the icon sheet `PIC/3.VGA`
 /// with [`third_tier_captions`] and [`cup_captions`] (when `from` has one), `PIC/1.PAL` with
-/// the [`crest_colours`] (when `from` has one), then [`MARKER`].
+/// the [`crest_colours`] and the [`portrait_colours`] (when `from` has one), the portrait
+/// sheet `PIC/0.VGA` with the portraits of [`PORTRAIT_SHEET`] behind its own (when `from` has
+/// one), then [`MARKER`].
 ///
 /// Refuses, before anything is created or written, an `out` that is `from` or lies inside
 /// it, one that is or lies inside the owner's play directory `<repo>/BMP`, one that
 /// already holds files, a `from` without a valid `MANA.DAT`, a dataset that does not fit it,
-/// a crest PNG that is not an 8-bit indexed picture and an icon sheet whose captions are not
-/// laid out as in the original. The
+/// a crest PNG that is not an 8-bit indexed picture, an icon sheet whose captions are not
+/// laid out as in the original and a portrait sheet that does not hold the original's
+/// number of portraits. The
 /// copies are written as new files, so they do not inherit the read-only permissions of the
 /// pristine copy.
 pub fn build(from: &Path, out: &Path) -> Result<(), String> {
@@ -298,8 +347,10 @@ fn build_guarding(from: &Path, out: &Path, play_dir: &Path) -> Result<(), String
         .collect::<Result<Vec<_>, String>>()?;
     // MOD2026: the office's third-tier buttons read "3. LIGA" instead of "AM-OBERL.".
     let icon_sheet = mod_icon_sheet(&source)?;
-    // MOD2026: the crest colours in palette entries 64..127.
+    // MOD2026: the crest colours in palette entries 64..127, the portrait colours after them.
     let palette = mod_palette(&source)?;
+    // MOD2026: the portrait sheet with the mod's portraits behind the original's four.
+    let portraits = mod_portraits(&source)?;
     copy_tree(&source, &target).map_err(|e| format!("{}: {e}", out.display()))?;
     fs::write(target.join("MANA.DAT"), mana).map_err(|e| format!("{}: {e}", out.display()))?;
     for (n, bytes) in crests {
@@ -316,10 +367,153 @@ fn build_guarding(from: &Path, out: &Path, play_dir: &Path) -> Result<(), String
         let path = target.join(pal::PAL_FILE_PATH);
         fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     }
+    if let Some(bytes) = portraits {
+        let path = target.join(vga::file_name(PORTRAIT_PICTURE));
+        fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
     fs::write(target.join(MARKER), MARKER_CONTENT).map_err(|e| format!("{}: {e}", out.display()))
 }
 
-/// The palette indices of an 8-bit indexed crest PNG, in its own size.
+/// Whether `sheet` is [`ORIGINAL_PORTRAITS`] cells followed by the mod's portraits `own`.
+fn ends_with_mod_portraits(sheet: &VgaImage, own: &VgaImage) -> bool {
+    let first = usize::from(ORIGINAL_PORTRAITS * PORTRAIT_PITCH);
+    let (width, own_width) = (usize::from(sheet.width), usize::from(own.width));
+    sheet.height == own.height
+        && width == first + own_width
+        && sheet
+            .pixels
+            .chunks(width)
+            .zip(own.pixels.chunks(own_width))
+            .all(|(row, own_row)| &row[first..] == own_row)
+}
+
+/// `PIC/0.VGA` for the mod: the portrait sheet of `source` with the portraits of
+/// [`PORTRAIT_SHEET`] behind its own, or `None` when `source` has no portrait sheet. Refuses
+/// a sheet that is not [`ORIGINAL_PORTRAITS`] portraits of the mod's height: the game would
+/// count its faces wrongly.
+fn mod_portraits(source: &Path) -> Result<Option<Vec<u8>>, String> {
+    let path = source.join(vga::file_name(PORTRAIT_PICTURE));
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let old = vga::parse(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    let own = decode_crest(PORTRAIT_SHEET).map_err(|e| format!("portrait sheet: {e}"))?;
+    if (old.width, old.height) != (ORIGINAL_PORTRAITS * PORTRAIT_PITCH - 1, own.height) {
+        return Err(format!(
+            "{}: not a portrait sheet of {ORIGINAL_PORTRAITS} portraits",
+            path.display()
+        ));
+    }
+    let mut pixels =
+        Vec::with_capacity(old.pixels.len() + own.pixels.len() + usize::from(old.height));
+    for (old_row, own_row) in old
+        .pixels
+        .chunks(usize::from(old.width))
+        .zip(own.pixels.chunks(usize::from(own.width)))
+    {
+        pixels.extend_from_slice(old_row);
+        pixels.push(0);
+        pixels.extend_from_slice(own_row);
+    }
+    Ok(Some(vga::encode(&VgaImage {
+        width: old.width + 1 + own.width,
+        height: old.height,
+        pixels,
+    })))
+}
+
+/// The Scale2x (EPX) image of the indexed picture `pixels` of `width x height`
+/// (`docs/mod2026/fonts/README.md`); a pixel outside the picture counts as its nearest inside.
+fn scale2x(pixels: &[u8], width: usize, height: usize) -> Vec<u8> {
+    let at = |x: isize, y: isize| {
+        let x = x.clamp(0, width as isize - 1) as usize;
+        let y = y.clamp(0, height as isize - 1) as usize;
+        pixels[y * width + x]
+    };
+    let mut out = vec![0; 4 * width * height];
+    for y in 0..height as isize {
+        for x in 0..width as isize {
+            let (e, b, d, f, h) = (
+                at(x, y),
+                at(x, y - 1),
+                at(x - 1, y),
+                at(x + 1, y),
+                at(x, y + 1),
+            );
+            let quad = if b != h && d != f {
+                [
+                    if d == b { d } else { e },
+                    if b == f { f } else { e },
+                    if d == h { d } else { e },
+                    if h == f { f } else { e },
+                ]
+            } else {
+                [e; 4]
+            };
+            for (k, v) in quad.into_iter().enumerate() {
+                out[(2 * y as usize + k / 2) * 2 * width + 2 * x as usize + k % 2] = v;
+            }
+        }
+    }
+    out
+}
+
+/// The 2x version of the mod's portrait sheet `low` (the loaded `PIC/0.VGA`), or `None` when
+/// `low` does not end with the mod's portraits (the original's sheet, without mod data): the
+/// first [`ORIGINAL_PORTRAITS`] portraits as their Scale2x images (the columns between them
+/// doubled), then [`HIRES_PORTRAIT_SHEET`].
+pub fn hires_portraits(low: &VgaImage) -> Option<VgaImage> {
+    let own = decode_crest(PORTRAIT_SHEET).ok()?;
+    if !ends_with_mod_portraits(low, &own) {
+        return None;
+    }
+    let hires_own = decode_crest(HIRES_PORTRAIT_SHEET).ok()?;
+    if (hires_own.width, hires_own.height) != (2 * own.width, 2 * own.height) {
+        return None;
+    }
+    let (width, height) = (usize::from(low.width), usize::from(low.height));
+    let (pitch, own_width) = (usize::from(PORTRAIT_PITCH), usize::from(own.width));
+    let first = usize::from(ORIGINAL_PORTRAITS) * pitch;
+    let mut pixels = vec![0; 4 * width * height];
+    for y in 0..2 * height {
+        let row = &mut pixels[y * 2 * width..(y + 1) * 2 * width];
+        for (x, pixel) in row[..2 * first].iter_mut().enumerate() {
+            *pixel = low.pixels[(y / 2) * width + x / 2];
+        }
+        row[2 * first..]
+            .copy_from_slice(&hires_own.pixels[y * 2 * own_width..(y + 1) * 2 * own_width]);
+    }
+    let size = pitch - 1;
+    for face in 0..usize::from(ORIGINAL_PORTRAITS) {
+        let x0 = face * pitch;
+        let cell: Vec<u8> = (0..height)
+            .flat_map(|y| low.pixels[y * width + x0..y * width + x0 + size].to_vec())
+            .collect();
+        let big = scale2x(&cell, size, height);
+        for y in 0..2 * height {
+            pixels[y * 2 * width + 2 * x0..y * 2 * width + 2 * (x0 + size)]
+                .copy_from_slice(&big[y * 2 * size..(y + 1) * 2 * size]);
+        }
+    }
+    Some(VgaImage {
+        width: 2 * low.width,
+        height: 2 * low.height,
+        pixels,
+    })
+}
+
+/// The 2x version of the loaded picture `n` (pixels `low`): [`hires_portraits`] for the
+/// portrait sheet, else [`hires_crest`].
+pub fn hires_picture(n: u16, low: &VgaImage) -> Option<VgaImage> {
+    if n == u16::from(PORTRAIT_PICTURE) {
+        hires_portraits(low)
+    } else {
+        hires_crest(n, low)
+    }
+}
+
+/// The palette indices of an 8-bit indexed crest or portrait PNG, in its own size.
 pub fn decode_crest(png: &[u8]) -> Result<VgaImage, String> {
     let mut reader = png::Decoder::new(png)
         .read_info()
@@ -1286,6 +1480,7 @@ mod tests {
         for file in &original {
             if file.0 == Path::new("MANA.DAT")
                 || file.0 == Path::new(&vga::file_name(ICON_SHEET))
+                || file.0 == Path::new(&vga::file_name(PORTRAIT_PICTURE))
                 || file.0 == Path::new(pal::PAL_FILE_PATH)
                 || crests.contains(&file.0)
             {
@@ -1302,8 +1497,119 @@ mod tests {
         fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// The mod's `PIC/0.VGA` is the source's portrait sheet with the mod's portraits behind
+    /// its four; a sheet of another shape is refused before anything is written.
+    #[test]
+    fn build_writes_the_portrait_sheet() {
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        let dir = temp("portraits");
+        let out = dir.join("out");
+        build(&data, &out).unwrap();
+        let name = vga::file_name(PORTRAIT_PICTURE);
+        let original = vga::parse(&fs::read(data.join(&name)).unwrap()).unwrap();
+        let written = vga::parse(&fs::read(out.join(&name)).unwrap()).unwrap();
+        let own = decode_crest(PORTRAIT_SHEET).unwrap();
+        assert_eq!(portrait_count(original.width), ORIGINAL_PORTRAITS);
+        assert_eq!(
+            portrait_count(written.width),
+            ORIGINAL_PORTRAITS + portrait_count(own.width)
+        );
+        let (old_width, width) = (usize::from(original.width), usize::from(written.width));
+        for ((old_row, own_row), row) in original
+            .pixels
+            .chunks(old_width)
+            .zip(own.pixels.chunks(usize::from(own.width)))
+            .zip(written.pixels.chunks(width))
+        {
+            assert_eq!(old_row, &row[..old_width]);
+            assert_eq!(row[old_width], 0);
+            assert_eq!(own_row, &row[old_width + 1..]);
+        }
+        // A sheet of three portraits in the source: refused.
+        let from = dir.join("from");
+        copy_tree(&data, &from).unwrap();
+        let narrow = usize::from(2 * PORTRAIT_PITCH + PORTRAIT_PITCH - 1);
+        let other = VgaImage {
+            width: narrow as u16,
+            height: original.height,
+            pixels: original
+                .pixels
+                .chunks(old_width)
+                .flat_map(|row| row[..narrow].to_vec())
+                .collect(),
+        };
+        fs::write(from.join(&name), vga::encode(&other)).unwrap();
+        let refused = dir.join("refused");
+        let error = build(&from, &refused).unwrap_err();
+        assert!(error.contains("portrait sheet"), "{error}");
+        assert!(!refused.exists());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The 2x portrait sheet belongs to a sheet that ends with the mod's portraits: its first
+    /// four portraits are the Scale2x images of the sheet's, the others the 2x portraits.
+    #[test]
+    fn hires_portraits_need_the_mod_sheet() {
+        let own = decode_crest(PORTRAIT_SHEET).unwrap();
+        let hires_own = decode_crest(HIRES_PORTRAIT_SHEET).unwrap();
+        let first = usize::from(ORIGINAL_PORTRAITS * PORTRAIT_PITCH);
+        let (own_width, height) = (usize::from(own.width), usize::from(own.height));
+        // Four cells of a diagonal pattern stand for the original's portraits.
+        let width = first + own_width;
+        let mut low = VgaImage {
+            width: width as u16,
+            height: own.height,
+            pixels: vec![0; width * height],
+        };
+        for y in 0..height {
+            for x in 0..first {
+                low.pixels[y * width + x] = if x % 41 == 40 {
+                    0
+                } else {
+                    1 + u8::from(x % 41 > y)
+                };
+            }
+            low.pixels[y * width + first..(y + 1) * width]
+                .copy_from_slice(&own.pixels[y * own_width..(y + 1) * own_width]);
+        }
+        let hires = hires_portraits(&low).unwrap();
+        assert_eq!((hires.width, hires.height), (2 * low.width, 2 * low.height));
+        assert_eq!(
+            hires_picture(PORTRAIT_PICTURE.into(), &low).as_ref(),
+            Some(&hires)
+        );
+        let mut doubled = true;
+        for y in 0..2 * height {
+            let row = &hires.pixels[y * 2 * width..(y + 1) * 2 * width];
+            assert_eq!(
+                &row[2 * first..],
+                &hires_own.pixels[y * 2 * own_width..(y + 1) * 2 * own_width]
+            );
+            for (x, &pixel) in row[..2 * first].iter().enumerate() {
+                let logical = low.pixels[(y / 2) * width + x / 2];
+                doubled &= pixel == logical;
+                // Scale2x only ever takes a neighbour's colour; the gap columns stay.
+                assert!((1..=2).contains(&pixel) || (x / 2 % 41 == 40 && pixel == 0));
+            }
+        }
+        assert!(!doubled, "the diagonal is smoothed");
+        // Scale2x rounds the corner of a diagonal edge.
+        assert_eq!(
+            scale2x(&[1, 2, 2, 2], 2, 2),
+            [1, 1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+        );
+        let mut other = low.clone();
+        *other.pixels.last_mut().unwrap() ^= 1;
+        assert_eq!(hires_portraits(&other), None);
+        assert_eq!(hires_portraits(&own), None);
+        assert_eq!(hires_picture(80, &low), None);
+    }
+
     /// The mod's `PIC/1.PAL` differs from the original only in entries 64..127, which hold the
-    /// crest colours in all three palettes; no original picture uses an entry above 31.
+    /// crest colours, and in the entries after them, which hold the portrait colours, in all
+    /// three palettes; no original picture uses an entry above 31.
     #[test]
     fn build_writes_the_crest_colours_into_the_palette() {
         let Some(data) = bmp_formats::data_dir() else {
@@ -1315,11 +1621,19 @@ mod tests {
         let original = pal::PalFile::load(&data).unwrap();
         let modded = pal::PalFile::load(&out).unwrap();
         let colours = crest_colours().unwrap();
+        let portrait = portrait_colours().unwrap();
         let crest_entries = CREST_COLOUR_FIRST..CREST_COLOUR_FIRST + CREST_COLOUR_COUNT;
+        assert_eq!(MOD_COLOURS.end, 176);
         for (o, m) in original.palettes.iter().zip(&modded.palettes) {
             for i in 0..pal::PALETTE_ENTRIES {
                 if crest_entries.contains(&i) {
                     assert_eq!(m.entries[i], colours[i - CREST_COLOUR_FIRST], "entry {i}");
+                } else if MOD_COLOURS.contains(&i) {
+                    assert_eq!(
+                        m.entries[i],
+                        portrait[i - PORTRAIT_COLOUR_FIRST],
+                        "entry {i}"
+                    );
                 } else {
                     assert_eq!(m.entries[i], o.entries[i], "entry {i}");
                 }

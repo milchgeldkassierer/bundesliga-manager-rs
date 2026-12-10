@@ -1,8 +1,9 @@
 # Golden frames of the Mod 2026 playthrough
 
 Port-vs-port golden frames (PRD R7, #194): screenshots of the playthrough scripts
-`tests/mod2026/playthrough_endless.port.txt` (run A) and
-`tests/mod2026/playthrough_one_year.port.txt` (run B), written by `bmp run --script --shots` on
+`tests/mod2026/playthrough_endless.port.txt` (run A),
+`tests/mod2026/playthrough_one_year.port.txt` (run B) and `tests/mod2026/faces_2026.port.txt`
+(run C, PRD R18), written by `bmp run --script --shots` on
 Mod 2026 data built from `BMP_DATA`. `crates/bmp/tests/mod2026_playthrough.rs` requires every
 screenshot of the same name to equal its golden pixel for pixel; run B's office shot `b01-office`
 is compared with `a01-office.png`, since the office does not show the league. Mod screens have
@@ -19,6 +20,8 @@ no DOSBox reference; these frames take its place.
 | `a11-season-end.png` | Run A: the "Saisonende" report of the 2026/27 season |
 | `a12-office-2027.png` | Run A: the first office of season 2027/28, 29 July 2027 |
 | `b02-table-bundesliga.png` | Run B: the Bundesliga table after match day 1 |
+| `c01-faces.png` | Run C: the start menu with the faces chosen for slots 1 and 2 |
+| `c02-office.png` | Run C: the office of the new game with the manager's chosen portrait |
 
 The frames show the game's artwork; they are screenshots of the port, not original files, and
 `tools/public-exclude.txt` keeps them out of a public copy.

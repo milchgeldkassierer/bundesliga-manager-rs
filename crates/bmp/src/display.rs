@@ -11,7 +11,7 @@
 //! soon as a block other than its doubled pixel is written into it, so a round trip through
 //! memory (the pointer background, for one) keeps the blocks. Text draws its 2x glyphs
 //! through such a side (`docs/mod2026/fonts/README.md`), and a mod crest picture gets its 2x
-//! version as its side when it is loaded ([`hires_crest_side`]). A transparent blit is transparent
+//! version as its side when it is loaded ([`hires_side`]). A transparent blit is transparent
 //! per display pixel: display pixels 0 of the source keep the destination's.
 
 use bmp_formats::vga::VgaImage;
@@ -72,9 +72,10 @@ pub fn merge(dst: &mut Block, src: Block) {
 }
 
 /// The display side of the loaded picture `n` (pixels `img`): one block of its 2x version per
-/// pixel, when `img` is the mod crest `n` ([`bmp_game::mod2026::hires_crest`]).
-pub(crate) fn hires_crest_side(n: u16, img: &VgaImage) -> Option<Vec<Block>> {
-    let hires = bmp_game::mod2026::hires_crest(n, img)?;
+/// pixel, when `img` is the mod crest `n` or the mod's portrait sheet
+/// ([`bmp_game::mod2026::hires_picture`]).
+pub(crate) fn hires_side(n: u16, img: &VgaImage) -> Option<Vec<Block>> {
+    let hires = bmp_game::mod2026::hires_picture(n, img)?;
     let (w, h) = (usize::from(img.width), usize::from(img.height));
     let at = |x: usize, y: usize| hires.pixels[y * 2 * w + x];
     Some(
@@ -310,7 +311,7 @@ mod tests {
             let s = rp.bitmap;
             g.fill_rect(s, 0, 0, 320, 240, 3);
             let crest = g.alloc(Bitmap::from_image(&low));
-            g.set_display_side(crest, hires_crest_side(n.into(), &low).unwrap());
+            g.set_display_side(crest, hires_side(n.into(), &low).unwrap());
             g.blit_bitmap(crest, 0, 0, s, 101, 35, w, h);
             let cache = g.alloc(Bitmap::new_mem(4 * 41, h));
             g.blit_bitmap(crest, 0, 0, cache, 2 * 41, 0, w, h);
@@ -352,7 +353,7 @@ mod tests {
         let (n, png) = CRESTS[0];
         let low = bmp_game::mod2026::decode_crest(png).unwrap();
         let crest = g.alloc(Bitmap::from_image(&low));
-        g.set_display_side(crest, hires_crest_side(n.into(), &low).unwrap());
+        g.set_display_side(crest, hires_side(n.into(), &low).unwrap());
         g.blit_bitmap(crest, 0, 0, rp.bitmap, 101, 35, 38, 38);
         assert!(
             !g.to_display(&mut DisplayFrame::new()),
@@ -416,6 +417,70 @@ mod tests {
             "original crest {n} is the mod crest"
         );
         assert!(doubled_at(&vga, &frame, 101, 35, 38, 38), "original data");
+        for dir in [&mod_data, &original, &shots] {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
+    /// MOD2026: `Host::load_picture` gives the mod's portrait sheet its 2x version (PRD R18):
+    /// a portrait blitted to the screen is its 2x portrait in the display and the portrait in
+    /// the logical frame. The original's sheet has none. Needs `BMP_DATA`.
+    #[test]
+    fn load_picture_gives_the_portrait_sheet_its_2x_version() {
+        use bmp_game::mod2026::PORTRAIT_PICTURE;
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        let mod_data = temp_dir("portraits-mod");
+        bmp_game::mod2026::build(&data, &mod_data).unwrap();
+        let sheet = mod_data.join(bmp_formats::vga::file_name(PORTRAIT_PICTURE));
+        let low = bmp_formats::vga::parse(&std::fs::read(sheet).unwrap()).unwrap();
+        let hires = bmp_game::mod2026::hires_portraits(&low).unwrap();
+        let original = temp_dir("portraits-original");
+        bmp_game::mod2026::copy_tree(&data, &original).unwrap();
+        let shots = temp_dir("portraits-shots");
+        std::fs::create_dir_all(&shots).unwrap();
+        // The frames with the columns the game shows of face `face` drawn at (21, 170).
+        let draw = |dir: &Path, face: usize| {
+            let mut host = Host::with_script(dir, Vec::new(), &shots, false).unwrap();
+            host.enable_display_layer();
+            let sheet = host.load_picture(PORTRAIT_PICTURE.into()).unwrap();
+            let x = (face as i16 - 1) * 0x29 + 1;
+            host.g
+                .blit_bitmap(sheet, x, 0, host.rp.bitmap, 21, 170, 0x27, 0x28);
+            let mut vga = Vga::new();
+            let mut frame = DisplayFrame::new();
+            host.g.to_vga(&mut vga);
+            assert!(host.g.to_display(&mut frame));
+            (vga, frame)
+        };
+        // The pixels of `image` (scale 1 or 2) the blit of face `face` shows.
+        let cell = |image: &VgaImage, face: usize, scale: usize| -> Vec<u8> {
+            let (w, x) = (usize::from(image.width), scale * ((face - 1) * 0x29 + 1));
+            (0..scale * 0x28)
+                .flat_map(|y| image.pixels[y * w + x..y * w + x + scale * 0x27].to_vec())
+                .collect()
+        };
+        let faces = usize::from(bmp_game::mod2026::portrait_count(low.width));
+        for face in [1, 5, faces] {
+            let (vga, frame) = draw(&mod_data, face);
+            assert_eq!(logical_rect(&vga, 21, 170, 0x27, 0x28), cell(&low, face, 1));
+            assert_eq!(
+                display_rect(&frame, 21, 170, 0x27, 0x28),
+                cell(&hires, face, 2),
+                "face {face}"
+            );
+            assert!(
+                !doubled_at(&vga, &frame, 21, 170, 0x27, 0x28),
+                "face {face}"
+            );
+        }
+        let (vga, frame) = draw(&original, 1);
+        assert_eq!(logical_rect(&vga, 21, 170, 0x27, 0x28), cell(&low, 1, 1));
+        assert!(
+            doubled_at(&vga, &frame, 21, 170, 0x27, 0x28),
+            "original data"
+        );
         for dir in [&mod_data, &original, &shots] {
             let _ = std::fs::remove_dir_all(dir);
         }

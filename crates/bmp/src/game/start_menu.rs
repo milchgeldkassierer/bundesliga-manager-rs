@@ -53,6 +53,24 @@ struct Screen<'a> {
     strip: BitmapId,
     frame: BitmapId,
     slot_frame: BitmapId,
+    /// MOD2026: the number of portraits of the sheet when a click chooses a slot's face
+    /// (the mod's sheet, PRD R18), else 0: two clicks swap two portraits as in the original.
+    faces: u16,
+}
+
+/// MOD2026: the face after (`step` 1) or before (`step` -1) `slot` among the `faces` of the
+/// sheet (numbered from 1, wrapping) that none of `used`, the other slots' faces, shows.
+/// `slot` when there is no such face.
+fn next_face(slot: u8, step: i16, faces: u16, used: &[u8]) -> u8 {
+    let faces = faces.min(u16::from(u8::MAX)) as i16;
+    let mut face = i16::from(slot);
+    for _ in 0..faces {
+        face = (face - 1 + step).rem_euclid(faces) + 1;
+        if !used.contains(&(face as u8)) {
+            return face as u8;
+        }
+    }
+    slot
 }
 
 fn rp_for(bm: BitmapId) -> RastPort {
@@ -307,6 +325,46 @@ impl Screen<'_> {
         );
     }
 
+    /// MOD2026: gives slot `m` the next (`step` 1) or previous (-1) face of the portrait sheet
+    /// that no other slot shows: the face goes from the file's sheet into the slot's cell of
+    /// the loaded sheet, as loading a saved game does it, and onto the screen (PRD R18).
+    fn change_face(&mut self, m: u8, step: i16) -> Run<()> {
+        let mi = usize::from(m);
+        let used: Vec<u8> = (0..4)
+            .filter(|&k| k != mi)
+            .map(|k| self.managers[k].slot)
+            .collect();
+        let face = next_face(self.managers[mi].slot, step, self.faces, &used);
+        let sheet = self
+            .host
+            .picture(bmp_game::mod2026::PORTRAIT_PICTURE.into())?;
+        let (cell, screen) = (i16::from(m) * 0x29 + 1, self.host.screen());
+        let portraits = self.pics.portraits;
+        self.blit(
+            sheet,
+            i16::from(face) * 0x29 - 0x28,
+            0,
+            portraits,
+            cell,
+            0,
+            0x27,
+            0x28,
+        );
+        self.blit(
+            portraits,
+            cell,
+            0,
+            screen,
+            i16::from(m) * 0x50 + 0x15,
+            0xaa,
+            0x27,
+            0x28,
+        );
+        self.host.g.free(sheet);
+        self.managers[mi].slot = face;
+        Ok(())
+    }
+
     /// §4.5: clicks on the manager slots `n0..4`.
     fn slot_clicks(
         &mut self,
@@ -331,8 +389,12 @@ impl Screen<'_> {
                 }
             }
             // (b) portrait: two clicks swap two portraits.
+            // MOD2026: with the mod's sheet a click chooses the slot's face instead, the
+            // next one on the right half of the portrait and the previous one on the left.
             if xl < mx && my > 0x97 && my < 0xd2 && mx < xl + 0x29 {
-                if *pending_swap != 0 {
+                if self.faces != 0 {
+                    self.change_face(m, if mx < xl + 0x14 { -1 } else { 1 })?;
+                } else if *pending_swap != 0 {
                     *pending_swap -= 1;
                     let other = *pending_swap;
                     self.swap_portraits(other, i16::from(m));
@@ -718,6 +780,13 @@ fn run_menu(
         frame,
         slot_frame,
     };
+    // MOD2026: the mod's sheet holds more than the original's four portraits.
+    let sheet_faces = bmp_game::mod2026::portrait_count(host.g.bitmap(pics.portraits).width as u16);
+    let faces = if host.mod2026 && sheet_faces > 4 {
+        sheet_faces
+    } else {
+        0
+    };
     let mut s = Screen {
         host,
         pics,
@@ -728,6 +797,7 @@ fn run_menu(
         strip,
         frame,
         slot_frame,
+        faces,
     };
     // `[bp-4]` and `[bp-0xa]`: the carousel position and the club under the centre crest.
     let (mut pos, mut center) = (0i16, 3i16);
@@ -809,6 +879,26 @@ fn run_menu(
 mod tests {
     use super::*;
     use crate::host::parse_script;
+
+    /// MOD2026: the next and the previous face wrap around the sheet and skip the faces of
+    /// the other slots.
+    #[test]
+    fn next_face_skips_the_other_slots_faces() {
+        assert_eq!(next_face(1, 1, 30, &[2, 3, 4]), 5);
+        assert_eq!(next_face(5, -1, 30, &[2, 3, 4]), 1);
+        assert_eq!(next_face(1, -1, 30, &[2, 3, 30]), 29);
+        assert_eq!(next_face(30, 1, 30, &[1, 2, 4]), 3);
+        assert_eq!(next_face(2, 1, 4, &[1, 3, 4]), 2, "no free face");
+        let mut face = 1;
+        let mut seen = vec![face];
+        for _ in 0..26 {
+            face = next_face(face, 1, 30, &[2, 3, 4]);
+            seen.push(face);
+        }
+        seen.sort_unstable();
+        seen.dedup();
+        assert_eq!(seen.len(), 27, "every free face is reached");
+    }
 
     /// The directory field of the file selector (0xaf pixels, font 2) takes
     /// characters up to its pixel width only: narrow glyphs fill it with more
