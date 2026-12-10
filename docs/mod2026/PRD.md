@@ -512,7 +512,9 @@ clubs are those of 1992, and each cup draws its first round from all of them.
 - **Strength:** a club's three strength values follow its squad value on Transfermarkt: 76
   at 150 million euros and 12 points for every 2.7 times the value, between 30 and 99. That
   is the scale of the German clubs' reputation (R11): a squad worth as much as FC Bayern
-  München's gives 99.
+  München's gives 99. The strength must show in the results: in the league phase (R20) the
+  clubs worth the most finish at the top on average and the cheapest ones at the bottom
+  (owner request 2026-12-10).
 - **Names:** upper case in the style of `MANA.DAT`, as the German names of the original
   (`INTER MAILAND`, `ROTER STERN BELGRAD`), at most 19 characters.
 - **Format:** unchanged here (32 clubs, two legs; R19 changes the final, R20 brings the

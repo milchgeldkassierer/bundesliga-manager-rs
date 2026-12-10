@@ -6092,6 +6092,53 @@ mod tests {
         });
     }
 
+    /// MOD2026 (PRD R16, R20): the foreign clubs' strength follows their squad value, and it
+    /// decides the league phase: over some seasons the Champions League's clubs worth the
+    /// most finish in the upper third on average and the cheapest ones in the lower third.
+    #[test]
+    fn mod_league_phase_follows_the_squad_values() {
+        use crate::euro_league::table;
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
+        with_layout(&MOD2026, || {
+            let mut mana = tests::synthetic_mana();
+            crate::mod2026::write_mod_clubs(&mut mana).unwrap();
+            // Sum of the places and number of clubs: strength 90 and more, 65 and less.
+            let (mut rich, mut poor) = ((0u32, 0u32), (0u32, 0u32));
+            for season in 0..12u16 {
+                let mut ui = Headless::new(&GameState::zeroed());
+                ui.stop_at_season_end = true;
+                let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
+                let mut rt = Runtime::default();
+                let mut rng = Rng::default();
+                let mut draws = CupDraws(|_| false);
+                let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+                let time = 35400 + i32::from(season);
+                new_game(&mut s, &mut rt, &mut rng, &mana, &c, time, &mut draws);
+                ui.start_year = s.start_year;
+                let mut rng = Rng::new(0x2026 + season);
+                let end = season_main_loop(&mut s, &mut rt, &mut rng, &mut ui, false);
+                assert_eq!(end, Err(Done));
+                for (place, row) in (1u32..).zip(table(&s, 1)) {
+                    let club = usize::from(row.club);
+                    if club < crate::state::GERMAN_CLUBS {
+                        continue;
+                    }
+                    let sum = match mana.strength[club][0] {
+                        90.. => &mut rich,
+                        ..=65 => &mut poor,
+                        _ => continue,
+                    };
+                    sum.0 += place;
+                    sum.1 += 1;
+                }
+            }
+            assert!(rich.1 >= 60 && poor.1 >= 60, "{rich:?} {poor:?}");
+            assert!(rich.0 / rich.1 <= 12, "the rich clubs' places: {rich:?}");
+            assert!(poor.0 / poor.1 >= 25, "the poor clubs' places: {poor:?}");
+        });
+    }
+
     #[test]
     fn mod_save_round_trips_mid_season() {
         use crate::league_layout::{MOD2026, with_layout};

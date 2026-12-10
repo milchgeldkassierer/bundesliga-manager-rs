@@ -832,7 +832,7 @@ fn mod_mana(source: &Path) -> Result<Vec<u8>, String> {
 /// 2-point pair, goals and rank, players) and recomputes their strengths with
 /// [`strength::MOD2026`]. The foreign slots 64..199 get the name and the strength of the
 /// clubs of `foreign.json` (PRD R16), all three strength values alike.
-fn write_mod_clubs(mana: &mut ManaDat) -> Result<(), String> {
+pub(crate) fn write_mod_clubs(mana: &mut ManaDat) -> Result<(), String> {
     let clubs = dataset(CLUBS_JSON, "clubs.json")?;
     let squads = dataset(SQUADS_JSON, "squads.json")?;
     for (slot, (club, squad)) in clubs.iter().zip(&squads).enumerate() {

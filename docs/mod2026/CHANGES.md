@@ -585,6 +585,14 @@ draws its first round from all of them (`cups::cup_draw_first_round`,
   club's label by its mean strength, the seven colours spread over 75..=92. The mod's fields
   reach from 30 to 99, so a mod game spreads them over 40..=92; with the original's scale
   most clubs would show the palest colour.
+- **Effect of the strength** (checked on the owner's request of 2026-12-10 to fit the
+  foreign clubs' strength to their market values, which the data does since R16): the
+  weekly drift moves German clubs only, so a foreign club keeps the strength of its squad
+  value. In 150 simulated seasons with the league phase (PRD R20) the Champions League's
+  foreign clubs of strength 95 and more finished on place 7 on average, those of 90..=94 on
+  place 10, those of 80..=89 on place 16 and those below 65 on place 30; the Europa League
+  and the Conference League show the same order.
+  `season::tests::mod_league_phase_follows_the_squad_values` keeps that order.
 
 ## Player pool at the season end
 
