@@ -4,7 +4,8 @@ Every change of the port's v1.0.0 behaviour made for Mod 2026 (`PRD.md`) is list
 marked `// MOD2026:` in the code. All of them switch on only when the data directory contains
 the marker file `MOD2026.DAT`; without it the port behaves exactly like v1.0.0, except that it
 refuses a Mod 2026 save (an obvious-bug fix of MISSION invariant 1, "Saves of the other league
-layout").
+layout") and that a window run first asks which of the two games to play ("Choice between the
+original and Mod 2026 at the start").
 
 ## Generator and mod switch
 
@@ -921,8 +922,9 @@ and otherwise swaps it into a random slot of the start tier that is in no Europe
 list; a one-year game then swaps it into a qualifier's slot.
 
 - **Switch:** `bmp run --own-league` sets `Host::own_league`, which `game::run` copies
-  into `Runtime::mod_own_league` (mod data only; `main.rs` refuses the switch with other
-  data).
+  into `Runtime::mod_own_league` (mod data only; `main.rs` refuses the switch when the run
+  plays the original and ignores it with a note when the start screen's choice is the
+  original).
 - **New game** (`newgame::own_league_tier`): with the switch the start tier is the tier of
   the manager's club (`Runtime::tier_of_club`), no slot is drawn and no club is swapped,
   also not for the one-year game's qualifier slot. Everything `init_manager` derives from
@@ -932,6 +934,42 @@ list; a one-year game then swaps it into a qualifier's slot.
   manager setup on.
 - **Tests:** `newgame::tests::mod_own_league_keeps_the_club_where_it_stands`,
   `tests/mod2026_cli.rs` (`own_league_needs_mod_data`).
+
+## Choice between the original and Mod 2026 at the start
+
+PRD R25. The original starts its title picture at once; the port did the same with either
+data directory.
+
+- **Start** (`crates/bmp/src/main.rs`, `run_game`): on a data directory without the marker,
+  a window run (and a scripted run with `--select`) opens a host on the original's data and
+  shows `game::edition::choose` before the intro. `--game original|mod2026` skips the
+  screen; `--game original` on mod data is refused. The game then runs on a new host of the
+  chosen data directory, which takes over the script's remaining steps
+  (`Host::take_script`).
+- **Screen** (`crates/bmp/src/game/edition.rs`): the marble background
+  (`office_show_cached_background`), the title banner `PIC/4.VGA` as the start menu places
+  it, two panels of `tables::panel` with the name in font 3, the season and the list in
+  font 2, and three crests each: `PIC/80..82.VGA` of the original's data, and the mod's
+  crests from the pictures the program embeds (`mod2026::CRESTS`, `FOREIGN_CRESTS`). The
+  mod's crest colours are written into DAC entries 64..127, and `Host::fade_mod_colours`
+  makes `screen_fade` fade them on this host without mod data. The pointer over a tile
+  redraws its name in white; a left click on a tile fades out and returns the choice.
+- **Mod data** (`crates/bmp/src/moddata.rs`): `default_dir` is the sibling
+  `<original>-MOD2026`; `prepare` builds a missing or empty directory with
+  `mod2026::build` and writes the stamp `MOD2026.VER` (package version, size and
+  modification time of the executable). With another stamp it builds into
+  `<dir>.rebuild-<pid>` and copies every file over the directory's, except `*.MAN` and
+  `HIGH.*` files the directory already has; a file modified after the last build that
+  differs from the new one is first copied to `<name>.OLD`. Nothing but the rebuild
+  directory is deleted. A non-empty directory without the marker is refused.
+- **Original data:** the screen only reads them. A scripted run without `--select` and a
+  run with `--game original` never create the first host, so all scenarios against the
+  original data are unchanged; the tile "Original" leads to the same start menu, pixel for
+  pixel (`the_original_tile_plays_the_original`).
+- **Tests:** `game::edition::tests`, `moddata::tests`, `tests/mod2026_cli.rs`
+  (`game_names_the_original_or_the_mod`), `tests/mod2026_playthrough.rs`
+  (`start_offers_the_original_and_mod_2026` with the goldens `e01`..`e03`,
+  `the_original_tile_plays_the_original`).
 
 ## Advertising contracts
 

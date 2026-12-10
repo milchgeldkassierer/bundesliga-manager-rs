@@ -5,6 +5,7 @@ mod game;
 mod gfx;
 mod host;
 mod intro;
+mod moddata;
 mod teamed;
 mod video;
 
@@ -12,13 +13,15 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use bmp_formats::{cp, pal, vga};
+use game::edition::Edition;
 use video::{Mode, Vga, Window};
 
 const USAGE: &str = "usage: bmp [--data <dir>] [--version]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
        bmp [--data <dir>] run [--script <file> --shots <dir>] [--time <seconds>] [--time2 <seconds>]
                               [--nosound] [--skip-intro] [--lowres] [--hires-fonts]
-                              [--own-league] [0]
+                              [--own-league] [--game original|mod2026] [--mod-data <dir>]
+                              [--select] [0]
        bmp [--data <dir>] teamed [--script <file> --shots <dir>] [--lowres] [--hires-fonts]
        bmp [--data <dir>] render-music <out.wav> [--tail <ms>] [--opl-log <out.txt>]
        bmp [--data <dir>] play-sound music|1..5
@@ -38,8 +41,13 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
   display; the 2x display is used only with Mod 2026 data in a window
   --hires-fonts (run, teamed) draws the text of the Mod 2026 2x display with the 2x fonts
   instead of the original fonts pixel-doubled
-  --own-league (run, Mod 2026 data only) lets a new game leave each manager's club in its
+  --own-league (run, Mod 2026 only) lets a new game leave each manager's club in its
   own league (the original moves it into the third tier in an endless game)
+  run on the original's data first asks which game to play, the original or Mod 2026
+  (with --script only when --select is given); --game answers the question. Mod 2026
+  plays on a data directory of its own, <dir>-MOD2026 next to the original's or the
+  one named by --mod-data, which is built when missing and rebuilt after a program
+  update (saved games and high scores stay)
   render-music writes the title tune (SOUND/BM2TITLE.CMF) as rendered by the OPL2
   emulation to a 16-bit mono WAV file at 49716 Hz, plus <ms> (default 1000) of release;
   --opl-log lists the OPL register writes as \"<ms> <register> <value>\" lines (hex)
@@ -212,23 +220,70 @@ fn run_game(args: &Args) -> Result<(), String> {
     let lowres = take_flag(&mut rest, "--lowres");
     let hires_fonts = take_flag(&mut rest, "--hires-fonts");
     let own_league = take_flag(&mut rest, "--own-league");
+    let select = take_flag(&mut rest, "--select");
+    let game = match take_opt(&mut rest, "--game")?.as_deref() {
+        None => None,
+        Some("original") => Some(Edition::Original),
+        Some("mod2026") => Some(Edition::Mod2026),
+        Some(other) => return Err(format!("--game {other}: not original or mod2026")),
+    };
+    let mod_data = take_opt(&mut rest, "--mod-data")?.map(PathBuf::from);
     let sound = sound_enabled(&mut rest);
     if let Some(extra) = rest.first() {
         return Err(format!("unexpected argument '{extra}'\n{USAGE}"));
     }
     let dir = data_dir(args)?;
-    // MOD2026 (PRD R24): the switch means nothing to the original's data.
-    if own_league && !bmp_game::mod2026::is_active(&dir) {
-        return Err("--own-league needs a Mod 2026 data directory".into());
-    }
-    let mut host = match script {
+    let mut steps = match &script {
         Some(path) => {
-            let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
             std::fs::create_dir_all(&shots).map_err(|e| format!("{shots}: {e}"))?;
-            host::Host::with_script(&dir, host::parse_script(&text)?, Path::new(&shots), sound)?
+            Some(host::parse_script(&text)?)
         }
-        None => host::Host::with_window(&dir, 3, sound, lowres, hires_fonts)?,
+        None => None,
     };
+    let open = |dir: &Path, steps: Option<Vec<host::ScriptStep>>, sound: bool| match steps {
+        Some(steps) => host::Host::with_script(dir, steps, Path::new(&shots), sound),
+        None => host::Host::with_window(dir, 3, sound, lowres, hires_fonts),
+    };
+    // MOD2026 (PRD R25): a run on the original's data asks which game to play: in a window
+    // always, with a script on request. Mod data passed as --data is played as it is.
+    let is_mod = bmp_game::mod2026::is_active(&dir);
+    if is_mod && game == Some(Edition::Original) {
+        return Err("--game original needs the original's data directory as --data".into());
+    }
+    let ask = !is_mod && game.is_none() && (steps.is_none() || select);
+    // MOD2026 (PRD R24): the switch means nothing to the original game.
+    if own_league && !is_mod && !ask && game != Some(Edition::Mod2026) {
+        return Err("--own-league needs Mod 2026: its data directory or --game mod2026".into());
+    }
+    let mut edition = game;
+    if ask {
+        let mut host = open(&dir, steps.take(), false)?;
+        match game::edition::choose(&mut host)? {
+            Ok(chosen) => edition = Some(chosen),
+            Err(host::Quit) => return Ok(()),
+        }
+        steps = host.take_script();
+    }
+    let dir = if !is_mod && edition == Some(Edition::Mod2026) {
+        let mod_dir = match mod_data {
+            Some(dir) => dir,
+            None => moddata::default_dir(&dir)?,
+        };
+        if let Some(kept) = moddata::prepare(&dir, &mod_dir, &moddata::stamp())? {
+            eprintln!("Mod 2026 data written to {}", mod_dir.display());
+            for old in kept {
+                eprintln!("a changed file was replaced, its copy is {}", old.display());
+            }
+        }
+        mod_dir
+    } else {
+        dir
+    };
+    if own_league && edition == Some(Edition::Original) {
+        eprintln!("--own-league is ignored: it belongs to Mod 2026");
+    }
+    let mut host = open(&dir, steps, sound)?;
     host.own_league = own_league;
     // BMP.BAT: `bmintro`, then `bmmain %1`.
     if !skip_intro && intro::run(&mut host)?.is_err() {

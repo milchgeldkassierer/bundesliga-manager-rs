@@ -1,0 +1,13 @@
+# The start menu of the original's data without the choice between the games (PRD R25): a
+# scripted run shows the choice only with --select. The reference of
+# edition_original.port.txt.
+#   bmp --data <original data> run --script tests/mod2026/edition_none.port.txt \
+#       --shots /tmp/bmp-mod2026-shots --time 45817 --time2 45841
+# seed: 45817
+# seed2: 45841
+wait 500
+key space
+wait 500
+click 160 120
+wait 4000
+shot f01-start-menu

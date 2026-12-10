@@ -196,6 +196,9 @@ pub struct Host {
     /// MOD2026 (PRD R24): `bmp run --own-league`: a new game leaves each manager's club in
     /// its own league.
     pub own_league: bool,
+    /// MOD2026 (PRD R25): the screen shows the mod's colours without mod data (the start
+    /// screen's choice), so [`Host::screen_fade`] fades them like a mod game's.
+    pub fade_mod_colours: bool,
     /// MOD2026: loaded mod crest pictures get their 2x version as display side; set with
     /// the display layer by [`Host::enable_display_layer`].
     hires_crests: bool,
@@ -259,6 +262,7 @@ impl Host {
             fatal: None,
             mod2026,
             own_league: false,
+            fade_mod_colours: false,
             hires_crests: false,
             #[cfg(test)]
             display_shots: Vec::new(),
@@ -454,6 +458,15 @@ impl Host {
             }
         }
         Ok(())
+    }
+
+    /// MOD2026 (PRD R25): takes the steps of the script that have not run yet, for the
+    /// host that goes on after the start screen's choice; `None` for a window.
+    pub fn take_script(&mut self) -> Option<Vec<ScriptStep>> {
+        match &mut self.backend {
+            Backend::Script { steps, .. } => Some(std::mem::take(steps).into()),
+            Backend::Window { .. } => None,
+        }
     }
 
     /// Test support: the clicks of the script that have not run yet (0 for a window).
@@ -774,7 +787,7 @@ impl Host {
         // MOD2026: the mod's colours (the crest colours in entries 64..127 and the portrait
         // colours after them, no original picture uses them) fade with entries 0..31, so a
         // crest or a portrait does not stay on a screen that fades to black.
-        let mod_colours = if self.mod2026 {
+        let mod_colours = if self.mod2026 || self.fade_mod_colours {
             self.g.dac[MOD_COLOURS].to_vec()
         } else {
             Vec::new()

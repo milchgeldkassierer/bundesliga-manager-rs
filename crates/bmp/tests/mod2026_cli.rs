@@ -98,21 +98,60 @@ fn run_and_teamed_accept_lowres() {
     }
 }
 
-/// PRD R24: `run --own-league` is listed in the help and refused without Mod 2026 data.
+/// PRD R24: `run --own-league` is listed in the help and refused for the original game.
 #[test]
 fn own_league_needs_mod_data() {
     let help = bmp(["--help".as_ref()]);
     assert!(String::from_utf8_lossy(&help.stdout).contains("--own-league"));
     let data = std::env::temp_dir().join(format!("bmp-own-league-{}", std::process::id()));
     std::fs::create_dir_all(&data).unwrap();
-    let output = bmp(["--data", data.to_str().unwrap(), "run", "--own-league"].map(OsStr::new));
+    let data_arg = data.to_str().unwrap();
+    let args = [
+        "--data",
+        data_arg,
+        "run",
+        "--own-league",
+        "--game",
+        "original",
+    ];
+    let output = bmp(args.map(OsStr::new));
     std::fs::remove_dir_all(&data).unwrap();
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("--own-league needs Mod 2026"), "{stderr}");
+}
+
+/// PRD R25: `run --game` takes the two games only, and the original is not played on Mod
+/// 2026 data; both are refused before a window opens.
+#[test]
+fn game_names_the_original_or_the_mod() {
+    let help = bmp(["--help".as_ref()]);
+    let help = String::from_utf8_lossy(&help.stdout).into_owned();
+    for flag in ["--game original|mod2026", "--mod-data <dir>", "--select"] {
+        assert!(help.contains(flag), "{flag}");
+    }
+    let from = source("game");
+    let out = from.with_extension("out");
+    let _ = std::fs::remove_dir_all(&out);
+    assert!(build(&from, &out).status.success());
+
+    let run = |data: &Path, game: &str| {
+        let output = bmp(["--data", data.to_str().unwrap(), "run", "--game", game].map(OsStr::new));
+        assert!(!output.status.success());
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    let stderr = run(&from, "1991");
     assert!(
-        stderr.contains("--own-league needs a Mod 2026 data directory"),
+        stderr.contains("--game 1991: not original or mod2026"),
         "{stderr}"
     );
+    let stderr = run(&out, "original");
+    assert!(
+        stderr.contains("needs the original's data directory"),
+        "{stderr}"
+    );
+    std::fs::remove_dir_all(&from).unwrap();
+    std::fs::remove_dir_all(&out).unwrap();
 }
 
 #[test]

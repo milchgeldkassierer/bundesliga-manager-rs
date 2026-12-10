@@ -1,0 +1,23 @@
+# The choice between the original game and Mod 2026 (PRD R25): `bmp run --select` on the
+# original's data shows the two tiles; the pointer over the Mod 2026 tile highlights its
+# name, a click builds the mod data into the --mod-data directory and plays it: the start
+# menu shows the clubs of 2026.
+# Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
+# hand with a mod data directory outside the repo:
+#   bmp --data <original data> run --select --mod-data /tmp/bmp-mod2026 \
+#       --script tests/mod2026/edition_2026.port.txt --shots /tmp/bmp-mod2026-shots \
+#       --time 45817 --time2 45841
+# seed: 45817
+# seed2: 45841
+wait 1500
+shot e01-edition
+move 230 100
+wait 300
+shot e02-edition-mod
+click 230 100
+wait 500
+key space
+wait 500
+click 160 120
+wait 4000
+shot e03-start-menu

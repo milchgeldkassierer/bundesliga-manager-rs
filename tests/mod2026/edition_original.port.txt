@@ -1,0 +1,16 @@
+# The choice between the original game and Mod 2026 (PRD R25): a click on the tile of the
+# original plays the original's data. The start menu must equal the one of
+# edition_none.port.txt, the same run without the choice.
+#   bmp --data <original data> run --select --mod-data /tmp/bmp-mod2026 \
+#       --script tests/mod2026/edition_original.port.txt --shots /tmp/bmp-mod2026-shots \
+#       --time 45817 --time2 45841
+# seed: 45817
+# seed2: 45841
+wait 1500
+click 80 100
+wait 500
+key space
+wait 500
+click 160 120
+wait 4000
+shot f01-start-menu

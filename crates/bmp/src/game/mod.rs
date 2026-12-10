@@ -5,6 +5,7 @@ pub mod contract;
 pub mod credits;
 pub mod cup_screens;
 pub mod disk;
+pub mod edition;
 pub mod fatal;
 pub mod goal_scene;
 pub mod league_stats;
@@ -174,7 +175,7 @@ pub fn append_ordinal_suffix(buf: &mut Vec<u8>, n: u8, option_a: i32, option_b: 
 }
 
 /// Pictures `main` keeps loaded for the whole game.
-fn load_main_pictures(host: &mut Host) -> Result<(), String> {
+pub(crate) fn load_main_pictures(host: &mut Host) -> Result<(), String> {
     for i in 0..2u16 {
         let frame = host.load_picture(0x18 + i)?;
         host.ui.frames[i as usize] = Some(frame);

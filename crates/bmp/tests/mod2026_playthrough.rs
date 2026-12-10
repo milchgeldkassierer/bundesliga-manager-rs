@@ -1,8 +1,9 @@
 //! The Mod 2026 playthrough (PRD R7, #194): the scripts `tests/mod2026/playthrough_*.port.txt`,
 //! `tests/mod2026/faces_2026.port.txt` (PRD R18) and `tests/mod2026/euro_2026.port.txt`
 //! (PRD R19, R20) run headless on Mod 2026 data built from `BMP_DATA`, and their key screenshots
-//! must equal the port-vs-port golden frames in `tests/mod2026/golden/` pixel for pixel. Needs
-//! `BMP_DATA`.
+//! must equal the port-vs-port golden frames in `tests/mod2026/golden/` pixel for pixel. The
+//! scripts `tests/mod2026/edition_*.port.txt` (PRD R25) run on `BMP_DATA` itself: the choice
+//! between the games builds the mod data. Needs `BMP_DATA`.
 //!
 //! Regenerate the goldens after an intended change of these screens and review them before
 //! committing: `BMP_PLAYTHROUGH_GOLDEN_WRITE=1 cargo test -p bmp --test mod2026_playthrough`.
@@ -60,6 +61,38 @@ fn play(original: &Path, script: &str) -> Run {
         .arg("--data")
         .arg(&run.data)
         .arg("run")
+        .arg("--script")
+        .arg(&script_path)
+        .arg("--shots")
+        .arg(&run.shots)
+        .args(["--time", SEEDS[0], "--time2", SEEDS[1]])
+        .output()
+        .unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{script}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    run
+}
+
+/// Runs the script `tests/mod2026/<script>.port.txt` headless on the original's data
+/// `original` with the choice between the games (`bmp run --select`, PRD R25) when `select`
+/// is set; `Run::data` is the mod data directory the choice may build, which does not exist
+/// before. Asserts that `bmp` exits 0.
+fn play_original(original: &Path, script: &str, select: bool) -> Run {
+    let run = Run {
+        data: temp_dir(&format!("{script}-data")),
+        shots: temp_dir(&format!("{script}-shots")),
+    };
+    let script_path = repo_file(&format!("tests/mod2026/{script}.port.txt"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_bmp"));
+    command.arg("--data").arg(original).arg("run");
+    if select {
+        command.arg("--select").arg("--mod-data").arg(&run.data);
+    }
+    let output = command
         .arg("--script")
         .arg(&script_path)
         .arg("--shots")
@@ -245,4 +278,41 @@ fn new_game_draws_the_european_cups_of_2026() {
         ]
         .map(|shot| (shot, shot)),
     );
+}
+
+/// Run E (PRD R25): the start on the original's data asks which game to play. The tile of
+/// Mod 2026 answers the pointer; a click on it builds the mod data into the directory of
+/// `--mod-data` and plays it, so the start menu shows the clubs of 2026.
+#[test]
+fn start_offers_the_original_and_mod_2026() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = play_original(&original, "edition_2026", true);
+    assert_goldens(
+        &run,
+        &["e01-edition", "e02-edition-mod", "e03-start-menu"].map(|shot| (shot, shot)),
+    );
+    assert!(bmp_game::mod2026::is_active(&run.data));
+    assert!(run.data.join("MOD2026.VER").is_file());
+}
+
+/// Run F (PRD R25): the tile of the original plays the original's data as a run without
+/// the choice does, and builds no mod data.
+#[test]
+fn the_original_tile_plays_the_original() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let chosen = play_original(&original, "edition_original", true);
+    let plain = play_original(&original, "edition_none", false);
+    let shot = "f01-start-menu.png";
+    assert_eq!(
+        read_png(&chosen.shots.join(shot)),
+        read_png(&plain.shots.join(shot))
+    );
+    assert!(!chosen.data.exists());
+    assert!(!bmp_game::mod2026::is_active(&original));
 }

@@ -3,9 +3,10 @@
 Port-vs-port golden frames (PRD R7, #194): screenshots of the playthrough scripts
 `tests/mod2026/playthrough_endless.port.txt` (run A),
 `tests/mod2026/playthrough_one_year.port.txt` (run B), `tests/mod2026/faces_2026.port.txt`
-(run C, PRD R18) and `tests/mod2026/euro_2026.port.txt` (run D, PRD R19 to R22), written by
+(run C, PRD R18), `tests/mod2026/euro_2026.port.txt` (run D, PRD R19 to R22) and
+`tests/mod2026/edition_2026.port.txt` (run E, PRD R25), written by
 `bmp run --script --shots` on
-Mod 2026 data built from `BMP_DATA`. `crates/bmp/tests/mod2026_playthrough.rs` requires every
+Mod 2026 data built from `BMP_DATA` (run E: on `BMP_DATA` itself, which builds the mod data). `crates/bmp/tests/mod2026_playthrough.rs` requires every
 screenshot of the same name to equal its golden pixel for pixel; run B's office shot `b01-office`
 is compared with `a01-office.png`, since the office does not show the league. Mod screens have
 no DOSBox reference; these frames take its place.
@@ -33,9 +34,12 @@ no DOSBox reference; these frames take its place.
 | `d08-five-year-ranking-2.png` | Run D: the same ranking, ranks 21–40 |
 | `d09-cup-menu.png` | Run D: the cup submenu with the button `5-JAHRE WERTUNG` (PRD R22) |
 | `d10-info-menu.png` | Run D: the Info submenu with the button `STATISTIK` of the league statistics (PRD R22) |
+| `e01-edition.png` | Run E: the choice between the original and Mod 2026 at the start (PRD R25) |
+| `e02-edition-mod.png` | Run E: the same screen with the pointer over the tile of Mod 2026, its name lit |
+| `e03-start-menu.png` | Run E: the start menu of Mod 2026 after the click on its tile |
 
 The frames show the game's artwork; they are screenshots of the port, not original files, and
-`tools/public-exclude.txt` keeps them out of a public copy.
+a public copy keeps them (#270).
 Their content comes from the mod's game, so a change to its clubs, squads, league rules or
 timing that changes these screens also needs the goldens regenerated. Regenerate and review
 them before committing:

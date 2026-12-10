@@ -795,7 +795,8 @@ third tier in an endless game, of the Bundesliga otherwise (a one-year game then
 slot of a European cup qualifier). So the club of the start menu never plays where it
 stands, and an endless game always starts at the bottom.
 
-- **Switch:** `bmp run --own-league` (Mod 2026 data only; refused with other data). A new
+- **Switch:** `bmp run --own-league` (Mod 2026 only; refused when the run plays the
+  original, ignored with a note when the original is chosen on the start screen, R25). A new
   game started in that run leaves every manager's club in its slot: its league, its table
   place, its cup places of 2026/27. Bayern starts in the Bundesliga and in the Champions
   League.
@@ -806,6 +807,37 @@ stands, and an endless game always starts at the bottom.
 - **Without the switch** nothing changes, and the start menu is unchanged. The switch is
   not saved: a save made in such a game plays on without it.
 - **Not part of R24:** a choice in the start menu, the club's real stadium for the manager.
+
+### R25 Choice between the original and Mod 2026 at the start (owner request 2026-12-10)
+
+Owner request: a window at the start of the game with two tiles, "Original" and "Mod 2026",
+each with a short description of what the game is, drawn in the look of the original.
+
+- **Screen:** `bmp run` on the original's data first shows the choice: the original's title
+  banner on the office's marble, below it two panels in the original's look. Each has its
+  name in the big heading font, its season, three crests (the original's first three; the
+  mod's Bayern, Dortmund and Real Madrid) and a list in the small font of what it is:
+  left the game of 1991 unchanged, its clubs, leagues, rules and currency; right the
+  clubs, squads and crests of today, 3. Liga and three points, Euro and new sponsors, the
+  DFB-Pokal with 64 clubs, the European cups with league phase and pots, the five-year
+  ranking, the league statistics and the 2x display. The name of the tile under the pointer
+  lights up; a click on a tile starts that game. Closing the window ends the program.
+- **Mod data:** the mod plays on a data directory of its own: `<original data>-MOD2026`
+  next to the original's, or the one of `--mod-data <dir>`. The program builds it when it is
+  missing or empty, and builds it again after the program has changed (a stamp file
+  `MOD2026.VER` names the program that built it), so the data always fit the program. A
+  rebuild keeps the saved games and the high score lists, replaces every generated file and
+  keeps a file changed since the last build (the team editor's work) as `<name>.OLD`. A
+  directory with files that is no mod data is refused.
+- **Without the screen:** `--game original|mod2026` answers the question on the command
+  line. A run on a mod data directory (`--data`) plays it as before. A scripted run
+  (`--script`) shows the screen only with `--select`, so every existing scenario runs
+  unchanged.
+- **The original stays the original:** the choice "Original" plays the original's data
+  exactly as before; the screen itself writes nothing into it. The branch `main` has no
+  such screen and is not touched.
+- **Not part of R25:** a way back from a running game to the choice, keyboard control of
+  the screen, a choice inside the team editor.
 
 ### R7 Verification
 

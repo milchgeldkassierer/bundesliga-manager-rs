@@ -1,0 +1,253 @@
+//! MOD2026 (PRD R25): the choice between the original game and Mod 2026 before the game
+//! starts. Not part of the original, but drawn with its parts: the office's marble
+//! background, its bevelled panels, its fonts and its crest pictures.
+//!
+//! The screen runs on the original's data directory, so it shows the mod's crests from the
+//! pictures the program embeds and loads the mod's crest colours into the palette itself.
+
+use bmp_game::mod2026::{self, CRESTS, FOREIGN_CRESTS};
+
+use super::tables::{centered, fill, line, panel, text_at};
+use super::{load_main_pictures, office_show_cached_background};
+use crate::gfx::Bitmap;
+use crate::host::{Host, LEFT_DOWN, Run};
+
+/// The game a run plays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Edition {
+    /// The original game on the original data.
+    Original,
+    /// Mod 2026 on its generated data directory.
+    Mod2026,
+}
+
+/// Left edge of the two tiles, their top, width and height (the face of a panel).
+const TILE_X: [i16; 2] = [5, 0xa3];
+const TILE_Y: i16 = 0x2c;
+const TILE_W: i16 = 0x96;
+const TILE_H: i16 = 0xb6;
+/// Crests of a tile: their left edges inside the tile and their top.
+const CREST_X: [i16; 3] = [0xc, 0x38, 0x64];
+const CREST_Y: i16 = 0x24;
+/// Side of a crest picture.
+const CREST: i16 = 0x26;
+/// First row of a tile's list and the row height (font 2).
+const LIST_Y: i16 = 0x5a;
+const LIST_ROW: i16 = 8;
+
+/// The picture of the title banner, as the start menu shows it, and its height.
+const BANNER: u16 = 4;
+const BANNER_H: i16 = 0x2c;
+/// The line below the tiles.
+const HINT: &[u8] = b"EIN KLICK AUF EINE KACHEL STARTET DAS SPIEL";
+
+/// A tile's texts: its name, the season below it and the list (a line that starts with a
+/// blank continues the entry above it).
+struct Tile {
+    name: &'static [u8],
+    season: &'static [u8],
+    list: &'static [&'static [u8]],
+}
+
+const TILES: [Tile; 2] = [
+    Tile {
+        name: b"ORIGINAL",
+        season: b"SAISON 1992/93 ODER 1963/64",
+        list: &[
+            b"DAS SPIEL VON 1991, UNVER\x8eNDERT",
+            b"VEREINE, SPIELER UND WAPPEN",
+            b" VON DAMALS",
+            b"BUNDESLIGA, 2. LIGA UND",
+            b" AMATEUR-OBERLIGA",
+            b"ZWEI-PUNKTE-REGEL, D-MARK",
+            b"DFB-POKAL UND DREI",
+            b" EUROPAPOKALE IM K.O.-MODUS",
+            b"L\x8eDT DIE SPIELST\x8eNDE",
+            b" DES ORIGINALS",
+        ],
+    },
+    Tile {
+        name: b"MOD 2026",
+        season: b"SAISON 2026/27",
+        list: &[
+            b"VEREINE, KADER UND WAPPEN",
+            b" VON HEUTE, AUCH IN EUROPA",
+            b"3. LIGA, DREI-PUNKTE-REGEL",
+            b"EURO, NEUE SPONSOREN",
+            b"DFB-POKAL MIT 64 VEREINEN",
+            b"CHAMPIONS, EUROPA UND",
+            b" CONFERENCE LEAGUE MIT",
+            b" LIGAPHASE UND LOST\x99PFEN",
+            b"F\x9aNFJAHRESWERTUNG",
+            b"LIGA-STATISTIKEN, VORLAGEN",
+            b" UND KARTEN",
+            b"DOPPELTE AUFL\x99SUNG",
+        ],
+    },
+];
+
+/// The original's first three crest pictures, and the mod's crests of the same German clubs'
+/// places plus one foreign club.
+const ORIGINAL_CRESTS: [u16; 3] = [80, 81, 82];
+/// Index into [`CRESTS`] of the mod tile's two German crests, and the club number of its
+/// foreign one ([`FOREIGN_CRESTS`]).
+const MOD_CRESTS: [usize; 2] = [0, 1];
+const MOD_FOREIGN_CREST: u8 = 65;
+
+/// The tile at pointer position `(mx, my)`.
+fn tile_at(mx: i16, my: i16) -> Option<usize> {
+    TILE_X
+        .iter()
+        .position(|&x| (x..x + TILE_W).contains(&mx) && (TILE_Y..TILE_Y + TILE_H).contains(&my))
+}
+
+/// Draws the embedded crest `png` at `(x, y)`.
+fn embedded_crest(host: &mut Host, png: &[u8], x: i16, y: i16) -> Result<(), String> {
+    let image = mod2026::decode_crest(png)?;
+    let crest = host.g.alloc(Bitmap::from_image(&image));
+    let screen = host.screen();
+    host.g.blit_bitmap(crest, 0, 0, screen, x, y, CREST, CREST);
+    host.g.free(crest);
+    Ok(())
+}
+
+/// A tile's name, highlighted while the pointer is over the tile.
+fn draw_name(host: &mut Host, t: usize, hover: bool) {
+    let x = TILE_X[t];
+    fill(host, x + 3, TILE_Y + 2, x + TILE_W - 3, TILE_Y + 0x13, 8);
+    host.set_font(3);
+    let color = if hover { 0x1d } else { 0xb };
+    centered(host, TILES[t].name, x, x + TILE_W, TILE_Y + 0x11, color, 0);
+}
+
+fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
+    let x = TILE_X[t];
+    panel(host, x, TILE_Y, TILE_W, TILE_H, false);
+    draw_name(host, t, false);
+    let rule = (TILE_Y + 0x15) as u8;
+    line(host, x + 3, rule, x + TILE_W - 3, rule, 0xb);
+    host.set_font(2);
+    let season = TILES[t].season;
+    centered(host, season, x, x + TILE_W, TILE_Y + 0x1f, 0xb, 0xff);
+    for (k, &cx) in CREST_X.iter().enumerate() {
+        let (cx, cy) = (x + cx, TILE_Y + CREST_Y);
+        if t == 0 {
+            let crest = host.load_picture(ORIGINAL_CRESTS[k])?;
+            let screen = host.screen();
+            host.g
+                .blit_bitmap(crest, 0, 0, screen, cx, cy, CREST, CREST);
+            host.g.free(crest);
+        } else if let Some(&i) = MOD_CRESTS.get(k) {
+            embedded_crest(host, CRESTS[i].1, cx, cy)?;
+        } else if let Some(&(_, png)) = FOREIGN_CRESTS.iter().find(|c| c.0 == MOD_FOREIGN_CREST) {
+            embedded_crest(host, png, cx, cy)?;
+        }
+    }
+    let rule = (TILE_Y + 0x4f) as u8;
+    line(host, x + 3, rule, x + TILE_W - 3, rule, 0xb);
+    host.set_font(2);
+    for (k, text) in TILES[t].list.iter().enumerate() {
+        let y = TILE_Y + LIST_Y + LIST_ROW * k as i16;
+        match text.strip_prefix(b" ") {
+            Some(rest) => text_at(host, rest, x + 0xf, y, 1),
+            None => {
+                fill(host, x + 7, y - 3, x + 9, y - 1, 0xb);
+                text_at(host, text, x + 0xf, y, 1);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Shows the two tiles and waits for a click on one of them.
+///
+/// The host must be one of the original's data directory; nothing of the game has to be
+/// loaded yet.
+pub fn choose(host: &mut Host) -> Result<Run<Edition>, String> {
+    host.load_palette_slots()?;
+    load_main_pictures(host)?;
+    if office_show_cached_background(host).is_err() {
+        return Ok(Err(crate::host::Quit));
+    }
+    host.g.palette_load_slot(0, 0x100);
+    // The mod's crest colours, which the original's palette file does not hold.
+    for (i, [r, g, b]) in mod2026::crest_colours()?.into_iter().enumerate() {
+        let entry = (mod2026::CREST_COLOUR_FIRST + i) as u8;
+        host.g.palette_set_entry(entry, r, g, b);
+    }
+    host.fade_mod_colours = true;
+    let banner = host.load_picture(BANNER)?;
+    let screen = host.screen();
+    host.g
+        .blit_bitmap(banner, 0, 0, screen, 0, -3, 0x140, BANNER_H);
+    host.g.free(banner);
+    for t in 0..TILES.len() {
+        draw_tile(host, t)?;
+    }
+    host.set_font(2);
+    centered(host, HINT, 0, 0x140, 0xec, 1, 0);
+    // A new host hides the pointer; the game shows it with its title picture.
+    host.g.mouse_pointer_show();
+    let run = |host: &mut Host| -> Run<Edition> {
+        host.screen_fade(1)?;
+        let mut hover = None;
+        loop {
+            let ev = host.input_poll_mouse()?;
+            let (mx, my) = host.mouse_xy();
+            let over = tile_at(mx, my);
+            if over != hover {
+                host.g.mouse_pointer_hide(0);
+                for t in [hover, over].into_iter().flatten() {
+                    draw_name(host, t, Some(t) == over);
+                }
+                host.g.mouse_pointer_show();
+                hover = over;
+            }
+            if ev == LEFT_DOWN
+                && let Some(t) = over
+            {
+                host.input_wait_release()?;
+                host.screen_fade(0)?;
+                return Ok(if t == 0 {
+                    Edition::Original
+                } else {
+                    Edition::Mod2026
+                });
+            }
+        }
+    };
+    Ok(run(host))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tiles_answer_clicks_inside_them_only() {
+        assert_eq!(tile_at(TILE_X[0], TILE_Y), Some(0));
+        assert_eq!(
+            tile_at(TILE_X[0] + TILE_W - 1, TILE_Y + TILE_H - 1),
+            Some(0)
+        );
+        assert_eq!(tile_at(TILE_X[1] + 10, TILE_Y + 10), Some(1));
+        assert_eq!(tile_at(TILE_X[0] + TILE_W, TILE_Y + 10), None);
+        assert_eq!(tile_at(TILE_X[1] + 10, TILE_Y - 1), None);
+        assert_eq!(tile_at(TILE_X[1] + 10, TILE_Y + TILE_H), None);
+    }
+
+    /// The lists fit the tiles: at most 31 characters of the small font per line, and the
+    /// last row ends above the tile's bottom edge.
+    #[test]
+    fn lists_fit_the_tiles() {
+        for tile in &TILES {
+            for text in tile.list {
+                assert!(text.len() <= 31, "{}", String::from_utf8_lossy(text));
+            }
+            let last = LIST_Y + LIST_ROW * (tile.list.len() as i16 - 1);
+            assert!(last < TILE_H - 2, "{}", String::from_utf8_lossy(tile.name));
+        }
+        assert!(FOREIGN_CRESTS.iter().any(|c| c.0 == MOD_FOREIGN_CREST));
+        assert!(MOD_CRESTS.iter().all(|&i| i < CRESTS.len()));
+    }
+}

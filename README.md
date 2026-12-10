@@ -224,8 +224,15 @@ data. The editor writes into the data directory, so keep a backup of `MANA.DAT` 
 
 On the branch `mod_2026` the port can turn your copy of the game into **Mod 2026**: the German
 clubs, squads and leagues as of October 2026 (Bundesliga, 2. Bundesliga and 3. Liga), with
-their crests, in a 640x480 display. The generator reads the original data directory and writes
-a new one; the original stays untouched:
+their crests, in a 640x480 display. There `bmp run` on the original data first asks which game
+to play, with two tiles: "Original" and "Mod 2026". A click on "Mod 2026" writes the mod data
+into a directory of its own next to the original one (`~/games/BMP-MOD2026` for
+`~/games/BMP`, or the directory of `--mod-data <dir>`) and plays it; the original stays
+untouched. After a program update the mod directory is written again; saved games and high
+scores stay. `--game original` or `--game mod2026` skips the question.
+
+The generator can also be run by hand. It reads the original data directory and writes a new
+one:
 
 ```sh
 ./target/release/bmp mod2026 build --from ~/games/BMP --out ~/games/BMP-2026
