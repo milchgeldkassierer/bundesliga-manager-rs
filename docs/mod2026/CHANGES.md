@@ -459,7 +459,10 @@ PRD R12 (owner decision 2026-12-09), mod-only.
   among all 64 German slots instead of the Bundesliga's; `mod_market_skills` then sets the
   record's two playing skills to the skill of the value plus `random_range(-4, 4)` each.
 - **Clubs** (`newgame_init_player_pool`): the record keeps the name's club in an endless game
-  too. The yearly pool reshuffle still moves 5 to 15 players and drifts every skill by up to 3.
+  too. The pool reshuffle of a new game (`stats::player_pool_season_shuffle`) still drifts
+  every skill by up to 3, but a mod game leaves out its 5 to 15 moves to a club that suits
+  the player's value (and the draw of their number), so every pool player starts at his
+  real club. A game started before this change keeps the players it moved.
 - **Transfer market** (`transfer::refill_market_slot`): the draws of the original's fresh
   skills stay, but a mod game does not write them; only the third skill is new.
 - **Real ages** (`mod2026::real_age`, `newgame::mod_real_age`): the birth dates of

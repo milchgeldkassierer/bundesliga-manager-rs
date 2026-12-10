@@ -6,8 +6,10 @@
 # through the season; the pointer on (0, 0) stops it in the office of 13 June 2027. From there
 # turn by turn: both relegation play-offs (first legs, then return legs: Bundesliga 16th
 # against the 2. Bundesliga's 3rd, 2. Bundesliga 16th against the 3. Liga's 3rd), the office
-# of the season end, the "Saisonende" report with its notices (its second click is already
-# pending when the DFB-Pokal draw question opens and answers it), the three European cup draw
+# of the season end, the "Saisonende" report with the original's joke notice of this season
+# ("Ihre Spieler werden aelter und schwaecher", then "War nur ein SCHERZ": two "OKAY") and its
+# notices (the second click is already pending when the DFB-Pokal draw question opens and
+# answers it), the three European cup draw
 # questions ("KEIN GEDANKE") and the first office of 2027/28, where the game
 # is saved as PLAYTHRU.MAN. Both return legs end after 90 minutes; a leg with extra time or
 # penalties needs more "WEITER".
@@ -102,7 +104,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1620000
+wait 1630000
 move 0 0
 wait 120000
 move 160 120
@@ -157,6 +159,14 @@ wait 100
 click 280 75
 wait 1000
 shot a11-season-end
+move 208 166
+wait 100
+click 208 166
+wait 2000
+move 208 166
+wait 100
+click 208 166
+wait 2000
 move 160 120
 wait 100
 click 160 120

@@ -1796,6 +1796,49 @@ pub(crate) mod tests {
         });
     }
 
+    /// MOD2026: every pool player of a new mod game plays for the club he is named after;
+    /// the original's reshuffle of a new game moves nobody.
+    #[test]
+    fn mod_pool_players_start_at_the_club_of_their_name() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mana = synthetic_mana();
+            for seed in 0..8 {
+                let c = choices(&[2, 20], MODE_ENDLESS, 2, 3);
+                let mut rt = Runtime::default();
+                let mut rng = Rng::default();
+                let mut draws = CupDraws(|_| false);
+                let mut s = startup(&mana, &mut rt, &mut rng, 35372 + seed, &mut draws);
+                new_game(
+                    &mut s,
+                    &mut rt,
+                    &mut rng,
+                    &mana,
+                    &c,
+                    35400 + seed,
+                    &mut draws,
+                );
+                let mut pool = 0u32;
+                for (i, p) in s.players.iter().enumerate().skip(1) {
+                    let human = p.owner_manager < MANAGER_SLOTS as u8;
+                    if human || i == usize::from(c.carousel_pos as u16) {
+                        continue;
+                    }
+                    let name = std::str::from_utf8(p.name()).unwrap();
+                    let club: u8 = name[1..3].parse().unwrap();
+                    assert_eq!(
+                        crate::reputation::club_identity(&s, p.team),
+                        club,
+                        "{name} plays for slot {}",
+                        p.team
+                    );
+                    pool += 1;
+                }
+                assert!(pool >= 150 - 2 * 20 - 1, "{pool}");
+            }
+        });
+    }
+
     #[test]
     fn mod_players_start_with_their_real_ages() {
         use crate::league_layout::{MOD2026, with_layout};

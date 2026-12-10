@@ -351,12 +351,14 @@ fn pool_record_offset(cm: i8, slot: u8) -> u16 {
     (index.wrapping_mul(SquadPlayer::LEN as i16) as u16).wrapping_add(SQUADS_FAR as u16)
 }
 
-/// The yearly reshuffle of the player pool: every player's two skills drift,
+/// The reshuffle of the player pool of a new game: every player's two skills drift,
 /// 5..=15 random players of clubs no human runs get a new German club (while
 /// more than four players play abroad, the drawn foreigners go back to a
 /// German club instead), and the result is the number of free players each
 /// league tier may take: the tier's share of the human squads applied to the
 /// players neither abroad nor in a human squad.
+///
+/// MOD2026: a mod game moves nobody and does not draw the move count.
 ///
 /// RNG: 2 per player (skill drift), the move count, then per move the player
 /// draws, the value draws of [`player_value_calc`](crate::transfer::player_value_calc)
@@ -382,7 +384,13 @@ pub fn player_pool_season_shuffle(state: &mut GameState, rng: &mut Rng) -> [i16;
             foreign += 1;
         }
     }
-    let moves = rng.random_range(5, 15) as u8;
+    // MOD2026: the pool players of a mod game start at the club they are named after
+    // (PRD R12); the moves to a club that suits the player's value are left out.
+    let moves = if is_mod2026() {
+        0
+    } else {
+        rng.random_range(5, 15) as u8
+    };
     for _ in 0..moves {
         let p = loop {
             let mut p = rng.random_range(1, 150) as u8;

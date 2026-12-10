@@ -386,7 +386,10 @@ skills follow the market values of `docs/mod2026/data/squads.json`.
   the Bundesliga's, so the pool spans weak and strong players as the original's random skills
   did (mean playing skill 57) and cheap players stay on the market (economy memory).
 - **Clubs:** a pool player of a mod game stays with the club he is named after, also in an
-  endless game, where the original leaves him without a club first.
+  endless game, where the original leaves him without a club first. A new game does not
+  move 5 to 15 pool players to another club as the original does (owner's report
+  2026-12-10: Füllkrug scored for FC Bayern München instead of SV Werder Bremen); a player
+  changes his club only through the transfer market.
 - **Transfer market:** a listed player of a mod game keeps his own playing skills instead of
   getting new ones from the listing club's strength.
 - **Human managers' squads:** their skills are unchanged. They keep the weak start of the
