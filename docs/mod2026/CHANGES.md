@@ -566,6 +566,27 @@ pages in `crates/bmp/src/game/league_stats.rs`.
   rank for equal values, and `card_table` (fairness points 1 / 3 / 5, then fewer red and
   yellow-red cards, then the club id).
 
+## Foreign clubs of 2026/27
+
+PRD R16. The original's `MANA.DAT` holds 136 foreign clubs of 1992, and every European cup
+draws its first round from all of them (`cups::cup_draw_first_round`,
+`random_range(64, 199)`).
+
+- **Data:** `mod2026::write_mod_clubs` writes the name and the three strength bytes of the
+  foreign slots 64..199 from `docs/mod2026/data/foreign.json`. The original data and its
+  `MANA.DAT` are untouched.
+- **Draw:** in a mod game a European cup draws its foreign clubs from its own field
+  (`cups::MOD_EURO_FIELDS`: Champions League 64..=108, Europa League 109..=153, Conference
+  League 154..=199) instead of 64..=199. The original re-draws a club that is in the row of
+  another European cup; the mod compares the cup's own row only, because the fields do not
+  overlap and a save from before this change may hold clubs of a field in another cup's row.
+- **Random numbers:** the draws of a mod game differ from the original's from the first
+  European draw on (another range).
+- **Colours of the draw** (`cup_screens::foreign_label_color`): the original colours a foreign
+  club's label by its mean strength, the seven colours spread over 75..=92. The mod's fields
+  reach from 30 to 99, so a mod game spreads them over 40..=92; with the original's scale
+  most clubs would show the palest colour.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

@@ -729,7 +729,7 @@ impl DrawBoard {
 
 /// Text and colour of the label of club `team` in cup row `cup`'s draw: DFB-Pokal clubs
 /// carry their league `" (1)"`..`" (3)"` and its colour; in a European draw German clubs
-/// are colour 0x12 and foreign clubs 2..8 by their mean strength.
+/// are colour 0x12 and foreign clubs 2..8 by their mean strength ([`foreign_label_color`]).
 ///
 /// Origin: BMMAIN.EXE 27c2:0378 (cup_draw_animate_slot)
 pub fn label_text(state: &GameState, cup: u8, team: u8, fmt: NumberFormat) -> (Vec<u8>, u8) {
@@ -744,10 +744,19 @@ pub fn label_text(state: &GameState, cup: u8, team: u8, fmt: NumberFormat) -> (V
         GERMAN_LABEL_COLOR
     } else {
         let st = state.clubs[usize::from(team)].strength.map(i16::from);
-        let avg = (st[0] + st[1] + st[2]) / 3;
-        ((avg - 0x4b) * 7 / 20 + 2).clamp(2, 8) as u8
+        foreign_label_color((st[0] + st[1] + st[2]) / 3, is_mod2026())
     };
     (buf, color)
+}
+
+/// The colour 2..=8 of a foreign club with mean strength `avg` in a European draw: the
+/// original spreads the colours over 75..=92.
+///
+/// MOD2026: the mod's foreign clubs reach from 30 to 99 (PRD R16), so the colours spread
+/// over 40..=92; the original's scale would show most of them in the palest colour.
+fn foreign_label_color(avg: i16, mod2026: bool) -> u8 {
+    let (from, span) = if mod2026 { (40, 60) } else { (0x4b, 20) };
+    ((avg - from) * 7 / span + 2).clamp(2, 8) as u8
 }
 
 /// Board position of the label of slot `s` in a draw of `r` clubs: pairs top down, the
@@ -880,6 +889,19 @@ mod tests {
             s.clubs[70].strength = strength;
             assert_eq!(label_text(&s, 2, 70, fmt()).1, want, "{strength:?}");
         }
+        // MOD2026: the colours spread over the mod's strengths.
+        for (avg, want) in [
+            (30, 2),
+            (48, 2),
+            (49, 3),
+            (66, 5),
+            (83, 7),
+            (92, 8),
+            (99, 8),
+        ] {
+            assert_eq!(foreign_label_color(avg, true), want, "{avg}");
+        }
+        assert_eq!(foreign_label_color(80, false), 3);
     }
 
     fn fmt() -> NumberFormat {

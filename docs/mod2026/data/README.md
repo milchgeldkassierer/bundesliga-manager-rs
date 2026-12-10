@@ -39,6 +39,37 @@ The 64 German club slots for the 2026/27 season (PRD R1, R3), checked by
   league (membership), fetched 2026-10-24 (2026-10-25 for the pool clubs added then). Aue and Ulm
   name their real 2026/27 Regionalliga as membership source.
 
+## foreign.json
+
+The 136 foreign club slots 64..199 for the 2026/27 season (PRD R16), checked by
+`crates/bmp-game/tests/mod2026_foreign.rs`.
+
+- **Fields:** `slot`, `name` (the name in `MANA.DAT`), `club` (the name on Transfermarkt),
+  `competition` (`CL`, `EL` or `UCOL`: the cup whose field the club is in), `entry` (`league
+  phase` or `qualifying`), `transfermarkt_id`, `squad_value_eur`, `strength`, `source` (the
+  Transfermarkt list of the competition's clubs the row comes from) and `fetched`.
+- **Clubs:** all foreign clubs of the three league phases 2026/27 (32 of the Champions
+  League, 34 of the Europa League, 35 of the Conference League; the German clubs are
+  slots of `clubs.json`), and the 35 foreign clubs of the three qualifying lists with the
+  highest squad value that reached no league phase.
+- **Fields of the cups:** the Champions League holds slots 64..108, the Europa League
+  109..153 and the Conference League 154..199 (`cups::MOD_EURO_FIELDS`). The qualifying clubs
+  fill them in the order of their squad value: the 13 most valuable join the Champions
+  League, the next 11 the Europa League, the last 11 the Conference League. Inside a field
+  the clubs are ordered by squad value, then by Transfermarkt id.
+- **Strength:** `round(76 + 12 * ln(squad value / 150 million euros))`, at least 30 and at
+  most 99. The three strength bytes of a club are alike.
+- **Names:** upper case, at most 19 characters (the longest foreign name of the original) and
+  at most 79 pixels wide in micro4, like the German clubs. A club the original already has
+  keeps the original's name (`PARIS ST.GERMAIN`, `GALA. ISTANBUL`, `OSC LILLE`, `PANAT.
+  ATHEN`, `FERENCV. BUDAPEST`, `UNI CRAIOVA`), except misspellings (`BESIKTAS INSANBUL`,
+  `SLOVAN BRATISLAWA`) and names that are out of date or only a town (`AZ 67 ALKMAAR` → `AZ
+  ALKMAAR`, `SAN SEBASTIAN` → `REAL SOCIEDAD`, `MONACO` → `AS MONACO`, `NIMWEGEN` → `NEC
+  NIMWEGEN`, `ST.GALLEN` → `FC ST.GALLEN`, `ARMEEKLUB SOFIA` → `ZSKA SOFIA`, `STEAUA
+  BUKARESTT` → `FCSB BUKAREST`). New clubs get the German name in use (`SCHACHTAR DONEZK`,
+  `DYNAMO KIEW`, `LUDOGOREZ RASGRAD`); characters the fonts lack are left out (`BODÖ GLIMT`,
+  `ARARAT ARMENIA`).
+
 ## research/pool-candidates.json
 
 The ranked candidates for the Regionalliga pool, checked by

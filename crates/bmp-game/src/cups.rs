@@ -65,6 +65,10 @@ pub const NO_QUALIFIER: u8 = 0x80;
 pub const FIRST_FOREIGN_TEAM: u8 = GERMAN_CLUBS as u8;
 /// Highest foreign club id of the European draws (0xc7).
 const LAST_FOREIGN_TEAM: u8 = (CLUB_COUNT - 1) as u8;
+/// MOD2026: the foreign clubs each European cup draws its first round from (PRD R16), first
+/// and last club id by cup row 1..=3: the Champions League, the Conference League and the
+/// Europa League. The slots follow the order of `docs/mod2026/data/foreign.json`.
+pub const MOD_EURO_FIELDS: [(u8, u8); 3] = [(64, 108), (154, 199), (109, 153)];
 /// DS:226d: UEFA-Cup places of the Bundesliga table.
 const UEFA_PLACES: u8 = 4;
 /// Last day of the season on which a level European tie goes by away goals.
@@ -267,7 +271,8 @@ pub fn cup_draw_screen_open(state: &GameState, cup: u8, ui: &mut dyn CupDrawUi) 
 /// club of slot `random_range(1, 31)`, re-drawn while that slot holds a German club. Managers
 /// whose club takes part get stage 1.
 ///
-/// MOD2026: the DFB-Pokal draw keeps the original's draws on `rng` (and drops them) and then
+/// MOD2026: a European cup draws its foreign clubs from its own field ([`MOD_EURO_FIELDS`]).
+/// The DFB-Pokal draw keeps the original's draws on `rng` (and drops them) and then
 /// draws the mod's first round of all 64 German clubs from a copy of it
 /// ([`mod_dfb_pokal_field`]): its 32 ties are stored with [`mod_dfb_store_field`], the first
 /// 16 also in the cup row, and the round counter stays 0 (32 pairings, DS:07d6[0]); every
@@ -293,13 +298,24 @@ pub fn cup_draw_first_round(
     let mod_rng = *rng;
     if cup == 0 || !redisplay {
         let euro = cup != 0;
-        let (lo, hi) = if euro {
+        let (lo, hi) = if euro && rt.mod2026 {
+            // MOD2026: every European cup has its own field of foreign clubs.
+            MOD_EURO_FIELDS[c - 1]
+        } else if euro {
             (FIRST_FOREIGN_TEAM, LAST_FOREIGN_TEAM)
         } else {
             // DS:2277: the last club of the lowest league tier.
             (0, rt.tier_club_ranges[2][1])
         };
-        let compared = if euro { 1..4 } else { 0..1 };
+        // MOD2026: the fields do not overlap, so only the cup's own row is compared; a save
+        // from before the fields may still hold clubs of this field in another cup's row.
+        let compared = if euro && rt.mod2026 {
+            cup..cup + 1
+        } else if euro {
+            1..4
+        } else {
+            0..1
+        };
         if cup == 1 {
             state.cup_first_leg_goals = [0; 96];
         }
@@ -1715,6 +1731,48 @@ mod tests {
         let mut expected = before;
         expected.event_state[1] = 1;
         assert_eq!(s, expected);
+    }
+
+    /// MOD2026: every European cup draws from its own field, also when the other cups' rows
+    /// still hold clubs of it (a save from before the fields).
+    #[test]
+    fn mod_euro_draw_takes_the_cups_own_field() {
+        let rt = Runtime {
+            mod2026: true,
+            ..Runtime::default()
+        };
+        for cup in 1..=3u8 {
+            let (lo, hi) = MOD_EURO_FIELDS[usize::from(cup) - 1];
+            let mut s = euro_draw_state();
+            s.competition_slots = [NO_QUALIFIER; 18];
+            s.competition_slots[usize::from(cup - 1) * 6] = 7;
+            for other in (1..=3u8).filter(|&o| o != cup) {
+                for (i, slot) in slots_mut(&mut s, other).iter_mut().enumerate() {
+                    *slot = lo + (i as u8) % (hi - lo + 1);
+                }
+            }
+            cup_draw_first_round(&mut s, &rt, &mut Rng::new(11), cup, false, &mut never_asked);
+            let row = slots(&s, cup);
+            assert_eq!(row.iter().filter(|&&t| t == 7).count(), 1, "cup {cup}");
+            let mut foreign: Vec<u8> = row.iter().copied().filter(|&t| t != 7).collect();
+            assert!(
+                foreign.iter().all(|t| (lo..=hi).contains(t)),
+                "cup {cup}: {row:?}"
+            );
+            foreign.sort();
+            foreign.dedup();
+            assert_eq!(foreign.len(), 31, "cup {cup}");
+        }
+        // The fields are the foreign clubs, each once.
+        let mut all: Vec<u8> = MOD_EURO_FIELDS
+            .iter()
+            .flat_map(|&(lo, hi)| lo..=hi)
+            .collect();
+        all.sort();
+        assert_eq!(
+            all,
+            (FIRST_FOREIGN_TEAM..=LAST_FOREIGN_TEAM).collect::<Vec<u8>>()
+        );
     }
 
     #[test]

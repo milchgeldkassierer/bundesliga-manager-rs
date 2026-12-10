@@ -9,7 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use bmp_formats::font::{EURO, encode_cp437};
-use bmp_formats::mana::{GERMAN_CLUB_COUNT, ManaDat, PLAYER_NAME_LEN, PLAYERS_PER_CLUB};
+use bmp_formats::mana::{
+    CLUB_COUNT, GERMAN_CLUB_COUNT, ManaDat, PLAYER_NAME_LEN, PLAYERS_PER_CLUB,
+};
 use bmp_formats::pal;
 use bmp_formats::vga::{self, ICON_SHEET, VgaImage};
 use serde_json::Value;
@@ -27,6 +29,8 @@ const MARKER_CONTENT: &[u8] = b"Mod 2026 data directory, written by `bmp mod2026
 const CLUBS_JSON: &str = include_str!("../../../docs/mod2026/data/clubs.json");
 /// The squads of the 64 German slots.
 const SQUADS_JSON: &str = include_str!("../../../docs/mod2026/data/squads.json");
+/// The foreign clubs of slots 64..199: the fields of the three European cups 2026/27.
+const FOREIGN_JSON: &str = include_str!("../../../docs/mod2026/data/foreign.json");
 
 /// Market values in euros and the skill a pool player of a new game gets for them
 /// ([`market_skill`]); between two entries the skill rises evenly with the value. The steps
@@ -611,12 +615,26 @@ fn mod_mana(source: &Path) -> Result<Vec<u8>, String> {
 
 /// Writes the German slots 0..63 from the dataset (name, crest, the 2025/26 table as the
 /// 2-point pair, goals and rank, players) and recomputes their strengths with
-/// [`strength::MOD2026`]. The foreign clubs keep their bytes.
+/// [`strength::MOD2026`]. The foreign slots 64..199 get the name and the strength of the
+/// clubs of `foreign.json` (PRD R16), all three strength values alike.
 fn write_mod_clubs(mana: &mut ManaDat) -> Result<(), String> {
     let clubs = dataset(CLUBS_JSON, "clubs.json")?;
     let squads = dataset(SQUADS_JSON, "squads.json")?;
     for (slot, (club, squad)) in clubs.iter().zip(&squads).enumerate() {
         write_club(mana, slot, club, squad).map_err(|e| format!("dataset slot {slot}: {e}"))?;
+    }
+    let foreign =
+        match serde_json::from_str(FOREIGN_JSON).map_err(|e| format!("foreign.json: {e}"))? {
+            Value::Array(slots) if slots.len() == CLUB_COUNT - GERMAN_CLUB_COUNT => slots,
+            _ => return Err("foreign.json: not an array of the foreign slots".into()),
+        };
+    for (slot, club) in (GERMAN_CLUB_COUNT..).zip(&foreign) {
+        let written = (|| {
+            mana.clubs[slot].name = field(text(club, "name")?)?;
+            mana.strength[slot] = [byte(int(club, "strength")?, "strength")?; 3];
+            Ok::<(), String>(())
+        })();
+        written.map_err(|e| format!("foreign.json slot {slot}: {e}"))?;
     }
     // Fixed seed: the MSC start state (srand(1)) the team editor starts with, so two builds
     // write the same bytes.

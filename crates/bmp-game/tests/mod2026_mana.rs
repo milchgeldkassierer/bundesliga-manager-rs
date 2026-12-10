@@ -1,19 +1,17 @@
-//! Validates the `MANA.DAT` that `bmp mod2026 build` writes (PRD R3, R4, R6): the 64 German
-//! slots hold the dataset, the foreign clubs keep the original bytes, and the output is
-//! deterministic. Skipped without `BMP_DATA`.
+//! Validates the `MANA.DAT` that `bmp mod2026 build` writes (PRD R3, R4, R6, R16): the 64
+//! German slots and the 136 foreign slots hold the datasets, and the output is deterministic.
+//! Skipped without `BMP_DATA`.
 
 use std::fs;
 use std::path::Path;
 
 use bmp_formats::font::encode_cp437;
-use bmp_formats::mana::{
-    self, CLUBS_OFFSET, FILE_SIZE, GERMAN_CLUB_COUNT, GERMAN_CLUB_RECORD_LEN, ManaDat,
-    POINTS_OFFSET, STRENGTH_OFFSET,
-};
+use bmp_formats::mana::{self, CLUB_COUNT, GERMAN_CLUB_COUNT, ManaDat};
 use serde_json::Value;
 
 const CLUBS_JSON: &str = include_str!("../../../docs/mod2026/data/clubs.json");
 const SQUADS_JSON: &str = include_str!("../../../docs/mod2026/data/squads.json");
+const FOREIGN_JSON: &str = include_str!("../../../docs/mod2026/data/foreign.json");
 
 fn array(json: &str) -> Vec<Value> {
     match serde_json::from_str(json).unwrap() {
@@ -112,16 +110,21 @@ fn block_3_holds_the_two_point_pair() {
 }
 
 #[test]
-fn foreign_club_records_are_byte_identical() {
-    let Some(data) = bmp_formats::data_dir() else {
+fn foreign_slots_hold_the_dataset_names_and_strengths() {
+    let Some(m) = generated("foreign") else {
         return;
     };
-    let generated = build(&data, "foreign");
-    let pristine = fs::read(data.join("MANA.DAT")).unwrap();
-    let strengths = STRENGTH_OFFSET + GERMAN_CLUB_COUNT * 3..POINTS_OFFSET;
-    let records = CLUBS_OFFSET + GERMAN_CLUB_COUNT * GERMAN_CLUB_RECORD_LEN..FILE_SIZE;
-    assert_eq!(generated[strengths.clone()], pristine[strengths]);
-    assert_eq!(generated[records.clone()], pristine[records]);
+    let foreign = array(FOREIGN_JSON);
+    assert_eq!(foreign.len(), CLUB_COUNT - GERMAN_CLUB_COUNT);
+    for (slot, club) in (GERMAN_CLUB_COUNT..).zip(&foreign) {
+        assert_eq!(
+            mana::c_str(&m.clubs[slot].name),
+            encode_cp437(text(club, "name")),
+            "slot {slot}"
+        );
+        assert_eq!(m.strength[slot], [int(club, "strength"); 3], "slot {slot}");
+        assert!(m.clubs[slot].players.is_empty(), "slot {slot}");
+    }
 }
 
 #[test]

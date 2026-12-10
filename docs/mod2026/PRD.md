@@ -151,7 +151,7 @@ Everything else plays like version 1.0.0.
   place, not against the original text. The full name is shown wherever it fits there, otherwise
   "CONFERENCE L." / "EUROPA L.". The Champions League stays no wider than the original.
 - **Format:** the competitions keep the original's format and qualification. Only the names
-  change.
+  change, and the foreign clubs (R16).
 - **Text widths:** every renamed text must fit its original field. Where it does not, a shorter
   form is used and recorded in `docs/mod2026/CHANGES.md`.
 
@@ -497,6 +497,30 @@ play in.
   assists use the last byte of his 26-byte name field, behind the end of every name. All of
   them are cleared at the season end. A save from before R15 holds 0 there.
 
+### R16 Foreign clubs of 2026/27 (mod data only, owner request 2026-12-10)
+
+Owner request: bring the clubs of the European cups up to 2026. The original's 136 foreign
+clubs are those of 1992, and each cup draws its first round from all of them.
+
+- **Clubs:** the 136 foreign slots hold the foreign clubs of the league phases of the
+  Champions League, the Europa League and the Conference League 2026/27 (101 clubs), and the
+  35 clubs with the highest squad value that played only in the qualifying rounds
+  (`docs/mod2026/data/foreign.json`).
+- **Fields:** every cup draws its first round from its own field: the Champions League from
+  45 clubs, the Europa League from 45 and the Conference League from 46. A field is the
+  cup's league phase; the qualifying clubs fill the fields in the order of their squad
+  value, the Champions League first. No club is in two fields.
+- **Strength:** a club's three strength values follow its squad value on Transfermarkt: 76
+  at 150 million euros and 12 points for every 2.7 times the value, between 30 and 99. That
+  is the scale of the German clubs' reputation (R11): a squad worth as much as FC Bayern
+  München's gives 99.
+- **Names:** upper case in the style of `MANA.DAT`, as the German names of the original
+  (`INTER MAILAND`, `ROTER STERN BELGRAD`), at most 19 characters.
+- **Format:** unchanged (32 clubs, two legs, R1c). The German qualifiers replace foreign
+  clubs of the draw as in the original.
+- **Save format:** unchanged. A save from before R16 keeps its 1992 clubs; a new game gets
+  the new ones.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -507,8 +531,7 @@ play in.
 
 ## Out of scope for now
 
-- Foreign UEFA clubs (they keep the 1992 data).
-- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14 and R15, unless
-  the owner asks for them.
-- The format of the European cups (only their names change, R1c).
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15 and R16,
+  unless the owner asks for them.
+- The format of the European cups (only their names and clubs change, R1c and R16).
 - The English edition (#118).
