@@ -389,8 +389,7 @@ skills follow the market values of `docs/mod2026/data/squads.json`.
   endless game, where the original leaves him without a club first. A new game does not
   move 5 to 15 pool players to another club as the original does (owner's report
   2026-12-10: Füllkrug scored for FC Bayern München instead of SV Werder Bremen). The
-  original's moves at every season end stay: they are the transfers between the computer
-  clubs.
+  season ends follow R17.
 - **Transfer market:** a listed player of a mod game keeps his own playing skills instead of
   getting new ones from the listing club's strength.
 - **Human managers' squads:** their skills are unchanged. They keep the weak start of the
@@ -521,6 +520,36 @@ clubs are those of 1992, and each cup draws its first round from all of them.
 - **Save format:** unchanged. A save from before R16 keeps its 1992 clubs; a new game gets
   the new ones.
 
+### R17 Realistic player pool at the season end (mod data only, owner request 2026-12-10)
+
+Owner request: the computer clubs change players, so the player pool has to be realistic.
+The original's season end is not: it spreads the pool over the leagues by the leagues of the
+human managers, so with one manager in the 3. Liga nearly every pool player of the Bundesliga
+and the 2. Bundesliga is moved to a random club of the 3. Liga; its 5 to 15 moves of a
+reshuffle look for a club that suits a value read from the wrong record; and a pool player
+who retires comes back as a young player under the same name.
+
+- **No spread over the managers' leagues:** a mod game leaves the pool players in their
+  leagues.
+- **Transfers:** at every season end as many pool players as the original moves in its two
+  reshuffles (twice 5 to 15) change between computer clubs. Of three random players the one
+  whose level (the mean of his two playing skills) is furthest from his club's reputation
+  (R11) moves, to a random computer club whose reputation is within 6 points of his level
+  (the next 6 points when there is none). A strong player of a small club moves up, a weak
+  one of a big club moves down.
+- **Limits:** no club gives its last pool player away and none takes more than four, so
+  every club keeps players for the scorer and assist lists (R15). The players and the clubs
+  of human managers take no part.
+- **New players:** a pool player who retires is replaced by a player of the mod's squads
+  (R4): of the club he played for, the youngest player of his position group nobody in the
+  pool is named after (of any position when the group has none left). A player of a human
+  manager who retires is replaced at a random computer club. When the new player is at most
+  25 years old in the squads, he comes with his real age and the skill of his market value
+  (R12); an older one gives only his name, with the original's young age and random skill.
+- **Not part of R17:** a message or a newspaper line about these transfers; transfers
+  abroad; the youth player of a human manager's squad.
+- **Save format:** unchanged.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -531,7 +560,7 @@ clubs are those of 1992, and each cup draws its first round from all of them.
 
 ## Out of scope for now
 
-- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15 and R16,
-  unless the owner asks for them.
+- Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16 and
+  R17, unless the owner asks for them.
 - The format of the European cups (only their names and clubs change, R1c and R16).
 - The English edition (#118).

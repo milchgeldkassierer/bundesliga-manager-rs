@@ -39,11 +39,11 @@ const SQUAD_GROUP_SIZES: [u8; 4] = [2, 5, 8, 5];
 /// squads of a new game.
 const FREE_GROUP_RECORDS: [u8; 4] = [0x13, 0x2c, 0x2a, 0x2d];
 /// DS:07a6: first player record of each position group, and the end of the table.
-const POOL_GROUP_BOUNDS: [u8; 5] = [1, 0x14, 0x40, 0x6a, 0x97];
+pub(crate) const POOL_GROUP_BOUNDS: [u8; 5] = [1, 0x14, 0x40, 0x6a, 0x97];
 /// DS:9432: first MANA.DAT name slot of each position group, and the end of the slots.
-const NAME_SLOT_BOUNDS: [u8; 5] = [0, 2, 8, 15, 20];
+pub(crate) const NAME_SLOT_BOUNDS: [u8; 5] = [0, 2, 8, 15, 20];
 /// MOD2026: how far a pool player's playing skills may lie from the skill of his market value.
-const MARKET_SKILL_SPREAD: i16 = 4;
+pub(crate) const MARKET_SKILL_SPREAD: i16 = 4;
 /// DS:0286: initial training values of a manager.
 const TRAINING_141: [u8; 5] = [5, 4, 6, 5, 6];
 /// DS:028c: initial training values of a manager.
@@ -1836,6 +1836,57 @@ pub(crate) mod tests {
                     pool += 1;
                 }
                 assert!(pool >= 150 - 2 * 20 - 1, "{pool}");
+            }
+        });
+    }
+
+    /// MOD2026: a season end leaves the pool in its leagues (PRD R17); the original moves
+    /// most pool players of the other leagues into the managers' league.
+    #[test]
+    fn mod_season_end_keeps_the_pool_in_its_leagues() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mana = synthetic_mana();
+            let c = choices(&[2, 40], MODE_ENDLESS, 2, 3);
+            let mut rt = Runtime::default();
+            let mut rng = Rng::default();
+            let mut draws = CupDraws(|_| false);
+            let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+            new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+            let tiers = |s: &GameState| {
+                let mut n = [0i32; 4];
+                for p in s.players.iter().skip(1) {
+                    if p.owner_manager < MANAGER_SLOTS as u8 {
+                        continue;
+                    }
+                    let k = (0..4)
+                        .find(|&k| p.team <= rt.tier_club_ranges[k][1])
+                        .unwrap();
+                    n[k] += 1;
+                }
+                n
+            };
+            let before = tiers(&s);
+            let clubs: Vec<u8> = s.players.iter().map(|p| p.team).collect();
+            crate::season::season_rebalance_player_clubs(&mut s, &rt, &mut rng);
+            let after = tiers(&s);
+            let moved = s
+                .players
+                .iter()
+                .zip(&clubs)
+                .filter(|(p, club)| p.team != **club)
+                .count();
+            assert!((1..=30).contains(&moved), "{moved} players moved");
+            for k in 0..4 {
+                assert!(
+                    (after[k] - before[k]).abs() <= 10,
+                    "tier {k}: {before:?} -> {after:?}"
+                );
+            }
+            for (p, club) in s.players.iter().zip(&clubs) {
+                if p.owner_manager < MANAGER_SLOTS as u8 {
+                    assert_eq!(p.team, *club, "a manager's player moved");
+                }
             }
         });
     }

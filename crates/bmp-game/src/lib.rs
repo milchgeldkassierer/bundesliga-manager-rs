@@ -14,6 +14,7 @@ pub mod mod2026;
 pub mod newgame;
 pub mod news;
 pub mod opponent;
+pub mod pool;
 pub mod reputation;
 pub mod rng;
 pub mod runtime;

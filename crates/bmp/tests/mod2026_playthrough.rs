@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use bmp_formats::savegame::SaveGame;
-use bmp_game::state::GameState;
+use bmp_game::state::{GameState, NO_OWNER};
 
 /// The seeds of the scripts' `# seed:` and `# seed2:` lines.
 const SEEDS: [&str; 2] = ["45817", "45841"];
@@ -168,6 +168,16 @@ fn endless_game_plays_the_season_to_its_end() {
     );
     // 29 July 2027 (`month` is 0-based): the first day of season 2027/28.
     assert_eq!((state.day_of_month, state.month, state.year), (29, 6, 2027));
+    // PRD R17: the pool players stay in their leagues. The original's season end spreads them
+    // by the manager's league (the 3. Liga here) and leaves the Bundesliga about four.
+    let pool_players = |tier: usize| {
+        state.players[1..]
+            .iter()
+            .filter(|p| p.owner_manager == NO_OWNER && tables[tier].contains(&p.team))
+            .count()
+    };
+    let in_tiers = [0, 1, 2].map(pool_players);
+    assert!(in_tiers[0] >= 15 && in_tiers[1] >= 15, "{in_tiers:?}");
 }
 
 /// Run B: a new one-year game, whose manager starts in the Bundesliga, through match day 1.

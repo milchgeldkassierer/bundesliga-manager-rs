@@ -463,9 +463,8 @@ PRD R12 (owner decision 2026-12-09), mod-only.
   `stats::player_pool_shuffle` without moves) still drifts every skill by up to 3, but a mod
   game leaves out its 5 to 15 moves to a club that suits the player's value (and the draw of
   their number), so every pool player starts at his real club. A game started before this
-  change keeps the players it moved. The season end is unchanged
-  (`season::season_rebalance_player_clubs`): it reshuffles twice with moves and fills each
-  league's share of the pool with players of the other leagues.
+  change keeps the players it moved. The season end is described under "Player pool at the
+  season end".
 - **Transfer market** (`transfer::refill_market_slot`): the draws of the original's fresh
   skills stay, but a mod game does not write them; only the third skill is new.
 - **Real ages** (`mod2026::real_age`, `newgame::mod_real_age`): the birth dates of
@@ -586,6 +585,35 @@ draws its first round from all of them (`cups::cup_draw_first_round`,
   club's label by its mean strength, the seven colours spread over 75..=92. The mod's fields
   reach from 30 to 99, so a mod game spreads them over 40..=92; with the original's scale
   most clubs would show the palest colour.
+
+## Player pool at the season end
+
+PRD R17 (owner request 2026-12-10), mod-only. Logic in `crates/bmp-game/src/pool.rs`.
+
+- **Original** (`season::season_rebalance_player_clubs`): the reshuffle
+  (`stats::player_pool_season_shuffle`) returns for each league tier the tier's share of the
+  human squads applied to the free pool players; persons of other tiers are moved to random
+  clubs of a tier until that number is reached, and the reshuffle runs again. With a manager
+  in the 3. Liga a new mod game went from 28 / 36 / 33 free pool players in the three leagues
+  to 4 / 31 / 64 after one season end. The reshuffle's own 5 to 15 moves take the player's
+  value from a record the original addresses with the pool index instead of a squad slot
+  (`stats::pool_value_byte`).
+- **Mod** (`pool::season_end`, called instead): two reshuffles without moves (the skills
+  drift as in the original), two draws `random_range(5, 15)` for the number of transfers,
+  then `pool::transfer` for each: three draws for the mover (the largest gap between
+  `pool::level` and the club's standing wins), one draw for a club of
+  `reputation::reputation` within `LEVEL_WINDOW` (6) of his level, with fewer than
+  `MAX_CLUB_PLAYERS` (4) pool players and no human manager. A player abroad may come back;
+  nobody goes abroad.
+- **Retirements** (`season::retirements`): after the original's new age and skills a mod
+  game calls `pool::new_identity`: the record takes the name of a squad player of its club
+  (`mod2026::squad_name`, the embedded `squads.json`) nobody in the pool is named after, the
+  youngest of the record's position group (`newgame::POOL_GROUP_BOUNDS`,
+  `NAME_SLOT_BOUNDS`); up to 25 years of real age also his age and the skill of his market
+  value (two draws, as in a new game). A record whose club is a human's, foreign or none
+  joins a random German computer club with room (one draw).
+- **Random numbers:** a mod game's season end draws other numbers than the original's.
+- **New game:** unchanged (`newgame::assign_pool_players_to_teams`, PRD R12).
 
 ## Advertising contracts
 

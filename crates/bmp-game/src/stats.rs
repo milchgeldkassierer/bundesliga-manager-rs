@@ -372,8 +372,8 @@ pub fn player_pool_season_shuffle(state: &mut GameState, rng: &mut Rng) -> [i16;
 /// is not drawn.
 ///
 /// MOD2026: a new mod game shuffles without moves, so every pool player starts at the club
-/// he is named after (PRD R12). The season ends keep the moves: they are the transfers
-/// between the computer clubs.
+/// he is named after (PRD R12), and its season ends do too and make their own transfers
+/// ([`crate::pool::season_end`], PRD R17).
 pub fn player_pool_shuffle(state: &mut GameState, rng: &mut Rng, moves: bool) -> [i16; 3] {
     let mut per_tier = [0u8; 3];
     let mut total = 0u8;

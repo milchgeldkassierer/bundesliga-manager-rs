@@ -64,6 +64,8 @@ struct SquadFacts {
     values: [[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
     /// The age in years on [`AGE_DATE`]; 0 where the squad has no player.
     ages: [[u8; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+    /// The name field of MANA.DAT; empty where the squad has no player.
+    names: [[[u8; PLAYER_NAME_LEN]; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
 }
 
 fn squad_facts() -> &'static SquadFacts {
@@ -72,6 +74,7 @@ fn squad_facts() -> &'static SquadFacts {
         let mut facts = SquadFacts {
             values: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
             ages: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+            names: [[[0; PLAYER_NAME_LEN]; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
         };
         // The embedded file is checked by the generator's tests; a slot it does not fill
         // stays without a value and an age.
@@ -86,6 +89,10 @@ fn squad_facts() -> &'static SquadFacts {
                     .as_str()
                     .and_then(|date| age_on(date, AGE_DATE))
                     .unwrap_or(0);
+                facts.names[club][slot] = player["name"]
+                    .as_str()
+                    .and_then(|name| field(name).ok())
+                    .unwrap_or([0; PLAYER_NAME_LEN]);
             }
         }
         facts
@@ -160,6 +167,14 @@ pub fn stadium_capacity(identity: u8) -> Option<u32> {
 pub fn real_age(identity: u8, slot: usize) -> Option<u8> {
     let age = *squad_facts().ages.get(usize::from(identity))?.get(slot)?;
     (age != 0).then_some(age)
+}
+
+/// The name, as MANA.DAT holds it, of the player of name slot `slot` of the club with crest
+/// number `identity`; `None` where the mod's squads have no such player.
+pub fn squad_name(identity: u8, slot: usize) -> Option<&'static [u8]> {
+    let name = squad_facts().names.get(usize::from(identity))?.get(slot)?;
+    let name = bmp_formats::mana::c_str(name);
+    (!name.is_empty()).then_some(name)
 }
 
 /// The crest pictures `docs/mod2026/crests/<n>.png` as (picture number, PNG bytes), sorted by

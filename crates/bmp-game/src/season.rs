@@ -2800,6 +2800,9 @@ fn separations(state: &mut GameState, rng: &mut Rng, auto_play: bool) {
 /// goes to `stale_person` (season.md §7 Q11). At the last manager every person's league goals
 /// and games are cleared.
 ///
+/// MOD2026: the new person is a player of the mod's squads ([`crate::pool::new_identity`],
+/// PRD R17) instead of a young one under the retired player's name.
+///
 /// Origin: BMMAIN.EXE 1cb5:0012 (season_end_messages, 1cb5:0925..0b0b)
 fn retirements<U: SeasonUi + ?Sized>(
     state: &mut GameState,
@@ -2847,6 +2850,9 @@ fn retirements<U: SeasonUi + ?Sized>(
         state.players[q].skills[0] = rng.random_range(x - 5, x + 5) as u8;
         state.players[stale_person].attr_20 = rng.random_range(0, 6) as u8;
         state.players[q].skills[1] = rng.random_range(x - 5, x + 5) as u8;
+        if crate::league_layout::is_mod2026() {
+            crate::pool::new_identity(state, rng, q);
+        }
         state.current_manager = state.saved_manager;
     }
 }
@@ -2905,8 +2911,15 @@ fn contract_talks<U: SeasonUi + ?Sized>(
 /// random persons of the other tiers moved to a random free club of the tier
 /// ([`pick_random_free_team_in_tier`]). The shuffle runs again at the end.
 ///
+/// MOD2026: a mod game does not spread the pool over the managers' tiers; its players change
+/// clubs by their level instead ([`crate::pool::season_end`], PRD R17).
+///
 /// Origin: BMMAIN.EXE 1cb5:2756 (season_rebalance_player_clubs)
 pub fn season_rebalance_player_clubs(state: &mut GameState, rt: &Runtime, rng: &mut Rng) {
+    if rt.mod2026 {
+        crate::pool::season_end(state, rng);
+        return;
+    }
     // The rankings are computed for pick_random_free_team_in_tier, which never reads them.
     let quota = player_pool_season_shuffle(state, rng);
     let mut want = [quota[0], quota[1], quota[2], 0];
