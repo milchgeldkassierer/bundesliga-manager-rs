@@ -10,6 +10,7 @@
 //! [`bmp_game::cups::CupDrawUi`] from the new game and the season loop).
 //! `screen_title_winner` (§7) is [`super::live_match::screen_title_winner`].
 
+use bmp_formats::vga::ICON_SHEET;
 use bmp_game::cups::{
     CUP_ROUND_PAIRINGS, CupDrawUi, MOD_DFB_FIRST_HALF, MOD_DFB_SECOND_HALF,
     mod_dfb_first_played_row, mod_dfb_first_round, mod_dfb_load_half, mod_dfb_put_row,
@@ -367,7 +368,16 @@ fn cup_matches_page(
     let mut count = 2;
     rects[0] = panel(host, 5, top + 5, 0x134, i16::from(layout.height) - 8, false).1;
     rects[1] = icon(host, 0x10c, 0xc1, 0x22 + i16::from(minute != 0));
-    if browse || second.is_some() {
+    // A new game draws its cups without the icon sheet (the original frees it before the
+    // draws, and its OK icon is a picture of its own); the arrow icons are on the sheet.
+    let arrows = browse || second.is_some();
+    let borrowed_icons = arrows && host.ui.icons.is_none();
+    if borrowed_icons {
+        let pad = host.number_pad;
+        host.ui.icons = Some(host.picture(ICON_SHEET.into())?);
+        host.number_pad = pad;
+    }
+    if arrows {
         rects[2] = icon(host, 1, 0xc1, 0x28);
         rects[3] = icon(host, 0x3b, 0xc1, 0x27);
         count = 4;
@@ -463,6 +473,9 @@ fn cup_matches_page(
     host.screen_fade(0)?;
     host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
     host.g.rastport_clear(&host.rp, 0);
+    if borrowed_icons && let Some(icons) = host.ui.icons.take() {
+        host.g.free(icons);
+    }
     Ok(())
 }
 

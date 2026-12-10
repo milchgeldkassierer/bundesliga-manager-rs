@@ -818,6 +818,9 @@ pages (`bmp-game/src/euro_coeff.rs`, `euro_league.rs`, `cup_screens.rs`).
   `screen_euro_league_table` pages through the table (2 × 18 clubs) and the ranking
   (2 × 20 countries, `ranking_page_draw`) with the same icons; its OK icon closes it
   (before R21 it led from the first page to the second).
+  The draws of a new game run without the icon sheet (`game::run` frees it like the
+  original, whose OK icon is a picture of its own), so `cup_matches_page` loads the sheet
+  for the arrows there and frees it again.
 - **Deviations from the real rules:** no qualifying rounds (a draw by strength instead),
   no place for a foreign title holder, a simplified bonus table, 40 countries instead of
   55, the divisor of a country's coefficient is a fixed number of entered clubs.
