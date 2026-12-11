@@ -4,8 +4,8 @@
 # the half-time and full-time results of the three leagues, the Bundesliga, 2. Bundesliga and
 # 3. Liga tables, the newspaper and the next office. Then automatic play (a click on (1, 1))
 # through the season; the pointer on (0, 0) stops it in the office of 13 June 2027 (the
-# waiting time fits the length of the goal scenes: it stops there from about 1482000 to
-# 1495000). From there
+# waiting time fits the length of the goal scenes: it stops there from about 1512000 to
+# 1536000). From there
 # turn by turn: both relegation play-offs (first legs, then return legs: Bundesliga 16th
 # against the 2. Bundesliga's 3rd, 2. Bundesliga 16th against the 3. Liga's 3rd), the office
 # of the season end, the "Saisonende" report with this season's notices (the manager is broke
@@ -13,8 +13,8 @@
 # earlier season's two extra notices, and the last click is already pending when the
 # DFB-Pokal draw question opens and answers it), the three European cup draw
 # questions ("KEIN GEDANKE") and the first office of 2027/28, where the game
-# is saved as PLAYTHRU.MAN. Both return legs go into extra time (105 and 120 minutes); a leg
-# that ends after 90 minutes needs fewer "WEITER", one with penalties more.
+# is saved as PLAYTHRU.MAN. Both return legs end after 90 minutes; a leg that goes into extra
+# time (105 and 120 minutes) needs two more "WEITER", one with penalties more.
 # Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
 # hand on a mod data directory built outside the repo:
 #   bmp mod2026 build --from <original data> --out /tmp/bmp-mod2026
@@ -106,7 +106,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1488000
+wait 1524000
 move 0 0
 wait 120000
 move 160 120
@@ -142,23 +142,7 @@ wait 100
 click 293 213
 wait 1500
 shot a08-play-off-1
-# Both return legs go into extra time: 105 and 120 minutes each.
-move 293 213
-wait 100
-click 293 213
-wait 1500
-move 293 213
-wait 100
-click 293 213
-wait 1500
-move 293 213
-wait 100
-click 293 213
-wait 1500
-move 293 213
-wait 100
-click 293 213
-wait 1500
+# Both return legs end after 90 minutes.
 move 293 213
 wait 100
 click 293 213

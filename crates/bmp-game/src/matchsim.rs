@@ -276,6 +276,98 @@ pub fn match_pick_event_player(state: &GameState, rng: &mut Rng, m: u8) -> u8 {
     }
 }
 
+/// MOD2026 (PRD R41): a straight red card is this many times rarer than in the original, for
+/// a manager's club and for the computer club of his match.
+pub const MOD_RED_CARD_RARITY: i16 = 3;
+
+/// MOD2026 (PRD R41): the weight of the line a player stands in for a card: the goalkeeper,
+/// the defence, the midfield, the attack.
+const MOD_CARD_LINE_WEIGHT: [i16; 4] = [4, 20, 16, 8];
+
+/// MOD2026 (PRD R41): the gap of technique over condition from which a player comes late
+/// into his tackles, and what it adds to his card weight (a half).
+const MOD_LATE_TACKLER_GAP: i16 = 4;
+
+/// MOD2026 (PRD R41): the line of the tactics board row `row`: 0 the goalkeeper, 1 the
+/// defence, 2 the midfield, 3 the attack; an unplaced starter counts as midfield.
+fn mod_line_of_row(row: i8) -> usize {
+    match row {
+        7 => 0,
+        5..=6 => 1,
+        0..=1 => 3,
+        _ => 2,
+    }
+}
+
+/// MOD2026 (PRD R41): the weight of squad record `rec` for a card: its line
+/// ([`MOD_CARD_LINE_WEIGHT`]), half as much again for a player whose technique is
+/// [`MOD_LATE_TACKLER_GAP`] or more above his condition.
+pub fn mod_card_weight(rec: &crate::state::SquadPlayer) -> i16 {
+    let line = MOD_CARD_LINE_WEIGHT[mod_line_of_row(rec.board_row)];
+    let gap = i16::from(rec.skills[1]) - i16::from(rec.skills[0]);
+    if gap >= MOD_LATE_TACKLER_GAP {
+        line + line / 2
+    } else {
+        line
+    }
+}
+
+/// MOD2026 (PRD R41): the weight of squad record `rec` for an injury: its exhaustion
+/// (50..=150), a third of it for the goalkeeper.
+pub fn mod_injury_weight(rec: &crate::state::SquadPlayer) -> i16 {
+    let tired = i16::from(rec.exhaustion).clamp(50, 150);
+    if mod_line_of_row(rec.board_row) == 0 {
+        tired / 3
+    } else {
+        tired
+    }
+}
+
+/// MOD2026 (PRD R41): picks the player of manager `m`'s squad for a card or an injury by
+/// `weight` among the listed records that stand on the pitch and are available, with one
+/// draw. `None` when no weight is left.
+pub fn mod_pick_event_player(
+    state: &GameState,
+    rng: &mut Rng,
+    m: u8,
+    weight: &dyn Fn(usize, &crate::state::SquadPlayer) -> i16,
+) -> Option<u8> {
+    let n = usize::from(squad_count_listed(state, usize::from(m)));
+    let on_pitch = |rec: &crate::state::SquadPlayer| {
+        rec.lineup_position != 0 && rec.lineup_position < 12 && rec.status & 3 == 0
+    };
+    let weights: Vec<i16> = state.squads[usize::from(m)][..n]
+        .iter()
+        .enumerate()
+        .map(|(i, rec)| {
+            if on_pitch(rec) {
+                weight(i, rec).max(0)
+            } else {
+                0
+            }
+        })
+        .collect();
+    let total: i16 = weights.iter().sum();
+    if total <= 0 {
+        return None;
+    }
+    let mut draw = rng.random_range(0, total - 1);
+    for (i, &w) in weights.iter().enumerate() {
+        if draw < w {
+            return Some(i as u8);
+        }
+        draw -= w;
+    }
+    None
+}
+
+/// MOD2026 (PRD R41): the games a straight red card bans for, from the original's draw of
+/// 1..=7: one to four, mostly one to three.
+pub fn mod_red_card_ban(draw: i16) -> u8 {
+    const BAN: [u8; 7] = [1, 1, 2, 2, 3, 3, 4];
+    BAN[(draw.clamp(1, 7) - 1) as usize]
+}
+
 /// Picks the scorer (`kind` 0) or the assistant (`kind` 1) of a chance of manager `m`'s team
 /// from the players on the pitch, weighting skills, goalkeeper ability, league goals, board
 /// position and how well the player fits it. `alt` is the goal flag for the scorer; without
@@ -610,6 +702,9 @@ pub trait MatchHooks {
 /// yellow-red card. The original's garbage argument of the red-card ticker call is passed as
 /// 0.
 ///
+/// MOD2026 (PRD R41): the red card bound is [`MOD_RED_CARD_RARITY`] times as large and the
+/// player is picked by [`mod_pick_event_player`] instead of [`match_pick_event_player`].
+///
 /// Origin: BMMAIN.EXE 1310:2ee5 (match_minute_card_injury_events)
 #[allow(clippy::too_many_arguments)]
 pub fn match_minute_card_injury_events<H: MatchHooks + ?Sized>(
@@ -654,26 +749,53 @@ pub fn match_minute_card_injury_events<H: MatchHooks + ?Sized>(
             arg10,
         };
 
+        // MOD2026 (PRD R41): who gets a card or an injury follows his line and his
+        // exhaustion instead of the original's eleven-fold odds for a player with more
+        // technique than condition, and a straight red card is rarer.
+        let fair = rt.mod2026;
         if rt.red_card_possible[mi] != 0 {
-            let bound = (level + 5).wrapping_mul(0x32).wrapping_add(0x46 * x);
+            let mut bound = (level + 5).wrapping_mul(0x32).wrapping_add(0x46 * x);
+            if fair {
+                bound *= MOD_RED_CARD_RARITY;
+            }
             if rng.random_range(0, bound) == 0 {
-                rt.red_card_possible[mi] = 0;
-                let player = match_pick_event_player(state, rng, m);
-                ret = m + 1;
-                hooks.match_ticker_events(state, rt, rng, event(2, 0, player, 0));
+                let player = if fair {
+                    mod_pick_event_player(state, rng, m, &|_, rec| mod_card_weight(rec))
+                } else {
+                    Some(match_pick_event_player(state, rng, m))
+                };
+                if let Some(player) = player {
+                    rt.red_card_possible[mi] = 0;
+                    ret = m + 1;
+                    hooks.match_ticker_events(state, rt, rng, event(2, 0, player, 0));
+                }
             }
         }
         if rt.yellow_cards_left[mi] != 0
             && rng.random_range(0, level.wrapping_mul(5) + 2 * x + 0x25) == 0
+            && let Some((player, booked)) = if fair {
+                // A booked player is careful: half the weight, and none once a second
+                // yellow card could not send him off.
+                let booked = rt.booked_players[mi];
+                let red = rt.red_card_possible[mi] != 0;
+                let is_booked = |i: usize| booked.contains(&(i as i8));
+                mod_pick_event_player(state, rng, m, &|i, rec| match (is_booked(i), red) {
+                    (false, _) => mod_card_weight(rec),
+                    (true, true) => mod_card_weight(rec) / 2,
+                    (true, false) => 0,
+                })
+                .map(|player| (player, is_booked(usize::from(player))))
+            } else {
+                Some(loop {
+                    let player = match_pick_event_player(state, rng, m);
+                    let booked = rt.booked_players[mi].contains(&(player as i8));
+                    if rt.red_card_possible[mi] != 0 || !booked {
+                        break (player, booked);
+                    }
+                })
+            }
         {
             rt.yellow_cards_left[mi] -= 1;
-            let (player, booked) = loop {
-                let player = match_pick_event_player(state, rng, m);
-                let booked = rt.booked_players[mi].contains(&(player as i8));
-                if rt.red_card_possible[mi] != 0 || !booked {
-                    break (player, booked);
-                }
-            };
             if booked {
                 rt.red_card_possible[mi] = 0;
             } else if let Some(free) = rt.booked_players[mi].iter_mut().find(|b| **b == NO_BOOKING)
@@ -686,8 +808,13 @@ pub fn match_minute_card_injury_events<H: MatchHooks + ?Sized>(
         let bound = (0x37 * x)
             .wrapping_add(level.wrapping_mul(0x3c))
             .wrapping_add(200);
-        if rng.random_range(0, bound) == 0 {
-            let player = match_pick_event_player(state, rng, m);
+        if rng.random_range(0, bound) == 0
+            && let Some(player) = if fair {
+                mod_pick_event_player(state, rng, m, &|_, rec| mod_injury_weight(rec))
+            } else {
+                Some(match_pick_event_player(state, rng, m))
+            }
+        {
             ret = m + 1;
             hooks.match_ticker_events(state, rt, rng, event(4, is_cup, player, 0));
         }
@@ -2152,6 +2279,123 @@ mod tests {
         assert_eq!((e.kind, e.arg10), (2, 1));
         assert_eq!(rt.red_card_possible[0], 0);
         assert_eq!(rt.booked_players[0], [0, 1, 2, 3, NO_BOOKING, NO_BOOKING]);
+    }
+
+    /// A 4-4-2 on the board: record 0 in goal, 1..=4 in defence, 5..=8 in midfield, 9 and
+    /// 10 in attack; record 11 sits on the bench. Record 9 has the original's unlucky
+    /// skills: technique far above condition.
+    fn mod_eleven() -> GameState {
+        let mut s = GameState::zeroed();
+        s.manager_count = 1;
+        for i in 0..12 {
+            put_player(&mut s, 0, i, i as u8 + 1, i as u8 + 1);
+            let r = &mut s.squads[0][i];
+            r.board_row = match i {
+                0 => 7,
+                1..=4 => 6,
+                5..=8 => 3,
+                _ => 0,
+            };
+            r.skills = [50, 50, 50];
+            r.exhaustion = 100;
+        }
+        s.squads[0][9].skills = [30, 80, 50];
+        s
+    }
+
+    /// MOD2026 (PRD R41): cards follow the line a player stands in; the striker with far
+    /// more technique than condition, who took almost every card in the original, gets
+    /// half as much again as the other striker and no more.
+    #[test]
+    fn mod_cards_follow_the_line() {
+        let s = mod_eleven();
+        let mut rng = Rng::new(7);
+        let mut cards = [0u32; 12];
+        for _ in 0..40_000 {
+            let p = mod_pick_event_player(&s, &mut rng, 0, &|_, rec| mod_card_weight(rec));
+            cards[usize::from(p.unwrap())] += 1;
+        }
+        assert_eq!(cards[11], 0, "nobody on the bench");
+        let share = |i: usize| f64::from(cards[i]) / 40_000.0;
+        // The weights: 4, 4 x 20, 4 x 16, 12 and 8 of 168.
+        for (i, weight) in [(0, 4.0), (1, 20.0), (5, 16.0), (9, 12.0), (10, 8.0)] {
+            assert!(
+                (share(i) - weight / 168.0).abs() < 0.01,
+                "record {i}: {}",
+                share(i)
+            );
+        }
+        // The original's rule on the same eleven: the one striker takes most cards.
+        let mut old = [0u32; 12];
+        for _ in 0..4000 {
+            old[usize::from(match_pick_event_player(&s, &mut rng, 0))] += 1;
+        }
+        assert!(old[9] > 2000, "{old:?}");
+    }
+
+    /// MOD2026 (PRD R41): a booked player has half the weight for the next yellow card, and
+    /// none when a second one could not send him off; an injury follows the exhaustion.
+    #[test]
+    fn mod_booked_players_are_careful_and_tired_players_get_hurt() {
+        let mut s = mod_eleven();
+        let mut rng = Rng::new(11);
+        let booked = |i: usize| i == 1;
+        let mut again = 0u32;
+        for _ in 0..20_000 {
+            let p = mod_pick_event_player(&s, &mut rng, 0, &|i, rec| {
+                mod_card_weight(rec) / if booked(i) { 2 } else { 1 }
+            });
+            again += u32::from(p == Some(1));
+        }
+        // 10 of 158.
+        assert!(
+            (f64::from(again) / 20_000.0 - 10.0 / 158.0).abs() < 0.01,
+            "{again}"
+        );
+        // Nobody left to book: no event.
+        let none = mod_pick_event_player(&s, &mut rng, 0, &|_, _| 0);
+        assert_eq!(none, None);
+
+        s.squads[0][5].exhaustion = 150;
+        s.squads[0][6].exhaustion = 50;
+        let mut hurt = [0u32; 12];
+        for _ in 0..40_000 {
+            let p = mod_pick_event_player(&s, &mut rng, 0, &|_, rec| mod_injury_weight(rec));
+            hurt[usize::from(p.unwrap())] += 1;
+        }
+        assert!(hurt[5] > 2 * hurt[6] && hurt[6] > hurt[0], "{hurt:?}");
+        assert!(hurt[1].abs_diff(hurt[10]) < 600, "{hurt:?}");
+    }
+
+    /// MOD2026 (PRD R41): a straight red card is three times rarer, and bans for one to
+    /// four games.
+    #[test]
+    fn mod_red_cards_are_rarer_and_ban_shorter() {
+        let reds = |mod2026: bool| {
+            let (mut s, mut rt) = card_state(2, 40);
+            rt.mod2026 = mod2026;
+            for i in 0..4 {
+                s.squads[0][i].board_row = 6;
+            }
+            let mut rng = Rng::new(3);
+            let mut reds = 0u32;
+            for _ in 0..60_000 {
+                rt.red_card_possible[0] = 1;
+                rt.yellow_cards_left[0] = 0;
+                let mut hooks = Recorder::default();
+                card_events(&mut s, &mut rt, &mut rng, &mut hooks);
+                reds += hooks.tickers().iter().filter(|e| e.kind == 2).count() as u32;
+            }
+            reds
+        };
+        let (old, new) = (reds(false), reds(true));
+        // 1 in 351 and 1 in 1051 a minute.
+        assert!((130..215).contains(&old), "{old}");
+        assert!((35..85).contains(&new), "{new}");
+        assert_eq!(
+            (1..=7).map(mod_red_card_ban).collect::<Vec<u8>>(),
+            [1, 1, 2, 2, 3, 3, 4]
+        );
     }
 
     #[test]

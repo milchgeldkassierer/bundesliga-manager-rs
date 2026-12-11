@@ -116,7 +116,7 @@ fn pick_player(rng: &mut Rng, off: u32) -> u8 {
 /// four players.
 ///
 /// The bounds are the manager's with [`AGGRESSION_GAP`] as `x`: `(level + 5) * 50 + 70 * x`
-/// (red, while one is possible), `5 * level + 2 * x + 37` (yellow, while cards are left) and
+/// times [`crate::matchsim::MOD_RED_CARD_RARITY`] (red, while one is possible), `5 * level + 2 * x + 37` (yellow, while cards are left) and
 /// `55 * x + 60 * level + 200` (injury); an event happens when `random_range(0, bound)` is 0.
 pub(crate) fn minute_draws(
     level: i16,
@@ -130,7 +130,9 @@ pub(crate) fn minute_draws(
     let x = AGGRESSION_GAP;
     let mut lost = false;
 
-    if o.red_card_possible && rng.random_range(0, (level + 5) * 50 + 70 * x) == 0 {
+    // PRD R41: a straight red card is as rare as a manager's club's.
+    let red = ((level + 5) * 50 + 70 * x) * crate::matchsim::MOD_RED_CARD_RARITY;
+    if o.red_card_possible && rng.random_range(0, red) == 0 {
         let player = pick_player(rng, o.off);
         o.red_card_possible = false;
         o.off |= 1 << player;

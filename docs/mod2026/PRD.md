@@ -447,7 +447,8 @@ as a real part of the match.
 - **Events:** in a manager's live match the computer club draws the manager's three events
   each minute: a red card, a yellow card and an injury, with the manager's bounds for the
   aggression 20 (the middle of a manager's 0..=40): at level 2 about one yellow card a match,
-  a red card in one match of 20 and an injury in one of 16. As for a manager's club, cards
+  a red card in one match of 20 (one of 60 since R41) and an injury in one of 16. As for a
+  manager's club, cards
   exist in league matches only (six yellow cards at most, the second one of a player is
   yellow-red, one red or yellow-red card a match); injuries happen in every competition.
 - **Effect:** a player sent off leaves the club with one player fewer. An injured player is
@@ -1171,6 +1172,34 @@ bleiben solange erhalten."); R8 had replaced that by contracts that stay bound.
 - The mail about new offers (R39) tells the manager when an offer pays more than a free
   slot does.
 - The original's game is unchanged.
+
+### R41 Cards and injuries hit the players fairly (mod data only, owner request 2026-12-12)
+
+Owner question: "wieso bekommen bestimmte spieler ständig rote karten? gibt es da ein
+verstecktes attribut?", then "passe das realistischer an". The original picks the player of a
+card or an injury by technique minus condition: a player whose technique is four or more
+above his condition is always accepted, one with at least as much condition in one of
+eleven tries. One or two players of a squad take nearly every card, and the same players
+nearly every injury; a straight red card comes in every fourth match at full aggression and
+bans for up to seven games.
+
+- **Who gets a card:** every player on the pitch can, weighted by his line on the tactics
+  board: defence 20, midfield 16, attack 8, goalkeeper 4. A player whose technique is four or
+  more above his condition comes late into his tackles and has half as much again; no other
+  trait of the player counts.
+- **Booked players are careful:** a booked player has half the weight for the next yellow
+  card (which sends him off with yellow-red), and none once the team's red card of the match
+  is used.
+- **Who gets injured:** every player on the pitch, weighted by his exhaustion (50..=150); the
+  goalkeeper has a third of it. Fresh players are hurt less often: rotation helps.
+- **Straight red cards are three times rarer,** for the manager's club and for the computer
+  club of his match (R14): at level 2 about one match in twelve at full aggression (one in
+  four before) and one in a hundred at aggression 0. Yellow cards, yellow-red cards and
+  injuries come as often as before; the aggression slider keeps its meaning.
+- **Bans:** a straight red card bans for one to four games (two on average) instead of one to
+  seven; yellow-red stays one game.
+- The mod's matches run on other random numbers than before; the original's game is
+  unchanged, including its random stream.
 
 ### R7 Verification
 

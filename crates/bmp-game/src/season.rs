@@ -1221,7 +1221,14 @@ pub fn match_ticker_events<U: SeasonUi + ?Sized>(
             }
             s.lineup_position = 0;
             s.status |= 1;
-            s.suspended = rng.random_range(1, 7 - 6 * i16::from(e.arg10)) as u8;
+            let ban = rng.random_range(1, 7 - 6 * i16::from(e.arg10));
+            // MOD2026 (PRD R41): a straight red card bans for one to four games instead of
+            // one to seven.
+            s.suspended = if rt.mod2026 {
+                crate::matchsim::mod_red_card_ban(ban)
+            } else {
+                ban as u8
+            };
             s.match_rating = s.match_rating.wrapping_sub(10);
             // MOD2026: the club's cards of the league season (PRD R15); a cup match has
             // no cards.

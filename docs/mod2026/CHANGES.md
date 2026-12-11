@@ -1333,6 +1333,31 @@ PRD R37, owner request 2026-12-11. Private repository only for now.
   screen (the fee and the loan mark are covered by `archive::tests` only), a game with
   several managers, and the screens in the 2x window.
 
+## Fair cards and injuries
+
+PRD R41, owner request 2026-12-12, mod-only. Logic in `crates/bmp-game/src/matchsim.rs`.
+
+- **Pick** (`mod_pick_event_player`): one `random_range(0, total - 1)` over the weights of
+  the listed records that are on the pitch and available, instead of the original's
+  rejection loop of `match_pick_event_player` (accepted by `skills[1] - skills[0]`). `None`
+  when no weight is left; the event is then dropped.
+- **Weights:** `mod_card_weight` is `MOD_CARD_LINE_WEIGHT` (goalkeeper 4, defence 20,
+  midfield 16, attack 8) of the record's board row (`mod_line_of_row`: row 7, 5..=6, 2..=4
+  and unplaced, 0..=1), plus a half when technique is `MOD_LATE_TACKLER_GAP` (4) or more
+  above condition. For a yellow card a booked record has half of it while the red card of
+  the match is possible and 0 afterwards. `mod_injury_weight` is the exhaustion clamped to
+  50..=150, a third for the goalkeeper.
+- **Red card:** the bound of the red card draw in `match_minute_card_injury_events` and in
+  `opponent::minute_draws` is multiplied by `MOD_RED_CARD_RARITY` (3).
+- **Ban:** `season::match_ticker_events` maps the original's draw of 1..=7 through
+  `mod_red_card_ban` to 1, 1, 2, 2, 3, 3, 4 games; the draw itself is unchanged.
+- **Random numbers:** a mod match draws other numbers than before (one draw a pick instead
+  of two or more a try). The scripted season of `tests/mod2026/playthrough_endless.port.txt`
+  took another course: its waiting time, the clicks of the play-off return legs and the
+  goldens of the tables and play-offs are new, as are the two mod display goldens of the
+  match day.
+- The original's data takes the original's path in every place.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every
