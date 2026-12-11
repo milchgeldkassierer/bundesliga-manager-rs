@@ -938,9 +938,12 @@ look of 1992 stays and gets finer.
   every hit test and every screenshot stay the original's. Without the file, or with a file
   that does not fit, the picture shows doubled as before. A rebuild of the mod data (R25)
   leaves `PIC2X` alone; deleting the directory brings the doubled pictures back.
-- **Not part of R30 yet:** the sponsor logos (the owner wants the ten sponsors of the
-  original redrawn in 2x, not enlarged by the network, which melts their lettering), the
-  camp's cobweb and the other pictures of the game.
+- **Sponsor logos:** the ten sponsors of the original stay (owner's choice). Their sheet
+  (`PIC/32.VGA`) is shown as its Scale2x image, made from the data when the picture is
+  loaded, like the original's four portraits (R18): edges and lettering get rounded, no
+  colour is added. The network is not used for them: it melts their lettering. A redrawing
+  by hand, which the owner asked for, is still open.
+- **Not part of R30:** the camp's cobweb and the other pictures of the game.
 - **Save format:** unchanged.
 
 ### R7 Verification

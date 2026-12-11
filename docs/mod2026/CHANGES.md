@@ -1067,6 +1067,10 @@ enlargements of the original's artwork, made on the player's machine.
   `39 * row + 2`), so the frames and the rating legends stay doubled. The model file is
   fetched from the project's release page into `~/.cache/bmp-upscale/` and refused when its
   SHA-256 sum differs.
+- **Sponsor logos** (`crates/bmp-game/src/mod2026.rs` `hires_logos`,
+  `SPONSOR_LOGOS_PICTURE`): `hires_picture` gives picture `32` the Scale2x image of the
+  loaded sheet, so the contract screen's large and small logos show rounded in the display
+  layer. Nothing is stored; the built-in 2x versions come before a `PIC2X` file.
 - **Checked:** the display test `a_2x_picture_file_becomes_the_display_side`; by eye in a
   window on a virtual display (Xvfb): the stadium screen and the camp screen of a mod save
   with and without `PIC2X`. The tool itself has no automatic test: it needs the network's

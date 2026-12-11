@@ -543,13 +543,30 @@ pub fn hires_portraits(low: &VgaImage) -> Option<VgaImage> {
     })
 }
 
+/// The picture of the sponsor logos of the contract screen (`PIC/32.VGA`).
+pub const SPONSOR_LOGOS_PICTURE: u16 = 0x20;
+
 /// The 2x version of the loaded picture `n` (pixels `low`): [`hires_portraits`] for the
-/// portrait sheet, else [`hires_crest`].
+/// portrait sheet, [`hires_logos`] for the sponsor logos, else [`hires_crest`].
 pub fn hires_picture(n: u16, low: &VgaImage) -> Option<VgaImage> {
     if n == u16::from(PORTRAIT_PICTURE) {
         hires_portraits(low)
+    } else if n == SPONSOR_LOGOS_PICTURE {
+        Some(hires_logos(low))
     } else {
         hires_crest(n, low)
+    }
+}
+
+/// The 2x version of the sponsor logo sheet `low` (PRD R30): its Scale2x image, made from
+/// the data when the picture is loaded. The logos are flat drawings, whose edges and
+/// lettering Scale2x rounds; it only ever takes a neighbour's colour.
+pub fn hires_logos(low: &VgaImage) -> VgaImage {
+    let (width, height) = (usize::from(low.width), usize::from(low.height));
+    VgaImage {
+        width: 2 * low.width,
+        height: 2 * low.height,
+        pixels: scale2x(&low.pixels, width, height),
     }
 }
 
@@ -1801,6 +1818,15 @@ mod tests {
             }
         }
         assert!(!doubled, "the diagonal is smoothed");
+        // PRD R30: the sponsor logos are the Scale2x image of their sheet, whatever it holds.
+        let sheet = VgaImage {
+            width: 2,
+            height: 2,
+            pixels: vec![1, 2, 2, 2],
+        };
+        let logos = hires_picture(SPONSOR_LOGOS_PICTURE, &sheet).unwrap();
+        assert_eq!((logos.width, logos.height), (4, 4));
+        assert_eq!(logos.pixels, scale2x(&sheet.pixels, 2, 2));
         // Scale2x rounds the corner of a diagonal edge.
         assert_eq!(
             scale2x(&[1, 2, 2, 2], 2, 2),
