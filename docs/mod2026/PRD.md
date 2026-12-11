@@ -820,10 +820,13 @@ each with a short description of what the game is, drawn in the look of the orig
   name in the big heading font, its season, three crests (the original's first three; the
   mod's Bayern, Dortmund and Real Madrid) and a list in the small font of what it is:
   left the game of 1991 unchanged, its clubs, leagues, rules and currency; right the
-  clubs, squads and crests of today, 3. Liga and three points, Euro and new sponsors, the
-  DFB-Pokal with 64 clubs, the European cups with league phase and pots, the five-year
-  ranking, the league statistics and the 2x display. The name of the tile under the pointer
-  lights up; a click on a tile starts that game. Closing the window ends the program.
+  clubs, squads and crests of today, 3. Liga and three points, Euro and haggling with
+  sponsors, the DFB-Pokal with 64 clubs, the European cups with league phase and pots, the
+  five-year ranking, the league statistics and the sharper crests and pictures. (Until
+  2026-12-11 the list said "new sponsors" and "double resolution"; the owner pointed out
+  that the sponsors are the original's and that only some pictures are sharper.) The name
+  of the tile under the pointer lights up; a click on a tile starts that game. Closing the
+  window ends the program.
 - **Mod data:** the mod plays on a data directory of its own: `<original data>-MOD2026`
   next to the original's, or the one of `--mod-data <dir>`. The program builds it when it is
   missing or empty, and builds it again after the program has changed (a stamp file

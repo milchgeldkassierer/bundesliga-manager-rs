@@ -46,7 +46,7 @@ play. A click on a tile starts it:
 | DFB-Pokal | As in the original | 64 clubs in the first round |
 | European cups | Three cups, knock-out rounds from the start | Champions, Europa and Conference League: league phase with 36 clubs, play-offs, knock-out rounds, and a five-year ranking of the countries |
 | Statistics | As in the original | Additional league statistics, assists and cards |
-| Display | 320x240 | 640x480 with sharper crests, portraits and sponsor logos; sharper stadium and training camp pictures from a local tool |
+| Display | 320x240 | The same screens; crests, portraits and sponsor logos are sharper, and a local tool makes the stadium and training camp pictures sharper too |
 | Save games | Those of the DOS version, in both directions | Its own; the two games refuse each other's saves |
 
 | | |
@@ -60,7 +60,8 @@ play. A click on a tile starts it:
 | ![Mod 2026: sponsor negotiation](docs/screenshots/mod2026-sponsor-negotiation.png) | ![Mod 2026: stadium](docs/screenshots/mod2026-stadium.png) |
 | *Haggling with a sponsor, round by round* | *Stadium screen with the picture made by `tools/upscale-pictures.py`* |
 
-The mod's pictures show the 640x480 display as it is in the window.
+The mod's pictures are taken from its window: the screens are the original's, doubled, and
+only the crests, portraits, sponsor logos and the stadium picture are finer than that.
 
 `bmp run --game original` or `bmp run --game mod2026` skips the question, and `--mod-data
 <dir>` names another directory for the mod's data. The mod only changes what its data

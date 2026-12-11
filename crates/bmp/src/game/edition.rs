@@ -73,7 +73,7 @@ const TILES: [Tile; 2] = [
             b"VEREINE, KADER UND WAPPEN",
             b" VON HEUTE, AUCH IN EUROPA",
             b"3. LIGA, DREI-PUNKTE-REGEL",
-            b"EURO, NEUE SPONSOREN",
+            b"EURO, SPONSOREN FEILSCHEN",
             b"DFB-POKAL MIT 64 VEREINEN",
             b"CHAMPIONS, EUROPA UND",
             b" CONFERENCE LEAGUE MIT",
@@ -81,7 +81,7 @@ const TILES: [Tile; 2] = [
             b"F\x9aNFJAHRESWERTUNG",
             b"LIGA-STATISTIKEN, VORLAGEN",
             b" UND KARTEN",
-            b"DOPPELTE AUFL\x99SUNG",
+            b"SCH\x8eRFERE WAPPEN UND BILDER",
         ],
     },
 ];
