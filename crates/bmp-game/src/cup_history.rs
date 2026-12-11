@@ -73,7 +73,6 @@ impl CupHistory {
 
     /// The kept ties of round `index` of cup row `cup`: home club, away club, their goals
     /// and the first leg's.
-    #[cfg(test)]
     pub(crate) fn ties(&self, cup: u8, index: usize) -> Vec<[u8; TIE_BYTES]> {
         let kept = self.round(cup, index).iter();
         kept.take_while(|t| t[0] != NO_CLUB).copied().collect()

@@ -1274,6 +1274,8 @@ pub fn matchday_play<H: MatchHooks + ?Sized>(
         crate::euro_league::remember_day(state, rt, cup_mask);
         // MOD2026 (PRD R33): and the lists of the knock-out rounds keep the round decided.
         crate::cup_history::remember_round(state, rt, cup_mask);
+        // MOD2026 (PRD R37): and the archive keeps a final.
+        crate::archive::remember_final(state, rt, cup_mask);
         hooks.cup_round_complete(state, rt, rng, cup_mask.wrapping_sub(1));
     }
     hooks.match_rate_players_and_newspaper(state, rt, rng, cup_mask);

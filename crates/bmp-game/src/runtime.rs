@@ -156,6 +156,9 @@ pub struct Runtime {
     /// advertising slots, for the mail about new offers
     /// ([`crate::sponsors::new_offers_mail`]). Not saved.
     pub offer_notices: [crate::sponsors::OfferNotice; MANAGER_SLOTS],
+    /// MOD2026 (PRD R37): the archive of the seasons played and the players' all-time
+    /// totals. Not part of the original's save; a mod save carries it after it.
+    pub archive: crate::archive::Archive,
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -211,6 +214,7 @@ impl Default for Runtime {
             euro_results: Default::default(),
             cup_history: Default::default(),
             offer_notices: Default::default(),
+            archive: Default::default(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,

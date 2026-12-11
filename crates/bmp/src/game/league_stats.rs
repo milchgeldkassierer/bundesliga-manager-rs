@@ -126,7 +126,7 @@ fn color_of(state: &GameState, t: u8) -> u8 {
 }
 
 /// `text` cut to at most `width` pixels in the current font.
-fn fit(host: &Host, text: &[u8], width: i16) -> Vec<u8> {
+pub(super) fn fit(host: &Host, text: &[u8], width: i16) -> Vec<u8> {
     let mut t = text.to_vec();
     while !t.is_empty() && host.g.rastport_text_width(&host.rp, &t) > width {
         t.pop();

@@ -1967,6 +1967,9 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                 ui.office_turn(state, rt, rng, 0xff)?;
                 if state.day_counter > SEASON_END_OFFICE_DAY {
                     state.current_manager = cur;
+                    // MOD2026 (PRD R37): the archive keeps the season before the first
+                    // manager's log clears a counter.
+                    crate::archive::season_over(state, rt);
                     season_record_manager(state, rt, cur as u8, ui)?;
                     state.current_manager = cur + 1;
                     At::SeasonEndOffice
@@ -1986,6 +1989,8 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                 // TODO(re): season.md §7 Q1, the value 9 is not read as 0 here.
                 wf = state.week_competitions[usize::from(state.season_week)];
                 if state.day_counter > SEASON_LAST_DAY {
+                    // MOD2026 (PRD R37): as above.
+                    crate::archive::season_over(state, rt);
                     season_record_manager(state, rt, state.current_manager as u8, ui)?;
                     state.current_manager += 1;
                     At::SeasonEndOffice
@@ -1995,7 +2000,15 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                 }
             }
             At::Office => {
+                // MOD2026 (PRD R37): the archive looks at the players' counters around
+                // the match day and adds what it counted to their careers.
+                if rt.mod2026 {
+                    rt.archive.before_matches(state);
+                }
                 play_slot_matches(state, rt, rng, ui, wf)?;
+                if rt.mod2026 {
+                    rt.archive.after_matches(state);
+                }
                 At::DayAdvance
             }
             At::DayAdvance => {
@@ -2344,6 +2357,10 @@ fn season_final<U: SeasonUi + ?Sized>(
     }
     for cup in 1..4 {
         cups::cup_draw_first_round(state, rt, rng, cup, true, ask);
+    }
+    // MOD2026 (PRD R37): the archive sees who retired and who changed clubs in the summer.
+    if rt.mod2026 {
+        rt.archive.before_matches(state);
     }
     Ok(false)
 }
@@ -3209,6 +3226,9 @@ mod tests {
         /// The final league rows of every season end, as club identities
         /// ([`crate::reputation::club_identity`]).
         final_rows: Vec<[Vec<u8>; 3]>,
+        /// The pool's league goals, league games and assists at every season end, before
+        /// they are cleared.
+        final_counters: Vec<[u32; 3]>,
     }
 
     #[derive(Debug, PartialEq, Eq)]
@@ -3247,6 +3267,7 @@ mod tests {
                 panel_answer: None,
                 more_seasons: 0,
                 final_rows: Vec::new(),
+                final_counters: Vec::new(),
             }
         }
     }
@@ -3291,6 +3312,14 @@ mod tests {
                         .map(|&c| crate::reputation::club_identity(state, c))
                         .collect()
                 }));
+                let sum = |f: &dyn Fn(&crate::state::Player) -> u8| -> u32 {
+                    state.players[1..].iter().map(|p| u32::from(f(p))).sum()
+                };
+                self.final_counters.push([
+                    sum(&|p| p.counters[0]),
+                    sum(&|p| p.counters[1]),
+                    sum(&match_stats::assists),
+                ]);
             }
             Ok(())
         }
@@ -5953,6 +5982,175 @@ mod tests {
                 let legs = rt.cup_history.ties(cup, 1);
                 assert!(legs.iter().any(|t| t[4] + t[5] > 0), "cup {cup}");
             }
+        });
+    }
+
+    /// MOD2026 (PRD R37): two seasons of a mod game fill the archive: each season with its
+    /// final tables, lists and cups as they stood at its end, and the careers with the sums
+    /// of both seasons.
+    #[test]
+    fn mod_seasons_fill_the_archive() {
+        use crate::archive::{self, AllTime, NO_CLUB};
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
+        with_layout(&MOD2026, || {
+            let mana = tests::synthetic_mana();
+            let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
+            let mut rt = Runtime::default();
+            let mut rng = Rng::default();
+            let mut draws = CupDraws(|_| false);
+            let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+            new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+            assert_eq!(rt.archive, archive::Archive::default());
+            let empty = rt.archive.bytes().len();
+            let mut ui = Headless::new(&GameState::zeroed());
+            ui.start_year = s.start_year;
+            ui.more_seasons = 1;
+            let end = season_main_loop(&mut s, &mut rt, &mut Rng::new(0x2026), &mut ui, false);
+            assert_eq!(end, Err(Done));
+            let a = &rt.archive;
+            assert_eq!(a.seasons().len(), 2);
+            assert_eq!(ui.final_rows.len(), 2);
+
+            // A club's name by its identity: the slots have changed since.
+            let name = |identity: u8| -> Vec<u8> {
+                let club = s.clubs[..crate::state::GERMAN_CLUBS]
+                    .iter()
+                    .find(|c| c.crest & 0x7f == identity)
+                    .expect("a German club");
+                club.name().to_vec()
+            };
+            for (y, season) in a.seasons().iter().enumerate() {
+                assert_eq!(season.year, crate::newgame::MOD2026_START_YEAR + y as u16);
+                // The managers' clubs; the two other places are free.
+                assert!(season.managers[..2].iter().all(|&m| m != NO_CLUB));
+                assert_eq!(season.managers[2..], [NO_CLUB; 2]);
+                // The final tables are the game's own, club by club.
+                for (t, rounds) in [(0, 34), (1, 34), (2, 38)] {
+                    let rows = &season.tables[t];
+                    let names: Vec<Vec<u8>> =
+                        rows.iter().map(|r| a.club_name(r.club).to_vec()).collect();
+                    let wanted: Vec<Vec<u8>> =
+                        ui.final_rows[y][t].iter().map(|&i| name(i)).collect();
+                    assert_eq!(names, wanted, "season {y} tier {t}");
+                    for r in rows {
+                        assert_eq!(r.played, rounds);
+                        assert_eq!(r.played, r.won + r.drawn + r.lost);
+                        assert_eq!(r.points, 3 * r.won + r.drawn);
+                    }
+                    assert!(rows.windows(2).all(|w| w[0].points >= w[1].points));
+                    let goals = |f: fn(&archive::TableRow) -> u8| -> u32 {
+                        rows.iter().map(|r| u32::from(f(r))).sum()
+                    };
+                    assert_eq!(goals(|r| r.goals_for), goals(|r| r.goals_against));
+                    // Every club's home matches have a crowd.
+                    let crowds = &season.crowds[t];
+                    assert_eq!(crowds.len(), rows.len());
+                    assert!(
+                        crowds
+                            .iter()
+                            .all(|r| r.matches == rounds / 2 && r.total > 0)
+                    );
+                    assert!(crowds.windows(2).all(|w| w[0].average() >= w[1].average()));
+                    // The lists: at most 20 players, the best first, each with a career.
+                    let (scorers, assists) = (&season.scorers[t], &season.assists[t]);
+                    assert!(!scorers.is_empty() && scorers.len() <= 20);
+                    assert!(!assists.is_empty() && assists.len() <= 20);
+                    assert!(scorers.windows(2).all(|w| w[0].goals >= w[1].goals));
+                    assert!(assists.windows(2).all(|w| w[0].assists >= w[1].assists));
+                    for r in scorers.iter().chain(assists) {
+                        assert!(a.career(r.career).is_some());
+                        assert!(rows.iter().any(|row| row.club == r.club));
+                    }
+                }
+                assert_eq!(season.champion(), Some(season.tables[0][0].club));
+                // The DFB-Pokal: two halves of 16 ties, 16, 8, 4, 2 and the final, whose
+                // clubs won the semi-finals.
+                let ties: Vec<usize> = season.dfb.iter().map(Vec::len).collect();
+                assert_eq!(ties, [16, 16, 16, 8, 4, 2, 1], "season {y}");
+                let last = season.dfb[archive::DFB_ROUNDS - 1][0];
+                let semis: Vec<u8> = season.dfb[archive::DFB_ROUNDS - 2]
+                    .iter()
+                    .map(archive::Tie::single_winner)
+                    .collect();
+                assert!(semis.contains(&last.home) && semis.contains(&last.away));
+                let winner = season.cup_winner(0).unwrap();
+                assert!(winner == last.home || winner == last.away);
+                // The European cups: the table of 36 after every match day, the play-offs
+                // and three rounds, then the final between two semi-finalists.
+                for (cup, days) in [(0, 8), (1, 6), (2, 8)] {
+                    let euro = &season.euro[cup];
+                    assert_eq!(euro.table.len(), 36, "season {y} cup {cup}");
+                    assert!(euro.table.iter().all(|r| r.played == days));
+                    assert!(euro.table.windows(2).all(|w| w[0].points >= w[1].points));
+                    let ties: Vec<usize> = euro.rounds.iter().map(Vec::len).collect();
+                    assert_eq!(ties, [8, 8, 4, 2, 1], "season {y} cup {cup}");
+                    let last = euro.rounds[archive::EURO_ROUNDS - 1][0];
+                    let semis = &euro.rounds[archive::EURO_ROUNDS - 2];
+                    for club in [last.home, last.away] {
+                        assert!(semis.iter().any(|t| t.home == club || t.away == club));
+                        assert!(euro.table.iter().any(|r| r.club == club));
+                    }
+                    assert_eq!(last.first_leg, [0, 0]);
+                    assert!(season.cup_winner(cup + 1).is_some());
+                }
+            }
+            // Nobody changed clubs before the first summer; the pool's transfers of that
+            // summer belong to the second season.
+            assert!(a.seasons()[0].transfers.is_empty());
+            let transfers = &a.seasons()[1].transfers;
+            assert!((10..=30).contains(&transfers.len()), "{}", transfers.len());
+            for t in transfers {
+                assert!(t.from != t.to && t.fee == archive::NO_FEE && !t.loan);
+                assert!(a.career(t.career).is_some());
+            }
+
+            // The careers add both seasons up.
+            let total = |k: usize| -> u32 {
+                let ids = 0..u16::try_from(s.players.len() * 4).unwrap();
+                ids.filter_map(|id| a.career(id))
+                    .map(|c| u32::from(c.totals[k]))
+                    .sum()
+            };
+            let wanted = |k: usize| -> u32 { ui.final_counters.iter().map(|c| c[k]).sum() };
+            assert_eq!(ui.final_counters.len(), 2);
+            assert!(ui.final_counters.iter().all(|c| c[0] > 300 && c[2] > 200));
+            assert_eq!(total(archive::LEAGUE_GOALS), wanted(0));
+            assert_eq!(total(archive::LEAGUE_GAMES), wanted(1));
+            assert_eq!(total(archive::ASSISTS), wanted(2));
+            // The managers' players have cup matches, and some of them a card.
+            assert!(total(archive::CUP_GAMES) > 0);
+            assert!(total(archive::YELLOW) > 0);
+            let cards = a.all_time(AllTime::Cards);
+            assert!(!cards.is_empty());
+            assert!(cards.iter().all(|&id| a.career(id).unwrap().managed));
+            // The lists: the best first, and the best scorer of both seasons leads no
+            // season's list with more goals than his career has.
+            let goals = a.all_time(AllTime::Goals);
+            let best = a.career(goals[0]).unwrap();
+            assert!(
+                goals
+                    .windows(2)
+                    .all(|w| a.career(w[0]).unwrap().goals() >= a.career(w[1]).unwrap().goals())
+            );
+            for season in a.seasons() {
+                for list in &season.scorers {
+                    assert!(u32::from(list[0].goals) <= best.goals());
+                }
+            }
+            let games = a.all_time(AllTime::Games);
+            assert!(a.career(games[0]).unwrap().games() >= 60);
+            // Players retired after the first season: more careers than pool records.
+            let careers = (0..u16::MAX)
+                .take_while(|&id| a.career(id).is_some())
+                .count();
+            assert!(careers > crate::state::PLAYER_COUNT - 1, "{careers}");
+
+            // What the save carries: a few thousand bytes a season.
+            let bytes = a.bytes();
+            assert_eq!(archive::Archive::from_bytes(&bytes).as_ref(), Some(a));
+            let grown = bytes.len() - empty;
+            assert!((6000..16000).contains(&grown), "{grown}");
         });
     }
 
