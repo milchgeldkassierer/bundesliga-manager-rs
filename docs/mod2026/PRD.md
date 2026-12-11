@@ -1070,6 +1070,7 @@ times. The owner asked for more variety.
   numbers, and with them every result, are those of a game without made scenes.
 - Not done: variants of the shipped scenes themselves (they are lists of frames without
   lasting figures; changing them risks breaking them).
+
 ### R39 A mail about new offers for free advertising slots (mod data only, owner request 2026-12-11)
 
 Owner request: "messages ... wenn wir offene sponsoren haben und es neue angebote gibt". A
