@@ -76,13 +76,15 @@ pub const RED: usize = 7;
 /// Numbers of a career.
 pub const STATS: usize = 8;
 
-/// A person of the player pool and what he added up in this game.
+/// A person of the player pool and what he added up in this game while he played for a
+/// human manager's club: the all-time lists are those of the managers' own players (owner
+/// remark 2026-12-12).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Career {
     pub name: Vec<u8>,
     /// His last club ([`Archive::club_name`]).
     pub club: u8,
-    /// He played for a human manager's club: only there his cards and cup matches count.
+    /// He played for a human manager's club: only there his numbers count.
     pub managed: bool,
     /// The start years of the first and the last season he was seen in.
     pub first_year: u16,
@@ -374,9 +376,9 @@ impl Archive {
         &self.transfers
     }
 
-    /// The careers with a number in `order`, the highest first: by games (then goals), by
-    /// goals (then the fewer games), by assists (then goals and the fewer games) or by
-    /// card points (then red cards) of the players who played for a manager; the older
+    /// The careers of the players who played for a manager with a number in `order`, the
+    /// highest first: by games (then goals), by goals (then the fewer games), by assists
+    /// (then goals and the fewer games) or by card points (then red cards); the older
     /// career first on a tie.
     pub fn all_time(&self, order: AllTime) -> Vec<u16> {
         use std::cmp::Reverse;
@@ -389,13 +391,16 @@ impl Archive {
                 Reverse(u32::MAX - c.games()),
             ),
             AllTime::Cards => (
-                if c.managed { c.card_points() } else { 0 },
+                c.card_points(),
                 Reverse(u32::from(c.totals[RED])),
                 Reverse(0),
             ),
         };
         let mut ids: Vec<u16> = (0..self.careers.len() as u16)
-            .filter(|&i| key(&self.careers[usize::from(i)]).0 != 0)
+            .filter(|&i| {
+                let c = &self.careers[usize::from(i)];
+                c.managed && key(c).0 != 0
+            })
             .collect();
         ids.sort_by_key(|&i| {
             let (value, second, third) = key(&self.careers[usize::from(i)]);
@@ -459,7 +464,8 @@ impl Archive {
     /// Looks at every pool record: a new person starts a career with what he has counted, a
     /// known one who changed clubs gets a transfer (with `paid`: the pool record, the fee
     /// and whether it is a loan, for that record), and with `count` the changes of his
-    /// counters since the last look go into his career.
+    /// counters since the last look go into his career, where he played for a manager at
+    /// both looks.
     fn look(&mut self, state: &GameState, count: bool, paid: Option<(u8, i32, bool)>) {
         let year = state.start_year;
         for p in 1..PLAYER_COUNT {
@@ -476,9 +482,12 @@ impl Archive {
             let same = self.career(slot.career).is_some_and(|c| c.name == name)
                 && (player.age >= slot.age || (slot.managed && managed));
             if !same {
+                // A manager's player brings what the season has counted for him so far.
                 let mut totals = [0; STATS];
-                for (total, &v) in totals.iter_mut().zip(&now) {
-                    *total = u16::from(v);
+                if managed {
+                    for (total, &v) in totals.iter_mut().zip(&now) {
+                        *total = u16::from(v);
+                    }
                 }
                 let career = self.new_career(Career {
                     name: name.to_vec(),
@@ -510,7 +519,7 @@ impl Archive {
                 });
             }
             let career = &mut self.careers[usize::from(slot.career)];
-            if count {
+            if count && slot.managed && managed {
                 for (total, (&new, &old)) in
                     career.totals.iter_mut().zip(now.iter().zip(&slot.seen))
                 {
@@ -1097,6 +1106,13 @@ mod tests {
         s
     }
 
+    /// Lists pool record `p` in record `i` of the manager's squad and leaves him at his
+    /// club: the archive takes him for a manager's player.
+    fn enlist(s: &mut GameState, i: usize, p: usize) {
+        s.squads[0][i] = SquadPlayer::zeroed();
+        s.squads[0][i].player_id = p as u8;
+    }
+
     /// Puts pool record `p` into record `i` of the manager's squad.
     fn sign(s: &mut GameState, i: usize, p: usize) -> &mut SquadPlayer {
         s.players[p].team = s.managers[0].team;
@@ -1115,6 +1131,7 @@ mod tests {
     fn a_match_day_adds_what_it_counted() {
         let mut s = world();
         let mut a = Archive::default();
+        enlist(&mut s, 0, 7);
         a.before_matches(&s);
         assert_eq!(a.careers.len(), PLAYER_COUNT - 1);
         assert_eq!(career_of(&a, 7).name, b"PLAYER 7");
@@ -1123,17 +1140,23 @@ mod tests {
 
         s.players[7].counters = [2, 1];
         match_stats::add_assist(&mut s.players[7]);
+        // A player of a computer club counts nothing.
+        s.players[8].counters = [4, 1];
         a.after_matches(&s);
         a.before_matches(&s);
         s.players[7].counters = [3, 2];
+        s.players[8].counters = [5, 2];
         a.after_matches(&s);
+        assert_eq!(career_of(&a, 8).totals, [0; STATS]);
+        assert!(!career_of(&a, 8).managed);
+        assert_eq!(a.all_time(AllTime::Goals), [a.slots[7].career]);
         let c = career_of(&a, 7);
         assert_eq!(
             (c.games(), c.goals(), c.assists(), c.cards()),
             (2, 3, 1, 0),
             "league goals, games and assists of two match days"
         );
-        assert!(!c.managed);
+        assert!(c.managed);
         // Nothing else was counted, and nobody changed clubs.
         assert_eq!(a.careers.iter().map(Career::games).sum::<u32>(), 2);
         assert!(a.running_transfers().is_empty());
@@ -1143,6 +1166,7 @@ mod tests {
     fn cleared_counters_start_again() {
         let mut s = world();
         let mut a = Archive::default();
+        enlist(&mut s, 0, 7);
         a.before_matches(&s);
         s.players[7].counters = [5, 9];
         a.after_matches(&s);
@@ -1185,8 +1209,36 @@ mod tests {
             [1, 1, 1]
         );
         assert_eq!((c.cards(), c.card_points()), (3, 9));
-        // The cards list holds a manager's players only.
         assert_eq!(a.all_time(AllTime::Cards), [a.slots[9].career]);
+    }
+
+    /// What a player counted for a computer club stays out: his numbers start with his
+    /// first match for the manager and end with his last.
+    #[test]
+    fn only_the_time_at_a_managers_club_counts() {
+        let mut s = world();
+        let mut a = Archive::default();
+        a.before_matches(&s);
+        s.players[9].counters = [6, 10];
+        a.after_matches(&s);
+        assert!(a.all_time(AllTime::Games).is_empty());
+        // The manager buys him.
+        sign(&mut s, 0, 9);
+        a.before_matches(&s);
+        s.players[9].counters = [8, 11];
+        a.after_matches(&s);
+        let c = career_of(&a, 9);
+        assert_eq!((c.goals(), c.games()), (2, 1));
+        // And sells him: he stays in the lists with what he did.
+        s.squads[0][0] = SquadPlayer::zeroed();
+        s.players[9].owner_manager = NO_OWNER;
+        s.players[9].team = 3;
+        a.before_matches(&s);
+        s.players[9].counters = [12, 14];
+        a.after_matches(&s);
+        let c = career_of(&a, 9);
+        assert_eq!((c.goals(), c.games()), (2, 1));
+        assert_eq!(a.all_time(AllTime::Games), [a.slots[9].career]);
     }
 
     #[test]
@@ -1218,7 +1270,9 @@ mod tests {
         assert_ne!(a.slots[8].career, old[1]);
         assert_eq!(a.slots[9].career, old[2]);
         assert_eq!(a.careers.len(), PLAYER_COUNT - 1 + 2);
-        assert_eq!(a.career(old[0]).unwrap().goals(), 5);
+        // He played for no manager: nothing was counted for him.
+        assert_eq!(a.career(old[0]).unwrap().goals(), 0);
+        assert_eq!(a.career(old[2]).unwrap().goals(), 2);
         assert_eq!(a.career_player(old[0]), None, "he retired");
         assert_eq!(a.career_player(a.slots[7].career), Some(7));
         assert_eq!(career_of(&a, 7).name, b"YOUNG");
@@ -1399,6 +1453,8 @@ mod tests {
     fn the_all_time_lists_add_the_seasons_up() {
         with_layout(&MOD2026, || {
             let (mut s, mut rt) = played();
+            enlist(&mut s, 0, 1);
+            enlist(&mut s, 1, 19);
             // Two seasons: the look after the last match day, the kept season, the game's
             // clearing and the look after the season's end.
             let goals = [[20u8, 12], [9, 15]];

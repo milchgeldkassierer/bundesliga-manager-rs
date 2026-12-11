@@ -1129,15 +1129,18 @@ assists; and for an all-time list of the players: most matches, goals, assists a
   managers. The fee is shown where the game knows it, which is a manager's purchase or
   sale; the pool's own changes have none. The transfers of the running season, which no
   season holds yet, are behind the button TRANSFERS of the overview.
-- The all-time lists (button EWIGE LISTE of the overview) rank the players of this game
+- The all-time lists (button EWIGE LISTE of the overview) rank the manager's own players
   by matches, goals, assists and cards over all seasons including the running one, 100
-  places each. A player of a human manager's club stands out.
-- What the game counts decides what the lists can hold. The league goals, league games
-  and assists are counted for every player of the pool, so these lists are league-wide.
-  The pool has about two players per computer club: the players the game's own scorer
-  list knows, not whole squads. Cup matches and cup goals, and the cards (league matches
-  only), are counted for the players of a human manager's club only; the card list
-  therefore holds those players and no others, and the screen says so.
+  places each (owner remark 2026-12-12: "ich wollte nur meine eigenen spieler haben"). A
+  player's numbers are those of his time at a manager's club: what he did for a computer
+  club before or after is left out, and a player who was sold stays in the lists with what
+  he did. A player who is at a manager's club now stands out.
+- A season's scorer and assist lists stay league-wide. They hold what the game counts:
+  the pool has about two players per computer club, the players the game's own scorer list
+  knows, not whole squads. Cards are counted in league matches only.
+- A game saved before the archive existed starts its lists with the running season: the
+  game clears a player's counters at every season end, so earlier seasons cannot be made
+  up.
 - A player is the same person as long as his pool record keeps its name: a retired
   player's successor and a youth player start a new career.
 - The archive only records. It changes nothing in the game and draws no random number,

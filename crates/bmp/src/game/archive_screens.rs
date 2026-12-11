@@ -9,8 +9,8 @@
 //!   of the three leagues, the transfers, and the rounds of the DFB-Pokal and of the three
 //!   European cups (with the league phase's table). Buttons choose the page and the league,
 //!   turn the pages of a list and go to the season before or after.
-//! - **All-time lists** ([`all_time_screen`]): the players of this game by their matches,
-//!   goals, assists and cards.
+//! - **All-time lists** ([`all_time_screen`]): the managers' own players by their matches,
+//!   goals, assists and cards for the manager's club.
 //!
 //! Everything shown is what [`bmp_game::archive`] kept; clubs are the archive's own names,
 //! since a club's slot of the running game is not the slot it had in an old season.
@@ -73,8 +73,8 @@ const PAGE_BACK: &[u8] = b"SEITE -";
 const PAGE_ON: &[u8] = b"SEITE +";
 const LOAN: &[u8] = b"LEIHE";
 /// What the game counts for a human manager's players only, below the all-time lists.
-const CUP_HINT: &[u8] = b"POK. = POKALSPIELE UND -TORE: NUR BEI SPIELERN DER MANAGER GEZ\x8eHLT";
-const CARD_HINT: &[u8] = b"KARTEN Z\x8eHLT DAS SPIEL NUR BEI SPIELERN DER MANAGER (LIGASPIELE)";
+const OWN_HINT: &[u8] = b"NUR EIGENE SPIELER, GEZ\x8eHLT F\x9aR DEN EIGENEN VEREIN";
+const CARD_HINT: &[u8] = b"NUR EIGENE SPIELER; KARTEN Z\x8eHLT DAS SPIEL NUR IN LIGASPIELEN";
 const NONE: &[u8] = b"-";
 
 /// The season that started in `year`, as "2026/27".
@@ -999,13 +999,10 @@ fn all_time_draw(
         notice(host, NO_ENTRIES);
     }
     let hint = match order {
-        AllTime::Games | AllTime::Goals => CUP_HINT,
+        AllTime::Games | AllTime::Goals | AllTime::Assists => OWN_HINT,
         AllTime::Cards => CARD_HINT,
-        AllTime::Assists => b"",
     };
-    if !hint.is_empty() {
-        text_at(host, hint, 6, row_y(ROWS), HEAD);
-    }
+    text_at(host, hint, 6, row_y(ROWS), HEAD);
     let fmt = host.number_format();
     let ranked = |id: u16| archive.career(id).map(|c| all_time_values(order, c).1);
     let first = page * ROWS;

@@ -3226,8 +3226,8 @@ mod tests {
         /// The final league rows of every season end, as club identities
         /// ([`crate::reputation::club_identity`]).
         final_rows: Vec<[Vec<u8>; 3]>,
-        /// The pool's league goals, league games and assists at every season end, before
-        /// they are cleared.
+        /// The league goals, league games and assists of the managers' players at every
+        /// season end, before they are cleared.
         final_counters: Vec<[u32; 3]>,
     }
 
@@ -3312,8 +3312,13 @@ mod tests {
                         .map(|&c| crate::reputation::club_identity(state, c))
                         .collect()
                 }));
+                // The archive's careers hold the managers' players only.
                 let sum = |f: &dyn Fn(&crate::state::Player) -> u8| -> u32 {
-                    state.players[1..].iter().map(|p| u32::from(f(p))).sum()
+                    state.players[1..]
+                        .iter()
+                        .filter(|p| usize::from(p.owner_manager) < MANAGER_SLOTS)
+                        .map(|p| u32::from(f(p)))
+                        .sum()
                 };
                 self.final_counters.push([
                     sum(&|p| p.counters[0]),
@@ -6114,7 +6119,7 @@ mod tests {
             };
             let wanted = |k: usize| -> u32 { ui.final_counters.iter().map(|c| c[k]).sum() };
             assert_eq!(ui.final_counters.len(), 2);
-            assert!(ui.final_counters.iter().all(|c| c[0] > 300 && c[2] > 200));
+            assert!(ui.final_counters.iter().all(|c| c[0] > 10 && c[1] > 300));
             assert_eq!(total(archive::LEAGUE_GOALS), wanted(0));
             assert_eq!(total(archive::LEAGUE_GAMES), wanted(1));
             assert_eq!(total(archive::ASSISTS), wanted(2));
@@ -6124,20 +6129,14 @@ mod tests {
             let cards = a.all_time(AllTime::Cards);
             assert!(!cards.is_empty());
             assert!(cards.iter().all(|&id| a.career(id).unwrap().managed));
-            // The lists: the best first, and the best scorer of both seasons leads no
-            // season's list with more goals than his career has.
+            // The lists: the managers' players only, the best first.
             let goals = a.all_time(AllTime::Goals);
-            let best = a.career(goals[0]).unwrap();
+            assert!(goals.iter().all(|&id| a.career(id).unwrap().managed));
             assert!(
                 goals
                     .windows(2)
                     .all(|w| a.career(w[0]).unwrap().goals() >= a.career(w[1]).unwrap().goals())
             );
-            for season in a.seasons() {
-                for list in &season.scorers {
-                    assert!(u32::from(list[0].goals) <= best.goals());
-                }
-            }
             let games = a.all_time(AllTime::Games);
             assert!(a.career(games[0]).unwrap().games() >= 60);
             // Players retired after the first season: more careers than pool records.

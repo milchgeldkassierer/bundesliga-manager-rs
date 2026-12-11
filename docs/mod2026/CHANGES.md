@@ -1269,7 +1269,9 @@ PRD R37, owner request 2026-12-11. Private repository only for now.
 - `bmp-game/src/archive.rs` (new): `Archive` in `Runtime::archive`. It only reads the
   state and draws no random number.
   - Careers: one per person of the player pool, with eight totals (league games, league
-    goals, assists, cup games, cup goals, yellow, yellow-red and red cards). The game
+    goals, assists, cup games, cup goals, yellow, yellow-red and red cards) of his time at
+    a human manager's club: a day's changes count when he was a manager's player before
+    and after it, and `Archive::all_time` lists only careers with that flag. The game
     clears a player's counters at the season end and when he joins a manager's club, so
     the archive looks at them around every match day: `before_matches` (in
     `season_main_loop` before `play_slot_matches`, and at the end of `season_final`) only
