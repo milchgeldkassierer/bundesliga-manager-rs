@@ -348,53 +348,6 @@ directory. The mod's clubs and crests are built into the program, so a directory
 hand must be generated again into a new, empty directory after updating the source; the
 directory of the choice at the start is rewritten by itself.
 
-### Troubleshooting
-
-| Message or symptom | Cause and remedy |
-|---|---|
-| `rust-lld: error: unable to find library -lSDL2` (or `cannot find -lSDL2`) when building | The SDL2 development libraries are missing: install them with the command for your distribution under [Linux](#linux). |
-| ``error[E0658]: `let` expressions in this position are unstable`` or ``use of unstable library feature `slice_as_chunks` `` when building | Rust is older than 1.88: run `rustup update`. |
-| ``error: linker `cc` not found`` when building | No C toolchain: install `build-essential`, `gcc` or `base-devel` (see [Linux](#linux)). |
-| `no game data directory: pass --data <dir> or set BMP_DATA` | Neither `--data` nor `BMP_DATA` was given. |
-| `FONT-Error: I/O error: No such file or directory (os error 2)` | The data directory has no `BMMAIN.EXE`: `--data` points to the wrong directory, or the file names are lower case (see [The original game data](#the-original-game-data)). |
-| `.../MANA.DAT: No such file or directory (os error 2)` when a game starts | `MANA.DAT` is missing or lower case. |
-| The game shows `DISK-Error` and quits | A picture, sound or goal scene is missing: check `PIC/`, `SOUND/` and `TORE/`. The game writes the running game to `ERROR.MAN` first. |
-| `no audio output (...); sound runs silently` | SDL found no audio device; the game runs without sound. Check the system's sound output (PulseAudio or PipeWire), or start with `run --nosound`. |
-| `GRAFIK-Error: No available video device` | SDL could not open a window: start the game from a graphical session. |
-| `LINK : fatal error LNK1181: cannot open input file 'SDL2.lib'` when building on Windows | The linker does not find SDL2: set `RUSTFLAGS` as described under [Windows](#windows). |
-| Windows reports that `SDL2.dll` was not found when the game starts | Copy `SDL2.dll` next to `bmp.exe`. |
-| `ld: library 'SDL2' not found` when building on macOS | Set `LIBRARY_PATH` as described under [macOS](#macos). |
-| A save game is refused with "Spielstand passt nicht zu diesen Spieldaten !" | It belongs to the other data set (original or Mod 2026, see [Original or Mod 2026](#original-or-mod-2026)). |
-
-## How it was made
-
-1. **Reverse engineering.** The original executables (`BMINTRO.EXE`, `BMMAIN.EXE`, unpacked from
-   EXEPACK) were analysed in Ghidra. Every subsystem has a written specification in
-   [`docs/re/logic/`](docs/re/logic) with pseudo-code, data tables and the order of the random
-   draws; file formats are documented in [`docs/re/`](docs/re).
-2. **Faithful port.** The Rust code follows the specifications function by function. Every
-   ported function names its origin (`Origin: BMMAIN.EXE seg:off`), including the original's
-   bugs and quirks where they change what the player sees.
-3. **Verification.** `tools/visual-check.sh` replays scripted mouse and keyboard input on the port
-   (headless, on a virtual clock) and on the original in DOSBox, and compares every screenshot
-   pixel by pixel (`bmp compare`, tolerance in [`docs/re/TOLERANCES.md`](docs/re/TOLERANCES.md)).
-   Random content is compared by recovering the original run's random seed. Logic is covered by
-   more than 550 unit tests, many of them against the shipped save games.
-
-## Project layout
-
-| Path | Content |
-|---|---|
-| `crates/bmp-formats` | Parsers for `.VGA`, `.CP`, `.PAL`, `TORE/*`, `MANA.DAT`, `*.MAN`, `.CMF`, `.VOC`, fonts, EXEPACK |
-| `crates/bmp-game` | The game logic reconstructed from `BMMAIN.EXE` |
-| `crates/bmp-sound` | OPL2 emulation, the Creative FM driver, music and voice playback |
-| `crates/bmp` | The executable: VGA/mouse library, host (SDL2 or scripted headless), all screens |
-| `docs/re/` | Reverse-engineering notes, function and memory maps, subsystem specifications |
-| `docs/mod2026/` | Mod 2026: requirements (`PRD.md`), every change against the original (`CHANGES.md`), its data and crests |
-| `tests/visual/` | Scripted scenarios for the visual comparison with the original |
-| `tests/mod2026/` | Scripted runs of Mod 2026 and their golden frames |
-| `tools/` | `check.sh` (fmt, clippy, tests), `visual-check.sh`, DOSBox capture and Ghidra helpers, `prepare-public.sh` ([public copy](docs/PUBLIC.md)) |
-
 ## Legal
 
 This repository contains no code, sounds or data files of the original game; the port loads
