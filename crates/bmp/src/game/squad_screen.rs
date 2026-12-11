@@ -67,6 +67,16 @@ const AUTO_LINEUP: &[u8] = b"Auto-Aufstellung";
 
 /// Entry `k` of the main UI string table (`DS:22e0 + 4*k`), for the entries the
 /// squad screen uses; others are empty.
+/// The name of injury type `kind` in capitals: `UI[53 + kind]`, in a mod game the mod's list
+/// (MOD2026, PRD R42).
+pub(super) fn injury_text(mod2026: bool, kind: u8) -> Vec<u8> {
+    text_to_upper_de(if mod2026 {
+        bmp_game::stats::mod_injury_name(kind)
+    } else {
+        ui_string(53 + i16::from(kind))
+    })
+}
+
 pub(super) fn ui_string(k: i16) -> &'static [u8] {
     match k {
         4 => b"TOR",
@@ -533,7 +543,7 @@ fn hover_text(
                 s.extend_from_slice(ui_string(133 - i16::from(st)));
                 if st == 2 {
                     s.push(b'(');
-                    s.extend(text_to_upper_de(ui_string(53 + i16::from(r.injury))));
+                    s.extend(injury_text(host.mod2026, r.injury));
                     s.push(b')');
                 }
             }

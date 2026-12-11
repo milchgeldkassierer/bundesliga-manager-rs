@@ -1415,7 +1415,12 @@ fn draw_injury(ui: &mut ScreenSeason<'_>, state: &GameState, e: &TickerEvent) ->
     if let Some(s) = state.squads[m].get(pl) {
         buf.extend_from_slice(state.players[usize::from(s.player_id)].name());
         buf.extend_from_slice(b" (");
-        buf.extend_from_slice(INJURY_NAMES[usize::from(s.injury) % INJURY_NAMES.len()]);
+        // MOD2026 (PRD R42): the mod's list of injuries.
+        buf.extend_from_slice(if host.mod2026 {
+            bmp_game::stats::mod_injury_name(s.injury)
+        } else {
+            INJURY_NAMES[usize::from(s.injury) % INJURY_NAMES.len()]
+        });
         buf.push(b')');
     }
     if let Some(h) = hm {

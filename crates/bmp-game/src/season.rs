@@ -51,8 +51,9 @@ use crate::state::{
     TRANSFER_LIST, TRANSFER_LIST_SCAN, strcpy,
 };
 use crate::stats::{
-    FORM_PLACEHOLDER, advertising_offers_generate, pick_team_for_player, player_injure,
-    player_pool_season_shuffle, player_value_percent, top_scorer_plays_for_current_manager,
+    FORM_PLACEHOLDER, advertising_offers_generate, mod_player_injure, pick_team_for_player,
+    player_injure, player_pool_season_shuffle, player_value_percent,
+    top_scorer_plays_for_current_manager,
 };
 use crate::transfer::{player_value_calc, transfer_market_refresh};
 
@@ -447,7 +448,12 @@ fn squad_week(state: &mut GameState, rt: &Runtime, rng: &mut Rng, fmt: &mut Numb
             risk = 40;
         }
         if s.suspended == 0 && s.status == 0 && rng.random_range(0, level * 30 + risk + 80) == 0 {
-            let injury = player_injure(state, rng, g, i);
+            // MOD2026 (PRD R42): the injuries and layoffs of today.
+            let injury = if rt.mod2026 {
+                mod_player_injure(state, rng, g, i)
+            } else {
+                player_injure(state, rng, g, i)
+            };
             let name = state.players[usize::from(state.squads[g][i].player_id)]
                 .name()
                 .to_vec();
@@ -1256,7 +1262,12 @@ pub fn match_ticker_events<U: SeasonUi + ?Sized>(
             news::news_record_match_event(rt, e.manager_or_kind, EVENT_YELLOW_CARD, pl as u8, 0, 0);
         }
         EVENT_INJURY => {
-            player_injure(state, rng, m, pl);
+            // MOD2026 (PRD R42): the injuries and layoffs of today.
+            if rt.mod2026 {
+                mod_player_injure(state, rng, m, pl);
+            } else {
+                player_injure(state, rng, m, pl);
+            }
             if !ui.auto_play() {
                 // The stretcher comes on with chance 1/16 (UI only).
                 let stretcher = rng.random_range(0, 15) == 0;

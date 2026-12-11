@@ -7,10 +7,10 @@ use bmp_game::rng::NumberFormat;
 use bmp_game::squad::squad_count_listed;
 use bmp_game::state::{GameState, SQUAD_COUNT, TRANSFER_LIST};
 
-use super::squad_screen::ui_string;
+use super::squad_screen::{injury_text, ui_string};
 use super::stats_screens::format_long_or_blank;
 use super::widgets::{TextButtons, ui_wait_right_click_button};
-use super::{GAME_OPTION_A, GAME_OPTION_B, Session, currency, text_to_upper_de};
+use super::{GAME_OPTION_A, GAME_OPTION_B, Session, currency};
 use crate::gfx::{
     Gfx, Ui, ui_draw_line, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect,
 };
@@ -166,7 +166,7 @@ pub fn screen_player_info(
         buf.extend_from_slice(ui_string(133 - i16::from(st)));
         if st == 2 {
             buf.push(b'(');
-            buf.extend(text_to_upper_de(ui_string(53 + i16::from(r.injury))));
+            buf.extend(injury_text(host.mod2026, r.injury));
             buf.push(b')');
         }
     }

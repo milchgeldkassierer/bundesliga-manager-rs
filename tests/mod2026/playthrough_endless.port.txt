@@ -4,8 +4,8 @@
 # the half-time and full-time results of the three leagues, the Bundesliga, 2. Bundesliga and
 # 3. Liga tables, the newspaper and the next office. Then automatic play (a click on (1, 1))
 # through the season; the pointer on (0, 0) stops it in the office of 13 June 2027 (the
-# waiting time fits the length of the goal scenes: it stops there from about 1512000 to
-# 1536000). From there
+# waiting time fits the length of the goal scenes: it stops there from about 1496000 to
+# 1512000). From there
 # turn by turn: both relegation play-offs (first legs, then return legs: Bundesliga 16th
 # against the 2. Bundesliga's 3rd, 2. Bundesliga 16th against the 3. Liga's 3rd), the office
 # of the season end, the "Saisonende" report with this season's notices (the manager is broke
@@ -106,7 +106,7 @@ wait 100
 click 1 1
 wait 100
 move 160 120
-wait 1524000
+wait 1504000
 move 0 0
 wait 120000
 move 160 120

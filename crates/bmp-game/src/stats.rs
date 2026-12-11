@@ -636,6 +636,118 @@ pub fn player_injure(state: &mut GameState, rng: &mut Rng, group: usize, slot: u
     [&b" ("[..], INJURY_NAMES[kind], b")"].concat()
 }
 
+/// MOD2026 (PRD R42): an injury of a mod game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ModInjury {
+    /// The name, in the game's character set.
+    pub name: &'static [u8],
+    /// The least number of weeks it lasts.
+    pub weeks: u8,
+    /// How often it happens, of [`MOD_INJURY_WEIGHTS`].
+    pub weight: u8,
+}
+
+const fn injury(name: &'static [u8], weeks: u8, weight: u8) -> ModInjury {
+    ModInjury {
+        name,
+        weeks,
+        weight,
+    }
+}
+
+/// MOD2026 (PRD R42): the injuries of a mod game by injury type ([`SquadPlayer::injury`]):
+/// the original's 18 ([`INJURY_NAMES`], so that an injury of an older save keeps its name)
+/// with the layoffs of today's football, then 20 new ones. Muscle injuries and bruises of a
+/// week or two are the common ones; a cruciate ligament or an Achilles tendon is rare and
+/// costs most of a season.
+pub const MOD_INJURIES: [ModInjury; 38] = [
+    injury(INJURY_NAMES[0], 2, 20),
+    injury(INJURY_NAMES[1], 1, 16),
+    injury(INJURY_NAMES[2], 1, 8),
+    injury(INJURY_NAMES[3], 1, 12),
+    injury(INJURY_NAMES[4], 1, 12),
+    injury(INJURY_NAMES[5], 2, 16),
+    injury(INJURY_NAMES[6], 2, 6),
+    injury(INJURY_NAMES[7], 1, 12),
+    injury(INJURY_NAMES[8], 1, 4),
+    injury(INJURY_NAMES[9], 4, 10),
+    injury(INJURY_NAMES[10], 20, 1),
+    injury(INJURY_NAMES[11], 3, 20),
+    injury(INJURY_NAMES[12], 6, 6),
+    injury(INJURY_NAMES[13], 8, 5),
+    injury(INJURY_NAMES[14], 10, 1),
+    injury(INJURY_NAMES[15], 4, 6),
+    injury(INJURY_NAMES[16], 4, 3),
+    injury(INJURY_NAMES[17], 28, 2),
+    injury(b"Muskelverh{rtung", 1, 20),
+    injury(b"Adduktorenzerrung", 2, 14),
+    injury(b"Wadenzerrung", 2, 12),
+    injury(b"Gehirnersch}tterung", 1, 6),
+    injury(b"Muskelb}ndelri~", 6, 6),
+    injury(b"Syndesmoseri~", 8, 3),
+    injury(b"Schambeinentz}ndung", 8, 3),
+    injury(b"Achillessehnenri~", 26, 1),
+    injury(b"Mittelfu~bruch", 8, 3),
+    injury(b"Knorpelschaden im Knie", 16, 1),
+    injury(b"Ausgekugelte Schulter", 5, 3),
+    injury(b"Bandscheibenvorfall", 10, 1),
+    injury(b"Patellasehnenreizung", 3, 6),
+    injury(b"Jochbeinbruch", 3, 2),
+    injury(b"Rippenprellung", 2, 6),
+    injury(b"Achillessehnenreizung", 2, 6),
+    injury(b"Kn|chelbruch", 12, 1),
+    injury(b"H}ftbeugerzerrung", 2, 6),
+    injury(b"Zehenbruch", 3, 2),
+    injury(b"R}ckenprobleme", 1, 8),
+];
+
+/// MOD2026 (PRD R42): the sum of the weights of [`MOD_INJURIES`].
+pub const MOD_INJURY_WEIGHTS: i16 = {
+    let mut sum = 0;
+    let mut i = 0;
+    while i < MOD_INJURIES.len() {
+        sum += MOD_INJURIES[i].weight as i16;
+        i += 1;
+    }
+    sum
+};
+
+/// MOD2026 (PRD R42): the name of injury type `kind` in a mod game; a type past the list
+/// wraps around, as the live match does with the original's.
+pub fn mod_injury_name(kind: u8) -> &'static [u8] {
+    MOD_INJURIES[usize::from(kind) % MOD_INJURIES.len()].name
+}
+
+/// MOD2026 (PRD R42): [`player_injure`] of a mod game: the third skill drops as in the
+/// original, the injury type is drawn once by the weights of [`MOD_INJURIES`], and the player
+/// is out for its weeks plus up to a quarter of them and one more (the original's rule on
+/// the new lengths). Returns `" (<injury>)"`.
+pub fn mod_player_injure(
+    state: &mut GameState,
+    rng: &mut Rng,
+    group: usize,
+    slot: usize,
+) -> Vec<u8> {
+    let p = &mut state.players[usize::from(state.squads[group][slot].player_id)];
+    if p.skills[2] > 20 {
+        p.skills[2] = p.skills[2].wrapping_sub(rng.random_range(12, 19) as u8);
+    }
+    let mut draw = rng.random_range(0, MOD_INJURY_WEIGHTS - 1);
+    let mut kind = 0;
+    while draw >= i16::from(MOD_INJURIES[kind].weight) {
+        draw -= i16::from(MOD_INJURIES[kind].weight);
+        kind += 1;
+    }
+    let weeks = MOD_INJURIES[kind].weeks;
+    let extra = rng.random_range(0, i16::from(weeks >> 2) + 1) as u8;
+    let s = &mut state.squads[group][slot];
+    s.suspended = weeks + extra;
+    s.status |= 2;
+    s.injury = kind as u8;
+    s.lineup_position = 0;
+    [&b" ("[..], MOD_INJURIES[kind].name, b")"].concat()
+}
+
 /// How much a player wants to leave: his age, times 85 % for a goalkeeper or 100 % otherwise,
 /// minus half of how far his second skill is above his first, in percent.
 ///
@@ -793,6 +905,65 @@ mod tests {
             assert_eq!(r.lineup_position, 0);
             assert_eq!(text, [&b" ("[..], INJURY_NAMES[kind], b")"].concat());
         }
+    }
+
+    /// MOD2026 (PRD R42): the first 18 injuries keep the original's names, no name is longer
+    /// than the original's longest, and every one lasts at least a week.
+    #[test]
+    fn mod_injuries_extend_the_originals_list() {
+        let longest = INJURY_NAMES.iter().map(|n| n.len()).max().unwrap();
+        for (i, injury) in MOD_INJURIES.iter().enumerate() {
+            if let Some(name) = INJURY_NAMES.get(i) {
+                assert_eq!(injury.name, *name);
+            }
+            assert!(injury.name.len() <= longest, "{i}");
+            assert!(injury.weeks >= 1 && injury.weight >= 1, "{i}");
+            assert_eq!(mod_injury_name(i as u8), injury.name);
+        }
+        let mut names: Vec<&[u8]> = MOD_INJURIES.iter().map(|i| i.name).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), MOD_INJURIES.len(), "every name once");
+        assert_eq!(MOD_INJURY_WEIGHTS, 270);
+        assert_eq!(mod_injury_name(38), INJURY_NAMES[0]);
+    }
+
+    /// MOD2026 (PRD R42): short injuries are the common ones, a season-long one is rare, and
+    /// the mean layoff is below the original's six weeks.
+    #[test]
+    fn mod_injuries_last_as_long_as_todays() {
+        let mut rng = Rng::new(5);
+        let (mut total, mut short, mut long, mut seen) = (0u32, 0u32, 0u32, [false; 38]);
+        const N: u32 = 20_000;
+        for _ in 0..N {
+            let mut s = GameState::zeroed();
+            s.squads[0][2].player_id = 9;
+            s.squads[0][2].lineup_position = 3;
+            s.players[9].skills = [50, 50, 60];
+            let text = mod_player_injure(&mut s, &mut rng, 0, 2);
+            let r = &s.squads[0][2];
+            let injury = MOD_INJURIES[usize::from(r.injury)];
+            assert_eq!(text, [&b" ("[..], injury.name, b")"].concat());
+            assert!((injury.weeks..=injury.weeks + injury.weeks / 4 + 1).contains(&r.suspended));
+            assert_eq!((r.status, r.lineup_position), (2, 0));
+            assert!((41..=48).contains(&s.players[9].skills[2]));
+            total += u32::from(r.suspended);
+            short += u32::from(injury.weeks <= 3);
+            long += u32::from(injury.weeks >= 16);
+            seen[usize::from(r.injury)] = true;
+        }
+        assert!(seen.iter().all(|&s| s), "every injury happens");
+        let mean = f64::from(total) / f64::from(N);
+        assert!((3.2..4.0).contains(&mean), "{mean}");
+        // 79 % last up to three weeks (plus the extra), 1.9 % sixteen or more.
+        assert!(
+            (0.76..0.82).contains(&(f64::from(short) / f64::from(N))),
+            "{short}"
+        );
+        assert!(
+            (0.012..0.026).contains(&(f64::from(long) / f64::from(N))),
+            "{long}"
+        );
     }
 
     #[test]

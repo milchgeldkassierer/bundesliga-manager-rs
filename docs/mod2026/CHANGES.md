@@ -1358,6 +1358,27 @@ PRD R41, owner request 2026-12-12, mod-only. Logic in `crates/bmp-game/src/match
   match day.
 - The original's data takes the original's path in every place.
 
+## Injuries of today
+
+PRD R42, owner request 2026-12-12, mod-only. Logic in `crates/bmp-game/src/stats.rs`.
+
+- **Table** (`MOD_INJURIES`, 38 `ModInjury { name, weeks, weight }`): entries 0..=17 are the
+  original's `INJURY_NAMES` in the original's order with new weeks, 18..=37 are new. The
+  weights sum to `MOD_INJURY_WEIGHTS` (270). The injury type is still the byte
+  `SquadPlayer::injury` of the save; a mod save may hold 18..=37 there.
+- **Injury** (`mod_player_injure`, called by `season::squad_week` and
+  `season::match_ticker_events` in a mod game instead of `player_injure`): the form drop of
+  the original, one `random_range(0, 269)` over the weights for the type, then the
+  original's `random_range(0, weeks / 4 + 1)` on top of the weeks. The weekly countdown
+  (`player_suspension_countdown`) is unchanged.
+- **Names on screen:** `squad_screen::injury_text` (squad screen and player window) and the
+  injury line of the live match read `stats::mod_injury_name` in a mod game instead of
+  `UI[53 + type]` / `INJURY_NAMES`.
+- **Random numbers:** a mod game draws other numbers than before. The scripted season of
+  `tests/mod2026/playthrough_endless.port.txt` has a new waiting time and new goldens of the
+  play-offs.
+- The original's data takes the original's path in every place.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

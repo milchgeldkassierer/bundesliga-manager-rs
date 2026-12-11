@@ -1201,6 +1201,37 @@ bans for up to seven games.
 - The mod's matches run on other random numbers than before; the original's game is
   unchanged, including its random stream.
 
+### R42 Injuries of today (mod data only, owner request 2026-12-12)
+
+Owner request: "passe die verletzungen an, mach neue hinzu und mach die längen passend auf
+die aktuelle zeit". The original has 18 injuries, each about equally likely, with the layoffs
+of the early nineties: a hernia costs 20 weeks, a torn cruciate ligament 14. An injury heals
+by one a week.
+
+- **List:** 38 injuries. The original's 18 keep their place and name, so an injured player of
+  an older save keeps his injury; 20 are new: Muskelverhärtung, Adduktorenzerrung,
+  Wadenzerrung, Gehirnerschütterung, Muskelbündelriß, Syndesmoseriß, Schambeinentzündung,
+  Achillessehnenriß, Mittelfußbruch, Knorpelschaden im Knie, Ausgekugelte Schulter,
+  Bandscheibenvorfall, Patellasehnenreizung, Jochbeinbruch, Rippenprellung,
+  Achillessehnenreizung, Knöchelbruch, Hüftbeugerzerrung, Zehenbruch, Rückenprobleme. The
+  spelling follows the original's names.
+- **Layoffs** in weeks, as today's medicine sends a professional back (the original's value
+  in brackets where it changed): Oberschenkelzerrung 2 (1), Prellung d. Knöchels 1 (2),
+  Platzwunde 1, Stauchung d. Fußgelenkes 1 (2), Sprunggelenkprellung 1 (2), Bänderdehnung 2
+  (4), Bauchmuskelzerrung 2, Bluterguss am Knie 1, Nasenbeinbruch 1, Außenbandanriß 4 (6),
+  Schienbeinbruch 20 (12), Muskelfaserriß 3 (5), Meniskusverletzung 6 (7), Innenbandabriß 8
+  (10), Wadenbeinbruch 10 (11), Kapselriß 4 (9), Leistenbruch 4 (20), Kreuzbandriß 28 (14);
+  the new ones between 1 (Muskelverhärtung) and 26 (Achillessehnenriß). As in the original a
+  layoff grows by up to a quarter of its weeks and one more: a cruciate ligament costs 28 to
+  36 weeks.
+- **How often:** each injury has a weight. Four of five injuries are muscle injuries, bruises
+  and strains of up to three weeks; one in five costs a month or more; one in fifty costs
+  sixteen weeks or more (a cruciate ligament one in 135). The mean layoff is 3.6 weeks, the
+  original's is 6.
+- How often a player is injured at all is unchanged (R41 decides who).
+- The mod's matches run on other random numbers than before; the original's game is
+  unchanged.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
