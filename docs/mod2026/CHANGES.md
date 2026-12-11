@@ -1044,6 +1044,39 @@ PRD R27. Mod games with a league phase only.
   the fix loads and shows the final table after the play-offs' list. No golden run covers
   these screens.
 
+## Stadium and training camp pictures in the 2x display
+
+PRD R30, owner requests 2026-12-11. The 2x versions are not in the repository: they are
+enlargements of the original's artwork, made on the player's machine.
+
+- **Loader** (`crates/bmp/src/host.rs` `Host::load_picture`, `picture_2x_side`;
+  `crates/bmp/src/display.rs` `file_side`, `PICTURES_2X_DIR`): with the display layer on, a
+  loaded `PIC/<n>.VGA` without a built-in 2x version (`hires_side`: crests, portraits) gets
+  its display side from `PIC2X/<n>.PNG` of the data directory, an 8-bit indexed PNG of the
+  game's palette indices (read by `mod2026::decode_crest`). The file must be exactly twice
+  as wide and high; anything else is ignored. The blits then carry the blocks as for a
+  crest: opaque and transparent blits, the page-2 cache, fades.
+- **Tool** (`tools/upscale-pictures.py`): reads `PIC/<n>.VGA` (the RLE of
+  `bmp_formats::vga`) and palette 0 of `PIC/1.PAL`, enlarges each region four times with
+  `RealESRGAN_x4plus` through `spandrel` on the processor (eight pixels of context around
+  the region), reduces it to 2x with a Lanczos filter and picks every 2x pixel's palette
+  index by serpentine error diffusion among the indices the picture has within two pixels
+  (three quarters of the error are passed on, at most 48 per channel). Index 0 of the
+  overlay picture `40` stays transparent exactly where it is. Regions: all of `9`..`20` and
+  `40`; in `5` the eight camp pictures inside their frames (79x34 at x 48 and 132, y
+  `39 * row + 2`), so the frames and the rating legends stay doubled. The model file is
+  fetched from the project's release page into `~/.cache/bmp-upscale/` and refused when its
+  SHA-256 sum differs.
+- **Checked:** the display test `a_2x_picture_file_becomes_the_display_side`; by eye in a
+  window on a virtual display (Xvfb): the stadium screen and the camp screen of a mod save
+  with and without `PIC2X`. The tool itself has no automatic test: it needs the network's
+  packages and the original data.
+- **Models tried** (2026-12-11, on the stadium, the camps and the logo sheet):
+  `RealESRGAN_x4plus` keeps the content and gives the cleanest lines; `x2plus` smears,
+  `x4plus_anime_6B` invents structures (a brown tree across a house),
+  `realesr-animevideov3` keeps the dither, `realesr-general-x4v3` is close to `x4plus`.
+  Scale2x-like filters change next to nothing on these dithered pictures.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

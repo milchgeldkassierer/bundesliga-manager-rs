@@ -913,13 +913,25 @@ impl Host {
             })?;
         let id = self.g.alloc(Bitmap::from_image(&img));
         // MOD2026: a mod crest and the mod's portrait sheet are drawn into the display layer
-        // as their 2x versions.
+        // as their 2x versions; so is a picture with a 2x version of the data directory
+        // (PRD R30).
         if self.hires_crests
-            && let Some(side) = crate::display::hires_side(n, &img)
+            && let Some(side) =
+                crate::display::hires_side(n, &img).or_else(|| self.picture_2x_side(n, &img))
         {
             self.g.set_display_side(id, side);
         }
         Ok(id)
+    }
+
+    /// MOD2026 (PRD R30): the display side of picture `n` from `PIC2X\<n>.PNG` of the data
+    /// directory, when that file is there and fits the picture.
+    fn picture_2x_side(&self, n: u16, img: &vga::VgaImage) -> Option<Vec<crate::display::Block>> {
+        let path = self
+            .data
+            .join(crate::display::PICTURES_2X_DIR)
+            .join(format!("{n}.PNG"));
+        crate::display::file_side(&std::fs::read(path).ok()?, img)
     }
 
     /// MOD2026: whether the data directory has `PIC\<n>.VGA`. For pictures only newer mod

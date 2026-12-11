@@ -345,6 +345,17 @@ In a window the mod data are shown in the 2x display (640x480, shown at 1.5 time
 shows the original 320x240 frame instead; `--hires-fonts` draws the text with the smoothed 2x
 fonts instead of the original fonts doubled.
 
+The stadium and training camp pictures can be shown finer in the 2x display. They are the
+original game's artwork, so their 2x versions are not part of this repository; a tool makes
+them on your machine from your own data, with a free neural scaler that runs locally (setup
+and details at the top of the file):
+
+```sh
+python3 tools/upscale-pictures.py --data ~/games/BMP-MOD2026
+```
+
+It writes a directory `PIC2X` into the mod data; delete it to get the doubled pictures back.
+
 Save games of the original data and of Mod 2026 have different leagues and do not fit each
 other: each is refused by the other's data with the box "Spielstand passt nicht zu diesen
 Spieldaten !". This includes the shipped saves that the generator copies into the mod

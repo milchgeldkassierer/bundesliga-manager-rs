@@ -78,21 +78,39 @@ pub fn merge(dst: &mut Block, src: Block) {
 /// ([`bmp_game::mod2026::hires_picture`]).
 pub(crate) fn hires_side(n: u16, img: &VgaImage) -> Option<Vec<Block>> {
     let hires = bmp_game::mod2026::hires_picture(n, img)?;
+    Some(blocks_of(&hires, img))
+}
+
+/// Directory of a data directory with the 2x versions of its pictures that are made on the
+/// player's machine (`tools/upscale-pictures.py`, PRD R30): `PIC2X/<n>.PNG` for `PIC/<n>.VGA`.
+pub const PICTURES_2X_DIR: &str = "PIC2X";
+
+/// The display side of the loaded picture `img` from the bytes `png` of its 2x version in
+/// [`PICTURES_2X_DIR`]: an 8-bit indexed PNG of the game's palette indices, exactly twice as
+/// wide and high. Any other file gives no side, so the picture shows doubled.
+pub(crate) fn file_side(png: &[u8], img: &VgaImage) -> Option<Vec<Block>> {
+    let hires = bmp_game::mod2026::decode_crest(png).ok()?;
+    let fits = u32::from(hires.width) == 2 * u32::from(img.width)
+        && u32::from(hires.height) == 2 * u32::from(img.height)
+        && hires.pixels.len() == 4 * img.pixels.len();
+    fits.then(|| blocks_of(&hires, img))
+}
+
+/// One block per pixel of `img` from its 2x version `hires`.
+fn blocks_of(hires: &VgaImage, img: &VgaImage) -> Vec<Block> {
     let (w, h) = (usize::from(img.width), usize::from(img.height));
     let at = |x: usize, y: usize| hires.pixels[y * 2 * w + x];
-    Some(
-        (0..h)
-            .flat_map(|y| (0..w).map(move |x| (x, y)))
-            .map(|(x, y)| {
-                [
-                    at(2 * x, 2 * y),
-                    at(2 * x + 1, 2 * y),
-                    at(2 * x, 2 * y + 1),
-                    at(2 * x + 1, 2 * y + 1),
-                ]
-            })
-            .collect(),
-    )
+    (0..h)
+        .flat_map(|y| (0..w).map(move |x| (x, y)))
+        .map(|(x, y)| {
+            [
+                at(2 * x, 2 * y),
+                at(2 * x + 1, 2 * y),
+                at(2 * x, 2 * y + 1),
+                at(2 * x + 1, 2 * y + 1),
+            ]
+        })
+        .collect()
 }
 
 /// A presented display frame: `height` rows of [`DISPLAY_W`] indexed pixels and the DAC.
@@ -160,6 +178,52 @@ mod tests {
         let rp = g.screen_open();
         g.display_on();
         (g, rp)
+    }
+
+    /// An 8-bit indexed PNG of `w x h` palette indices.
+    fn indexed_png(w: u32, h: u32, pixels: &[u8]) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        let mut enc = png::Encoder::new(&mut bytes, w, h);
+        enc.set_color(png::ColorType::Indexed);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.set_palette(vec![0u8; 3 * 256]);
+        let mut writer = enc.write_header().unwrap();
+        writer.write_image_data(pixels).unwrap();
+        drop(writer);
+        bytes
+    }
+
+    /// PRD R30: a picture's 2x version from the data directory becomes its display side, one
+    /// block per pixel; a file of another size, or one that is no indexed PNG, gives none.
+    #[test]
+    fn a_2x_picture_file_becomes_the_display_side() {
+        let low = VgaImage {
+            width: 2,
+            height: 1,
+            pixels: vec![7, 9],
+        };
+        let png = indexed_png(4, 2, &[1, 2, 5, 6, 3, 4, 7, 8]);
+        assert_eq!(
+            file_side(&png, &low),
+            Some(vec![[1, 2, 3, 4], [5, 6, 7, 8]])
+        );
+        assert_eq!(file_side(&indexed_png(2, 1, &[7, 9]), &low), None);
+        assert_eq!(file_side(&indexed_png(4, 4, &[0; 16]), &low), None);
+        assert_eq!(file_side(b"no picture", &low), None);
+
+        // Drawn through a blit, the blocks reach the display and the pixels the frame.
+        let (mut g, rp) = gfx_with_display();
+        let id = g.alloc(Bitmap::from_image(&low));
+        g.set_display_side(id, file_side(&png, &low).unwrap());
+        g.blit_bitmap(id, 0, 0, rp.bitmap, 10, 20, 2, 1);
+        let mut vga = Vga::new();
+        let mut frame = DisplayFrame::new();
+        g.to_vga(&mut vga);
+        assert!(g.to_display(&mut frame));
+        assert_eq!(vga.pixels[20 * 320 + 10..][..2], [7, 9]);
+        let row = |y: usize| frame.pixels[y * DISPLAY_W + 20..][..4].to_vec();
+        assert_eq!(row(40), [1, 2, 5, 6]);
+        assert_eq!(row(41), [3, 4, 7, 8]);
     }
 
     fn assert_doubled(g: &Gfx, what: &str) {

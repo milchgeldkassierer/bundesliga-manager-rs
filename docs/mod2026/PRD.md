@@ -912,6 +912,37 @@ up to three rounds, and every round raises the risk that the sponsor walks away.
   The title is the manager's name, as in the original's questions.
 - **Automatic play** signs as offered. The save format is unchanged.
 
+### R30 Stadium and training camp pictures in the 2x display (mod data only, owner requests 2026-12-11)
+
+Owner requests: "Doppelte Auflösung ... kannst du eigentlich auch die Sponsoren und das
+Stadion höherauflösend machen? ... und die Bilder der Trainingslager". Of the ways offered
+the owner chose to enlarge the original pictures with a free scaler that runs locally; the
+look of 1992 stays and gets finer.
+
+- **Not in the repository:** the pictures are the original game's artwork, and so are their
+  enlargements. They are made on the player's machine from the player's own data and never
+  committed (the crests and portraits of R5b and R18 are the mod's own pictures and stay
+  built in).
+- **Tool:** `tools/upscale-pictures.py --data <mod data directory>` writes
+  `PIC2X/<n>.PNG` into the data directory for the stadium pictures (`PIC/9.VGA` to
+  `20.VGA`), their floodlights and scoreboards (`40.VGA`) and the eight training camp
+  pictures inside `5.VGA`. Each is enlarged by the Real-ESRGAN network (free, BSD 3-Clause,
+  runs on the processor in seconds) and brought back to the picture's own palette colours:
+  a 2x pixel takes only a palette index that the picture has within two pixels of its
+  place, chosen with error diffusion, so no new colour appears, frames and legends stay as
+  they are, and the picture works with every palette and fade as before. The tool needs
+  Python with torch, spandrel, Pillow and numpy, and downloads the model once (64 MB,
+  checked against its SHA-256 sum).
+- **Game:** with the 2x display on, a picture `PIC/<n>.VGA` that has a `PIC2X/<n>.PNG` of
+  exactly twice its size is drawn from it in the display buffer. The logical 320x240 frame,
+  every hit test and every screenshot stay the original's. Without the file, or with a file
+  that does not fit, the picture shows doubled as before. A rebuild of the mod data (R25)
+  leaves `PIC2X` alone; deleting the directory brings the doubled pictures back.
+- **Not part of R30 yet:** the sponsor logos (the owner wants the ten sponsors of the
+  original redrawn in 2x, not enlarged by the network, which melts their lettering), the
+  camp's cobweb and the other pictures of the game.
+- **Save format:** unchanged.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
