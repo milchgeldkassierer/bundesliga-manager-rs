@@ -4,7 +4,7 @@ members = ["crates/bmp-formats", "crates/bmp-game", "crates/bmp-sound", "crates/
 
 [workspace.package]
 edition = "2024"
-version = "1.0.0"
+version = "1.1.0"
 license = "MIT"
 
 # The debug build is the one played during development: without any optimisation the

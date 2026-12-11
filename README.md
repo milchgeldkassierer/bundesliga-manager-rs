@@ -125,7 +125,8 @@ All screenshots are rendered by the port.
 Version 1.0.0 (tag `v1.0.0`) marks the 1:1 port as complete. Obvious bugs of the original
 were fixed and are marked as deviations in the specifications; everything else behaves like
 the DOS version. The table describes the original game; Mod 2026 departs from it on purpose
-and is checked against golden frames of its own instead of the DOS game.
+and is checked against golden frames of its own instead of the DOS game. Version 1.1.0 is
+the first release with Mod 2026 in the same program.
 Known gaps are tracked in the [issues](../../issues).
 
 The game was also sold in English as *The Manager*, with the English leagues. The engine still
@@ -226,8 +227,8 @@ cd bundesliga-manager-rs
 ```
 
 The default branch `main` holds everything: one program plays the original game and Mod
-2026. The tag `v1.0.0` is the 1:1 port before the mod; the branch `mod_2026` is kept at the
-state of `main` for older links.
+2026. The tag `v1.0.0` is the 1:1 port before the mod, `v1.1.0` the first release with the
+mod; the branch `mod_2026` is kept at the state of `main` for older links.
 
 ### Building
 

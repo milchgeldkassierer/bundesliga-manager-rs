@@ -63,6 +63,7 @@ the scope for the **Mod 2026** described in `docs/mod2026/PRD.md`.
 **Owner decision 2026-12-11:** the mod is merged into `main`. Since the choice at the start
 (PRD R25) one program plays the original game and Mod 2026, so `main` holds both, and
 `mod_2026` is kept at the state of `main`. The tag `v1.0.0` stays the 1:1 port without the mod.
+Version 1.1.0 (tag `v1.1.0`, owner's word 2026-12-11) is the first release with the mod.
 The rules below hold on `main` as they held on `mod_2026`; "on `mod_2026`" now reads "for the
 mod".
 
