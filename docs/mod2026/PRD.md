@@ -279,9 +279,9 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
   growth draw.
 - **Success bonuses** at the season end, in monthly payments of the running contracts: the
   Bundesliga title 2, the title of a lower league 1, a promotion 1, a European cup place 1.
-- **Promotion clause:** the running contracts stay bound and pay 20 % more. (The original
-  releases them, after which they pay their full amount for ever, and cuts the free slots to a
-  tenth once more.)
+- **Promotion clause:** the running contracts pay 20 % more and are released as in the
+  original (R40; until 2026-12-12 they stayed bound). The original's second cut of the free
+  slots to a tenth stays out.
 - **Relegation clause:** the running contracts pay 25 % less.
 - **Extension offers:** when a contract runs out, its partner offers two more years at 10 %
   more. Declined, the partner pays a tenth, as in the original.
@@ -1154,6 +1154,23 @@ assists; and for an all-time list of the players: most matches, goals, assists a
   1000 careers, after which a new player takes the place of the retired one with the
   fewest league games whom no kept season names.
 - Local and in the private repository only until the owner says otherwise.
+
+### R40 A promoted manager may cancel his advertising contracts (mod data only, owner request 2026-12-12)
+
+Owner request: "du musst dringend wieder reinnehmen, dass wenn ich aufsteige ich die
+sponsoren kündigen kann". The original releases the advertising contracts of a promoted
+club ("Ihre Werbepartner erlauben es, die Verträge jederzeit zu kündigen. Die Einnahmen
+bleiben solange erhalten."); R8 had replaced that by contracts that stay bound.
+
+- After a promotion every running contract of the manager (shirt and boards) is free: he
+  may sign a new offer for its slot at any time, and until he does the old partner goes on
+  paying. The original's dialog says so in the season's report.
+- The 20 % raise of R8 stays: it is what a contract pays until it is replaced.
+- A released contract is no running contract any more: it gets no extension offer, no
+  success bonus and no relegation cut. A new contract for the slot is an ordinary one.
+- The mail about new offers (R39) tells the manager when an offer pays more than a free
+  slot does.
+- The original's game is unchanged.
 
 ### R7 Verification
 

@@ -283,6 +283,20 @@ pub fn scale_running_contracts(state: &mut GameState, m: usize, percent: i32) {
     }
 }
 
+/// MOD2026 (PRD R40): after a promotion the partners of manager `m` allow him to cancel: every
+/// running contract becomes free and goes on paying its amount until the manager signs a new
+/// one for its slot, as in the original. Returns whether a contract was running.
+pub fn release_contracts(state: &mut GameState, m: usize) -> bool {
+    let mut released = false;
+    for s in Slot::ALL {
+        if s.months_left(state, m) != 0 {
+            s.set_months_left(state, m, 0);
+            released = true;
+        }
+    }
+    released
+}
+
 /// How the season went, for the success bonuses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct SeasonSuccess {

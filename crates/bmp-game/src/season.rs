@@ -2632,11 +2632,14 @@ fn season_end_bonuses(
         lines.push(in_currency(line, rt.mod2026));
         let r = &mut state.managers[mu];
         r.balance = r.balance.wrapping_add(bonus);
+        if rt.mod2026 {
+            // MOD2026 (PRD R40): the running contracts, raised by `mod_sponsor_season_end`,
+            // are released as in the original: they pay on until the manager signs a new
+            // one for their slot. The free slots are not cut to a tenth once more.
+            sponsors_released = sponsors::release_contracts(state, mu);
+        }
         let contracts = &mut state.manager_contracts[mu];
         if rt.mod2026 {
-            // MOD2026: the contracts stay (raised by `mod_sponsor_season_end`); the original
-            // cuts the free slots to a tenth again and releases the running ones, which then
-            // pay their full amount for ever.
         } else if state.far_0000[2 * mu] == 0 {
             contracts[0] = ldiv(contracts[0], 10);
         } else {
@@ -5456,8 +5459,8 @@ mod tests {
         }
     }
 
-    /// MOD2026: a promotion pays the success bonus and raises the running contracts instead of
-    /// releasing them; the free slots keep their amount; a relegation cuts the running ones.
+    /// MOD2026: a promotion pays the success bonus, raises the running contracts and releases
+    /// them (PRD R40); the free slots keep their amount; a relegation cuts the running ones.
     #[test]
     fn mod_sponsors_pay_bonuses_and_follow_the_league() {
         let run = |flags: u8, rank: i32, tier: u8| {
@@ -5473,7 +5476,7 @@ mod tests {
             };
             let mut lines = Vec::new();
             let shown = season_end_bonuses(&mut s, &rt, 1, (rank, tier), false, &mut lines, &mut 0);
-            assert!(!shown, "no release dialog in the mod");
+            assert_eq!(shown, flags & 1 != 0, "the release dialog of a promotion");
             (lines, s)
         };
         // Champion of the 2. Bundesliga, promoted: 1 + 1 months of 140 000.
@@ -5486,7 +5489,11 @@ mod tests {
             [120_000, 48_000, 6000],
             "running raised, the free slot keeps its amount"
         );
-        assert_eq!((s.far_0000[2], s.far_4b9a[2 * 6]), (12, 30), "still bound");
+        assert_eq!(
+            (s.far_0000[2], s.far_4b9a[2 * 6]),
+            (0, 0),
+            "released: the manager may sign new contracts"
+        );
         // Relegated from mid-table: no bonus, the running contracts lose a quarter.
         let (lines, s) = run(2, 17, 0);
         assert_eq!(lines[0], SPONSOR_CUT);

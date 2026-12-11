@@ -1383,8 +1383,10 @@ original's fields.
   contract, the success bonus (`sponsors::season_bonus_months`: Bundesliga title 2 monthly
   payments, a lower league's title 1, promotion 1, European cup place 1) goes to the balance
   ("Ihre Werbepartner zahlen Erfolgspr{mien."); a promotion raises the running contracts by
-  20 % ("Ihre Werbepartner zahlen 20 Prozent mehr.") and no longer releases them or cuts the
-  free slots again (no "Werbepartner" dialog); a relegation, a refused licence or a fresh start
+  20 % ("Ihre Werbepartner zahlen 20 Prozent mehr.") and then releases them as the original
+  does (PRD R40, owner request 2026-12-12; `sponsors::release_contracts` sets their months to
+  0, the amounts stay, and the report shows the original's "Werbepartner" dialog); until then
+  the mod kept them bound. The free slots are not cut again. A relegation, a refused licence or a fresh start
   cuts them by 25 % ("Ihre Werbepartner k]rzen um 25 Prozent.").
 - **Mail about new offers** (PRD R39, owner request 2026-12-11;
   `season::advertising_offers_renew`, `sponsors::new_offers_mail`, `OfferNotice`,
