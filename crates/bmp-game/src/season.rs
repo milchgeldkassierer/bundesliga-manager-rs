@@ -2114,7 +2114,7 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
 /// Origin: BMMAIN.EXE 2a58:3176 (season_main_loop, DAY_ADVANCE 2a58:3397..36f9)
 fn day_advance<U: SeasonUi + ?Sized>(
     state: &mut GameState,
-    rt: &Runtime,
+    rt: &mut Runtime,
     rng: &mut Rng,
     ui: &mut U,
 ) -> Result<bool, U::Stop> {
@@ -2164,10 +2164,25 @@ fn day_advance<U: SeasonUi + ?Sized>(
         state.current_manager = m;
         random_weekly_events(state, rt, rng, ui.number_format());
         if lrem(state.day_counter - start, 14) == 0 {
-            advertising_offers_generate(state, rng, rt.mod2026);
+            advertising_offers_renew(state, rt, rng);
         }
     }
     Ok(state.day_counter <= SEASON_LAST_DAY)
+}
+
+/// Draws the current manager's advertising offers anew ([`advertising_offers_generate`]).
+/// MOD2026 (PRD R39): a mail tells him when the new offers for his free slots are news
+/// ([`sponsors::new_offers_mail`]); it draws no number from `rng`.
+fn advertising_offers_renew(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng) {
+    // MOD2026: what was on the table for the free slots before the draw.
+    let before = match state.current_index() {
+        Some(m) if rt.mod2026 && m < MANAGER_SLOTS => Some(sponsors::open_offers(state, m)),
+        _ => None,
+    };
+    advertising_offers_generate(state, rng, rt.mod2026);
+    if let Some(before) = before {
+        sponsors::new_offers_mail(state, rt, rng, &before);
+    }
 }
 
 /// The board's verdict on the season (`SEASON_FINAL`): per manager the share of their club's
@@ -2274,7 +2289,7 @@ fn season_final<U: SeasonUi + ?Sized>(
     for m in 0..n as i8 {
         state.current_manager = m;
         ui.highscore_insert(state, rt, rng);
-        advertising_offers_generate(state, rng, rt.mod2026);
+        advertising_offers_renew(state, rt, rng);
     }
     ui.clear_screen();
     cups::league_shuffle_teams(state, rt, rng);
@@ -4400,7 +4415,7 @@ mod tests {
             let mut s = finance_counter_state(day);
             let mut ui = Headless::new(&s);
             assert_eq!(
-                day_advance(&mut s, &Runtime::default(), &mut Rng::new(1), &mut ui),
+                day_advance(&mut s, &mut Runtime::default(), &mut Rng::new(1), &mut ui),
                 Ok(true)
             );
             assert_eq!(s.day_counter, next, "from {day}");
@@ -4410,12 +4425,12 @@ mod tests {
         let mut s = finance_counter_state(SEASON_LAST_DAY - 3);
         let mut ui = Headless::new(&s);
         assert_eq!(
-            day_advance(&mut s, &Runtime::default(), &mut Rng::new(1), &mut ui),
+            day_advance(&mut s, &mut Runtime::default(), &mut Rng::new(1), &mut ui),
             Ok(true)
         );
         assert_eq!(s.day_counter, SEASON_LAST_DAY);
         assert_eq!(
-            day_advance(&mut s, &Runtime::default(), &mut Rng::new(1), &mut ui),
+            day_advance(&mut s, &mut Runtime::default(), &mut Rng::new(1), &mut ui),
             Ok(false)
         );
         assert_eq!(s.day_counter, SEASON_LAST_DAY + 4);
@@ -4429,7 +4444,7 @@ mod tests {
         s.squads[0][2].suspended = 1;
         s.squads[0][2].lineup_position = 5;
         let mut ui = Headless::new(&s);
-        day_advance(&mut s, &Runtime::default(), &mut Rng::new(1), &mut ui).unwrap();
+        day_advance(&mut s, &mut Runtime::default(), &mut Rng::new(1), &mut ui).unwrap();
         assert_eq!(s.competition_rounds, [4, 3, 4]);
         assert_eq!(s.squads[0][2].lineup_position, 0);
         assert_eq!(ui.winter_passes, 0);
@@ -4438,9 +4453,93 @@ mod tests {
         for (day, passes) in [(130, 0), (131, 1), (206, 1), (207, 0)] {
             let mut s = finance_counter_state(day);
             let mut ui = Headless::new(&s);
-            day_advance(&mut s, &Runtime::default(), &mut Rng::new(1), &mut ui).unwrap();
+            day_advance(&mut s, &mut Runtime::default(), &mut Rng::new(1), &mut ui).unwrap();
             assert_eq!(ui.winter_passes, passes, "day {day}");
         }
+    }
+
+    /// Whether manager `m`'s inbox holds a mail about new advertising offers.
+    fn has_offers_mail(s: &GameState, m: usize) -> bool {
+        inbox(s, m)
+            .iter()
+            .any(|text| text.starts_with(sponsors::NEW_OFFERS_HEAD))
+    }
+
+    /// MOD2026 (PRD R39): the offers are drawn anew every second week. A manager with a free
+    /// slot gets a mail about them, one whose slots all run a contract gets none; the
+    /// original's game has no such mail, and the mod draws the original's random numbers.
+    #[test]
+    fn new_offers_for_free_slots_come_by_mail_in_the_mod() {
+        let run = |mod2026: bool| {
+            let mut s = finance_counter_state(11);
+            s.manager_count = 2;
+            s.managers[1].team = 20;
+            // Manager 1: the shirt and every board run a contract.
+            s.far_0000[2] = 12;
+            for i in 0..6 {
+                s.far_4b9a[2 * (6 + i)] = 12;
+            }
+            let mut rt = Runtime {
+                mod2026,
+                ..Runtime::default()
+            };
+            let mut rng = Rng::new(1);
+            let mut ui = Headless::new(&s);
+            assert_eq!(day_advance(&mut s, &mut rt, &mut rng, &mut ui), Ok(true));
+            assert_eq!(s.day_counter, 14);
+            (s, rt, rng)
+        };
+        let (s, rt, rng) = run(true);
+        assert!(has_offers_mail(&s, 0));
+        assert!(!has_offers_mail(&s, 1));
+        assert_eq!(
+            s.far_56e2,
+            [1, 0, 0, 0],
+            "the office opens manager 0's inbox"
+        );
+        assert_eq!(rt.offer_notices[0].told, [1, 6]);
+        assert_eq!(rt.offer_notices[1].told, [0, 0]);
+
+        let (original, original_rt, original_rng) = run(false);
+        assert!(inbox(&original, 0).is_empty() && inbox(&original, 1).is_empty());
+        assert_eq!(original.far_56e2, [0; 4]);
+        assert_eq!(original_rt.offer_notices, Runtime::default().offer_notices);
+        assert_eq!(rng, original_rng);
+        assert_eq!(s.saved_manager, original.saved_manager);
+    }
+
+    /// MOD2026 (PRD R39): a manager who leaves his slots free gets a mail with the first new
+    /// offers and after that only when they are clearly better than every offer before, not
+    /// every second week.
+    #[test]
+    fn free_slots_left_empty_do_not_bring_a_mail_every_second_week() {
+        let mut s = finance_counter_state(0);
+        let mut rt = Runtime {
+            mod2026: true,
+            ..Runtime::default()
+        };
+        let mut rng = Rng::new(1);
+        let mut ui = Headless::new(&s);
+        let mut mails = Vec::new();
+        while s.day_counter < 126 {
+            s.far_56e2[0] = 0;
+            let best = rt.offer_notices[0].best_seen;
+            day_advance(&mut s, &mut rt, &mut rng, &mut ui).unwrap();
+            if s.far_56e2[0] != 0 {
+                assert!(has_offers_mail(&s, 0));
+                assert_eq!(s.day_counter % 14, 0, "only when the offers are drawn anew");
+                let now = rt.offer_notices[0].best_seen;
+                assert!(
+                    mails.is_empty() || now[0] > best[0] || now[1] > best[1],
+                    "day {}: {best:?} -> {now:?}",
+                    s.day_counter
+                );
+                mails.push(s.day_counter);
+            }
+        }
+        assert_eq!(mails.first(), Some(&14), "{mails:?}");
+        // Nine rounds of offers.
+        assert!(mails.len() < 4, "{mails:?}");
     }
 
     #[test]

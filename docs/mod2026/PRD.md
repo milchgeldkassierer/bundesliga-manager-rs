@@ -1070,6 +1070,41 @@ times. The owner asked for more variety.
   numbers, and with them every result, are those of a game without made scenes.
 - Not done: variants of the shipped scenes themselves (they are lists of frames without
   lasting figures; changing them risks breaking them).
+### R39 A mail about new offers for free advertising slots (mod data only, owner request 2026-12-11)
+
+Owner request: "messages ... wenn wir offene sponsoren haben und es neue angebote gibt". A
+manager with a free shirt or free boards had to open the contract screen on spec to see
+whether new offers had come in.
+
+- **When offers are new:** the game draws every manager's ten shirt offers and ten board
+  offers anew every second week of the season and at the season end (as the original does;
+  the mod adds no second offer system). That draw is the moment "new offers" come in.
+- **The mail:** when a manager has a free slot at that moment and there is an offer for it
+  that pays more than the slot pays now (a slot whose contract ended keeps paying a tenth),
+  a mail goes to his inbox, like the original's mail about a finished stadium construction:
+  the office opens the inbox at his next turn, and the mail is deleted after three
+  half-weeks. It names what is free and the best offer per month:
+  "Es gibt neue Werbeangebote: / Trikot frei: bis 124.388 € / 6 Banden frei: bis 30.123 €".
+  Only kinds with a free slot and an offer are listed.
+- **No nagging:** the new offers of a kind (shirt, boards) are worth a mail
+  - the first time a slot of the kind is free when offers come in, and again when one more
+    slot of the kind has become free;
+  - when no offer of the kind was left on the table before the draw (all signed, without
+    interest or gone), so that the manager could not have filled the slot;
+  - after a partner walked away in the haggle (R29), with the next offers;
+  - otherwise only when the best new offer is more than 10 % above every offer the manager
+    has let pass for the slot.
+  A manager who leaves a slot free on purpose gets one mail and then hears of clearly better
+  offers only: in a simulated season without any contract (24 rounds of offers) that is the
+  first mail and about two more (3.0 mails on average in the 3. Liga, 2.6 in the
+  Bundesliga).
+- **Per manager:** every human manager gets his own mail in his own inbox; computer clubs
+  have no advertising contracts.
+- **Nothing else changes:** the mail informs. It takes no number from the game's random
+  numbers (its date is drawn from a copy of the generator), changes no money and no offer,
+  and the save format is unchanged. What a manager has been told is not saved: after
+  loading a game the next offers for a free slot are worth a mail once more.
+- The original's game is unchanged.
 
 ### R7 Verification
 
