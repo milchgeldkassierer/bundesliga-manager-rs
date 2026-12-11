@@ -42,21 +42,25 @@ play. A click on a tile starts it:
 | Season | 1992/93 or 1963/64 | 2026/27 |
 | Clubs, squads, crests | Those of the time | Those of October 2026, including the foreign clubs of the European cups |
 | Leagues | Bundesliga, 2. Bundesliga, Amateur-Oberliga | Bundesliga and 2. Bundesliga with 18 clubs, 3. Liga with 20, relegation play-offs as today |
-| Points and money | Two points for a win, D-Mark | Three points for a win, euro, new sponsors |
+| Points and money | Two points for a win, D-Mark | Three points for a win, euro, sponsor offers that follow the club's brand value, haggling in rounds |
 | DFB-Pokal | As in the original | 64 clubs in the first round |
 | European cups | Three cups, knock-out rounds from the start | Champions, Europa and Conference League: league phase with 36 clubs, play-offs, knock-out rounds, and a five-year ranking of the countries |
 | Statistics | As in the original | Additional league statistics, assists and cards |
-| Display | 320x240 | 640x480 with sharper crests |
+| Display | 320x240 | 640x480 with sharper crests, portraits and sponsor logos; sharper stadium and training camp pictures from a local tool |
 | Save games | Those of the DOS version, in both directions | Its own; the two games refuse each other's saves |
 
 | | |
 |---|---|
 | ![Mod 2026: start menu](docs/screenshots/mod2026-start-menu.png) | ![Mod 2026: office](docs/screenshots/mod2026-office.png) |
 | *Start menu with the clubs of 2026* | *The office at the start of the 2026/27 season* |
-| ![Mod 2026: Bundesliga table](docs/screenshots/mod2026-table.png) | ![Mod 2026: Champions League match day](docs/screenshots/mod2026-champions-league.png) |
-| *Bundesliga table* | *First match day of the Champions League's league phase* |
+| ![Mod 2026: 2. Bundesliga table](docs/screenshots/mod2026-table.png) | ![Mod 2026: Champions League match day](docs/screenshots/mod2026-champions-league.png) |
+| *Table of the 2. Bundesliga after nine match days* | *Second match day of the Champions League's league phase* |
 | ![Mod 2026: Champions League table](docs/screenshots/mod2026-champions-league-table.png) | ![Mod 2026: five-year ranking](docs/screenshots/mod2026-five-year-ranking.png) |
 | *Table of the league phase* | *Five-year ranking of the countries* |
+| ![Mod 2026: sponsor negotiation](docs/screenshots/mod2026-sponsor-negotiation.png) | ![Mod 2026: stadium](docs/screenshots/mod2026-stadium.png) |
+| *Haggling with a sponsor, round by round* | *Stadium screen with the picture made by `tools/upscale-pictures.py`* |
+
+The mod's pictures show the 640x480 display as it is in the window.
 
 `bmp run --game original` or `bmp run --game mod2026` skips the question, and `--mod-data
 <dir>` names another directory for the mod's data. The mod only changes what its data
