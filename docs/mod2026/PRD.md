@@ -1018,6 +1018,51 @@ named it as a participant of a European cup.
   log of a first season in the 3. Liga loses a league phase that was never played. Later
   seasons were never affected: the season change sets the stages with its own draws.
 
+### R37 Archive of the seasons and all-time lists of the players (mod data only, owner request 2026-12-11)
+
+The owner asked for an overview of the seasons played, in which everything can be looked
+up afterwards: tables, European cups, transfers (players only), crowd tables, scorers and
+assists; and for an all-time list of the players: most matches, goals, assists and cards.
+
+- The office's Info submenu has an eighth button, ARCHIV. It opens the list of the
+  seasons that are over, each with its champion, the winner of the DFB-Pokal and the
+  winner of the Champions League. A click on a season opens it.
+- A season shows, as they stood at its end: the final tables of the Bundesliga, the
+  2. Bundesliga and the 3. Liga; their crowd tables (home matches, average, total, stadium
+  and its use in percent); their scorer and assist lists (20 players each); the transfers
+  of the players; the rounds of the DFB-Pokal from the first round to the final; and for
+  each of the three European cups the final table of the league phase and the knock-out
+  rounds from the play-offs to the final. Buttons choose the page and the league, turn
+  the pages of a list and go to the season before or after. The clubs of the human
+  managers of that season stand out in the usual colour.
+- The transfers of a season are the changes of clubs since the season before was closed:
+  the summer's changes of the player pool and the purchases, sales and loans of the
+  managers. The fee is shown where the game knows it, which is a manager's purchase or
+  sale; the pool's own changes have none. The transfers of the running season, which no
+  season holds yet, are behind the button TRANSFERS of the overview.
+- The all-time lists (button EWIGE LISTE of the overview) rank the players of this game
+  by matches, goals, assists and cards over all seasons including the running one, 100
+  places each. A player of a human manager's club stands out.
+- What the game counts decides what the lists can hold. The league goals, league games
+  and assists are counted for every player of the pool, so these lists are league-wide.
+  The pool has about two players per computer club: the players the game's own scorer
+  list knows, not whole squads. Cup matches and cup goals, and the cards (league matches
+  only), are counted for the players of a human manager's club only; the card list
+  therefore holds those players and no others, and the screen says so.
+- A player is the same person as long as his pool record keeps its name: a retired
+  player's successor and a youth player start a new career.
+- The archive only records. It changes nothing in the game and draws no random number,
+  so a mod game runs as before; the original game has no archive.
+- A mod save carries the archive after the original format's last byte, behind the
+  rounds of R33 (block version 3, about 4 KB per season). The original save format is
+  unchanged. Saves with the versions 1 and 2 are still read: their archive starts empty,
+  with the running season's counters as the careers' first numbers; the seasons before
+  are not made up. The archive keeps 50 seasons like the game's own season log, the
+  oldest one goes first; the careers and with them the all-time lists stay whole, up to
+  1000 careers, after which a new player takes the place of the retired one with the
+  fewest league games whom no kept season names.
+- Local and in the private repository only until the owner says otherwise.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

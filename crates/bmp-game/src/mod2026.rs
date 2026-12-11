@@ -737,9 +737,9 @@ const LINE_ROWS: usize = 5;
 const SIEGER: (&[u8], usize) = (b"SIEGER", 6);
 /// The 4-row font of the two-line captions: `W` white, `a` dark and `b` light anti-alias, `.`
 /// background. Letters of the original's two-line captions are drawn as there; `C`, `F`, `H`,
-/// `U` and `.` are new in the same style, and so are `-`, `5`, `J`, `K`, `T` and `W` of the
-/// mod's own buttons ([`mod_buttons`]).
-const SMALL_FONT: [(u8, [&[u8]; 4]); 22] = [
+/// `U` and `.` are new in the same style, and so are `-`, `5`, `J`, `K`, `T`, `V` and `W` of
+/// the mod's own buttons ([`mod_buttons`]).
+const SMALL_FONT: [(u8, [&[u8]; 4]); 23] = [
     (b'-', [b"..", b"WW", b"..", b".."]),
     (b'.', [b".", b".", b".", b"W"]),
     (b'5', [b"WWW", b"WWa", b"..W", b"WWa"]),
@@ -761,6 +761,7 @@ const SMALL_FONT: [(u8, [&[u8]; 4]); 22] = [
     (b'S', [b"bWW", b"Wa.", b".bW", b"WWb"]),
     (b'T', [b"WWW", b".W.", b".W.", b".W."]),
     (b'U', [b"W.W", b"W.W", b"W.W", b"aWa"]),
+    (b'V', [b"W.W", b"W.W", b"aWa", b".W."]),
     (b'W', [b"W.W.W", b"W.W.W", b"W.W.W", b"aWaWa"]),
 ];
 
@@ -872,12 +873,35 @@ fn cup_captions(sheet: &mut VgaImage) -> Result<[u8; 5], String> {
 
 /// The rows of a cell that a button shows.
 const ICON_HEIGHT: usize = vga::ICON_SIZE.1 as usize;
-/// The icon codes of the mod's own buttons (PRD R10, R21): the league statistics in the Info
-/// submenu and the five-year ranking in the cup submenu. They are the first cells of an
-/// eighth row that [`mod_buttons`] adds to the sheet (pinned to the office's submenus by a
-/// test in `bmp`).
+/// The icon codes of the mod's own buttons (PRD R10, R21, R37): the league statistics in the
+/// Info submenu, the five-year ranking in the cup submenu and the archive of the seasons in
+/// the Info submenu. They are the first cells of an eighth row that [`mod_buttons`] adds to
+/// the sheet (pinned to the office's submenus by a test in `bmp`).
 pub const STATISTICS_CELL: i16 = 42;
 pub const RANKING_CELL: i16 = 43;
+pub const ARCHIVE_CELL: i16 = 44;
+/// The archive button's caption, one line of [`SMALL_FONT`] like the statistics button's.
+const ARCHIVE_CAPTION: &[u8] = b"ARCHIV";
+/// The archive button's picture, drawn for the mod: a cabinet of three drawers with their
+/// label cards and handles. `W` white, `a` dark and `b` light anti-alias, `s` shadow, `.`
+/// background (the colours of the captions).
+const ARCHIVE_PICTURE: [&[u8; ICON_WIDTH]; 15] = [
+    b"................................",
+    b".....WWWWWWWWWWWWWWWWWWWWWW.....",
+    b".....W....................Ws....",
+    b".....W..bbbbbb....aWWWWa..Ws....",
+    b".....W....................Ws....",
+    b".....WWWWWWWWWWWWWWWWWWWWWWs....",
+    b".....W....................Ws....",
+    b".....W..bbbbbb....aWWWWa..Ws....",
+    b".....W....................Ws....",
+    b".....WWWWWWWWWWWWWWWWWWWWWWs....",
+    b".....W....................Ws....",
+    b".....W..bbbbbb....aWWWWa..Ws....",
+    b".....W....................Ws....",
+    b".....WWWWWWWWWWWWWWWWWWWWWWs....",
+    b"......ssssssssssssssssssssss....",
+];
 /// The `BUNDESL.` button of the tables submenu: its table is the picture of both buttons.
 const TABLE_CELL: i16 = 12;
 /// The rows of the table's picture; the caption follows ([`CAPTION_ROWS`]).
@@ -892,13 +916,15 @@ const RANKING_CAPTION: [&[u8]; 2] = [b"5-JAHRE", b"WERTUNG"];
 /// two-line caption: the top of the frame, three of the five lines, the bottom and its shadow.
 const SHORT_TABLE_ROWS: [usize; 12] = [2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15];
 
-/// Adds the mod's own buttons to the sheet ([`STATISTICS_CELL`], [`RANKING_CELL`]): an eighth
-/// row of cells with the table of the `BUNDESL.` button over the caption `STATISTIK`, and a
-/// shorter table over `5-JAHRE WERTUNG`, in the colours `roles` of the two-line captions.
-/// Refuses a sheet whose `BUNDESL.` and `2. LIGA` buttons do not show the same table.
+/// Adds the mod's own buttons to the sheet ([`STATISTICS_CELL`], [`RANKING_CELL`],
+/// [`ARCHIVE_CELL`]): an eighth row of cells with the table of the `BUNDESL.` button over
+/// the caption `STATISTIK`, a shorter table over `5-JAHRE WERTUNG` and the mod's own
+/// picture of a cabinet ([`ARCHIVE_PICTURE`]) over `ARCHIV`, in the colours `roles` of the
+/// two-line captions. Refuses a sheet whose `BUNDESL.` and `2. LIGA` buttons do not show
+/// the same table.
 fn mod_buttons(sheet: &mut VgaImage, roles: [u8; 5]) -> Result<(), String> {
     let width = usize::from(sheet.width);
-    let (left, top) = vga::icon_origin(RANKING_CELL);
+    let (left, top) = vga::icon_origin(ARCHIVE_CELL);
     if width < index(left) + ICON_WIDTH {
         return Err(format!("{width} columns are too few for the mod's buttons"));
     }
@@ -924,7 +950,7 @@ fn mod_buttons(sheet: &mut VgaImage, roles: [u8; 5]) -> Result<(), String> {
         sheet.pixels.resize(width * height, background);
         sheet.height = u16::try_from(height).map_err(|_| "the sheet is too high".to_string())?;
     }
-    for code in [STATISTICS_CELL, RANKING_CELL] {
+    for code in [STATISTICS_CELL, RANKING_CELL, ARCHIVE_CELL] {
         for y in 0..ICON_HEIGHT {
             for x in 0..ICON_WIDTH {
                 sheet.pixels[at(code, x, y)] = background;
@@ -953,6 +979,24 @@ fn mod_buttons(sheet: &mut VgaImage, roles: [u8; 5]) -> Result<(), String> {
     for (dy, row) in cup_caption(RANKING_CAPTION, roles).iter().enumerate() {
         for (x, &p) in row.iter().enumerate() {
             sheet.pixels[at(RANKING_CELL, x, CUP_CAPTION_ROWS.start + dy)] = p;
+        }
+    }
+    let [_, white, dark, light, shadow] = roles;
+    for (y, row) in ARCHIVE_PICTURE.iter().enumerate() {
+        for (x, &p) in row.iter().enumerate() {
+            sheet.pixels[at(ARCHIVE_CELL, x, y)] = match p {
+                b'W' => white,
+                b'a' => dark,
+                b'b' => light,
+                b's' => shadow,
+                _ => background,
+            };
+        }
+    }
+    let x = (ICON_WIDTH - 1 - small_text_width(ARCHIVE_CAPTION)) / 2;
+    for (dy, row) in caption_line(ARCHIVE_CAPTION, x, roles).iter().enumerate() {
+        for (x, &p) in row.iter().enumerate() {
+            sheet.pixels[at(ARCHIVE_CELL, x, STATISTICS_CAPTION_ROW + dy)] = p;
         }
     }
     Ok(())
@@ -1606,6 +1650,25 @@ mod tests {
         assert_ne!(
             cell(&patched, RANKING_CELL, CUP_CAPTION_ROWS),
             cell(&patched, CUP_CELLS[0], CUP_CAPTION_ROWS)
+        );
+        // The archive button: the mod's own picture over a caption of the statistics
+        // button's height, both in the sheet's own caption colours.
+        let picture = cell(&patched, ARCHIVE_CELL, 0..ARCHIVE_PICTURE.len());
+        let colours: std::collections::BTreeSet<u8> = picture.iter().copied().collect();
+        assert_eq!(
+            colours.len(),
+            5,
+            "background, white, two greys and the shadow"
+        );
+        let caption = STATISTICS_CAPTION_ROW..STATISTICS_CAPTION_ROW + LINE_ROWS;
+        assert_ne!(
+            cell(&patched, ARCHIVE_CELL, caption.clone()),
+            cell(&patched, STATISTICS_CELL, caption.clone())
+        );
+        assert!(
+            cell(&patched, ARCHIVE_CELL, caption)
+                .iter()
+                .all(|p| colours.contains(p))
         );
         patched.pixels.truncate(original.pixels.len());
         patched.height = original.height;

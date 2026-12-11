@@ -1,6 +1,7 @@
 //! Screen flow of BMMAIN.EXE, ported as blocking code on top of [`Host`].
 //! Spec: `docs/re/logic/flow.md`.
 
+pub mod archive_screens;
 pub mod contract;
 pub mod credits;
 pub mod cup_screens;

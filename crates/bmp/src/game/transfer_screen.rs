@@ -195,6 +195,11 @@ fn own_player_click(
         let h = transfer_offer_received(host, &mut offer, i32::from(p.contract_years))?;
         mk.offer = offer;
         answer_squad_player_offer(state, &mut session.rng, slot, offer, h != 1);
+        // MOD2026 (PRD R37): the archive notes the sale with what the club got.
+        if session.rt.mod2026 && h != 1 {
+            let archive = &mut session.rt.archive;
+            archive.transfer_paid(state, p.player_id, offer, false);
+        }
         mk.redraw_market = true;
         if h == 1 {
             draw_own_list(host, session, state, slot as i8, slot as i8);
@@ -269,6 +274,11 @@ fn market_click(
             let mut offer = listed_player_offer(state, &mut session.rng, idx);
             let h = transfer_offer_received(host, &mut offer, i32::from(rec.contract_years))?;
             answer_listed_player_offer(state, &mut session.rng, idx, offer, h != 1);
+            // MOD2026 (PRD R37): the archive notes the sale with what the club got.
+            if session.rt.mod2026 && h != 1 {
+                let archive = &mut session.rt.archive;
+                archive.transfer_paid(state, rec.player_id, offer, false);
+            }
             mk.redraw_market = true;
             mk.offer = 0;
         }
@@ -365,6 +375,11 @@ fn market_click(
         return clear_box(host, mk);
     }
     purchase_complete(state, purchase, offer, loan, reclaim, from_human);
+    // MOD2026 (PRD R37): the archive notes the purchase with its fee.
+    if session.rt.mod2026 {
+        let archive = &mut session.rt.archive;
+        archive.transfer_paid(state, pid as u8, offer, loan);
+    }
     mk.redraw_market = true;
     mk.redraw_own = true;
     if !reclaim && !from_human {

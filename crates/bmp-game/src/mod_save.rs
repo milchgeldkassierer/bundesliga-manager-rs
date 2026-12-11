@@ -1,82 +1,190 @@
-//! MOD2026 (PRD R27, R33): the block a mod save carries after the original format's last
-//! byte, where the original's loader reads nothing: what the lists of the cups show of days
-//! and rounds that are over. The game's own state does not keep it.
+//! MOD2026 (PRD R27, R33, R37): the block a mod save carries after the original format's
+//! last byte, where the original's loader reads nothing: what the lists of the cups show of
+//! days and rounds that are over, and the archive of the seasons played. The game's own
+//! state does not keep them.
 //!
 //! The block is the magic, a version byte and the content. Version 1 holds the results of
 //! the European cups' league match days ([`DayResults`]), version 2 adds the knock-out
-//! rounds played ([`CupHistory`]). A game writes version 2 and reads both.
+//! rounds played ([`CupHistory`]); both have a fixed length and are found from the file's
+//! end. Version 3 adds the archive ([`Archive`]), which grows with every season: its bytes
+//! follow the rounds, and the block ends with their number as a 32-bit little-endian
+//! value, so that it is found from the file's end too. A game writes version 3 and reads
+//! all three.
 
+use crate::archive::Archive;
 use crate::cup_history::{CupHistory, HISTORY_LEN};
 use crate::euro_league::{DayResults, RESULTS_LEN};
 
 /// The first bytes of the block.
 const MAGIC: &[u8; 8] = b"BMPMOD26";
-/// The version without and with the knock-out rounds.
+/// The versions without the knock-out rounds, with them and with the archive.
 const VERSION_RESULTS: u8 = 1;
 const VERSION_HISTORY: u8 = 2;
+const VERSION_ARCHIVE: u8 = 3;
 const HEAD_LEN: usize = MAGIC.len() + 1;
+/// Bytes of the archive's length at the end of a block of version 3.
+const TAIL_LEN: usize = 4;
+
+/// What a mod save carries after the original format.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Kept {
+    pub results: DayResults,
+    pub history: CupHistory,
+    /// `None` in a save from before the archive (versions 1 and 2).
+    pub archive: Option<Archive>,
+}
 
 /// The block a mod save ends with.
-pub fn trailer(results: &DayResults, history: &CupHistory) -> Vec<u8> {
+pub fn trailer(results: &DayResults, history: &CupHistory, archive: &Archive) -> Vec<u8> {
     let mut out = MAGIC.to_vec();
-    out.push(VERSION_HISTORY);
+    out.push(VERSION_ARCHIVE);
     out.extend_from_slice(results.bytes());
     out.extend_from_slice(&history.bytes());
+    let archive = archive.bytes();
+    out.extend_from_slice(&archive);
+    out.extend_from_slice(&(archive.len() as u32).to_le_bytes());
     out
 }
 
 /// The content of the last `len` bytes of `bytes` when they are a block of `version`.
 fn block(bytes: &[u8], version: u8, len: usize) -> Option<&[u8]> {
-    let block = bytes.get(bytes.len().checked_sub(HEAD_LEN + len)?..)?;
+    let block = bytes.get(bytes.len().checked_sub(HEAD_LEN.checked_add(len)?)?..)?;
     let (head, content) = block.split_at(HEAD_LEN);
     (head[..MAGIC.len()] == MAGIC[..] && head[MAGIC.len()] == version).then_some(content)
 }
 
-/// What the save file `bytes` carries after the original format: the kept results and
-/// rounds. A save of version 1 has no rounds; `None` for a save without the block (an older
-/// one, or the original's) or with an unknown version of it.
-pub fn from_save(bytes: &[u8]) -> Option<(DayResults, CupHistory)> {
+/// The content of a block of version 3 at the end of `bytes`: the results, the rounds and
+/// the archive's bytes.
+fn archive_block(bytes: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
+    let tail = bytes.last_chunk::<TAIL_LEN>()?;
+    let len = usize::try_from(u32::from_le_bytes(*tail)).ok()?;
+    let fixed = RESULTS_LEN + HISTORY_LEN;
+    let content = block(
+        bytes,
+        VERSION_ARCHIVE,
+        fixed.checked_add(len)?.checked_add(TAIL_LEN)?,
+    )?;
+    let (results, rest) = content.split_at(RESULTS_LEN);
+    let (history, rest) = rest.split_at(HISTORY_LEN);
+    Some((results, history, &rest[..len]))
+}
+
+/// What the save file `bytes` carries after the original format: the kept results, the
+/// rounds and the archive. A save of version 1 has no rounds, one of version 1 or 2 no
+/// archive, and a block whose archive cannot be read keeps its results and rounds; `None`
+/// for a save without the block (an older one, or the original's) or with an unknown
+/// version of it.
+pub fn from_save(bytes: &[u8]) -> Option<Kept> {
+    if let Some((results, history, archive)) = archive_block(bytes) {
+        return Some(Kept {
+            results: DayResults::from_bytes(results),
+            history: CupHistory::from_bytes(history),
+            archive: Archive::from_bytes(archive),
+        });
+    }
     if let Some(content) = block(bytes, VERSION_HISTORY, RESULTS_LEN + HISTORY_LEN) {
         let (results, history) = content.split_at(RESULTS_LEN);
-        return Some((
-            DayResults::from_bytes(results),
-            CupHistory::from_bytes(history),
-        ));
+        return Some(Kept {
+            results: DayResults::from_bytes(results),
+            history: CupHistory::from_bytes(history),
+            archive: None,
+        });
     }
     let results = block(bytes, VERSION_RESULTS, RESULTS_LEN)?;
-    Some((DayResults::from_bytes(results), CupHistory::default()))
+    Some(Kept {
+        results: DayResults::from_bytes(results),
+        ..Kept::default()
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::GameState;
+
+    /// An archive that has looked at a small game: careers and club names of its own.
+    fn archive() -> Archive {
+        let mut s = GameState::zeroed();
+        s.clubs[3].name[..4].copy_from_slice(b"CLUB");
+        s.players[1].name[..3].copy_from_slice(b"ONE");
+        s.players[1].team = 3;
+        s.players[1].counters = [4, 7];
+        let mut archive = Archive::default();
+        archive.after_matches(&s);
+        archive
+    }
 
     #[test]
-    fn a_save_carries_results_and_rounds_after_its_last_byte() {
+    fn a_save_carries_results_rounds_and_the_archive_after_its_last_byte() {
         let save = vec![0x5a; 4000];
         assert_eq!(from_save(&save), None);
         assert_eq!(from_save(b"short"), None);
 
         let results = DayResults::from_bytes(&[3; RESULTS_LEN]);
         let history = CupHistory::from_bytes(&[7; HISTORY_LEN]);
+        let archive = archive();
+        assert_ne!(archive, Archive::default());
         let mut file = save.clone();
-        file.extend(trailer(&results, &history));
+        file.extend(trailer(&results, &history, &archive));
         assert_eq!(
             file.len(),
-            save.len() + HEAD_LEN + RESULTS_LEN + HISTORY_LEN
+            save.len() + HEAD_LEN + RESULTS_LEN + HISTORY_LEN + archive.bytes().len() + TAIL_LEN
         );
-        assert_eq!(from_save(&file), Some((results.clone(), history)));
+        let kept = Kept {
+            results: results.clone(),
+            history: history.clone(),
+            archive: Some(archive.clone()),
+        };
+        assert_eq!(from_save(&file), Some(kept));
 
-        // A save of version 1 has the results only.
+        // A save of version 2 has the results and the rounds, one of version 1 the results
+        // only; neither has an archive.
         let mut old = save.clone();
         old.extend_from_slice(MAGIC);
-        old.push(VERSION_RESULTS);
+        old.push(VERSION_HISTORY);
         old.extend_from_slice(results.bytes());
-        assert_eq!(from_save(&old), Some((results, CupHistory::default())));
+        old.extend_from_slice(&history.bytes());
+        let kept = Kept {
+            results: results.clone(),
+            history: history.clone(),
+            archive: None,
+        };
+        assert_eq!(from_save(&old), Some(kept));
+        let mut older = save.clone();
+        older.extend_from_slice(MAGIC);
+        older.push(VERSION_RESULTS);
+        older.extend_from_slice(results.bytes());
+        let kept = Kept {
+            results: results.clone(),
+            ..Kept::default()
+        };
+        assert_eq!(from_save(&older), Some(kept));
 
-        // An unknown version is no block.
-        let version = file.len() - RESULTS_LEN - HISTORY_LEN - 1;
-        file[version] += 1;
-        assert_eq!(from_save(&file), None);
+        // An unknown version is no block, nor is a block whose length does not fit.
+        let version = save.len() + MAGIC.len();
+        let mut unknown = file.clone();
+        unknown[version] += 1;
+        assert_eq!(from_save(&unknown), None);
+        let mut cut = file.clone();
+        let at = cut.len() - TAIL_LEN;
+        cut[at] ^= 1;
+        assert_eq!(from_save(&cut), None);
+        cut[at..].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(from_save(&cut), None);
+
+        // An archive that cannot be read leaves the results and the rounds.
+        let mut broken = save.clone();
+        broken.extend_from_slice(MAGIC);
+        broken.push(VERSION_ARCHIVE);
+        broken.extend_from_slice(results.bytes());
+        broken.extend_from_slice(&history.bytes());
+        broken.extend_from_slice(&[9, 9, 9]);
+        broken.extend_from_slice(&3u32.to_le_bytes());
+        let kept = Kept {
+            results,
+            history,
+            archive: None,
+        };
+        assert_eq!(from_save(&broken), Some(kept));
     }
 }

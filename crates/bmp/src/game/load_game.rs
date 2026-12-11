@@ -689,10 +689,24 @@ pub fn screen_load_game(
     // MOD2026 (PRD R27, R33): the results of the league match days and the knock-out
     // rounds played that a mod save carries after the original's last byte; a save without
     // them shows those days without results and has no rounds to page back to.
-    (session.rt.euro_results, session.rt.cup_history) = std::fs::read(&path)
+    let kept = std::fs::read(&path)
         .ok()
         .and_then(|bytes| bmp_game::mod_save::from_save(&bytes))
         .unwrap_or_default();
+    session.rt.euro_results = kept.results;
+    session.rt.cup_history = kept.history;
+    // MOD2026 (PRD R37): and the archive of the seasons played. A save from before it has
+    // none: its archive starts with what the running season has counted so far.
+    session.rt.archive = match kept.archive {
+        Some(archive) => archive,
+        None => {
+            let mut archive = bmp_game::archive::Archive::default();
+            if session.rt.mod2026 {
+                archive.after_matches(&state);
+            }
+            archive
+        }
+    };
     // The save sets `DS:060c` ("Blenden") with the other options.
     host.sync_options(&state);
     let screen_crest = pics.crest_cache;

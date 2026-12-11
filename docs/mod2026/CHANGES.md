@@ -1171,6 +1171,75 @@ mod_season_keeps_the_cup_rounds_played` (the stages after a new game and at the 
 end). Checked by eye on a copy of the owner's save: the history's line of 2026/27 reads
 "NICHT IM WETTBEWERB".
 
+## Archive of the seasons and all-time lists of the players
+
+PRD R37, owner request 2026-12-11. Private repository only for now.
+
+- `bmp-game/src/archive.rs` (new): `Archive` in `Runtime::archive`. It only reads the
+  state and draws no random number.
+  - Careers: one per person of the player pool, with eight totals (league games, league
+    goals, assists, cup games, cup goals, yellow, yellow-red and red cards). The game
+    clears a player's counters at the season end and when he joins a manager's club, so
+    the archive looks at them around every match day: `before_matches` (in
+    `season_main_loop` before `play_slot_matches`, and at the end of `season_final`) only
+    notes what the counters hold, `after_matches` adds the day's changes to the career. A
+    pool record with another name, or with a younger player who does not play on for a
+    manager, is a new person. The cup counters and the cards come from the squad record
+    of a manager's player; other players have none.
+  - Transfers: a player whose club has another name than at the last look. Clubs are kept
+    by name, since promotion and relegation swap club slots. `transfer_paid`, called by
+    `transfer_screen` after a manager's purchase or sale, notes the transfer at once with
+    its fee or as a loan.
+  - Seasons: `season_over`, called in `season` before a manager's season is logged
+    (`season_record_manager` clears his crowd records), keeps the season once: tables,
+    crowd tables (`league_stats::crowd_table`), scorer and assist lists
+    (`match_stats`), the cup rounds of `CupHistory`, the finals (`remember_final`, called
+    in `matchsim::matchday_play` next to `cup_history::remember_round`, before the cup row
+    loses its marks of extra time and penalties), the European tables
+    (`euro_league`) and the transfers noted since the last season.
+  - Limits: 50 seasons (the oldest goes), 1000 careers (then the retired one with the
+    fewest league games that no slot, transfer or kept season names is reused), 400
+    transfers a season, 255 club names.
+- `bmp-game/src/mod_save.rs`: block version 3 is the league results, the rounds, the
+  archive's bytes and their length as 32 bits little-endian at the very end; versions 1
+  and 2 are still read (`Kept::archive` is `None`). The archive's bytes: the club names;
+  the careers (name, club, flag "played for a manager", first and last year, eight 16-bit
+  totals); 150 slots of 13 bytes (career, counters seen, club, age, flag); the running
+  season's transfers (9 bytes each); the four finals; the seasons (year, the managers'
+  clubs, 8-byte table rows, 10-byte crowd rows, 6-byte list rows, 6-byte ties, 7-byte
+  European table rows, the transfers). An empty archive is 1972 bytes, the first look
+  adds about 5 KB of careers, a season about 3.5 KB plus its new careers; two automatic
+  seasons made the save 18 KB longer.
+- `bmp/src/game/load_game.rs`: a mod save without an archive gets an empty one, which
+  takes the running season's counters as the careers' first numbers.
+- `bmp/src/game/archive_screens.rs` (new): the overview, the season screen (sixteen text
+  buttons below a panel of twenty rows), the all-time lists and the list of the running
+  season's transfers (`Archive::running_transfers`). `office`: Info entry 8 in a mod game
+  (`sub_count`, `mod_submenu_icon_code`).
+- `bmp-game/src/mod2026.rs`: `ARCHIVE_CELL` (44) of the icon sheet's eighth row, the
+  mod's own drawing of a cabinet over the caption `ARCHIV` (new glyph `V` of the small
+  font). A mod data directory built before has no picture in that cell; the office then
+  shows the manager history's button for the archive (`icon_cell_drawn`) until the
+  directory is rebuilt, which the start does after a program update.
+- `tests/mod2026/golden/d10-info-menu.png`: the Info submenu with its eighth button.
+- Tests: `archive::tests` (what a match day adds, cleared counters, cups and cards of a
+  manager's player, new persons, transfers with and without a fee, a season kept once,
+  the all-time sums, the limits, the bytes), `mod_save::tests` (versions 1 to 3),
+  `season::tests::mod_seasons_fill_the_archive` (two whole seasons: the tables are the
+  game's own, the cups' rounds lead to their finals, the careers' sums are the sums of
+  the game's counters at both season ends, the bytes come back and stay below 8 KB a
+  season), `archive_screens::tests` (buttons, pages, titles, columns),
+  `office::tests`, `mod2026::tests` (the button). Checked by eye on headless runs: every
+  page of both seasons of an automatic game of two seasons; the all-time lists; an
+  automatic game of 22 seasons (the overview's two pages, a season in its middle, the
+  lists; its save is 127 KB, 93 KB of them the block); a manager's purchase in the
+  transfer market, which is listed with its fee at once among the running season's
+  transfers and after the season's end in that season; a save of block version 2 (no
+  season, the lists from the running season's counters); a mod data directory from
+  before the archive (the fallback button). Not checked: a manager's sale and a loan on
+  screen (the fee and the loan mark are covered by `archive::tests` only), a game with
+  several managers, and the screens in the 2x window.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

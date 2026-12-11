@@ -15,6 +15,7 @@ use bmp_game::season::calendar_compute_date;
 use bmp_game::squad::{LineupRules, auto_lineup};
 use bmp_game::state::{GameState, Manager, RESCHEDULED_GAMES_DAY};
 
+use super::archive_screens::screen_archive;
 use super::contract::screen_manager_contract;
 use super::credits::screen_credits;
 use super::cup_screens::{screen_cup_matches, screen_euro_league_table, screen_five_year_ranking};
@@ -105,23 +106,56 @@ const SUB_BASE: [i16; 7] = [0, 0x00, 0x06, 0x0f, 0x15, 0x19, 0x00];
 const SUB_COUNT: [i16; 7] = [0, 0x06, 0x09, 0x06, 0x04, 0x05, 0x00];
 
 /// The icon count of main icon `si`'s submenu ([`SUB_COUNT`]); MOD2026: Info has a 7th entry,
-/// the league statistics (PRD R10), and the cups a 5th, the five-year ranking (PRD R21).
+/// the league statistics (PRD R10), and an 8th, the archive of the seasons (PRD R37); the
+/// cups have a 5th, the five-year ranking (PRD R21).
 fn sub_count(si: i16, mod2026: bool) -> i16 {
-    SUB_COUNT[si as usize] + i16::from(mod2026 && (si == 1 || si == 4))
+    let own = match si {
+        1 => 2,
+        4 => 1,
+        _ => 0,
+    };
+    SUB_COUNT[si as usize] + if mod2026 { own } else { 0 }
 }
 
 /// MOD2026: the button code of entry `cnt` of main icon `si`'s submenu when it is one of the
 /// mod's own entries. Their buttons are in an eighth row of the icon sheet; `rows` is the
 /// number of rows the loaded sheet has. Mod data built before that row existed shows the
-/// Tables' first button and the DFB-Pokal's instead.
+/// Tables' first button and the DFB-Pokal's instead, and the manager's history button for
+/// the archive ([`ARCHIVE_FALLBACK`]).
 fn mod_submenu_icon_code(si: i16, cnt: i16, rows: i16) -> Option<i16> {
-    use bmp_game::mod2026::{RANKING_CELL, STATISTICS_CELL};
+    use bmp_game::mod2026::{ARCHIVE_CELL, RANKING_CELL, STATISTICS_CELL};
     let (cell, old) = match (si, cnt) {
         (1, 6) => (STATISTICS_CELL, submenu_icon_code(2, 0)),
+        (1, 7) => (ARCHIVE_CELL, ARCHIVE_FALLBACK),
         (4, 4) => (RANKING_CELL, submenu_icon_code(4, 0)),
         _ => return None,
     };
     Some(if cell / 6 < rows { cell } else { old })
+}
+
+/// MOD2026 (PRD R37): the button code shown for the archive when the icon sheet has no
+/// picture in its cell: the Info submenu's third button, the manager's history.
+const ARCHIVE_FALLBACK: i16 = 2 + 6;
+
+/// MOD2026 (PRD R37): whether the loaded icon sheet has a picture in cell `cell`. Mod data
+/// built before the archive has the eighth row with an empty cell there.
+fn icon_cell_drawn(host: &Host, cell: i16) -> bool {
+    let Some(icons) = host.ui.icons else {
+        return false;
+    };
+    let sheet = host.g.bitmap(icons);
+    let crate::gfx::Storage::Mem(pixels) = &sheet.storage else {
+        return true;
+    };
+    let (left, top) = bmp_formats::vga::icon_origin(cell);
+    let (w, h) = bmp_formats::vga::ICON_SIZE;
+    let mut shown = (0..h).flat_map(|y| (0..w).map(move |x| (left + x, top + y)));
+    let pixel = |(x, y): (i16, i16)| {
+        let at = usize::try_from(i32::from(y) * i32::from(sheet.width) + i32::from(x)).ok()?;
+        pixels.get(at).copied()
+    };
+    let first = pixel((left, top));
+    first.is_some() && shown.any(|xy| pixel(xy) != first)
 }
 
 /// The button code of entry `cnt` (`0x63` = the empty slots after the last) of main icon
@@ -644,6 +678,16 @@ pub fn office_menu_dispatcher(
                     } else {
                         None
                     };
+                    // MOD2026 (PRD R37): a sheet from before the archive has no picture
+                    // in its cell.
+                    let own = own.map(|code| {
+                        let archive = code == bmp_game::mod2026::ARCHIVE_CELL;
+                        if archive && !icon_cell_drawn(host, code) {
+                            ARCHIVE_FALLBACK
+                        } else {
+                            code
+                        }
+                    });
                     let code = (i16::from(quick) << 14)
                         + own.unwrap_or_else(|| submenu_icon_code(si, cnt));
                     let r = host
@@ -730,6 +774,8 @@ pub fn office_menu_dispatcher(
                     (1, 6) => screen_manager_contract(host, session, state)?,
                     // MOD2026: the league statistics (PRD R10).
                     (1, 7) if host.mod2026 => screen_league_stats(host, session, state)?,
+                    // MOD2026: the archive of the seasons played (PRD R37).
+                    (1, 8) if host.mod2026 => screen_archive(host, session, state)?,
                     (2, 1..=3) => {
                         screen_league_table(host, session, state, (si - 1) as usize, 1)?;
                     }
@@ -813,14 +859,20 @@ pub fn office_menu_dispatcher(
 mod tests {
     use super::*;
 
-    /// MOD2026: the Info submenu has a 7th entry, the league statistics, and the cup submenu
-    /// a 5th, the five-year ranking; the other submenus keep their counts. Their buttons are
-    /// the mod's own cells of the icon sheet, or original ones when the sheet lacks them.
+    /// MOD2026: the Info submenu has a 7th entry, the league statistics, and an 8th, the
+    /// archive; the cup submenu has a 5th, the five-year ranking; the other submenus keep
+    /// their counts. Their buttons are the mod's own cells of the icon sheet, or original
+    /// ones when the sheet lacks them.
     #[test]
     fn mod_submenus_have_the_statistics_and_the_ranking() {
-        use bmp_game::mod2026::{RANKING_CELL, STATISTICS_CELL};
+        use bmp_game::mod2026::{ARCHIVE_CELL, RANKING_CELL, STATISTICS_CELL};
         assert_eq!(sub_count(1, false), 6);
-        assert_eq!(sub_count(1, true), 7);
+        assert_eq!(sub_count(1, true), 8);
+        assert_eq!(mod_submenu_icon_code(1, 7, 8), Some(ARCHIVE_CELL));
+        assert_eq!(mod_submenu_icon_code(1, 7, 7), Some(ARCHIVE_FALLBACK));
+        // The fallback is the third button of the Info submenu.
+        assert_eq!(ARCHIVE_FALLBACK, submenu_icon_code(1, 2));
+        const { assert!(ARCHIVE_CELL / 6 == 7) };
         assert_eq!(sub_count(4, false), 4);
         assert_eq!(sub_count(4, true), 5);
         for si in [2, 3, 5] {

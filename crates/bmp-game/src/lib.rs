@@ -1,6 +1,7 @@
 //! Game logic reconstructed from `BMMAIN.EXE`.
 
 pub mod ai;
+pub mod archive;
 pub mod crowd;
 pub mod cup_history;
 pub mod cups;
