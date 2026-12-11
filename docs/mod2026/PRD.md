@@ -285,8 +285,9 @@ more, failure less. The absolute prices (DM amounts taken over as euros, R1d) st
 - **Relegation clause:** the running contracts pay 25 % less.
 - **Extension offers:** when a contract runs out, its partner offers two more years at 10 %
   more. Declined, the partner pays a tenth, as in the original.
-- **Haggling:** before signing an offer for a free slot the player may ask for more money:
-  40 % agree to +10 %, 35 % to +5 %, 25 % walk away (the offer is gone until the next offers).
+- **Haggling:** before signing an offer for a free slot the player may ask for more money,
+  in rounds (R29; until 2026-12-11 one question and one draw: 40 % agreed to +10 %, 35 % to
+  +5 %, 25 % walked away).
 - **Calibration:** the expected income per scenario is simulated against v1.0.0 and recorded
   in `CHANGES.md`.
 
@@ -888,6 +889,28 @@ European match day, and that day should show the cup of the manager's club only.
   after its last byte (a mark, a version and the results of 3 cups x 8 days x 18
   pairings); the original's loader reads nothing there, and a save without them loads as
   before. The game's own state still keeps the tables only.
+
+### R29 Sponsor negotiation in rounds (mod data only, owner requests 2026-12-11)
+
+Owner requests: "eher neue Sponsorenverhandlung, der Text mit der Verhandlung ist nicht
+passend zum Rest des Games ... mir ging es auch um die komische Schrift"; of the ways
+offered the owner chose rounds: the sponsor names its offer, the player presses MEHR or OK,
+up to three rounds, and every round raises the risk that the sponsor walks away.
+
+- **Rounds:** the accept button on an offer for a free slot opens the question with the
+  amount that stands. "OK" signs it. "MEHR !" asks for more: the partner gives in by 4 % of
+  the first offer, or walks away (the offer is gone until the next offers, as before). The
+  chance of walking away is 10 %, 25 % and 45 % in the three rounds; after the third the
+  partner says its last word and the contract is signed at +12 %.
+- **Balance** (R8): asking once keeps the offer in 90 of 100 cases at +4 %, twice in 67 at
+  +8 %, three times in 37 at +12 %: an expected raise of 3.6 %, 5.4 % and 4.5 %, against
+  5.75 % of the single draw it replaces, which lost the offer in 25 of 100 cases.
+- **Texts and font:** the question's three lines are drawn in the game's small font, which
+  the original uses for capitals only; lower-case letters look broken in it. The mod's
+  questions (this one and the extension offer of R8) are therefore written in capitals, in
+  the original's tone and spelling ("MEHR VERLANGEN ?", "DER PARTNER SCHAUT SCHON ZUR TÜR...").
+  The title is the manager's name, as in the original's questions.
+- **Automatic play** signs as offered. The save format is unchanged.
 
 ### R7 Verification
 

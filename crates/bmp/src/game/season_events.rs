@@ -278,8 +278,8 @@ pub fn finance_dialogs(
 /// MOD2026: the head line of an extension offer for `slot`.
 fn renewal_head(slot: Slot) -> &'static [u8] {
     match slot {
-        Slot::Shirt => b"Ihr Trikotsponsor will",
-        Slot::Board(_) => b"Ihr Bandenpartner will",
+        Slot::Shirt => b"IHR TRIKOTSPONSOR WILL",
+        Slot::Board(_) => b"IHR BANDENPARTNER WILL",
     }
 }
 
@@ -287,7 +287,7 @@ fn renewal_head(slot: Slot) -> &'static [u8] {
 pub(crate) fn renewal_lines(offer: &RenewalOffer, mod2026: bool) -> [Vec<u8>; 3] {
     let years = [
         format_long_thousands(i32::from(offer.years), NumberFormat::default()),
-        b" Jahre verl{ngern:".to_vec(),
+        b" JAHRE VERL[NGERN:".to_vec(),
     ]
     .concat();
     let fmt = NumberFormat {
@@ -298,7 +298,7 @@ pub(crate) fn renewal_lines(offer: &RenewalOffer, mod2026: bool) -> [Vec<u8>; 3]
     let amount = [
         format_long_thousands(offer.amount, fmt),
         currency(mod2026).to_vec(),
-        b" pro Monat".to_vec(),
+        b" PRO MONAT".to_vec(),
     ]
     .concat();
     [renewal_head(offer.slot).to_vec(), years, amount]
@@ -409,9 +409,9 @@ mod tests {
     fn renewal_lines_name_slot_length_and_amount() {
         let offer = bmp_game::sponsors::renewal_offer(Slot::Board(0), 40_000);
         let [l1, l2, l3] = renewal_lines(&offer, true);
-        assert_eq!(l1, b"Ihr Bandenpartner will");
-        assert_eq!(l2, b"2 Jahre verl{ngern:");
-        assert_eq!(l3, b"44.000 \xd5 pro Monat");
+        assert_eq!(l1, b"IHR BANDENPARTNER WILL");
+        assert_eq!(l2, b"2 JAHRE VERL[NGERN:");
+        assert_eq!(l3, b"44.000 \xd5 PRO MONAT");
     }
 
     #[test]

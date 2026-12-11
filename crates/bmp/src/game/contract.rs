@@ -12,7 +12,7 @@
 //!   kind 1 = boards, ten offers each, offer `i` shows logo `i`.
 
 use bmp_game::rng::{NumberFormat, format_long_thousands, ldiv, lmul};
-use bmp_game::sponsors::{self, BrandValue, HAGGLE_RANGE, Haggle};
+use bmp_game::sponsors::{self, BrandValue, HAGGLE_RANGE, HAGGLE_ROUNDS, Haggle};
 use bmp_game::state::{GameState, OFFERS_PER_KIND};
 
 use super::widgets::{dialog_two_choice, ui_dialog_box};
@@ -34,19 +34,20 @@ const MINUS: &[u8] = b"-";
 /// `LBL[137..138]`.
 const STILL_BOUND: [&[u8]; 2] = [b"Sie stehen noch", b"unter Vertrag"];
 
-/// MOD2026: the question before signing an offer.
-const HAGGLE_QUESTION: [&[u8]; 4] = [
-    b"Nachverhandeln?",
-    b"Mehr Geld fordern?",
-    b"Der Partner kann aber",
-    b"auch abspringen.",
+/// MOD2026: the three lines of the question before signing an offer, one set per round of
+/// the haggle: what goes before the amount, then the partner's mood. The dialog draws them in
+/// the small font, which the original uses for capitals only (`]` is its U umlaut).
+const HAGGLE_ROUND_LINES: [[&[u8]; 3]; HAGGLE_ROUNDS] = [
+    [b"ANGEBOT: ", b"UNTERSCHREIBEN ODER", b"MEHR VERLANGEN ?"],
+    [b"NA GUT: ", b"DER PARTNER WIRD", b"LANGSAM UNRUHIG..."],
+    [b"MEINETWEGEN: ", b"DER PARTNER SCHAUT", b"SCHON ZUR T]R..."],
 ];
-/// MOD2026: the buttons of [`HAGGLE_QUESTION`]: ask for more, sign as offered.
-const HAGGLE_BUTTONS: [&[u8]; 2] = [b"MEHR!", b"OK"];
+/// MOD2026: the buttons of the question: ask for more, sign what stands.
+const HAGGLE_BUTTONS: [&[u8]; 2] = [b"MEHR !", b"OK"];
 /// MOD2026: the answer when the partner walks away.
-const HAGGLE_WALKED_AWAY: [&[u8]; 2] = [b"Der Partner ist", b"abgesprungen!"];
-/// MOD2026: the answer when the partner agrees, before the percentage.
-const HAGGLE_AGREED: &[u8] = b"Einverstanden:";
+const HAGGLE_WALKED_AWAY: [&[u8]; 2] = [b"Das war zuviel !", b"Der Partner ist weg."];
+/// MOD2026: the partner's last word after the last round, before the amount.
+const HAGGLE_LAST_WORD: &[u8] = b"Mehr ist nicht drin:";
 
 /// `BP-4` before a sponsor was clicked.
 const KIND_NONE: u8 = 100;
@@ -422,10 +423,29 @@ fn slot_runs(state: &GameState, kind: u8, slot: i16) -> bool {
     bytes[b] != 0
 }
 
-/// MOD2026: asks whether to haggle for `offer` of `kind`; `None` signs as offered. A haggle
-/// draws [`HAGGLE_RANGE`] from the session's generator: the partner agrees to more (shown,
-/// the caller signs and raises) or walks away (shown, the offer is gone until the next
-/// offers).
+/// MOD2026: the monthly amount of an offer of `amount` raised by `percent` percent, as the
+/// haggle shows it: the contract's amount after [`raise_signed_contract`], unpadded, with the
+/// currency.
+pub(crate) fn haggle_amount_text(amount: i32, percent: i32, mod2026: bool) -> Vec<u8> {
+    let raised = ldiv(lmul(amount, 100 + percent), 100);
+    let shown = ldiv(lmul(GAME_OPTION_B, raised), GAME_OPTION_A);
+    let fmt = NumberFormat {
+        comma_separator: GAME_OPTION_A == 4,
+        ..Default::default()
+    };
+    [
+        format_long_thousands(shown, fmt),
+        currency(mod2026).to_vec(),
+    ]
+    .concat()
+}
+
+/// MOD2026: the haggle for `offer` of `kind` before it is signed, in up to
+/// [`HAGGLE_ROUNDS`] rounds. Each round shows what the partner offers by now and asks whether
+/// to sign it or to ask for more; asking draws [`HAGGLE_RANGE`] from the session's generator
+/// ([`sponsors::haggle_round`]): the partner gives in, or walks away (shown, the offer is
+/// gone until the next offers). After the last round the partner's last word is shown.
+/// `None` signs as offered, [`Haggle::Raise`] signs and raises by its percentage.
 fn haggle_dialogs(
     host: &mut Host,
     session: &mut Session,
@@ -433,31 +453,34 @@ fn haggle_dialogs(
     kind: u8,
     offer: i8,
 ) -> Run<Option<Haggle>> {
-    let [title, l1, l2, l3] = HAGGLE_QUESTION;
     let [more, ok] = HAGGLE_BUTTONS;
     let auto = host.auto_play;
-    if dialog_two_choice(host, auto, title, l1, l2, l3, more, ok)? != 1 {
-        return Ok(None);
-    }
-    let (lo, hi) = HAGGLE_RANGE;
-    let answer = sponsors::haggle(session.rng.random_range(lo, hi));
-    match answer {
-        Haggle::Raise(p) => {
-            let more = [
-                b"+".to_vec(),
-                format_long_thousands(p, NumberFormat::default()),
-                b" Prozent".to_vec(),
-            ]
-            .concat();
-            ui_dialog_box(host, HAGGLE_AGREED, &more)?;
+    let who = state.managers[manager(state)].name().to_vec();
+    let amount = offer_amount(state, kind, offer);
+    let mut percent = 0;
+    for (round, [head, l2, l3]) in HAGGLE_ROUND_LINES.into_iter().enumerate() {
+        let l1 = [head, &haggle_amount_text(amount, percent, host.mod2026)[..]].concat();
+        if dialog_two_choice(host, auto, &who, &l1, l2, l3, more, ok)? != 1 {
+            return Ok((percent > 0).then_some(Haggle::Raise(percent)));
         }
-        Haggle::WalkAway => {
-            set_offer_amount(state, kind, offer, 0);
-            let [a, b] = HAGGLE_WALKED_AWAY;
-            ui_dialog_box(host, a, b)?;
+        let (lo, hi) = HAGGLE_RANGE;
+        match sponsors::haggle_round(round, session.rng.random_range(lo, hi)) {
+            Haggle::Raise(p) => percent = p,
+            Haggle::WalkAway => {
+                set_offer_amount(state, kind, offer, 0);
+                let [a, b] = HAGGLE_WALKED_AWAY;
+                ui_dialog_box(host, a, b)?;
+                return Ok(Some(Haggle::WalkAway));
+            }
         }
     }
-    Ok(Some(answer))
+    let last = [
+        &haggle_amount_text(amount, percent, host.mod2026)[..],
+        b" pro Monat",
+    ]
+    .concat();
+    ui_dialog_box(host, HAGGLE_LAST_WORD, &last)?;
+    Ok(Some(Haggle::Raise(percent)))
 }
 
 /// Polls until the left button is released (`FAR:2ea2 == 2`).

@@ -306,25 +306,38 @@ pub fn season_bonus_months(success: &SeasonSuccess) -> i32 {
     months
 }
 
-/// The outcome of asking an advertiser for more money ([`haggle`]).
+/// The outcome of asking an advertiser for more money ([`haggle_round`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Haggle {
-    /// The advertiser agrees to this many percent more.
+    /// The advertiser's offer now stands this many percent above the first one.
     Raise(i32),
     /// The advertiser walks away; the offer is gone until the next offers.
     WalkAway,
 }
 
-/// The range of the draw of [`haggle`].
+/// The range of the draw of [`haggle_round`].
 pub const HAGGLE_RANGE: (i16, i16) = (0, 99);
 
-/// The advertiser's answer to "more money", from one draw in [`HAGGLE_RANGE`]: 40 % agree to
-/// 10 percent more, 35 % to 5 percent, 25 % walk away.
-pub fn haggle(draw: i16) -> Haggle {
-    match draw {
-        ..40 => Haggle::Raise(10),
-        40..75 => Haggle::Raise(5),
-        _ => Haggle::WalkAway,
+/// How often an advertiser can be asked for more money before signing.
+pub const HAGGLE_ROUNDS: usize = 3;
+
+/// What every round an advertiser gives in adds, in percent of the first offer.
+const HAGGLE_STEP: i32 = 4;
+
+/// The chance in percent that the advertiser walks away in each round.
+const HAGGLE_WALK_AWAY: [i16; HAGGLE_ROUNDS] = [10, 25, 45];
+
+/// The advertiser's answer to "more money" in `round` (0..[`HAGGLE_ROUNDS`]), from one draw in
+/// [`HAGGLE_RANGE`]: the offer rises by [`HAGGLE_STEP`] percent of the first offer (4, 8 and
+/// 12 percent after the three rounds), or the advertiser walks away, with a chance of 10, 25
+/// and 45 percent. Asking once keeps the offer in 90 of 100 cases, twice in 67, three times
+/// in 37.
+pub fn haggle_round(round: usize, draw: i16) -> Haggle {
+    let round = round.min(HAGGLE_ROUNDS - 1);
+    if draw < HAGGLE_WALK_AWAY[round] {
+        Haggle::WalkAway
+    } else {
+        Haggle::Raise(HAGGLE_STEP * (round as i32 + 1))
     }
 }
 
@@ -476,11 +489,20 @@ mod tests {
 
     #[test]
     fn haggling_odds() {
-        assert_eq!(haggle(0), Haggle::Raise(10));
-        assert_eq!(haggle(39), Haggle::Raise(10));
-        assert_eq!(haggle(40), Haggle::Raise(5));
-        assert_eq!(haggle(74), Haggle::Raise(5));
-        assert_eq!(haggle(75), Haggle::WalkAway);
-        assert_eq!(haggle(99), Haggle::WalkAway);
+        assert_eq!(haggle_round(0, 9), Haggle::WalkAway);
+        assert_eq!(haggle_round(0, 10), Haggle::Raise(4));
+        assert_eq!(haggle_round(1, 24), Haggle::WalkAway);
+        assert_eq!(haggle_round(1, 25), Haggle::Raise(8));
+        assert_eq!(haggle_round(2, 44), Haggle::WalkAway);
+        assert_eq!(haggle_round(2, 45), Haggle::Raise(12));
+        assert_eq!(haggle_round(2, 99), Haggle::Raise(12));
+        // Every round is riskier than the one before and pays the same step.
+        let (lo, hi) = HAGGLE_RANGE;
+        let kept = |round| {
+            (lo..=hi)
+                .filter(|&d| haggle_round(round, d) != Haggle::WalkAway)
+                .count()
+        };
+        assert_eq!([kept(0), kept(1), kept(2)], [90, 75, 55]);
     }
 }

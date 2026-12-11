@@ -1064,21 +1064,28 @@ original's fields.
 - **Contract screen** (`crates/bmp/src/game/contract.rs`): while no slot is selected, the
   offer panel shows "MARKENWERT: n", "STADION n  TABELLE ±n", "WERBUNG +n  FANS n" (also after
   a change of the advertising expenses).
-- **Haggling** (`contract.rs` `haggle_dialogs`): the accept button on a free slot asks
-  "Nachverhandeln? / Mehr Geld fordern? / Der Partner kann aber / auch abspringen." with
-  "MEHR!" and "OK". "MEHR!" draws `random_range(0, 99)` from the session's generator
-  (`sponsors::haggle`): below 40 the contract is signed at +10 %, below 75 at +5 %
-  ("Einverstanden: / +n Prozent"), else the offer is set to 0 ("Der Partner ist /
-  abgesprungen!"). The offer itself keeps its amount (the shirt offer stays, as in the
-  original).
+- **Haggling** (`contract.rs` `haggle_dialogs`, PRD R29): the accept button on a free slot
+  asks, under the manager's name, "ANGEBOT: <amount> € / UNTERSCHREIBEN ODER / MEHR VERLANGEN ?"
+  with "MEHR !" and "OK". "MEHR !" draws `random_range(0, 99)` from the session's generator
+  (`sponsors::haggle_round`): below 10 in the first round, 25 in the second and 45 in the
+  third the offer is set to 0 ("Das war zuviel ! / Der Partner ist weg."); else the offer
+  stands 4 % of the first amount higher and the question comes again ("NA GUT: <amount> € /
+  DER PARTNER WIRD / LANGSAM UNRUHIG...", then "MEINETWEGEN: <amount> € / DER PARTNER SCHAUT /
+  SCHON ZUR T]R..."). After the third round the box of the screen shows "Mehr ist nicht
+  drin: / <amount> € pro Monat" and the contract is signed at +12 %. "OK" signs what stands.
+  The amount shown is `haggle_amount_text`, the amount `raise_signed_contract` gives the
+  contract. The offer itself keeps its amount (the shirt offer stays, as in the original).
+  Until 2026-12-11 the haggle was one question in mixed case and one draw (+10 %, +5 % or
+  gone); the question's lines are drawn in `micro4`, whose lower-case glyphs the original
+  never uses.
 - **Fan growth** (`finance::month_end`): a successful monthly growth draw adds the original's
   `random(1, 3)` plus one fan per 10 000 of advertising expenses (at most 5); same draws.
 - **Extension offers** (`finance::month_end`, `FinanceEvent::SponsorRenewal`,
   `SeasonUi::sponsor_renewals`, `crates/bmp/src/game/season_events.rs`
   `sponsor_renewal_dialogs`): a contract that runs out keeps its full amount for that month's
-  income and its partner asks, over the office with the manager's header, "Ihr
-  Trikotsponsor will / Ihr Bandenpartner will", "2 Jahre verl{ngern:", "<amount> € pro Monat"
-  with "JA" / "NEIN". "JA" runs the slot for 24 more months at +10 %, "NEIN" leaves the
+  income and its partner asks, over the office with the manager's header, "IHR
+  TRIKOTSPONSOR WILL / IHR BANDENPARTNER WILL", "2 JAHRE VERL[NGERN:", "<amount> € PRO MONAT"
+  (capitals since PRD R29: the lines are drawn in `micro4`) with "JA" / "NEIN". "JA" runs the slot for 24 more months at +10 %, "NEIN" leaves the
   original's tenth. Automatic play accepts. No random draw.
 - **Season end** (`season::season_end_bonuses`, `mod_sponsor_season_end`): with a running
   contract, the success bonus (`sponsors::season_bonus_months`: Bundesliga title 2 monthly
@@ -1109,5 +1116,6 @@ original's fields.
 
   The mean of the scenarios is +2.7 %; an average club earns about 4 % less, success up to
   about 19 % more. Not in the table: the original's promotion release (contracts paid in full
-  for ever) is gone, the relegation cut, the extension raise and haggling (expected +5.75 % per
-  haggle, with the risk of losing the offer).
+  for ever) is gone, the relegation cut, the extension raise and haggling (an expected raise
+  of 3.6 %, 5.4 % or 4.5 % for one, two or three rounds, with the risk of losing the offer in
+  10, 33 or 63 of 100 cases; PRD R29).
