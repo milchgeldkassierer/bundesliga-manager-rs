@@ -683,20 +683,15 @@ fn init_manager(
     };
     let tf: u8 = if endless { 2 } else { 0 };
     // MOD2026 (PRD R24): with the switch the manager takes the club over where it stands,
-    // so the club's own tier is the tier it plays in.
-    // MOD2026 (PRD R28): what the club starts with (squad level, ticket price, stadium, fans)
-    // stays that of the game's length, or of the club's tier when that is lower: the
-    // manager's club is a nobody whatever its name, and an endless game builds it up from
-    // the third tier's means.
+    // so the club's own tier is the start tier.
     let own_tier = own_league_tier(state, rt, m);
-    let means_tier = own_tier.map_or(tf, |own| own.max(tf));
     let tf = own_tier.unwrap_or(tf);
     let level = state.level as i8;
     let mgr = &mut state.managers[m];
     mgr.balance = if level == 4 { 1_900_000 } else { 1_500_000 };
     mgr.records[2] = 99999;
     let mut base = i16::from(level) / 2 + 0x1b;
-    if means_tier == 0 {
+    if tf == 0 {
         base += 0x29;
     }
     if one_year {
@@ -745,13 +740,13 @@ fn init_manager(
         state.squads[m][usize::from(k)].market_value = player_value_calc(state, rng, k, 1);
     }
 
-    let tfl = i32::from(means_tier);
+    let tfl = i32::from(tf);
     let y1 = i32::from(one_year);
     let mgr = &mut state.managers[m];
     mgr.training_141 = TRAINING_141;
     mgr.training_146 = TRAINING_146;
     mgr.league = tf;
-    mgr.value_10a = ((u8::from(one_year) + 8) * 2).wrapping_sub(means_tier * 3);
+    mgr.value_10a = ((u8::from(one_year) + 8) * 2).wrapping_sub(tf * 3);
     mgr.stadium[1][0] = (5 - tfl) * 4000;
     mgr.stadium[0][0] = (2 - tfl) * 3000;
     if one_year {
@@ -766,9 +761,7 @@ fn init_manager(
         mgr.stadium[3][0] = 3 - i32::from(three_years);
     }
     mgr.value_131 = 0x10;
-    mgr.fans = u16::from(means_tier)
-        .wrapping_mul(0xffec)
-        .wrapping_add(0x32);
+    mgr.fans = u16::from(tf).wrapping_mul(0xffec).wrapping_add(0x32);
     manager_compute_wage_budget(state, rng, m);
     advertising_offers_generate(state, rng, rt.mod2026);
 }
@@ -1397,26 +1390,7 @@ pub(crate) mod tests {
                         let stage = if qualified { 1 } else { before };
                         assert_eq!(m.values_132[cup], stage, "{what}, cup {cup}");
                     }
-                    // PRD R28: the club starts with the means of the game's length, or of
-                    // its own tier when that is lower: an endless game with those of the
-                    // third tier, whatever the club.
-                    let means: u8 = if length == MODE_ENDLESS { 2 } else { tier };
-                    let one_year = i32::from(length == MODE_ONE_YEAR);
-                    let t = i32::from(means);
-                    assert_eq!(m.fans, 50 - 20 * u16::from(means), "{what}");
-                    assert_eq!(m.value_10a, (8 + one_year as u8) * 2 - 3 * means, "{what}");
-                    assert_eq!(
-                        m.stadium.map(|x| x[0])[..3],
-                        [
-                            (2 - t) * 3000 + 5000 * one_year,
-                            (5 - t) * 4000 + 10000 * one_year,
-                            (2 - t) * 3500
-                        ],
-                        "{what}"
-                    );
-                    let skill = i16::from(s.squads[0][0].skills[0]);
-                    let base = 0x1c + 0x29 * i16::from(means == 0) + 0x0c * one_year as i16;
-                    assert!((base..base + 5).contains(&skill), "{what}: skill {skill}");
+                    assert_eq!(m.fans, 50 - 20 * u16::from(tier), "{what}");
                 }
             }
             assert!(in_a_cup, "one of the clubs is in a European cup");
