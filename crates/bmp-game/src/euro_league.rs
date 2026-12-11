@@ -171,6 +171,12 @@ pub fn match_days(cup: u8) -> u8 {
     MATCH_DAYS[usize::from(cup) - 1]
 }
 
+/// MOD2026 (PRD R33): sets the phase of European cup `cup` in a copy of the state that
+/// shows a round played before ([`crate::cup_history::with_round`]).
+pub(crate) fn set_phase(state: &mut GameState, cup: u8, phase: u8) {
+    set(state, cup, PHASE, phase);
+}
+
 /// Whether European cup `cup` is in its league phase.
 pub fn in_league_phase(state: &GameState, cup: u8) -> bool {
     active(state) && phase(state, cup) < match_days(cup)
@@ -197,26 +203,54 @@ fn german_clubs(state: &GameState, cup: u8) -> Vec<u8> {
         .collect()
 }
 
-/// MOD2026 (PRD R24): a new game could once be started in the club's own league (the switch
+/// MOD2026: puts the managers' stages of the European cups right. Called for a new mod game
+/// and for a loaded one.
+///
+/// PRD R34: a manager whose club is not among a cup's clubs does not take part in it. The
+/// cups of a new game are drawn before its managers exist, so their stages were never set
+/// to "not taking part", and the draw after the league phase then took them for clubs that
+/// went out in it: the season's log named a European cup for a club that never played one.
+///
+/// PRD R24: a new game could once be started in the club's own league (the switch
 /// `--own-league`, removed on the owner's word). Its first version left the managers outside
 /// the cups their clubs play, and such saves still exist: while a cup's league phase runs,
-/// every manager whose club is among its clubs is in its stage. Called for a loaded mod
-/// game.
-pub fn league_stage_fixup(state: &mut GameState) {
+/// every manager whose club is among its clubs is in its stage.
+pub fn stages_fixup(state: &mut GameState) {
     if !active(state) {
         return;
     }
     for cup in 1..4u8 {
         let c = usize::from(cup);
-        if state.event_state[c] != LEAGUE_ROUND || phase(state, cup) >= match_days(cup) {
-            continue;
-        }
+        let league = state.event_state[c] == LEAGUE_ROUND && phase(state, cup) < match_days(cup);
         let clubs = clubs(state, cup);
         let n = state.active_managers().len();
         for m in &mut state.managers[..n] {
-            if clubs.contains(&m.team) {
+            if !clubs.contains(&m.team) {
+                m.values_132[c] = NOT_IN_CUP;
+            } else if league {
                 m.values_132[c] = LEAGUE_ROUND;
             }
+        }
+    }
+}
+
+/// MOD2026 (PRD R34): takes the European cup out of the log of a manager's first season
+/// when a save from before [`stages_fixup`] ran for new games has it there wrongly: the
+/// season was played in the 3. Liga, where a new game's club starts without a place in
+/// Europe, and the log has the club going out in a league phase. Called for a loaded mod
+/// game.
+pub fn first_season_log_fixup(state: &mut GameState) {
+    const THIRD_TIER: u8 = 2;
+    if state.logged_rounds < 1 {
+        return;
+    }
+    let n = state.active_managers().len();
+    for m in &mut state.managers[..n] {
+        // The log has not moved on past its 50 seasons, so its first entry is the first
+        // season.
+        let [_, tier, _, euro] = m.round_log[0];
+        if m.values_13a[1] == 0 && tier == THIRD_TIER && euro & 0x87 == LEAGUE_ROUND {
+            m.round_log[0][3] = 0;
         }
     }
 }
@@ -412,9 +446,13 @@ pub fn day_week(cup: u8, day: u8) -> Option<u16> {
 }
 
 /// A copy of `state` that stands before match day `day` (0-based) of European cup `cup`'s
-/// league phase: the lists show that day's pairings from it.
+/// league phase: the lists show that day's pairings from it. The copy has the league
+/// phase's round counter, also when the cup is past it (PRD R33): the lists count a
+/// European cup's pairings by the first European cup's counter.
 pub fn with_day(state: &GameState, cup: u8, day: u8) -> Box<GameState> {
     let mut shown = Box::new(state.clone());
+    shown.event_state[usize::from(cup)] = LEAGUE_ROUND;
+    shown.event_state[1] = LEAGUE_ROUND;
     set(&mut shown, cup, PHASE, day);
     load_day(&mut shown, cup, day);
     shown
@@ -709,19 +747,14 @@ pub fn plays(state: &GameState, cup: u8, team: u8) -> bool {
 
 /// A pairing without a kept result in [`DayResults`].
 const NO_RESULT: u8 = 0xff;
-/// The first bytes of the block a mod save carries after the original's last byte, and the
-/// version of its content.
-const TRAILER_MAGIC: &[u8; 8] = b"BMPMOD26";
-const TRAILER_VERSION: u8 = 1;
-/// Bytes of [`DayResults`] and of the whole block.
-const RESULTS_LEN: usize = 3 * MAX_MATCH_DAYS * PAIRINGS * 2;
-const TRAILER_LEN: usize = TRAILER_MAGIC.len() + 1 + RESULTS_LEN;
+/// Bytes of [`DayResults`] in a save.
+pub(crate) const RESULTS_LEN: usize = 3 * MAX_MATCH_DAYS * PAIRINGS * 2;
 
 /// MOD2026 (PRD R27): the results of the league match days played, by cup row - 1, match day
 /// and pairing in the order of [`day_pairings`] (the cup row's, then those played outside
 /// it). The game's own state keeps the tables, not the results; these are for the list of a
 /// day that is over. They live in [`Runtime::euro_results`], and a mod save carries them
-/// after the original format's last byte, where the original's loader reads nothing.
+/// after the original format's last byte ([`crate::mod_save`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DayResults([[[[u8; 2]; PAIRINGS]; MAX_MATCH_DAYS]; 3]);
 
@@ -744,31 +777,20 @@ impl DayResults {
         (goals[0] != NO_RESULT).then_some(goals)
     }
 
-    /// The block a mod save ends with.
-    pub fn to_trailer(&self) -> Vec<u8> {
-        let mut out = TRAILER_MAGIC.to_vec();
-        out.push(TRAILER_VERSION);
-        out.extend_from_slice(self.0.as_flattened().as_flattened().as_flattened());
-        out
+    /// The results as they stand in a save.
+    pub(crate) fn bytes(&self) -> &[u8] {
+        self.0.as_flattened().as_flattened().as_flattened()
     }
 
-    /// The results at the end of the save file `bytes`; `None` for a save without the block
-    /// (an older one) or with another version of it.
-    pub fn from_save(bytes: &[u8]) -> Option<Self> {
-        let block = bytes.get(bytes.len().checked_sub(TRAILER_LEN)?..)?;
-        let (head, results) = block.split_at(TRAILER_MAGIC.len() + 1);
-        if head[..TRAILER_MAGIC.len()] != TRAILER_MAGIC[..]
-            || head[TRAILER_MAGIC.len()] != TRAILER_VERSION
-        {
-            return None;
-        }
+    /// The results of the [`RESULTS_LEN`] bytes of a save.
+    pub(crate) fn from_bytes(bytes: &[u8]) -> Self {
         let mut kept = Self::default();
         kept.0
             .as_flattened_mut()
             .as_flattened_mut()
             .as_flattened_mut()
-            .copy_from_slice(results);
-        Some(kept)
+            .copy_from_slice(bytes);
+        kept
     }
 }
 
@@ -1113,14 +1135,40 @@ mod tests {
             assert_eq!(s.managers[0].values_132[1..4], [1, NOT_IN_CUP, NOT_IN_CUP]);
             // PRD R24: a save of a game started in the club's own league without the cups'
             // stages gets them when it is loaded, as long as the league phase runs.
+            // PRD R34: and a manager is out of the cups his club does not play.
             s.managers[0].values_132 = [0; 5];
             s.event_state[1..4].fill(LEAGUE_ROUND);
-            league_stage_fixup(&mut s);
-            assert_eq!(s.managers[0].values_132, [0, LEAGUE_ROUND, 0, 0, 0]);
-            s.managers[0].values_132 = [0; 5];
+            stages_fixup(&mut s);
+            assert_eq!(
+                s.managers[0].values_132,
+                [0, LEAGUE_ROUND, NOT_IN_CUP, NOT_IN_CUP, 0]
+            );
+            s.managers[0].values_132 = [0, 3, 1, 1, 0];
             set(&mut s, 1, PHASE, PHASE_PLAYOFF);
-            league_stage_fixup(&mut s);
-            assert_eq!(s.managers[0].values_132, [0; 5]);
+            stages_fixup(&mut s);
+            assert_eq!(s.managers[0].values_132, [0, 3, NOT_IN_CUP, NOT_IN_CUP, 0]);
+
+            // PRD R34: the log of a first season in the 3. Liga loses a league phase it
+            // never played; any other entry stays.
+            s.logged_rounds = 2;
+            s.managers[0].round_log[0] = [55, 2, 1, 0x19];
+            s.managers[0].round_log[1] = [50, 2, 1, 0x19];
+            s.managers[1].round_log[0] = [5, 0, 1, 0x19];
+            s.managers[2].round_log[0] = [55, 2, 1, 0x19];
+            first_season_log_fixup(&mut s);
+            assert_eq!(s.managers[0].round_log[0], [55, 2, 1, 0]);
+            assert_eq!(s.managers[0].round_log[1], [50, 2, 1, 0x19]);
+            assert_eq!(s.managers[1].round_log[0], [5, 0, 1, 0x19]);
+            // Not an active manager.
+            assert_eq!(s.managers[2].round_log[0], [55, 2, 1, 0x19]);
+            s.managers[0].round_log[0] = [55, 2, 1, 0x1a];
+            s.managers[0].values_13a[1] = 0;
+            first_season_log_fixup(&mut s);
+            assert_eq!(s.managers[0].round_log[0], [55, 2, 1, 0x1a]);
+            s.managers[0].round_log[0] = [55, 2, 1, 0x19];
+            s.managers[0].values_13a[1] = 1;
+            first_season_log_fixup(&mut s);
+            assert_eq!(s.managers[0].round_log[0], [55, 2, 1, 0x19]);
         });
     }
 
@@ -1223,15 +1271,10 @@ mod tests {
             assert_eq!(rt.euro_results.of(&s, 1, 2, swapped), None);
             assert_eq!(rt.euro_results.of(&s, 1, 8, listed[0]), None);
 
-            // The block at the end of a save.
-            let mut file = vec![0x5a; 4000];
-            assert_eq!(DayResults::from_save(&file), None);
-            file.extend(rt.euro_results.to_trailer());
-            assert_eq!(DayResults::from_save(&file), Some(rt.euro_results.clone()));
-            let version = file.len() - RESULTS_LEN - 1;
-            file[version] += 1;
-            assert_eq!(DayResults::from_save(&file), None);
-            assert_eq!(DayResults::from_save(b"short"), None);
+            // The results survive their way through a save.
+            let bytes = rt.euro_results.bytes().to_vec();
+            assert_eq!(bytes.len(), RESULTS_LEN);
+            assert_eq!(DayResults::from_bytes(&bytes), rt.euro_results);
         });
     }
 

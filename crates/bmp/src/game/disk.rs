@@ -128,12 +128,13 @@ pub fn savegame_write_man(
     std::io::Write::write_all(&mut &file, &bytes)
 }
 
-/// MOD2026 (PRD R27): what a save of `session`'s game carries after the original format: the
-/// results of the European cups' league match days in a mod game, nothing otherwise. The
-/// original's loader reads nothing after the save's tail.
+/// MOD2026 (PRD R27, R33): what a save of `session`'s game carries after the original
+/// format: the results of the European cups' league match days and the knock-out rounds
+/// played in a mod game, nothing otherwise. The original's loader reads nothing after the
+/// save's tail.
 pub(crate) fn mod_trailer(session: &Session) -> Vec<u8> {
     if session.rt.mod2026 {
-        session.rt.euro_results.to_trailer()
+        bmp_game::mod_save::trailer(&session.rt.euro_results, &session.rt.cup_history)
     } else {
         Vec::new()
     }
@@ -714,7 +715,9 @@ mod tests {
     /// is, and the kept results are read back from it.
     #[test]
     fn a_save_carries_the_kept_results_after_its_last_byte() {
+        use bmp_game::cup_history::CupHistory;
         use bmp_game::euro_league::DayResults;
+        use bmp_game::mod_save;
         let Some(bytes) = shipped(SHIPPED_SAVES[0].0) else {
             return;
         };
@@ -724,7 +727,7 @@ mod tests {
         let mut state = GameState::from_savegame(&save).unwrap();
         let path = dir.join("TEST.MAN");
         let mut rng = Rng::from_state(SHIPPED_SAVES[0].1);
-        let trailer = DayResults::default().to_trailer();
+        let trailer = mod_save::trailer(&DayResults::default(), &CupHistory::default());
         let protection_ok = state.ds_05fa[0] != 0;
         let mut saves = SaveSession::default();
         savegame_write_man(
@@ -740,8 +743,11 @@ mod tests {
         assert_eq!(written.len(), bytes.len() + trailer.len());
         assert!(written[..bytes.len()] == bytes[..]);
         assert!(SaveGame::parse(&written).unwrap() == save);
-        assert_eq!(DayResults::from_save(&written), Some(DayResults::default()));
-        assert_eq!(DayResults::from_save(&bytes), None);
+        assert_eq!(
+            mod_save::from_save(&written),
+            Some((DayResults::default(), CupHistory::default()))
+        );
+        assert_eq!(mod_save::from_save(&bytes), None);
         // The original's game writes no block.
         let session = Session::new(Rng::new(1));
         assert!(!session.rt.mod2026 && mod_trailer(&session).is_empty());

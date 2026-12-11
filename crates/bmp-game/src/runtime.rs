@@ -149,6 +149,9 @@ pub struct Runtime {
     /// MOD2026 (PRD R27): the results of the league match days played, for the lists of days
     /// that are over. Not part of the original's save; a mod save carries them after it.
     pub euro_results: crate::euro_league::DayResults,
+    /// MOD2026 (PRD R33): the knock-out rounds of the season's cups that are over, for the
+    /// cup lists' pages. Not part of the original's save; a mod save carries them after it.
+    pub cup_history: crate::cup_history::CupHistory,
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -202,6 +205,7 @@ impl Default for Runtime {
             euro_extra_pass: false,
             euro_extra: Default::default(),
             euro_results: Default::default(),
+            cup_history: Default::default(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,

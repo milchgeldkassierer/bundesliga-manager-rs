@@ -5754,6 +5754,98 @@ mod tests {
         });
     }
 
+    /// MOD2026 (PRD R33): a season keeps the knock-out rounds of its cups for the cup lists:
+    /// every round before a final, each with the ties of its size, and the clubs of a round
+    /// come from the round before.
+    #[test]
+    fn mod_season_keeps_the_cup_rounds_played() {
+        use crate::cup_history::{DFB_ROUNDS, EURO_ROUNDS};
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
+        with_layout(&MOD2026, || {
+            let mana = tests::synthetic_mana();
+            let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
+            let mut rt = Runtime::default();
+            let mut rng = Rng::default();
+            let mut draws = CupDraws(|_| false);
+            let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+            new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+            // PRD R34: the managers' clubs start in the 3. Liga and play no European cup.
+            for m in s.active_managers() {
+                assert_eq!(m.league, 2);
+                assert_eq!(m.values_132[1..4], [cups::NOT_IN_CUP; 3]);
+            }
+            let mut ui = Headless::new(&GameState::zeroed());
+            ui.start_year = s.start_year;
+            ui.stop_at_season_end = true;
+            let end = season_main_loop(&mut s, &mut rt, &mut Rng::new(0x2026), &mut ui, false);
+            assert_eq!(end, Err(Done));
+            // PRD R34: nor at the season's end, when the log takes its European cup from
+            // these stages.
+            for m in s.active_managers() {
+                assert_eq!(m.values_132[1..4], [cups::NOT_IN_CUP; 3]);
+            }
+
+            let clubs = |cup: u8, index: usize| -> Vec<u8> {
+                let ties = rt.cup_history.ties(cup, index);
+                ties.iter().flat_map(|t| [t[0], t[1]]).collect()
+            };
+            let winners = |cup: u8, index: usize| -> Vec<u8> {
+                let ties = rt.cup_history.ties(cup, index);
+                assert!(cup == 0, "a European tie is decided over two legs");
+                ties.iter()
+                    .map(|t| if t[2] % 10 > t[3] { t[0] } else { t[1] })
+                    .collect()
+            };
+            // The DFB-Pokal: two halves of 16 ties, then 16, 8, 4 and 2 ties.
+            for (index, ties) in [16, 16, 16, 8, 4, 2].into_iter().enumerate() {
+                assert_eq!(rt.cup_history.ties(0, index).len(), ties, "round {index}");
+            }
+            assert_eq!(DFB_ROUNDS, 6);
+            let mut first_round = clubs(0, 0);
+            first_round.extend(clubs(0, 1));
+            first_round.sort_unstable();
+            first_round.dedup();
+            assert_eq!(first_round.len(), 64);
+            let mut advanced = winners(0, 0);
+            advanced.extend(winners(0, 1));
+            for index in 2..DFB_ROUNDS {
+                let mut round = clubs(0, index);
+                round.sort_unstable();
+                advanced.sort_unstable();
+                assert_eq!(round, advanced, "round {index}");
+                advanced = winners(0, index);
+            }
+            // The European cups: play-offs and round of 16 with 8 ties, then 4 and 2.
+            assert_eq!(EURO_ROUNDS, 4);
+            for cup in 1..4u8 {
+                for (index, ties) in [8, 8, 4, 2].into_iter().enumerate() {
+                    assert_eq!(
+                        rt.cup_history.ties(cup, index).len(),
+                        ties,
+                        "cup {cup} round {index}"
+                    );
+                }
+                for index in 2..EURO_ROUNDS {
+                    let before = clubs(cup, index - 1);
+                    for club in clubs(cup, index) {
+                        assert!(before.contains(&club), "cup {cup} round {index}");
+                    }
+                }
+                // Eight of the round of 16 came through the play-offs.
+                let playoffs = clubs(cup, 0);
+                let through = clubs(cup, 1)
+                    .iter()
+                    .filter(|club| playoffs.contains(club))
+                    .count();
+                assert_eq!(through, 8, "cup {cup}");
+                // A return leg has its first leg.
+                let legs = rt.cup_history.ties(cup, 1);
+                assert!(legs.iter().any(|t| t[4] + t[5] > 0), "cup {cup}");
+            }
+        });
+    }
+
     /// MOD2026: the DFB-Pokal of 64 clubs plays six rounds to its final, the first one as two
     /// halves (seven cup titles), and ends with a winner and a runner-up.
     #[test]

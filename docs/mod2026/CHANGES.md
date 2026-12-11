@@ -926,7 +926,7 @@ its league slot and cup places.
   `Runtime::mod_own_league`, `newgame::own_league_tier` and its branches in `init_manager`,
   `euro_league::enter_qualified_cups`. The new game's code and random stream are again
   those of the original.
-- **Kept:** `euro_league::league_stage_fixup`, called by `load_game` for mod data. A game
+- **Kept:** `euro_league::stages_fixup` (then `league_stage_fixup`), called by `load_game` for mod data. A game
   started with the switch's first version has its managers outside the cups their clubs
   play (the office banner read "Spielfrei" on the cup's days although the match was
   played); while a cup's league phase runs, the fixup sets the stage of every manager whose
@@ -1011,13 +1011,14 @@ PRD R27. Mod games with a league phase only.
   pairings and the relegation mode keep nothing.
 - **In the save** (`crates/bmp/src/game/disk.rs`, `mod_trailer`, `savegame_write_man`;
   `crates/bmp/src/game/load_game.rs`, `screen_load_game`): a mod game's save ends with
-  `DayResults::to_trailer`: `BMPMOD26`, the version byte 1 and 864 result bytes, after the
-  twelve tail bytes of the original format. `SaveGame::parse` ignores what follows the
-  tail, as the original's loader does. The load screen reads the block with
-  `DayResults::from_save`; without it (an older save, another version) the results start
-  empty. The original's saves get no block and stay byte-identical.
+  a block: `BMPMOD26`, a version byte and 864 result bytes, after the twelve tail bytes of
+  the original format. `SaveGame::parse` ignores what follows the tail, as the original's
+  loader does. The load screen reads the block; without it (an older save, an unknown
+  version) the results start empty. The original's saves get no block and stay
+  byte-identical. Since PRD R33 the block is built and read by `bmp-game/src/mod_save.rs`
+  and has version 2, with the knock-out rounds behind the results.
 - **List** (`crates/bmp/src/game/cup_screens.rs`, `cup_list_draw`): a day already played
-  (`ListPage::other_day == Some(true)`) draws `DayResults::of` for each pairing, nothing
+  (`ListPage::other`, `Other::LeagueDay { played: true }`) draws `DayResults::of` for each pairing, nothing
   for a pairing without a kept result.
 - **Table after the day** (`crates/bmp/src/game/live_match.rs`, `matchday_results`): after
   the shoot-out lists, for each listed cup in its league phase, `screen_euro_league_table`
@@ -1113,6 +1114,62 @@ number (as the original does), so negative differences stood left of the others.
 the selected font. Checked by eye on both pages of a Champions League table after two
 match days (a headless run on a saved game); the golden frames of the table show it before
 the first match day, without a negative number, and did not change.
+
+## Paging back through the knock-out rounds of the cups
+
+PRD R33, owner request 2026-12-11. Private repository only for now.
+
+- `bmp-game/src/cup_history.rs` (new): `CupHistory` in `Runtime::cup_history` keeps the
+  rounds played, six for the DFB-Pokal (the two halves of the 64-club first round by the
+  field's half, whichever the game plays first, then the rounds 1 to 4 of the round
+  counter) and four per European cup (play-offs to semi-finals); a tie is six bytes: the
+  clubs, the goals as the cup row has them and the first leg's goals. `remember_round` is
+  called in `matchsim::matchday_play` next to `euro_league::remember_day`, after the day's
+  result screens and before `cup_round_complete` overwrites the row; a European round is
+  kept after its return leg. A round that is kept takes the later rounds out of the store,
+  the first half played of the DFB-Pokal's first round all of them: what is left of an
+  earlier season cannot show up. `rounds_over` lists the kept rounds before the current
+  one, `with_round` gives a copy of the state with such a round in the cup row.
+- `bmp-game/src/mod_save.rs` (new): the block after the original save, taken out of
+  `euro_league.rs`. Version 2 is the league results followed by the rounds; version 1
+  (results only) is still read. `disk::mod_trailer` and the loader use it.
+- `euro_league::with_day` gives its copy the league phase's round counter, so that a
+  league match day is listed with all its pairings from a later phase too.
+- `cup_screens::cup_matches_page`: `past_pages` lists the pages before the current list
+  (league match days, kept rounds) for an office list that is neither a league phase nor
+  the two-page first round. An arrow removes the buttons, which restores the background,
+  and draws the page with its own panel, since the lists differ in height. `ListPage` has
+  an `Other` in place of the flag for another league day; a kept round has no date in its
+  head.
+- Tests: `cup_history::tests` (what is kept when, the halves' order, the copies, the save
+  bytes), `mod_save::tests` (versions 1 and 2), `season::tests::
+  mod_season_keeps_the_cup_rounds_played` (a whole season: every round with the ties of
+  its size, the clubs of a round are the winners of the round before). Checked by eye on
+  headless runs from autosaves of an automatic game: the DFB-Pokal from the semi-finals
+  back to the first round's second page, the Champions League from the play-offs back
+  into the league match days and from the final back to the round of 16. Not checked: the
+  Conference League and the Europa League on screen, and the lists in the 2x window.
+
+## A club outside Europe is not in a European cup
+
+PRD R34, owner report 2026-12-11. `newgame::startup` draws the European cups with no
+manager, so `Manager::values_132[1..4]` of a new game's managers stayed 0 instead of
+`NOT_IN_CUP`. `euro_league::set_stages`, called with the play-off draw and the draw of the
+round of 16, sets every manager whose stage is not `NOT_IN_CUP` and whose club is not in
+the draw to the league round, the stage of a club that went out there. The season's log
+(`season`, `round_log[e][3]`) then held stage 1 of cup 3, which the history shows as
+"Ligaphase Europa League", and `highscore` counted the three stages.
+
+`euro_league::stages_fixup` (the former `league_stage_fixup`, which only put managers
+into a running league phase) now also sets `NOT_IN_CUP` for every manager whose club is
+not among a cup's clubs. `newgame::new_game` calls it after the draws of a mod game, the
+loader as before. `euro_league::first_season_log_fixup`, called by the loader, clears the
+European byte of a manager's first logged season when that season was played in the
+3. Liga and the byte is a league phase without a title; a log that has moved on past its
+50 seasons is left alone. Tests: `euro_league::tests` (the fix-ups), `season::tests::
+mod_season_keeps_the_cup_rounds_played` (the stages after a new game and at the season's
+end). Checked by eye on a copy of the owner's save: the history's line of 2026/27 reads
+"NICHT IM WETTBEWERB".
 
 ## Advertising contracts
 

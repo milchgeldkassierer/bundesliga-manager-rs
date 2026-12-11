@@ -20,7 +20,7 @@ use bmp_game::matchsim::CUP_ROW_CELLS;
 use bmp_game::rng::NumberFormat;
 use bmp_game::season::calendar_compute_date;
 use bmp_game::state::GameState;
-use bmp_game::{euro_coeff, euro_league};
+use bmp_game::{cup_history, euro_coeff, euro_league};
 
 use super::stats_screens::{DFB_STAGES, cup_names, dfb_stage};
 use super::tables::{
@@ -334,6 +334,11 @@ pub fn screen_cup_matches(
 /// MOD2026 (PRD R21): a list of two pages and, in the office, the list of a league phase
 /// have the arrow icons of the league's fixtures. They turn the two pages or page through
 /// the cup's match days. A day that was played shows its results (PRD R27).
+///
+/// MOD2026 (PRD R33): in the office the list of a knock-out round has the arrow icons too.
+/// They page back through what the cup has behind it this season: a European cup's league
+/// match days and the rounds played, the DFB-Pokal's rounds. Each page is the list as it
+/// stood, with its own panel.
 fn cup_matches_page(
     host: &mut Host,
     session: &mut Session,
@@ -354,6 +359,13 @@ fn cup_matches_page(
         0
     };
     let mut day = today;
+    // MOD2026 (PRD R33): what a knock-out round has behind it; the current list comes last.
+    let past = if minute == 0 && !browse && second.is_none() {
+        past_pages(state, session, c)
+    } else {
+        Vec::new()
+    };
+    let mut at = past.len();
     // The panel of two pages fits the longer one.
     let mut layout = cup_matches_layout(state, c);
     if let Some(other) = second.as_deref() {
@@ -362,14 +374,14 @@ fn cup_matches_page(
             layout = other;
         }
     }
-    let top = i16::from(layout.top);
+    let mut top = i16::from(layout.top);
     let mut rects = [[0i16; 4]; 4];
     let mut count = 2;
     rects[0] = panel(host, 5, top + 5, 0x134, i16::from(layout.height) - 8, false).1;
     rects[1] = icon(host, 0x10c, 0xc1, 0x22 + i16::from(minute != 0));
     // A new game draws its cups without the icon sheet (the original frees it before the
     // draws, and its OK icon is a picture of its own); the arrow icons are on the sheet.
-    let arrows = browse || second.is_some();
+    let arrows = browse || second.is_some() || !past.is_empty();
     let borrowed_icons = arrows && host.ui.icons.is_none();
     if borrowed_icons {
         let pad = host.number_pad;
@@ -391,7 +403,7 @@ fn cup_matches_page(
         ListPage {
             page,
             top,
-            other_day: None,
+            other: Other::No,
         },
     );
     host.screen_fade(1)?;
@@ -399,7 +411,32 @@ fn cup_matches_page(
         let ev = host.input_poll_mouse()?;
         let (mx, my) = host.mouse_xy();
         let hit = Ui::hit_test_buttons(&rects, count, mx, my, Some(ev as i16));
-        if hit > 2 {
+        if hit > 2 && !past.is_empty() {
+            let x = if hit == 4 { 0x3b } else { 1 };
+            let pages = past.len() + 1;
+            at = (at + if hit == 4 { 1 } else { pages - 1 }) % pages;
+            ui_wait_right_click_button(host, x, 0xc1, session.auto_play)?;
+            // The page's own panel: the buttons go, which restores the marble below them.
+            let shown = past.get(at).map(|&page| page.state(state, session, c));
+            let page_state = shown.as_deref().unwrap_or(state);
+            layout = cup_matches_layout(page_state, c);
+            top = i16::from(layout.top);
+            host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
+            rects[0] = panel(host, 5, top + 5, 0x134, i16::from(layout.height) - 8, false).1;
+            rects[1] = icon(host, 0x10c, 0xc1, 0x22);
+            rects[2] = icon(host, 1, 0xc1, 0x28);
+            rects[3] = icon(host, 0x3b, 0xc1, 0x27);
+            line(host, 7, (top + 0xf) as u8, 0x137, (top + 0xf) as u8, 0xb);
+            let view = ListPage {
+                page: past.get(at).and_then(|page| page.half(c)),
+                top,
+                other: past.get(at).map_or(Other::No, |page| page.other()),
+            };
+            (row_y, clubs) = match shown {
+                Some(mut shown) => cup_list_draw(host, session, &mut shown, c, minute, view),
+                None => cup_list_draw(host, session, state, c, minute, view),
+            };
+        } else if hit > 2 {
             let x = if hit == 4 { 0x3b } else { 1 };
             if browse {
                 let days = euro_league::match_days(c);
@@ -422,7 +459,7 @@ fn cup_matches_page(
                     ListPage {
                         page: Some(2),
                         top,
-                        other_day: None,
+                        other: Other::No,
                     },
                 )
             } else if day == today {
@@ -435,23 +472,21 @@ fn cup_matches_page(
                     ListPage {
                         page,
                         top,
-                        other_day: None,
+                        other: Other::No,
                     },
                 )
             } else {
                 let mut shown = euro_league::with_day(state, c, day);
-                let other = Some(day < today);
+                let other = Other::LeagueDay {
+                    played: day < today,
+                };
                 cup_list_draw(
                     host,
                     session,
                     &mut shown,
                     c,
                     minute,
-                    ListPage {
-                        page,
-                        top,
-                        other_day: other,
-                    },
+                    ListPage { page, top, other },
                 )
             };
         }
@@ -479,21 +514,82 @@ fn cup_matches_page(
 }
 
 /// What [`cup_list_draw`] shows of a cup list: the page of two (`None` for a single list),
-/// the top of the panel's layout and whether it is a match day other than the current one
-/// (`Some(true)`: one already played).
+/// the top of the panel's layout and whether it is another list than the current one.
 #[derive(Clone, Copy)]
 struct ListPage {
     page: Option<u8>,
     top: i16,
-    other_day: Option<bool>,
+    other: Other,
+}
+
+/// A cup list other than the current one (MOD2026).
+#[derive(Clone, Copy, PartialEq)]
+enum Other {
+    /// The current list.
+    No,
+    /// Another match day of the league phase (PRD R21), `played` when it is over.
+    LeagueDay { played: bool },
+    /// A knock-out round that is over (PRD R33).
+    Round,
+}
+
+/// MOD2026 (PRD R33): a page before the current list of a knock-out round.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum PastPage {
+    /// Match day `0..` of the European cup's league phase.
+    LeagueDay(u8),
+    /// Kept round `0..` of [`cup_history::CupHistory`].
+    Round(usize),
+}
+
+impl PastPage {
+    /// The state the list of the page is drawn from.
+    fn state(self, state: &GameState, session: &Session, c: u8) -> Box<GameState> {
+        match self {
+            PastPage::LeagueDay(day) => euro_league::with_day(state, c, day),
+            PastPage::Round(i) => cup_history::with_round(state, &session.rt.cup_history, c, i),
+        }
+    }
+
+    fn other(self) -> Other {
+        match self {
+            PastPage::LeagueDay(_) => Other::LeagueDay { played: true },
+            PastPage::Round(_) => Other::Round,
+        }
+    }
+
+    /// The page of two in the head: the halves of the DFB-Pokal's first round.
+    fn half(self, c: u8) -> Option<u8> {
+        match self {
+            PastPage::Round(i) if c == 0 => cup_history::dfb_half(i),
+            _ => None,
+        }
+    }
+}
+
+/// MOD2026 (PRD R33): the pages before the current list of cup `c`, oldest first: the match
+/// days of a European cup's league phase once it is over, then the knock-out rounds played
+/// this season that the game kept. None in the original's game, in the league phase (its
+/// days have pages of their own) and before a cup's first round is over.
+fn past_pages(state: &GameState, session: &Session, c: u8) -> Vec<PastPage> {
+    if !session.rt.mod2026 {
+        return Vec::new();
+    }
+    let mut pages = Vec::new();
+    if c != 0 && euro_league::has_table(state, c) && !euro_league::in_league_phase(state, c) {
+        pages.extend((0..euro_league::match_days(c)).map(PastPage::LeagueDay));
+    }
+    let kept = cup_history::rounds_over(state, &session.rt.cup_history, c);
+    pages.extend(kept.into_iter().map(PastPage::Round));
+    pages
 }
 
 /// Draws the head and the lines of the cup list of `state` into its panel and returns the
 /// rows' positions and clubs for the click handler (32 entries, unused = 0). `view.top` is the
-/// top of the panel's layout, which may be that of a longer page. `view.other_day` is
-/// set for a match day of the league phase other than the current one (MOD2026, PRD R21):
-/// the head has that day's date, and `Some(true)`, a day already played, has its results
-/// from the runtime (PRD R27).
+/// top of the panel's layout, which may be that of a longer page. `view.other` is set for
+/// another list than the current one (MOD2026): a match day of the league phase has that
+/// day's date in its head (PRD R21) and, when it was played, its results from the runtime
+/// (PRD R27); a knock-out round that is over has no date (PRD R33).
 fn cup_list_draw(
     host: &mut Host,
     session: &Session,
@@ -502,11 +598,8 @@ fn cup_list_draw(
     minute: u8,
     view: ListPage,
 ) -> ([u8; 32], [[u8; 32]; 2]) {
-    let ListPage {
-        page,
-        top,
-        other_day,
-    } = view;
+    let ListPage { page, top, other } = view;
+    let league_day = matches!(other, Other::LeagueDay { .. });
     let euro = c != 0;
     let mut layout = cup_matches_layout(state, c);
     let shift = top - i16::from(layout.top);
@@ -547,12 +640,13 @@ fn cup_list_draw(
         );
         append_ordinal_suffix(&mut head, minute, GAME_OPTION_A, GAME_OPTION_B);
         cat(&mut head, MINUTE);
-    } else if other_day.is_some()
-        || (!late && DATE_LAST_WEEK[usize::from(euro)] >= state.season_week)
+    } else if league_day
+        || (other == Other::No && !late && DATE_LAST_WEEK[usize::from(euro)] >= state.season_week)
     {
         cat(&mut head, b"    ");
-        let other_week =
-            other_day.and_then(|_| euro_league::day_week(c, euro_league::phase(state, c)));
+        let other_week = league_day
+            .then(|| euro_league::day_week(c, euro_league::phase(state, c)))
+            .flatten();
         let w = match other_week {
             Some(w) => w,
             None => next_cup_week(&state.week_competitions, c, state.season_week),
@@ -613,7 +707,7 @@ fn cup_list_draw(
                 };
                 // MOD2026 (PRD R27): a league match day that is over has its results in the
                 // runtime; a day played before the game kept them shows none.
-                let goals = if other_day == Some(true) {
+                let goals = if other == (Other::LeagueDay { played: true }) {
                     let day = euro_league::phase(state, c);
                     let kept = &session.rt.euro_results;
                     kept.of(state, c, day, [home, away])

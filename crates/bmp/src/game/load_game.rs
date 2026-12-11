@@ -562,8 +562,10 @@ pub fn read_save(saves: &mut SaveSession, path: &Path) -> Result<GameState, Load
         // MOD2026: a save from before the single final of the European cups (PRD R19).
         if is_mod2026() {
             bmp_game::cups::mod_single_final_fixup(&mut state);
-            // A game started in the club's own league (PRD R24, a switch that is gone).
-            bmp_game::euro_league::league_stage_fixup(&mut state);
+            // A game started in the club's own league (PRD R24, a switch that is gone), and
+            // a manager marked as in a European cup his club never played (PRD R34).
+            bmp_game::euro_league::stages_fixup(&mut state);
+            bmp_game::euro_league::first_season_log_fixup(&mut state);
         }
         state
     })
@@ -684,11 +686,12 @@ pub fn screen_load_game(
     };
     session.saves.last_name = name;
     session.copy_protection_ok = state.ds_05fa[0] != 0;
-    // MOD2026 (PRD R27): the results of the league match days that a mod save carries after
-    // the original's last byte; a save without them shows those days without results.
-    session.rt.euro_results = std::fs::read(&path)
+    // MOD2026 (PRD R27, R33): the results of the league match days and the knock-out
+    // rounds played that a mod save carries after the original's last byte; a save without
+    // them shows those days without results and has no rounds to page back to.
+    (session.rt.euro_results, session.rt.cup_history) = std::fs::read(&path)
         .ok()
-        .and_then(|bytes| bmp_game::euro_league::DayResults::from_save(&bytes))
+        .and_then(|bytes| bmp_game::mod_save::from_save(&bytes))
         .unwrap_or_default();
     // The save sets `DS:060c` ("Blenden") with the other options.
     host.sync_options(&state);

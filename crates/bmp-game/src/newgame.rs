@@ -250,6 +250,11 @@ pub fn new_game(
     state.competition_rounds[0] = 1;
     assign_pool_players_to_teams(state, rt, rng);
     cups.after_pool_assignment(state, rt, rng);
+    // MOD2026 (PRD R34): the European cups were drawn before the managers existed; a manager
+    // is out of the cups his club does not play.
+    if rt.mod2026 {
+        crate::euro_league::stages_fixup(state);
+    }
     state.day_counter = i32::from(SEASON_START_DAY);
     transfer_market_refresh(state, rng);
     // The message table has one (empty) group per manager; the save format requires it.

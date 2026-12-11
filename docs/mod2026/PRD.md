@@ -980,6 +980,44 @@ column. The number format pads no negative number, so "-3" started at the column
 edge while "3" was set two places to the right. The difference is now set against the
 right edge of its three places, whatever its sign.
 
+### R33 Paging back through the knock-out rounds of the cups (mod data only, owner request 2026-12-11)
+
+The owner asked for the left and right arrows of the European cups' league phase (R21,
+R27) in their knock-out rounds and in the DFB-Pokal too.
+
+- In the office the list of a cup's current knock-out round has the two arrow icons. They
+  page through what the cup has behind it this season, oldest first, the current list
+  last, and around: a European cup's league match days with their results (R27), then its
+  play-offs, round of 16, quarter-finals and semi-finals; the DFB-Pokal's first round (two
+  pages, 16 ties each), second round, round of 16, quarter-finals and semi-finals.
+- A round that is over is shown as it stood when it ended: the ties, the results with the
+  marks of extra time and penalties, and for a European tie the return leg with the first
+  leg behind it. Its head has no date. A click on a club opens its info as in the current
+  list.
+- The lists during a match day and the lists of the league phase itself are unchanged.
+- The game's state holds a cup's current round only. The rounds played are kept apart and
+  a mod save carries them after the original format's last byte, behind the league
+  results of R27 (block version 2; a save with version 1 is still read and has no rounds
+  to page back to). The original save format is unchanged.
+- Local and in the private repository only until the owner says otherwise (his word
+  2026-12-11).
+
+### R34 A club outside Europe is not in a European cup (mod data only, owner report 2026-12-11)
+
+The owner's club played its first season in the 3. Liga, and the history of the seasons
+named it as a participant of a European cup.
+
+- Cause: the cups of a new game are drawn before its managers exist, so the managers'
+  stages of the European cups never got the value "not taking part". The draw after the
+  league phase (R20) then took every manager without that value for one whose club went
+  out in the league phase. The season's log wrote "Ligaphase" with the last cup's name,
+  and the high score counted the stages.
+- A new mod game now sets the stages after its draws: a manager whose club is not among a
+  cup's clubs does not take part in it.
+- A loaded mod game gets the same check, so a running first season is put right, and the
+  log of a first season in the 3. Liga loses a league phase that was never played. Later
+  seasons were never affected: the season change sets the stages with its own draws.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
