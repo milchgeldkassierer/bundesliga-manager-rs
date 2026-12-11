@@ -197,23 +197,11 @@ fn german_clubs(state: &GameState, cup: u8) -> Vec<u8> {
         .collect()
 }
 
-/// MOD2026 (PRD R24): puts manager `m`, who takes a club over where it stands, into the
-/// first stage of every European cup the club qualified for. The cups of a new game are
-/// drawn before the start menu, when no manager holds a club, so the draw itself left the
-/// stages unset; without them the manager's club would have no match on the cups' days.
-pub(crate) fn enter_qualified_cups(state: &mut GameState, m: usize) {
-    let team = state.managers[m].team;
-    for cup in 1..4 {
-        if german_clubs(state, cup).contains(&team) {
-            state.managers[m].values_132[usize::from(cup)] = LEAGUE_ROUND;
-        }
-    }
-}
-
-/// MOD2026 (PRD R24): a game started with `--own-league` before [`enter_qualified_cups`]
-/// existed has its managers outside the cups their clubs play: while a cup's league phase
-/// runs, every manager whose club is among its clubs is in its stage. Called for a loaded
-/// mod game.
+/// MOD2026 (PRD R24): a new game could once be started in the club's own league (the switch
+/// `--own-league`, removed on the owner's word). Its first version left the managers outside
+/// the cups their clubs play, and such saves still exist: while a cup's league phase runs,
+/// every manager whose club is among its clubs is in its stage. Called for a loaded mod
+/// game.
 pub fn league_stage_fixup(state: &mut GameState) {
     if !active(state) {
         return;
@@ -1123,15 +1111,8 @@ mod tests {
                 }
             }
             assert_eq!(s.managers[0].values_132[1..4], [1, NOT_IN_CUP, NOT_IN_CUP]);
-            // PRD R24: a manager who takes the club over after the draw of a new game gets
-            // the stages the draw gives a manager who already holds it.
-            let drawn = s.managers[0].values_132;
-            s.managers[0].values_132 = [0, 0, NOT_IN_CUP, NOT_IN_CUP, NOT_IN_CUP];
-            enter_qualified_cups(&mut s, 0);
-            assert_eq!(s.managers[0].values_132[1..4], drawn[1..4]);
-            assert_eq!(s.managers[0].values_132[1], LEAGUE_ROUND);
-            // A save of a game started before that gets the stage when it is loaded, as
-            // long as the league phase runs.
+            // PRD R24: a save of a game started in the club's own league without the cups'
+            // stages gets them when it is loaded, as long as the league phase runs.
             s.managers[0].values_132 = [0; 5];
             s.event_state[1..4].fill(LEAGUE_ROUND);
             league_stage_fixup(&mut s);

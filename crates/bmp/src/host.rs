@@ -196,9 +196,6 @@ pub struct Host {
     /// MOD2026: the data directory holds Mod 2026 data, read once at start-up; switches
     /// the 2x display layer on in a window.
     pub mod2026: bool,
-    /// MOD2026 (PRD R24): `bmp run --own-league`: a new game leaves each manager's club in
-    /// its own league.
-    pub own_league: bool,
     /// MOD2026 (PRD R25): the screen shows the mod's colours without mod data (the start
     /// screen's choice), so [`Host::screen_fade`] fades them like a mod game's.
     pub fade_mod_colours: bool,
@@ -264,7 +261,6 @@ impl Host {
             card,
             fatal: None,
             mod2026,
-            own_league: false,
             fade_mod_colours: false,
             hires_crests: false,
             #[cfg(test)]

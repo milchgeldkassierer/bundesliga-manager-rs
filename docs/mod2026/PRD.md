@@ -786,39 +786,28 @@ foreign club has no crest of its own.
 - **Not part of R23:** crests on other screens (lists, tables, draws), the team editor for
   foreign clubs.
 
-### R24 Start in the club's own league (mod data only, owner request 2026-12-10)
+### R24 Start in the club's own league (withdrawn 2026-12-11; owner request 2026-12-10)
 
-Owner request: a save in which the manager starts the season with Bayern in the Bundesliga
-and the Champions League. The original moves the chosen club into a random slot: of the
-third tier in an endless game, of the Bundesliga otherwise (a one-year game then into the
-slot of a European cup qualifier). So the club of the start menu never plays where it
-stands, and an endless game always starts at the bottom.
+**Withdrawn by the owner on 2026-12-11.** The request of 2026-12-10 was a save in which the
+manager starts the season with Bayern in the Bundesliga and the Champions League, and
+`bmp run --own-league` left every manager's club of a new game in its own league, with that
+league's start values. After playing it the owner decided otherwise: "der Verein mit dem
+man startet gilt als nobody, alles reale zählt da nicht, man will sich ja weiterentwickeln
+von unten her, alle AI Vereine sollten sich wie in real verhalten ... wenn ich mit Bayern
+starte dann beginne ich in der 3. Liga und ein anderer spielt dann Euro Pokal", and of the
+switch: "fliegt ganz raus".
 
-- **Switch:** `bmp run --own-league` (Mod 2026 only; refused when the run plays the
-  original, ignored with a note when the original is chosen on the start screen, R25). A new
-  game started in that run leaves every manager's club in its slot: its league, its table
-  place, its cup places of 2026/27. Bayern starts in the Bundesliga and in the Champions
-  League.
-- **Start values:** the manager's league, stadium, fans, costs and squad skills are those
-  the original gives a start in that tier (the Bundesliga values of a three-year game,
-  the third-tier values of an endless game, values in between for the 2. Bundesliga).
-- **European cups:** the manager is in the league phase of every cup the club qualified
-  for: the office announces the cup's days ("Europapokal") and the season log counts them.
-  (Fix of 2026-12-11, owner report: the first Champions League day read "Spielfrei". The
-  match itself was played; the cups of a new game are drawn before a manager holds a club,
-  so the manager's cup stage was never set.) A save of a game started before the fix gets
-  the stage when it is loaded.
-- **Two managers with one club:** the second one is placed by the original's rule.
-- **Without the switch** nothing changes, and the start menu is unchanged. The switch is
-  not saved: a save made in such a game plays on without it.
-- **Not part of R24:** a choice in the start menu, the club's real stadium for the manager.
-- **Owner's note 2026-12-11:** the start the owner plays is the original's: "der Verein mit
-  dem man startet gilt als nobody ... wenn ich mit Bayern starte dann beginne ich in der
-  3. Liga und ein anderer spielt dann Euro Pokal". An endless game without the switch does
-  exactly that (the club changes places with a third-tier club, which takes over its league
-  and cup places), so the switch stays an option and nothing else changes. An attempt to
-  give the switch the third tier's start values (R28, one commit) was taken back the same
-  day.
+- **Rule that stays:** the manager's club is a nobody. A new game starts like the
+  original's: an endless game moves the chosen club into a random slot of the third tier
+  with the third tier's stadium, ticket price, fans and squad level, and the club it changes
+  places with takes over its league and its European cup places. Real-world size (stadium,
+  crowd, reputation) belongs to the computer clubs (R11, R13).
+- **Switch:** removed; `bmp run --own-league` is refused as an unknown argument.
+- **Games started with the switch** load and play on as before: nothing in a running game
+  depended on it. A save of its first version, in which the first Champions League day read
+  "Spielfrei" (owner report 2026-12-11; the manager's cup stage was never set), still gets
+  the stage when it is loaded during the league phase.
+- **Save format:** unchanged.
 
 ### R25 Choice between the original and Mod 2026 at the start (owner request 2026-12-10)
 

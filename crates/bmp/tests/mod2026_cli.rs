@@ -98,27 +98,19 @@ fn run_and_teamed_accept_lowres() {
     }
 }
 
-/// PRD R24: `run --own-league` is listed in the help and refused for the original game.
+/// PRD R24: the switch `--own-league` is gone: the help does not list it and a run refuses
+/// it like any unknown argument.
 #[test]
-fn own_league_needs_mod_data() {
+fn own_league_is_gone() {
     let help = bmp(["--help".as_ref()]);
-    assert!(String::from_utf8_lossy(&help.stdout).contains("--own-league"));
-    let data = std::env::temp_dir().join(format!("bmp-own-league-{}", std::process::id()));
-    std::fs::create_dir_all(&data).unwrap();
-    let data_arg = data.to_str().unwrap();
-    let args = [
-        "--data",
-        data_arg,
-        "run",
-        "--own-league",
-        "--game",
-        "original",
-    ];
-    let output = bmp(args.map(OsStr::new));
-    std::fs::remove_dir_all(&data).unwrap();
+    assert!(!String::from_utf8_lossy(&help.stdout).contains("--own-league"));
+    let output = bmp(["run", "--own-league"].map(OsStr::new));
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("--own-league needs Mod 2026"), "{stderr}");
+    assert!(
+        stderr.contains("unexpected argument '--own-league'"),
+        "{stderr}"
+    );
 }
 
 /// PRD R25: `run --game` takes the two games only, and the original is not played on Mod

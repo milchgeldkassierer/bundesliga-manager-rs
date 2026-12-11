@@ -20,8 +20,7 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
        bmp [--data <dir>] run [--script <file> --shots <dir>] [--time <seconds>] [--time2 <seconds>]
                               [--nosound] [--skip-intro] [--lowres] [--hires-fonts]
-                              [--own-league] [--game original|mod2026] [--mod-data <dir>]
-                              [--select] [0]
+                              [--game original|mod2026] [--mod-data <dir>] [--select] [0]
        bmp [--data <dir>] teamed [--script <file> --shots <dir>] [--lowres] [--hires-fonts]
        bmp [--data <dir>] render-music <out.wav> [--tail <ms>] [--opl-log <out.txt>]
        bmp [--data <dir>] play-sound music|1..5
@@ -41,8 +40,6 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
   display; the 2x display is used only with Mod 2026 data in a window
   --hires-fonts (run, teamed) draws the text of the Mod 2026 2x display with the 2x fonts
   instead of the original fonts pixel-doubled
-  --own-league (run, Mod 2026 only) lets a new game leave each manager's club in its
-  own league (the original moves it into the third tier in an endless game)
   run on the original's data first asks which game to play, the original or Mod 2026
   (with --script only when --select is given); --game answers the question. Mod 2026
   plays on a data directory of its own, <dir>-MOD2026 next to the original's or the
@@ -219,7 +216,6 @@ fn run_game(args: &Args) -> Result<(), String> {
     let skip_intro = take_flag(&mut rest, "--skip-intro");
     let lowres = take_flag(&mut rest, "--lowres");
     let hires_fonts = take_flag(&mut rest, "--hires-fonts");
-    let own_league = take_flag(&mut rest, "--own-league");
     let select = take_flag(&mut rest, "--select");
     let game = match take_opt(&mut rest, "--game")?.as_deref() {
         None => None,
@@ -252,10 +248,6 @@ fn run_game(args: &Args) -> Result<(), String> {
         return Err("--game original needs the original's data directory as --data".into());
     }
     let ask = !is_mod && game.is_none() && (steps.is_none() || select);
-    // MOD2026 (PRD R24): the switch means nothing to the original game.
-    if own_league && !is_mod && !ask && game != Some(Edition::Mod2026) {
-        return Err("--own-league needs Mod 2026: its data directory or --game mod2026".into());
-    }
     let mut edition = game;
     if ask {
         let mut host = open(&dir, steps.take(), false)?;
@@ -280,11 +272,7 @@ fn run_game(args: &Args) -> Result<(), String> {
     } else {
         dir
     };
-    if own_league && edition == Some(Edition::Original) {
-        eprintln!("--own-league is ignored: it belongs to Mod 2026");
-    }
     let mut host = open(&dir, steps, sound)?;
-    host.own_league = own_league;
     // BMP.BAT: `bmintro`, then `bmmain %1`.
     if !skip_intro && intro::run(&mut host)?.is_err() {
         return Ok(());

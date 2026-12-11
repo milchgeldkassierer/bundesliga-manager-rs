@@ -914,35 +914,26 @@ one of four pictures chosen by the match's row on the screen
   `mod2026::tests::foreign_clubs_have_crest_pictures`,
   `build_copies_the_data_and_writes_the_marker` (the 136 new pictures).
 
-## Start in the club's own league
+## Start in the club's own league (withdrawn)
 
-PRD R24. The original's `start_menu_new_or_load` (label `18bc:3950`, the port's
-`newgame::init_manager`) takes the start tier from the game's length (2 for an endless
-game, else 0), keeps the chosen club only when it is a third-tier club of an endless game,
-and otherwise swaps it into a random slot of the start tier that is in no European cup
-list; a one-year game then swaps it into a qualifier's slot.
+PRD R24, withdrawn by the owner on 2026-12-11. A mod game starts like the original's
+(`newgame::init_manager`, label `18bc:3950` of `start_menu_new_or_load`): the start tier
+comes from the game's length (2 for an endless game, else 0), and the chosen club changes
+places with a random club of that tier that is in no European cup list, which takes over
+its league slot and cup places.
 
-- **Switch:** `bmp run --own-league` sets `Host::own_league`, which `game::run` copies
-  into `Runtime::mod_own_league` (mod data only; `main.rs` refuses the switch when the run
-  plays the original and ignores it with a note when the start screen's choice is the
-  original).
-- **New game** (`newgame::own_league_tier`): with the switch the start tier is the tier of
-  the manager's club (`Runtime::tier_of_club`), no slot is drawn and no club is swapped,
-  also not for the one-year game's qualifier slot. Everything `init_manager` derives from
-  the start tier follows it. A manager who chose a club an earlier manager holds is placed
-  by the original's rule.
-- **Random numbers:** without the slot draw the stream of such a new game differs from the
-  manager setup on.
-- **Cup stages** (`euro_league::enter_qualified_cups`): `init_manager` sets the manager's
-  stage (`Manager::values_132`) of every European cup whose row of `competition_slots`
-  holds the club to the league phase's round. The draw of a new game runs in `startup`,
-  before the start menu, and marks only managers who hold a club then; with stage 0 the
-  office banner read "Spielfrei" on the cup's days although the match was played.
-  `euro_league::league_stage_fixup`, called by `load_game` for mod data, sets the stage in
-  a save of a game started before this while the cup's league phase runs.
-- **Tests:** `newgame::tests::mod_own_league_keeps_the_club_where_it_stands`,
-  `euro_league::tests::draw_fills_each_cup_with_the_chosen_clubs`,
-  `tests/mod2026_cli.rs` (`own_league_needs_mod_data`).
+- **Removed:** the switch `bmp run --own-league` (`main.rs`), `Host::own_league`,
+  `Runtime::mod_own_league`, `newgame::own_league_tier` and its branches in `init_manager`,
+  `euro_league::enter_qualified_cups`. The new game's code and random stream are again
+  those of the original.
+- **Kept:** `euro_league::league_stage_fixup`, called by `load_game` for mod data. A game
+  started with the switch's first version has its managers outside the cups their clubs
+  play (the office banner read "Spielfrei" on the cup's days although the match was
+  played); while a cup's league phase runs, the fixup sets the stage of every manager whose
+  club is among the cup's clubs. Games started with the switch otherwise play on unchanged.
+- **Tests:** `newgame::tests::mod_endless_game_starts_in_the_third_tier`,
+  `euro_league::tests::draw_fills_each_cup_with_the_chosen_clubs` (the fixup),
+  `tests/mod2026_cli.rs` (`own_league_is_gone`).
 
 ## Choice between the original and Mod 2026 at the start
 

@@ -682,10 +682,6 @@ fn init_manager(
         sc > THREE_YEAR_SCENARIOS[0]
     };
     let tf: u8 = if endless { 2 } else { 0 };
-    // MOD2026 (PRD R24): with the switch the manager takes the club over where it stands,
-    // so the club's own tier is the start tier.
-    let own_tier = own_league_tier(state, rt, m);
-    let tf = own_tier.unwrap_or(tf);
     let level = state.level as i8;
     let mgr = &mut state.managers[m];
     mgr.balance = if level == 4 { 1_900_000 } else { 1_500_000 };
@@ -699,26 +695,21 @@ fn init_manager(
     }
 
     let team = state.managers[m].team;
-    let keep = own_tier.is_some()
-        || tf != 0
-            && rt.league_of_club(team) >> 1 == i16::from(tf)
-            && team <= rt.tier_club_ranges[2][1];
+    let keep = tf != 0
+        && rt.league_of_club(team) >> 1 == i16::from(tf)
+        && team <= rt.tier_club_ranges[2][1];
     if !keep {
         let r = draw_tier_slot(state, rt, rng, m, tf, |s, r| {
             !team_in_european_cup_lists(s, r, 7)
         });
         move_club(state, m, r);
     }
-    if one_year && n0 == 0 && own_tier.is_none() {
+    if one_year && n0 == 0 {
         state.managers[m].values_132[3] = 1;
         let r = draw_tier_slot(state, rt, rng, m, tf, |s, r| {
             team_in_european_cup_lists(s, r, 4)
         });
         move_club(state, m, r);
-    }
-    // MOD2026 (PRD R24): the club keeps the European cup places it qualified for.
-    if own_tier.is_some() {
-        crate::euro_league::enter_qualified_cups(state, m);
     }
 
     // The count comes from squad `i`, the records written are always those of squad `m`.
@@ -764,17 +755,6 @@ fn init_manager(
     mgr.fans = u16::from(tf).wrapping_mul(0xffec).wrapping_add(0x32);
     manager_compute_wage_budget(state, rng, m);
     advertising_offers_generate(state, rng, rt.mod2026);
-}
-
-/// MOD2026 (PRD R24): the tier of manager `m`'s chosen club when the game starts every
-/// manager in the club's own league ([`Runtime::mod_own_league`]); `None` without the
-/// switch, outside the mod and for a club another manager before `m` already holds (that
-/// manager is placed by the original's rule).
-fn own_league_tier(state: &GameState, rt: &Runtime, m: usize) -> Option<u8> {
-    let team = state.managers[m].team;
-    let free = !state.managers[..m].iter().any(|other| other.team == team);
-    let tier = rt.tier_of_club(team);
-    (rt.mod2026 && rt.mod_own_league && free && tier <= 2).then_some(tier)
 }
 
 /// A random slot of tier `tf` that no manager before `m` holds and that `accept`s.
@@ -1356,51 +1336,22 @@ pub(crate) mod tests {
         }
     }
 
-    /// PRD R24: with the mod's switch a manager keeps the chosen club in its league, whatever
-    /// the game's length; without it the endless game moves the club into the third tier.
+    /// A mod game starts like the original: an endless game moves the manager's club into
+    /// the third tier, whatever the club, and the club it changes places with takes over its
+    /// league (the owner's rule, PRD R24: the manager's club is a nobody).
     #[test]
-    fn mod_own_league_keeps_the_club_where_it_stands() {
+    fn mod_endless_game_starts_in_the_third_tier() {
         use crate::league_layout::{MOD2026, with_layout};
         with_layout(&MOD2026, || {
             let mana = synthetic_mana();
-            let mut in_a_cup = false;
-            for length in [MODE_ONE_YEAR, MODE_THREE_YEARS, MODE_ENDLESS] {
-                for (club, tier) in [(0u8, 0u8), (20, 1), (40, 2)] {
-                    let what = format!("length {length}, club {club}");
-                    let c = choices(&[club], length, 2, 33);
-                    let (mut s, mut rt, mut rng) = up_to_manager_loop(&mana, 3, &c);
-                    rt.mod_own_league = true;
-                    let before = s.clubs[usize::from(club)].clone();
-                    let stage_before = s.managers[0].values_132;
-                    let mut bp4 = c.carousel_pos;
-                    manager_init_loop(&mut s, &rt, &mut rng, 0, &mut bp4, None);
-                    let m = &s.managers[0];
-                    assert_eq!((m.team, m.league), (club, tier), "{what}");
-                    assert_eq!(s.clubs[usize::from(club)], before, "{what}");
-                    // The manager is in the first stage of the cups the club qualified
-                    // for, and of no other.
-                    let rows = s.competition_slots.chunks(6);
-                    for (row, cup) in rows.zip(1..4usize) {
-                        let qualified = row
-                            .iter()
-                            .take_while(|&&t| t != crate::cups::NO_QUALIFIER)
-                            .any(|&t| t == club);
-                        in_a_cup |= qualified;
-                        let before = stage_before[cup];
-                        let stage = if qualified { 1 } else { before };
-                        assert_eq!(m.values_132[cup], stage, "{what}, cup {cup}");
-                    }
-                    assert_eq!(m.fans, 50 - 20 * u16::from(tier), "{what}");
-                }
-            }
-            assert!(in_a_cup, "one of the clubs is in a European cup");
-            // Without the switch the endless game still starts in the third tier.
             let c = choices(&[0], MODE_ENDLESS, 2, 33);
             let (mut s, rt, mut rng) = up_to_manager_loop(&mana, 3, &c);
             let mut bp4 = c.carousel_pos;
             manager_init_loop(&mut s, &rt, &mut rng, 0, &mut bp4, None);
-            assert_eq!(s.managers[0].league, 2);
-            assert_eq!(rt.tier_of_club(s.managers[0].team), 2);
+            let m = &s.managers[0];
+            assert_eq!((m.league, m.fans, m.value_10a), (2, 10, 10));
+            assert_eq!(rt.tier_of_club(m.team), 2);
+            assert_eq!(m.stadium.map(|x| x[0])[..3], [0, 12000, 0]);
         });
     }
 

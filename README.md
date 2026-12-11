@@ -297,7 +297,6 @@ three times its size, and Mod 2026 in its 640x480 display at 1.5 times.
 | `run --skip-intro` | Start directly at the title screen |
 | `run --game original`, `run --game mod2026` | Play that game without the question at the start |
 | `run --mod-data <dir>` | The directory of the mod's data instead of `<data directory>-MOD2026` |
-| `run --own-league` | Mod 2026: a new endless game leaves your club in its own league (the original moves it into the third tier) |
 | `run --lowres`, `teamed --lowres` | With Mod 2026 data: show the original 320x240 frame instead of the 2x display |
 | `run --hires-fonts`, `teamed --hires-fonts` | With Mod 2026 data: draw the 2x display's text with the smoothed 2x fonts instead of the original fonts doubled |
 | `show-pic <name>` | Show a single picture, e.g. `47.CP` |

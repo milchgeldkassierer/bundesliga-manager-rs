@@ -127,10 +127,6 @@ pub struct Runtime {
     /// MOD2026: the game runs on Mod 2026 data; mirrors the selected
     /// [`crate::league_layout::layout`] like the `tier_*` fields. Not part of the original.
     pub mod2026: bool,
-    /// MOD2026 (PRD R24): a new game leaves each manager's club in its own league instead
-    /// of moving it into the start tier of the game's length; set by the `--own-league`
-    /// switch of `bmp run`, not saved.
-    pub mod_own_league: bool,
     /// MOD2026: the half of the mod's 64-club DFB-Pokal first round being played
     /// ([`crate::cups::MOD_DFB_FIRST_HALF`] or [`crate::cups::MOD_DFB_SECOND_HALF`]), 0 on
     /// any other match day. Not saved: both halves are played on the same day.
@@ -199,7 +195,6 @@ impl Default for Runtime {
             euro_qualified_count: 0,
             modern_start: false,
             mod2026: is_mod2026(),
-            mod_own_league: false,
             dfb_first_round_half: 0,
             dfb_first_half_winners: [0; 16],
             dfb_first_played_half: 0,
