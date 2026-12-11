@@ -1295,7 +1295,14 @@ fn ticker_chance<U: SeasonUi + ?Sized>(
             scene = e.arg10;
         }
     } else {
-        scene = ui.goal_scene(state, rng, e.kind == EVENT_GOAL, e.side, e.arg10);
+        scene = ui.goal_scene(
+            state,
+            rng,
+            e.kind == EVENT_GOAL,
+            e.side,
+            e.arg10,
+            [e.home, e.away],
+        );
     }
     let n = state.active_managers().len();
     let minute = e.player_or_minute;
@@ -1503,6 +1510,8 @@ pub trait SeasonUi {
     /// on, with its replays: `tore_scene_play` 24a4:05ec draws the scene from `rng` and is
     /// called again with its result for a replay (keys `r`/`w`, at most three plays).
     /// `penalty` is the event's penalty flag. Returns the last play's penalty-scene flag.
+    /// MOD2026 (PRD R36): `teams` are the home and the away club of the match, for the
+    /// kits of the scene.
     ///
     /// Origin: BMMAIN.EXE 2a58:0ca3 (match_ticker_events, 2a58:1290..1300)
     fn goal_scene(
@@ -1512,6 +1521,7 @@ pub trait SeasonUi {
         goal: bool,
         side: u8,
         penalty: u8,
+        teams: [u8; 2],
     ) -> u8;
 
     /// Manager `m` may change the lineup after an injury in a live match (`cup_mode` is the
@@ -3342,6 +3352,7 @@ mod tests {
             goal: bool,
             side: u8,
             penalty: u8,
+            _: [u8; 2],
         ) -> u8 {
             self.scenes.push((goal, side, penalty));
             self.scene_result

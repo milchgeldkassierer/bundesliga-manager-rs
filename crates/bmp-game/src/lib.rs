@@ -24,6 +24,8 @@ pub mod pool;
 pub mod reputation;
 pub mod rng;
 pub mod runtime;
+pub mod scene_gen;
+pub mod scene_kits;
 pub mod season;
 pub mod sponsors;
 pub mod squad;

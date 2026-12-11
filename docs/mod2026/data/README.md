@@ -85,6 +85,25 @@ The 136 foreign club slots 64..199 for the 2026/27 season (PRD R16), checked by
   `DYNAMO KIEW`, `LUDOGOREZ RASGRAD`); characters the fonts lack are left out (`BODÖ GLIMT`,
   `ARARAT ARMENIA`).
 
+## kits.json
+
+The kit colours of all 200 clubs for the goal scenes (PRD R36), checked by
+`crates/bmp-game/tests/mod2026_kits.rs`.
+
+- **Rows:** one per club, the 64 rows of `clubs.json` followed by the 136 of `foreign.json`,
+  with `slot` (the row number) and `name` as there.
+- **Fields:** `home` and `away`, each with `shirt`, an optional `second` shirt colour and
+  `shorts` as six hex digits; `source` (the club's article in the English Wikipedia) and
+  `fetched`.
+- **Source:** the kit drawing of the article's infobox: the fields `body1`, `shorts1` and the
+  pattern pictures `pattern_b1`, `pattern_sh1` for the home kit, the same with `2` for the
+  alternative kit. The pattern pictures (`File:Kit body….png`, `File:Kit shorts….png` of
+  Wikimedia Commons) are laid over the field's colour; the most frequent colour of the
+  shirt's area is `shirt`, another colour that fills at least a quarter of it and is clearly
+  different is `second`. Only the colours are kept, no picture.
+- **Gaps:** where an article gives neither a colour nor a picture for the shorts, they are
+  white, as the infobox draws them.
+
 ## research/pool-candidates.json
 
 The ranked candidates for the Regionalliga pool, checked by

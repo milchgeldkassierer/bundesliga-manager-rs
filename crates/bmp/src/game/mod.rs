@@ -80,6 +80,9 @@ pub struct Session {
     /// program start or a load, so that a game just started or loaded does not overwrite
     /// `AUTOSAVE.MAN` at once.
     pub autosave_day: Option<i32>,
+    /// MOD2026 (PRD R38): the chances this session has shown as a scene; part of the seed
+    /// of the next made scene.
+    pub scene_count: u32,
 }
 
 impl Session {
@@ -97,6 +100,7 @@ impl Session {
             camp_prices: training::CAMP_BASE_PRICES,
             goal_scene_author: Vec::new(),
             autosave_day: None,
+            scene_count: 0,
         }
     }
 }

@@ -1032,6 +1032,45 @@ sponsor's extension offer, fixed the same day) and asked for more frequent autom
   it would without it.
 - The original's game is unchanged.
 
+### R36 The clubs' own colours in the goal scenes (mod data only, owner request 2026-12-11)
+
+The goal scenes show a red side and a blue side, whoever plays. The owner asked for the
+right jersey colours, taken from Wikipedia: "the crest does not always tell".
+
+- Every club of the mod's data (the 64 German clubs and the 136 foreign ones) has a home kit
+  and an alternative kit in `docs/mod2026/data/kits.json`: the shirt's colour, a second shirt
+  colour where the shirt has one (stripes, hoops, halves), and the shorts. The source is the
+  kit drawing in the infobox of the club's article in the English Wikipedia.
+- In a goal scene of a mod game the home club plays in its home kit. The away club plays in
+  its home kit too, unless its shirt is too close to the home club's: then in its
+  alternative kit, and where that is too close as well, in plain white or plain black.
+- The two goalkeepers wear colours of their own, away from both sides and from each other.
+- The colours belong to a club like its name and its crest: the manager's club has them
+  too.
+- The original's game and its scene files are unchanged; the colours are painted into the
+  sprite sheet in memory.
+
+### R38 More goal scenes (mod data only, owner request 2026-12-11)
+
+The original ships 42 scenes of a goal and 42 of a miss; a season shows each of them many
+times. The owner asked for more variety.
+
+- A mod game shows half of its chances as a scene the port puts together itself; the others
+  are the original's scenes as before. Penalties and the rare joke scenes always come from
+  their files.
+- A made scene has a way to the shot (a run with the ball, a through pass, a cross with a
+  header, a corner, a free kick over a wall, a long shot, a pass back from the goal line, a
+  lob over the keeper, a rebound, a keeper's mistake) and an end (a goal, or a save, a shot
+  wide, a shot over, the post). Places, runs and aims are drawn anew every time, so no two
+  look alike.
+- It is built from the original's figures and measures: the same sprites, run cycles,
+  speeds, keeper dives, camera and sounds as the shipped scenes, with all 22 players and the
+  referee on the pitch.
+- The made scenes take their random numbers from a stream of their own: the game's random
+  numbers, and with them every result, are those of a game without made scenes.
+- Not done: variants of the shipped scenes themselves (they are lists of frames without
+  lasting figures; changing them risks breaking them).
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

@@ -302,11 +302,12 @@ impl SeasonUi for ScreenSeason<'_> {
 
     fn goal_scene(
         &mut self,
-        _state: &GameState,
+        state: &GameState,
         rng: &mut Rng,
         goal: bool,
         side: u8,
         penalty: u8,
+        teams: [u8; 2],
     ) -> u8 {
         self.sync_format();
         if self.quitting() {
@@ -314,6 +315,22 @@ impl SeasonUi for ScreenSeason<'_> {
         }
         let ybase = self.live.event_base();
         let auto = self.session.auto_play;
+        // MOD2026 (PRD R36): the two clubs play in their own colours.
+        let kits = if self.host.mod2026 {
+            bmp_game::scene_kits::match_colours(state, teams[0], teams[1])
+        } else {
+            None
+        };
+        // MOD2026 (PRD R38): a part of the chances is shown as a scene the port makes, drawn
+        // from numbers of its own (the game's random numbers stay as they are).
+        let made = if self.host.mod2026 {
+            self.session.scene_count = self.session.scene_count.wrapping_add(1);
+            let seed =
+                bmp_game::scene_gen::seed_of(state.day_counter, teams, self.session.scene_count);
+            bmp_game::scene_gen::for_chance(goal, seed)
+        } else {
+            None
+        };
         let r = super::goal_scene::goal_scene(
             self.host,
             &mut self.live,
@@ -324,6 +341,8 @@ impl SeasonUi for ScreenSeason<'_> {
             ybase,
             penalty,
             &mut self.session.goal_scene_author,
+            kits.as_ref(),
+            made,
         );
         match r {
             Ok(scene) => scene,

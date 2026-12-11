@@ -5,8 +5,9 @@
 //! side and the frame drawing live in [`bmp_formats::tore`]. Spec: `docs/re/tore.md` and
 //! `docs/re/logic/season.md` §3.9.
 
-use bmp_formats::tore::{self, Anzahl, Scene, ToreError};
+use bmp_formats::tore::{self, Anzahl, Scene, ToreError, Variant};
 use bmp_game::rng::Rng;
+use bmp_game::scene_kits::{self, KIT_COLOUR_COUNT, KIT_COLOUR_FIRST, Rgb};
 
 use super::live_match::LiveView;
 use super::widgets::dialog_okay;
@@ -32,6 +33,9 @@ pub struct ScenePics {
     sprites: BitmapId,
     /// `FAR:4bca` / `FAR:2ea4`: `PIC\29.VGA`, the two goal frames.
     goals: BitmapId,
+    /// MOD2026 (PRD R36): the player cells in the goalkeepers' colours, when the scene is
+    /// played in the clubs' kits.
+    keepers: Option<BitmapId>,
 }
 
 /// Frees the live view's sprite and panel pictures and loads the scene player's pictures:
@@ -52,7 +56,37 @@ pub fn match_screen_load_pictures(host: &mut Host, live: &mut LiveView) -> Optio
         strip,
         sprites,
         goals,
+        keepers: None,
     })
+}
+
+/// MOD2026 (PRD R36): puts the kit colours `colours` of the match into their palette entries
+/// and repaints the player cells with them: the sheet of `pics` for the two sides and a
+/// second sheet for the two goalkeepers. The pictures on disk stay as they are.
+fn dress_players(host: &mut Host, pics: &mut ScenePics, colours: &[Rgb; KIT_COLOUR_COUNT]) {
+    for (k, c) in colours.iter().enumerate() {
+        // The DAC takes 6 bits a channel.
+        host.g.palette_set_entry(
+            (KIT_COLOUR_FIRST + k) as u8,
+            c[0] >> 2,
+            c[1] >> 2,
+            c[2] >> 2,
+        );
+    }
+    let sheet = host.g.bitmap(pics.sprites).clone();
+    let width = sheet.width.max(0) as usize;
+    let crate::gfx::Storage::Mem(pixels) = &sheet.storage else {
+        return;
+    };
+    let entry = scene_kits::outfit_entry;
+    let mut sides = pixels.clone();
+    scene_kits::recolour_sheet(&mut sides, width, [entry(0), entry(1)]);
+    let mut keepers = pixels.clone();
+    scene_kits::recolour_sheet(&mut keepers, width, [entry(2), entry(3)]);
+    host.g.bitmap_mut(pics.sprites).storage = crate::gfx::Storage::Mem(sides);
+    let id = host.blank_bitmap(sheet.width, sheet.height, 0);
+    host.g.bitmap_mut(id).storage = crate::gfx::Storage::Mem(keepers);
+    pics.keepers = Some(id);
 }
 
 /// Frees the scene player's pictures and loads the live view's sprites (`PIC\8.VGA`) and
@@ -66,6 +100,9 @@ pub fn match_screen_restore_pictures(
 ) {
     if let Some(p) = pics {
         for id in [p.strip, p.sprites, p.canvas, p.goals] {
+            host.g.free(id);
+        }
+        if let Some(id) = p.keepers {
             host.g.free(id);
         }
     }
@@ -104,6 +141,7 @@ pub fn tore_scene_play(
     replay: u8,
     name: &mut String,
     author: &mut Vec<u8>,
+    made: &mut Option<Scene>,
 ) -> Run<bool> {
     host.g.mouse_pointer_hide(0);
     // DS:07b2: format_long_thousands writes no separators from here on.
@@ -118,6 +156,15 @@ pub fn tore_scene_play(
             let choice = tore::select_scene(counts, goal, force_e, &mut j_flag, &mut || rng.rand());
             force_e = choice.force_e;
             *name = choice.file_name();
+            // MOD2026 (PRD R38): a penalty and a joke scene are shown from their files.
+            if choice.variant != Variant::Plain {
+                *made = None;
+            }
+        }
+        // MOD2026 (PRD R38): a made scene takes the place of the drawn file; the draw
+        // above took its random numbers as always.
+        if made.is_some() {
+            break None;
         }
         attempts += 1;
         let Ok(bytes) = std::fs::read(host.data.join(TORE_DIR).join(name.as_str())) else {
@@ -148,12 +195,18 @@ pub fn tore_scene_play(
             }
         }
     };
-    if let Some(mut scene) = scene {
+    if let Some(mut scene) = made.clone().or(scene) {
         // 24a4:086f: the author block is read into FAR:4bd8 before the frames are played.
         author.clear();
         author.extend_from_slice(scene.author_text());
         tore::mirror_scene(&mut scene, 1u8.wrapping_sub(scoring_side) != 0);
-        tore_play_frames(host, pics, &scene, i16::from(screen_y), replay)?;
+        // MOD2026 (PRD R36): which object of each frame is a goalkeeper.
+        let keepers = if pics.keepers.is_some() {
+            scene_kits::keeper_objects(&scene)
+        } else {
+            Vec::new()
+        };
+        tore_play_frames(host, pics, &scene, i16::from(screen_y), replay, &keepers)?;
     }
     host.g.mouse_pointer_show();
     Ok(force_e)
@@ -197,6 +250,10 @@ fn wait_deadline(host: &mut Host) -> Run<()> {
 /// before the end. The sounds start at their frames; frame 0 is held 10 more ticks and
 /// the last one 7.
 ///
+///
+/// MOD2026 (PRD R36): `keepers` names, per frame, the objects that are the two goalkeepers;
+/// they are drawn from the sheet in the keepers' colours. Empty in the original's game.
+///
 /// Origin: BMMAIN.EXE 1c7c:0004 (tore_play_frames)
 fn tore_play_frames(
     host: &mut Host,
@@ -204,6 +261,7 @@ fn tore_play_frames(
     scene: &Scene,
     screen_y: i16,
     replay: u8,
+    keepers: &[[Option<usize>; 2]],
 ) -> Run<()> {
     let last = i16::from(scene.last_frame as i8);
     let mut start: i16 = 0;
@@ -240,7 +298,8 @@ fn tore_play_frames(
             0x4d,
         );
         let frame = scene.frames.get(usize::from(i));
-        for o in frame.iter().flat_map(|f| f.objects.iter()) {
+        let frame_keepers = keepers.get(usize::from(i)).copied().unwrap_or_default();
+        for (k, o) in frame.iter().flat_map(|f| f.objects.iter().enumerate()) {
             host.voice_restart_loop();
             let id = o.sprite;
             if id > 999 {
@@ -269,8 +328,12 @@ fn tore_play_frames(
                 }
             } else {
                 let (ofs, w) = if id >= BALL_FIRST_ID { (4, 4) } else { (0, 12) };
+                let sheet = match pics.keepers {
+                    Some(sheet) if frame_keepers.contains(&Some(k)) => sheet,
+                    _ => pics.sprites,
+                };
                 host.g.blit_bitmap_transparent(
-                    pics.sprites,
+                    sheet,
                     ((id % 24) * 12 + ofs) as i16,
                     ((id / 24) * 11) as i16,
                     pics.canvas,
@@ -337,8 +400,13 @@ pub fn goal_scene(
     ybase: i16,
     penalty: u8,
     author: &mut Vec<u8>,
+    kits: Option<&[Rgb; KIT_COLOUR_COUNT]>,
+    mut made: Option<Scene>,
 ) -> Run<u8> {
-    let pics = match_screen_load_pictures(host, live);
+    let mut pics = match_screen_load_pictures(host, live);
+    if let (Some(p), Some(colours)) = (&mut pics, kits) {
+        dress_players(host, p, colours);
+    }
     let mut prev = penalty != 0;
     let mut replay: u8 = 0;
     if let (Some(p), Some(counts)) = (&pics, tore_read_anzahl(host)) {
@@ -359,6 +427,7 @@ pub fn goal_scene(
                 replay,
                 &mut name,
                 author,
+                &mut made,
             )?;
             replay += 1;
             if !auto {

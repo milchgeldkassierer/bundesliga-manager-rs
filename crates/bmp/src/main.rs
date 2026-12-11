@@ -6,6 +6,7 @@ mod gfx;
 mod host;
 mod intro;
 mod moddata;
+mod scene_tool;
 mod teamed;
 mod video;
 
@@ -18,6 +19,8 @@ use video::{Mode, Vga, Window};
 
 const USAGE: &str = "usage: bmp [--data <dir>] [--version]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
+       bmp [--data <dir>] show-scene <file> --out <out.png> [--every <n>] [--mirror]
+                              [--kits <home>,<away>]
        bmp [--data <dir>] run [--script <file> --shots <dir>] [--time <seconds>] [--time2 <seconds>]
                               [--nosound] [--skip-intro] [--lowres] [--hires-fonts]
                               [--game original|mod2026] [--mod-data <dir>] [--select] [0]
@@ -27,6 +30,10 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
        bmp mod2026 build --from <dir> --out <dir>
        bmp compare <port.png> <reference.png> [--diff <out.png>] [--threshold <percent>]
   <name> is a file below PIC/, e.g. 47.CP or 120.VGA
+  show-scene draws every n-th frame (default 4) of the goal scene <file> of TORE/, e.g.
+  13.T, into one picture; --mirror shows it as for the away side; --kits dresses the two
+  sides in the kits of the Mod 2026 clubs in the rows <home> and <away> of kits.json;
+  made:<kind>:<goal|miss>:<seed> as <file> draws a scene the Mod 2026 makes itself
   run starts the game like BMP.BAT: the Software 2000 logo intro (BMINTRO, ended by
   any key; --skip-intro leaves it out), then the title; with --script it runs headless
   on a virtual clock
@@ -415,6 +422,9 @@ fn run() -> Result<ExitCode, String> {
     }
     match args.rest.first().map(String::as_str) {
         Some("show-pic") => show_pic(&args).map(|()| ExitCode::SUCCESS),
+        Some("show-scene") => data_dir(&args)
+            .and_then(|data| scene_tool::show_scene(&data, args.rest[1..].to_vec()))
+            .map(|()| ExitCode::SUCCESS),
         Some("compare") => compare_frames(&args),
         Some("run") => run_game(&args).map(|()| ExitCode::SUCCESS),
         Some("teamed") => run_teamed(&args).map(|()| ExitCode::SUCCESS),

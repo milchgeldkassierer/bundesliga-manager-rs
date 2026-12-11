@@ -31,7 +31,8 @@ const SCRIPT_MS_PER_PUMP: u64 = 1;
 /// The refresh rate of VGA mode X: one DAC upload of a palette fade per retrace.
 const VRETRACE_HZ: f64 = 70.0;
 /// MOD2026: the palette entries of the mod's own colours (crests and portraits).
-const MOD_COLOURS: std::ops::Range<usize> = bmp_game::mod2026::MOD_COLOURS;
+const MOD_COLOURS: std::ops::Range<usize> = bmp_game::mod2026::MOD_COLOURS.start
+    ..bmp_game::scene_kits::KIT_COLOUR_FIRST + bmp_game::scene_kits::KIT_COLOUR_COUNT;
 /// `GameState::options` index of "Blenden" (`DS:060c` = `DS:05fe + 14`).
 pub const PALETTE_FADE_OPTION: usize = 14;
 

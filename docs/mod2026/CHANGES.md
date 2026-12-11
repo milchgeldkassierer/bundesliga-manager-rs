@@ -1190,6 +1190,78 @@ PRD R35. `crates/bmp/src/game/office.rs` `office_autosave`, `Session::autosave_d
   not on the first day, once a day, generator untouched). By eye: an automatic mod game
   holds an `AUTOSAVE.MAN` after its first days, months before the original's first save.
 
+## The clubs' own colours in the goal scenes
+
+PRD R36. `crates/bmp-game/src/scene_kits.rs`, `crates/bmp/src/game/goal_scene.rs`
+`dress_players`, `docs/mod2026/data/kits.json`.
+
+- The player sheet `PIC\27.VGA` paints the first side with palette entries 17 (shirt) and 16
+  (shade) and the second side with 5 and 8; the referee uses neither. For a goal scene of a
+  mod game `scene_kits::recolour_sheet` repaints the sheet in memory: in every player cell
+  the kit pixels become entries of the mod's own range. In a cell that shows an upright
+  figure (kit at most 5 pixels wide) the rows from the fifth kit row on are the shorts.
+- The colours are 12 palette entries after the mod's picture colours
+  (`scene_kits::KIT_COLOUR_FIRST`, 176..187): shirt, shade and shorts for the home side, the
+  away side and the two goalkeepers. They are set at every scene (loading the scene's
+  palette resets them) and the host's fades cover them. A shirt's second colour takes the
+  place of the shade; a kit of one colour gets a darker (or, when dark, lighter) shade so the
+  figure keeps its shape.
+- `scene_kits::match_kits` dresses the away side: its home kit, the alternative kit when the
+  shirts are closer than `CLASH` (a weighted colour distance), plain white or black when both
+  are. `keeper_outfits` picks the two keepers' colours from a fixed list, away from both
+  sides and from each other.
+- A scene file has no lasting figures: every frame lists its 27 objects ordered by row.
+  `scene_kits::keeper_objects` finds each side's goalkeeper (the player nearest his goal line
+  in the first frame) and follows him through the frames by the nearest player of his side;
+  the scene player draws these objects from a second sheet in the keepers' colours.
+- A club's row is its identity (`reputation::club_identity` for the German clubs, the slot
+  for the foreign ones), so a club keeps its colours wherever it plays. The manager's club
+  has its colours like its name and its crest.
+- `kits.json` was built from the infobox of each club's article in the English Wikipedia
+  (`pattern_b1`, `body1`, `shorts1`, `pattern_sh1` and the same with `2`) and the kit pattern
+  pictures of Wikimedia Commons: the most frequent colour of the shirt's area is the shirt, a
+  colour that fills a quarter of it and is clearly different is the second colour.
+- The scene player calls `goal_scene(.., kits)` with `None` in the original's game, which
+  then plays exactly as before.
+- Tests: `scene_kits::tests` (clash rule, outfits, keepers, sheet repaint, keeper tracking,
+  every club has kits), `crates/bmp-game/tests/mod2026_kits.rs` (the data). By eye: `bmp
+  show-scene 13.T --kits 0,1` and its mirrored run show the two clubs in their colours with
+  keepers apart.
+
+## More goal scenes
+
+PRD R38. `crates/bmp-game/src/scene_gen.rs`, `crates/bmp/src/game/goal_scene.rs`
+`tore_scene_play`, `crates/bmp/src/game/season.rs` `ScreenSeason::goal_scene`.
+
+- `scene_gen::scene(kind, goal, seed)` builds a `tore::Scene` like a file's: every frame
+  holds the 22 players, the referee, the ball, its shadow and the two goal markers, ordered
+  by row, with the first side attacking the right goal. The scene player mirrors it for the
+  away side, dresses it (R36) and plays it like a file; its author is `MOD 2026`.
+- A play is a list of figures with key frames (place and frame) and a list of ball stretches
+  (carried by a figure, or flying from a point to a point with a height). A figure's pose
+  follows from its movement: the run cycle of its direction (`5,4,3` to the right, `53,54,55`
+  to the left, and so on), standing with the face to the ball, or a set pose (header `19,20`,
+  keeper dive `12,13,14` or `46,45,44`, arms up `27`).
+- The measures were read from the 84 shipped scenes: players run about 2 pixels a frame, the
+  ball flies 3 to 8, the keeper dives in the four frames before the ball arrives, the camera
+  follows the ball with it about 122 columns from the left edge, sound 2 is the cheer and
+  sound 5 the groan. The posts of the right goal stand at (294,28) and (314,38) of the
+  pitch picture; a goal ends with the ball in the net behind that line.
+- Ten kinds (`scene_gen::Kind`): solo run, through pass, cross, corner, free kick, long shot,
+  cut-back, lob, rebound, keeper's mistake; each as a goal or as a miss (saved, wide, over,
+  post). A keeper's mistake is always a goal and rare (8 of 100 made goals).
+- `ScreenSeason::goal_scene` asks `scene_gen::for_chance` for every chance of a mod game:
+  `MADE_PERCENT` (50) of 100 get a made scene. The seed comes from the game day, the two
+  clubs and a counter of the session (`Session::scene_count`), mixed by a hash; the made
+  scene's generator is a xorshift of its own.
+- `tore_scene_play` draws the scene file as always, so the game's random numbers are spent
+  as before; a made scene then takes the place of a plain file. A penalty (`E`) or joke (`J`)
+  draw drops the made scene. A replay shows the same made scene again.
+- `bmp show-scene made:<kind>:<goal|miss>:<seed>` draws a made scene into a PNG.
+- Tests: `scene_gen::tests` (every kind and end: a whole scene the file reader takes, the
+  same seed makes the same scene, a goal rests in the net and a miss does not, nobody
+  jumps, the kinds are drawn evenly, half of the chances are made).
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every
