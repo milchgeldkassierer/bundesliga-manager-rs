@@ -1081,6 +1081,39 @@ enlargements of the original's artwork, made on the player's machine.
   `realesr-animevideov3` keeps the dither, `realesr-general-x4v3` is close to `x4plus`.
   Scale2x-like filters change next to nothing on these dithered pictures.
 
+## Start money and start skills by game level
+
+PRD R31, owner request 2026-12-11. `crates/bmp-game/src/difficulty.rs` (new) holds the two
+values a new manager gets from the game level; `newgame::manager_init_loop` asks it instead
+of computing them in place.
+
+- **Original:** `start_balance` gives 1,500,000, and 1,900,000 at the stored level 4 only
+  (shown level 1); `start_skill_base` gives `level / 2 + 27` (stored level, 5 = easiest).
+- **Mod:** `MOD_START_BALANCE` is a ladder from 1,200,000 (shown level 5) to 1,900,000
+  (shown level 0); the skill base is `level + 25`. Both equal the original's at the
+  preselected level (shown 2, stored 3), so a mod game at that level draws the same
+  numbers as before.
+- **Not changed:** the bank's base rate and the training threshold. Both looked like
+  oddities at first and are not: the rate only rises at the three easiest levels, which
+  ends with the cheapest long loans (table `7 5 3 2 2 2`), and the threshold of the
+  easiest level is one lower, so the training effect lifts skills sooner. The comment of
+  `season::training_week` said "target" and is reworded.
+- **Checked:** `difficulty::tests` (the original's values, the mod's ladder) and
+  `newgame::tests::mod_start_money_and_skills_follow_the_level` (a mod endless game at
+  each level: balance and the skill range of every player).
+- **Not checked:** how much harder a season at level 5 plays with the lower skills; no
+  long run was made for it.
+
+## Goal difference column of the European tables
+
+PRD R32, owner remark 2026-12-11. `cup_screens::table_page_draw` set the goal difference
+with the number format's padding, which `format_long_thousands` leaves out for a negative
+number (as the original does), so negative differences stood left of the others.
+`right_aligned_x` now places the text so that it ends at the right edge of three digits in
+the selected font. Checked by eye on both pages of a Champions League table after two
+match days (a headless run on a saved game); the golden frames of the table show it before
+the first match day, without a negative number, and did not change.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

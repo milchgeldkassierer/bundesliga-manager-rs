@@ -946,6 +946,37 @@ look of 1992 stays and gets finer.
 - **Not part of R30:** the camp's cobweb and the other pictures of the game.
 - **Save format:** unchanged.
 
+### R31 Start money and start skills by game level (mod data only, owner request 2026-12-11)
+
+The owner asked what the game level does and agreed to a small tweak. The level (shown 0,
+the easiest, to 5; 2 is preselected) changes many things in the original, most of them
+graded evenly; two things a new manager gets are not:
+
+- **Start money:** the original gives 1.5 million at every level, and 1.9 million at level
+  1 only. The mod gives 1.9, 1.7, 1.5, 1.4, 1.3 and 1.2 million at the levels 0 to 5.
+- **Start skills of the manager's players** (third tier, endless game): the original draws
+  the two playing skills from 29..34 (levels 0, 1), 28..33 (levels 2, 3) or 27..32
+  (levels 4, 5). The mod grades them by one point a level, from 30..35 at level 0 to 25..30
+  at level 5. The third skill is drawn from 40..60 at every level, as before.
+- **Balance:** the preselected level 2 keeps the original's values exactly (1.5 million,
+  28..33), so the mod's calibrated economy (sponsors R8, salaries) is the same there; the
+  ladder's top is the original's own 1.9 million.
+- **Unchanged on purpose:** everything else the level does (line bonus of the manager's
+  team, sponsors' offers, crowd, cards, injuries, training threshold, the bank's base
+  rate). A first proposal also wanted to turn round the base rate's rule and to level the
+  training threshold; a second reading of the code showed that the original already
+  favours the easy levels at both places (a base rate that only rises makes the long
+  loans the cheapest; the lower threshold lets skills rise sooner), so they stay.
+- **Computer clubs:** untouched; the level never changed them.
+- **Save format:** unchanged. Only a new game is affected.
+
+### R32 Goal difference column of the European tables (mod data only, owner remark 2026-12-11)
+
+The owner saw that the goal differences of the European cups' tables do not stand in one
+column. The number format pads no negative number, so "-3" started at the column's left
+edge while "3" was set two places to the right. The difference is now set against the
+right edge of its three places, whatever its sign.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

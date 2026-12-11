@@ -580,9 +580,11 @@ fn squad_player_bids(state: &mut GameState, rng: &mut Rng, fmt: &mut NumberForma
 }
 
 /// The week's training of manager `m`'s players: the training plan's mix of the four areas
-/// moves each skill towards a target drawn around 37 (36 on the easiest level), fitness
-/// follows the intensity (at least 6 in the winter break), and the form follows its trend
-/// until the trend runs out and is drawn anew.
+/// gives each skill a training effect, and a skill may rise when the effect lies more than 8
+/// above a threshold drawn around 37 (36 on the easiest level, where skills therefore rise
+/// sooner) and may fall when it lies more than 8 below; fitness follows the intensity (at
+/// least 6 in the winter break), and the form follows its trend until the trend runs out
+/// and is drawn anew.
 ///
 /// Origin: BMMAIN.EXE 1cb5:13bd (random_weekly_events, 1cb5:1fe4..25c8)
 fn training_week(state: &mut GameState, rt: &Runtime, rng: &mut Rng, m: u8) {

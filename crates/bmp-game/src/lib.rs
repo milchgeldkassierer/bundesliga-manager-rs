@@ -3,6 +3,7 @@
 pub mod ai;
 pub mod crowd;
 pub mod cups;
+pub mod difficulty;
 pub mod euro_coeff;
 pub mod euro_league;
 mod euro_schedule;

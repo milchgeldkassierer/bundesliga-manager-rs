@@ -825,6 +825,13 @@ fn paged_title(host: &mut Host, mut title: Vec<u8>, page: usize, pages: usize) {
     host.set_font(2);
 }
 
+/// Where `text` starts in the selected font so that it ends at the right edge of a number of
+/// `places` digits that starts at `x`.
+fn right_aligned_x(host: &Host, text: &[u8], x: i16, places: usize) -> i16 {
+    let width = |t: &[u8]| host.g.rastport_text_width(&host.rp, t);
+    x + width(&b"0".repeat(places)) - width(text)
+}
+
 /// Page `page` of the table of European cup `c`.
 fn table_page_draw(
     host: &mut Host,
@@ -866,8 +873,11 @@ fn table_page_draw(
         }
         host.number_pad = 3;
         let fmt = host.number_format();
+        // The number format pads no negative number, so the difference is set against the
+        // right edge of its three places.
         let diff = num(fmt, i32::from(r.goal_diff));
-        text_at(host, &diff, TABLE_COLUMNS[4].1, y, color);
+        let x = right_aligned_x(host, &diff, TABLE_COLUMNS[4].1, 3);
+        text_at(host, &diff, x, y, color);
         let points = num(fmt, i32::from(r.points));
         text_at(host, &points, TABLE_COLUMNS[5].1, y, color);
     }

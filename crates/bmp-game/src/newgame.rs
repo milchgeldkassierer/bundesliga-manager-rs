@@ -684,9 +684,10 @@ fn init_manager(
     let tf: u8 = if endless { 2 } else { 0 };
     let level = state.level as i8;
     let mgr = &mut state.managers[m];
-    mgr.balance = if level == 4 { 1_900_000 } else { 1_500_000 };
+    // MOD2026 (PRD R31): the mod grades the start money and the start skills level by level.
+    mgr.balance = crate::difficulty::start_balance(level, rt.mod2026);
     mgr.records[2] = 99999;
-    let mut base = i16::from(level) / 2 + 0x1b;
+    let mut base = crate::difficulty::start_skill_base(level, rt.mod2026);
     if tf == 0 {
         base += 0x29;
     }
@@ -1352,6 +1353,37 @@ pub(crate) mod tests {
             assert_eq!((m.league, m.fans, m.value_10a), (2, 10, 10));
             assert_eq!(rt.tier_of_club(m.team), 2);
             assert_eq!(m.stadium.map(|x| x[0])[..3], [0, 12000, 0]);
+        });
+    }
+
+    /// PRD R31: in a mod game the start money and the players' start skills follow the level
+    /// step by step; the preselected level 2 gives the original's.
+    #[test]
+    fn mod_start_money_and_skills_follow_the_level() {
+        use crate::league_layout::{MOD2026, with_layout};
+        with_layout(&MOD2026, || {
+            let mana = synthetic_mana();
+            let mut seen = Vec::new();
+            for shown in 0..=5u8 {
+                let c = choices(&[0], MODE_ENDLESS, shown, 33);
+                let (mut s, mut rt, mut rng) = up_to_manager_loop(&mana, 3, &c);
+                rt.mod2026 = true;
+                let mut bp4 = c.carousel_pos;
+                manager_init_loop(&mut s, &rt, &mut rng, 0, &mut bp4, None);
+                let low = 30 - shown;
+                for k in 0..usize::from(s.squad_player_count(0)) {
+                    let skills = s.squads[0][k].skills;
+                    assert!(skills[..2].iter().all(|v| (low..=low + 5).contains(v)));
+                    assert!((0x28..=0x3c).contains(&skills[2]));
+                }
+                seen.push(s.managers[0].balance);
+            }
+            assert_eq!(
+                seen,
+                [
+                    1_900_000, 1_700_000, 1_500_000, 1_400_000, 1_300_000, 1_200_000
+                ]
+            );
         });
     }
 
