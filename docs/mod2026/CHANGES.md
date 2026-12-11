@@ -1213,7 +1213,10 @@ original's fields.
   income and its partner asks, over the office with the manager's header, "IHR
   TRIKOTSPONSOR WILL / IHR BANDENPARTNER WILL", "2 JAHRE VERL[NGERN:", "<amount> € PRO MONAT"
   (capitals since PRD R29: the lines are drawn in `micro4`) with "JA" / "NEIN". "JA" runs the slot for 24 more months at +10 %, "NEIN" leaves the
-  original's tenth. Automatic play accepts. No random draw.
+  original's tenth. Automatic play accepts. No random draw. The office is drawn with the
+  screen off, so the question switches the screen on (`widgets::dialog_two_choice_on`, as
+  `dialog_okay` does); until 2026-12-11 it did not, and the game waited for the answer on a
+  black screen (owner report: "black screen").
 - **Season end** (`season::season_end_bonuses`, `mod_sponsor_season_end`): with a running
   contract, the success bonus (`sponsors::season_bonus_months`: Bundesliga title 2 monthly
   payments, a lower league's title 1, promotion 1, European cup place 1) goes to the balance

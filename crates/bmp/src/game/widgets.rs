@@ -377,6 +377,24 @@ pub fn dialog_two_choice(
     left: &[u8],
     right: &[u8],
 ) -> Run<i8> {
+    dialog_two_choice_on(host, auto_play, title, l1, l2, l3, left, right, false)
+}
+
+/// MOD2026: [`dialog_two_choice`] asked over a screen its caller has just drawn while the
+/// screen was off: with `fade_in` the screen is switched on once the box is drawn, as
+/// [`dialog_okay`] does. The original asks its questions on a screen that is on already.
+#[allow(clippy::too_many_arguments)]
+pub fn dialog_two_choice_on(
+    host: &mut Host,
+    auto_play: bool,
+    title: &[u8],
+    l1: &[u8],
+    l2: &[u8],
+    l3: &[u8],
+    left: &[u8],
+    right: &[u8],
+    fade_in: bool,
+) -> Run<i8> {
     let slot = dialog_panel(host, 0x4b, 0x9b);
     host.set_font(1);
     let (g, rp) = (&mut host.g, &mut host.rp);
@@ -395,6 +413,9 @@ pub fn dialog_two_choice(
     buttons.register(host, 0x9f, 0xa0, right, 1);
     let saved = host.mouse_xy();
     host.g.mouse_set_position(0xb9, 0xa5);
+    if fade_in {
+        host.screen_fade(1)?;
+    }
     let mut res: i8 = 0;
     loop {
         host.input_poll_mouse()?;

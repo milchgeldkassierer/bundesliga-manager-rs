@@ -12,7 +12,7 @@ use bmp_game::state::GameState;
 use super::messages::screen_messages;
 use super::office_show_cached_background;
 use super::tables::league_names;
-use super::widgets::{dialog_okay_auto, dialog_two_choice, ui_draw_manager_header};
+use super::widgets::{dialog_okay_auto, dialog_two_choice_on, ui_draw_manager_header};
 use super::{currency, text_to_upper_de};
 use crate::gfx::{BitmapId, ui_draw_frame, ui_draw_text_centered_shadow, ui_fill_rect};
 use crate::host::{Host, LEFT_DOWN, Run};
@@ -323,7 +323,9 @@ pub fn sponsor_renewal_dialogs(
         let name = state.managers[mi].name().to_vec();
         ui_draw_manager_header(host, mi, &name, bitmaps.portraits, bitmaps.crests);
         let [l1, l2, l3] = renewal_lines(offer, host.mod2026);
-        let r = dialog_two_choice(host, auto, &name, &l1, &l2, &l3, b"JA", b"NEIN")?;
+        // The office background is drawn with the screen off: the question switches it on
+        // (without that the game waited for the answer on a black screen).
+        let r = dialog_two_choice_on(host, auto, &name, &l1, &l2, &l3, b"JA", b"NEIN", true)?;
         answers.push(r != 0);
     }
     Ok(answers)
@@ -401,6 +403,10 @@ mod tests {
             sponsor_renewal_dialogs(&mut host, &state, 0, &offers, bitmaps, false).unwrap();
         assert_eq!(answers, [true, false]);
         assert_eq!(host.script_clicks_left(), 0);
+        assert!(
+            !host.g.blanked,
+            "the question is asked on a screen that is on"
+        );
         std::fs::remove_dir_all(&shots).unwrap();
     }
 
