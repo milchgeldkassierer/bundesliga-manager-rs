@@ -486,11 +486,21 @@ pub(crate) const AUTOSAVE_NAME: &[u8] = b"autosave.man";
 /// the flag itself is not part of the save).
 ///
 /// Origin: BMMAIN.EXE 18bc:0b5f (office_menu_dispatcher, 18bc:0b74..0b8f)
+///
+/// MOD2026 (PRD R35): a mod game is also saved at the first office turn of every game day
+/// (the original asks for a save every fourth month only), but not on the day the game was
+/// started or loaded. The daily save draws its header numbers from a copy of the random
+/// generator, so the game goes on exactly as without it.
 fn office_autosave(host: &mut Host, session: &mut Session, state: &mut GameState) -> Run<()> {
     if state.autosave_pending != 0 {
         screen_save_game(host, session, state, AUTOSAVE_NAME)?;
         state.autosave_pending = 0;
+    } else if host.mod2026 && session.autosave_day.is_some_and(|d| d != state.day_counter) {
+        let rng = session.rng;
+        screen_save_game(host, session, state, AUTOSAVE_NAME)?;
+        session.rng = rng;
     }
+    session.autosave_day = Some(state.day_counter);
     Ok(())
 }
 
@@ -924,6 +934,66 @@ mod tests {
         let loaded = GameState::from_savegame(&written).unwrap();
         assert_eq!(loaded.managers[0].name(), state.managers[0].name());
         assert!(!session.save_disabled, "the autosave does not block saving");
+    }
+
+    /// MOD2026 (PRD R35): a mod game is saved at the first office turn of every game day
+    /// after the one it was started or loaded on, without a draw from the game's random
+    /// numbers; the original's game is not.
+    #[cfg(unix)]
+    #[test]
+    fn a_mod_game_is_saved_every_game_day() {
+        use bmp_formats::savegame::SaveGame;
+        use bmp_game::rng::Rng;
+        let (Some(data), Some(save)) = (
+            bmp_formats::data_dir(),
+            bmp_formats::save_files().into_iter().next(),
+        ) else {
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("bmp-autosave-day-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for e in std::fs::read_dir(&data).unwrap().flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if !name.eq_ignore_ascii_case("autosave.man") {
+                std::os::unix::fs::symlink(e.path(), dir.join(&name)).unwrap();
+            }
+        }
+        let mut state =
+            GameState::from_savegame(&SaveGame::parse(&std::fs::read(save).unwrap()).unwrap())
+                .unwrap();
+        let mut host = Host::with_script(&dir, Vec::new(), &dir, false).unwrap();
+        let mut session = Session::new(Rng::new(1));
+        let file = dir.join("AUTOSAVE.MAN");
+        let day = state.day_counter;
+
+        // The original's game: a new day writes nothing.
+        office_autosave(&mut host, &mut session, &mut state).unwrap();
+        state.day_counter = day + 1;
+        office_autosave(&mut host, &mut session, &mut state).unwrap();
+        let original = file.exists();
+
+        host.mod2026 = true;
+        session.autosave_day = None;
+        state.day_counter = day;
+        office_autosave(&mut host, &mut session, &mut state).unwrap();
+        let first_day = file.exists();
+        // A second manager's turn on the same day.
+        office_autosave(&mut host, &mut session, &mut state).unwrap();
+        let same_day = file.exists();
+        state.day_counter = day + 1;
+        let rng = session.rng;
+        office_autosave(&mut host, &mut session, &mut state).unwrap();
+        let written = std::fs::read(&file).ok();
+        std::fs::remove_dir_all(&dir).unwrap();
+
+        assert!(!original, "the original's game has no daily autosave");
+        assert!(!first_day, "not on the day the game was started or loaded");
+        assert!(!same_day, "once a day");
+        let written = SaveGame::parse(&written.expect("AUTOSAVE.MAN written")).unwrap();
+        let loaded = GameState::from_savegame(&written).unwrap();
+        assert_eq!(loaded.day_counter, day + 1);
+        assert_eq!(session.rng, rng, "the game's random numbers are untouched");
+        assert_eq!(session.autosave_day, Some(day + 1));
     }
 
     fn fmt() -> NumberFormat {

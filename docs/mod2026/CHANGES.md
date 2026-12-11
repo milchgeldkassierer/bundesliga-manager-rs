@@ -1171,6 +1171,25 @@ mod_season_keeps_the_cup_rounds_played` (the stages after a new game and at the 
 end). Checked by eye on a copy of the owner's save: the history's line of 2026/27 reads
 "NICHT IM WETTBEWERB".
 
+## An automatic save every game day
+
+PRD R35. `crates/bmp/src/game/office.rs` `office_autosave`, `Session::autosave_day`.
+
+- The original writes `AUTOSAVE.MAN` at the start of an office turn when the month end asked
+  for it (months divisible by four). A mod game also writes it at the first office turn of
+  every game day: `Session::autosave_day` holds the game day (`GameState::day_counter`) the
+  last office turn saw, and a turn on another day saves.
+- The value is `None` after the program start and after a load (`load_game.rs`), and the
+  first office turn only notes its day: the day a game was started or loaded on writes
+  nothing.
+- The save's header numbers (save id, key, pad byte) are drawn from the session's random
+  generator; the daily save puts the generator back afterwards, so the game's random stream
+  is the one of a game without daily saves. The original's own save every fourth month
+  draws as before.
+- Tests: `office::tests::a_mod_game_is_saved_every_game_day` (not in the original's game,
+  not on the first day, once a day, generator untouched). By eye: an automatic mod game
+  holds an `AUTOSAVE.MAN` after its first days, months before the original's first save.
+
 ## Advertising contracts
 
 PRD R8, owner decision 2026-12-08. The logic is in `crates/bmp-game/src/sponsors.rs`; every

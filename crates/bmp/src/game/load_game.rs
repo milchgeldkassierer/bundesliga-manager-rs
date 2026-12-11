@@ -693,6 +693,8 @@ pub fn screen_load_game(
         .ok()
         .and_then(|bytes| bmp_game::mod_save::from_save(&bytes))
         .unwrap_or_default();
+    // MOD2026 (PRD R35): the daily autosave starts again with the next game day.
+    session.autosave_day = None;
     // The save sets `DS:060c` ("Blenden") with the other options.
     host.sync_options(&state);
     let screen_crest = pics.crest_cache;

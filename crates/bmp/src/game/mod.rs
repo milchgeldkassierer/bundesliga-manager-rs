@@ -75,6 +75,11 @@ pub struct Session {
     /// `FAR:4bd8`: the author of the last goal scene read (`tore_scene_play` 24a4:05ec), shown
     /// by a right click in the live match; empty until the first scene of the program run.
     pub goal_scene_author: Vec<u8>,
+    /// MOD2026 (PRD R35): the game day ([`GameState::day_counter`]) of the last office turn
+    /// that looked at the daily autosave; `None` until the first office turn after the
+    /// program start or a load, so that a game just started or loaded does not overwrite
+    /// `AUTOSAVE.MAN` at once.
+    pub autosave_day: Option<i32>,
 }
 
 impl Session {
@@ -91,6 +96,7 @@ impl Session {
             highscore_tag: 0,
             camp_prices: training::CAMP_BASE_PRICES,
             goal_scene_author: Vec::new(),
+            autosave_day: None,
         }
     }
 }

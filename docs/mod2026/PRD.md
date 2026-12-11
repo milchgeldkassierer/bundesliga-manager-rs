@@ -1018,6 +1018,20 @@ named it as a participant of a European cup.
   log of a first season in the 3. Liga loses a league phase that was never played. Later
   seasons were never affected: the season change sets the stages with its own draws.
 
+### R35 An automatic save every game day (mod data only, owner request 2026-12-11)
+
+The owner lost half an hour of play to a question that was asked on a black screen (the
+sponsor's extension offer, fixed the same day) and asked for more frequent automatic saves
+"in case this happens again". The original asks for `AUTOSAVE.MAN` every fourth month only.
+
+- A mod game is saved to `AUTOSAVE.MAN` at the first office turn of every game day, in
+  addition to the original's save.
+- Not on the day the game was started or loaded: a game that was loaded to look something
+  up does not overwrite the automatic save at once.
+- The daily save takes no number from the game's random numbers, so a game runs exactly as
+  it would without it.
+- The original's game is unchanged.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
