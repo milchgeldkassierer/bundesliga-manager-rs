@@ -1243,6 +1243,30 @@ original's fields.
   20 % ("Ihre Werbepartner zahlen 20 Prozent mehr.") and no longer releases them or cuts the
   free slots again (no "Werbepartner" dialog); a relegation, a refused licence or a fresh start
   cuts them by 25 % ("Ihre Werbepartner k]rzen um 25 Prozent.").
+- **Mail about new offers** (PRD R39, owner request 2026-12-11;
+  `season::advertising_offers_renew`, `sponsors::new_offers_mail`, `OfferNotice`,
+  `Runtime::offer_notices`, reset in `load_game.rs`): the offers are
+  drawn anew every second week (`season::day_advance`, day counter divisible by 14) and at the
+  season end, as in the original. Right after that draw a manager with a free slot and an offer
+  for it that pays more than the slot pays now (`sponsors::open_offers`) gets a mail:
+  "Es gibt neue Werbeangebote:", "Trikot frei: bis <amount> €", "<n> Bande[n] frei: bis
+  <amount> €" (the best offer per month; only kinds with a free slot and an offer). It is
+  posted with the original's `message_queue_add` (template 2, a message slot of row 1, else
+  2 or 0), so the office opens the inbox at the manager's next turn and the mail is deleted
+  after three half-weeks; the mail viewer switches the screen on itself. The new offers of
+  a kind are worth a mail the first time a slot of the kind is free (and when one more has
+  become free), when no offer of the kind was left on the table before the draw, after a
+  partner walked away in the haggle (`OfferNotice::partner_walked_away`, set by
+  `contract.rs` `haggle_dialogs`), and otherwise only when the best new offer is more than
+  10 % (`BETTER_OFFER_PERCENT`) above every offer the manager has let pass; a manager who
+  leaves a slot free on purpose is not told every second week (2000 simulated seasons of 24
+  rounds of offers without any contract: 3.0 mails a season in the 3. Liga, 2.6 in the
+  Bundesliga, the first one included). The mail's date is drawn from a copy of the game's generator, its number
+  format is its own and `saved_manager` is restored: the game's random numbers and every
+  other value stay as without the mail. What a manager has been told lives in `Runtime`
+  only (the save format is unchanged; loading a game clears it, so the next offers for a
+  free slot are worth a mail once more). The mail's date is the original's: up to three
+  days before the last day processed, so a mail read on 12 August may be dated 8 August.
 - **Calibration** (owner: the sponsor money must stay in balance with the salaries and the
   costs; the absolute prices stay): expected monthly income from the best shirt offer and the
   best six board offers of one offer round, level 2, simulated against v1.0.0 (2000 rounds

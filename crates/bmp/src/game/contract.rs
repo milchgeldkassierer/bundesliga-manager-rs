@@ -468,6 +468,10 @@ fn haggle_dialogs(
             Haggle::Raise(p) => percent = p,
             Haggle::WalkAway => {
                 set_offer_amount(state, kind, offer, 0);
+                // MOD2026 (PRD R39): the next offers of this kind are worth a mail.
+                if let Some(notice) = session.rt.offer_notices.get_mut(manager(state)) {
+                    notice.partner_walked_away(usize::from(kind));
+                }
                 let [a, b] = HAGGLE_WALKED_AWAY;
                 ui_dialog_box(host, a, b)?;
                 return Ok(Some(Haggle::WalkAway));
@@ -770,6 +774,45 @@ mod tests {
         s.far_002e[4 * 37..4 * 37 + 4].copy_from_slice(&1i32.to_le_bytes());
         assert_eq!(accept_offer(&mut s, KIND_BOARD, 3, 7), Accept::StillBound);
         assert_eq!(s.manager_contracts[1][4], 45_000);
+    }
+
+    /// MOD2026 (PRD R39): a partner who walks away in the haggle takes his offer with him,
+    /// and the next offers of his kind are worth a mail to this manager. Needs `BMP_DATA`.
+    #[test]
+    fn a_partner_who_walks_away_makes_the_next_offers_news() {
+        use crate::host::parse_script;
+        use bmp_game::rng::Rng;
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        // "MEHR !", then the answer's box.
+        let script = parse_script(
+            "wait 300\nclick 110 166\nwait 1500\nclick 160 120\nwait 1500\nclick 160 120\nwait 300\n",
+        )
+        .unwrap();
+        let shots = std::env::temp_dir().join(format!("bmp-walk-away-{}", std::process::id()));
+        std::fs::create_dir_all(&shots).unwrap();
+        let mut host = Host::with_script(&data, script, &shots, false).unwrap();
+        // A generator whose first draw makes the partner walk away in the first round.
+        let (lo, hi) = HAGGLE_RANGE;
+        let seed = (0..)
+            .find(|&seed| {
+                let draw = Rng::new(seed).random_range(lo, hi);
+                sponsors::haggle_round(0, draw) == Haggle::WalkAway
+            })
+            .unwrap();
+        let mut session = Session::new(Rng::new(seed));
+        let mut s = state();
+        set_offer_amount(&mut s, KIND_BOARD, 7, 45_000);
+        for notice in &mut session.rt.offer_notices {
+            notice.told = [1, 3];
+        }
+        let haggled = haggle_dialogs(&mut host, &mut session, &mut s, KIND_BOARD, 7).unwrap();
+        assert_eq!(haggled, Some(Haggle::WalkAway));
+        assert_eq!(offer_amount(&s, KIND_BOARD, 7), 0);
+        let told = session.rt.offer_notices.map(|notice| notice.told);
+        assert_eq!(told, [[1, 3], [1, 0], [1, 3], [1, 3]]);
+        std::fs::remove_dir_all(&shots).unwrap();
     }
 
     #[test]

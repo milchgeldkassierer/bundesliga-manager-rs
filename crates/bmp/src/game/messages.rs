@@ -225,6 +225,89 @@ mod tests {
         assert_eq!(message_lines(b"a^b^\0c^"), [b"a", b"b"]);
     }
 
+    /// MOD2026 (PRD R39): the lines of the mail about new advertising offers lie within the
+    /// part of a panel that paging clears (font 1, centred on 0x3a..0xf5, cleared from 0x3b
+    /// to 0xf0), also with the widest amounts (skipped without `BMP_DATA`). The original's
+    /// widest mail line, "In der neuen Komfortbewertung", does not.
+    #[test]
+    fn the_mail_about_new_offers_fits_the_panel() {
+        use crate::game::{FLOW, centered_fits, euro_gfx};
+        use bmp_game::sponsors::{OpenOffers, new_offers_mail_lines};
+        let Some(g) = euro_gfx() else {
+            eprintln!("skipped: no BMP_DATA");
+            return;
+        };
+        let cases = [
+            OpenOffers {
+                free: [1, 6],
+                best: [8_888_888, 888_888],
+            },
+            OpenOffers {
+                free: [0, 1],
+                best: [0, 888_888],
+            },
+        ];
+        for open in cases {
+            for line in new_offers_mail_lines(&open) {
+                let shown = String::from_utf8_lossy(&line).into_owned();
+                assert!(
+                    centered_fits(&g, FLOW, &line, (0x3a, 0xf5), 0x3c..=0xef),
+                    "{shown}"
+                );
+            }
+        }
+    }
+
+    /// MOD2026 (PRD R39): the office opens the inbox with the mail about new advertising
+    /// offers while its screen is still off; the viewer switches the screen on and waits
+    /// for the exit button. Needs `BMP_DATA`.
+    #[test]
+    fn the_inbox_with_the_offers_mail_is_shown_on_a_screen_that_is_on() {
+        use crate::host::parse_script;
+        use bmp_game::rng::Rng;
+        use bmp_game::runtime::Runtime;
+        use bmp_game::sponsors::{NEW_OFFERS_HEAD, OpenOffers, new_offers_mail};
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        let script = parse_script("wait 300\nshot mail\nclick 254 170\nwait 300\n").unwrap();
+        let shots = std::env::temp_dir().join(format!("bmp-offers-mail-{}", std::process::id()));
+        std::fs::create_dir_all(&shots).unwrap();
+        let mut host = Host::with_script(&data, script, &shots, false).unwrap();
+        let mut state = GameState::program_start();
+        state.manager_count = 1;
+        state.current_manager = 0;
+        // Manager 0's first shirt offer and first board offer; every slot is free.
+        state.far_002e[..4].copy_from_slice(&85_000i32.to_le_bytes());
+        state.far_002e[40..44].copy_from_slice(&21_000i32.to_le_bytes());
+        let mut rt = Runtime {
+            mod2026: true,
+            ..Runtime::default()
+        };
+        assert!(new_offers_mail(
+            &mut state,
+            &mut rt,
+            &Rng::new(1),
+            &OpenOffers::default()
+        ));
+        assert_eq!(state.far_56e2[0], 1, "the office opens the inbox");
+        let lines = message_lines(&state.messages[0][0].bytes);
+        assert_eq!(lines[1], NEW_OFFERS_HEAD);
+        assert_eq!(lines[2], b"Trikot frei: bis 85.000 \xd5");
+        assert_eq!(lines[3], b"6 Banden frei: bis 21.000 \xd5 ");
+
+        host.screen_fade(0).unwrap();
+        assert!(host.g.blanked);
+        screen_messages_inbox(&mut host, &state, false).unwrap();
+        assert_eq!(
+            host.script_clicks_left(),
+            0,
+            "the viewer waited for the click"
+        );
+        assert!(!host.g.blanked, "the mail is read on a screen that is on");
+        std::fs::remove_dir_all(&shots).unwrap();
+    }
+
     #[test]
     fn up_needs_a_message_before_the_page_and_scrolls_by_one() {
         // Messages 0..2 shown: nothing above.

@@ -695,6 +695,9 @@ pub fn screen_load_game(
         .unwrap_or_default();
     // MOD2026 (PRD R35): the daily autosave starts again with the next game day.
     session.autosave_day = None;
+    // MOD2026 (PRD R39): what the managers of the game before knew about their advertising
+    // offers says nothing about this one.
+    session.rt.offer_notices = Default::default();
     // The save sets `DS:060c` ("Blenden") with the other options.
     host.sync_options(&state);
     let screen_crest = pics.crest_cache;
