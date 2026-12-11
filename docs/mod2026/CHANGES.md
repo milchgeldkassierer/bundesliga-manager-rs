@@ -928,8 +928,9 @@ list; a one-year game then swaps it into a qualifier's slot.
   original).
 - **New game** (`newgame::own_league_tier`): with the switch the start tier is the tier of
   the manager's club (`Runtime::tier_of_club`), no slot is drawn and no club is swapped,
-  also not for the one-year game's qualifier slot. Everything `init_manager` derives from
-  the start tier follows it. A manager who chose a club an earlier manager holds is placed
+  also not for the one-year game's qualifier slot. What `init_manager` derives from
+  the start tier followed it; since R28 only the placement and `Manager::league` do (see
+  "The manager's club starts as a nobody"). A manager who chose a club an earlier manager holds is placed
   by the original's rule.
 - **Random numbers:** without the slot draw the stream of such a new game differs from the
   manager setup on.
@@ -1052,6 +1053,29 @@ PRD R27. Mod games with a league phase only.
   only, then the table with three matches; an autosave of the play-offs written before
   the fix loads and shows the final table after the play-offs' list. No golden run covers
   these screens.
+
+## The manager's club starts as a nobody
+
+PRD R28. `crates/bmp-game/src/newgame.rs`, `init_manager`, mod games started with
+`--own-league` only.
+
+- R24 made the club's own tier the start tier `tf` for everything `init_manager` derives
+  from it. Now `tf` (the club's tier) only places the club and sets `Manager::league`; the
+  start package follows `means_tier` = the larger of the club's tier and the tier of the
+  game's length (2 for an endless game, else 0), that is the lower league of the two:
+  - the squad's skill base (`+0x29` only for `means_tier` 0),
+  - the ticket price `Manager::value_10a` (`(8 + one_year) * 2 - 3 * means_tier`),
+  - the stadium (`(2 - t) * 3000` and `(5 - t) * 4000` places, the third value
+    `(2 - t) * 3500`),
+  - the fans (`50 - 20 * means_tier`).
+- An endless game therefore starts any club with 12,000 places, price 10 and 10 fans, like
+  the original's endless start in the third tier; the league matches still count for the
+  club's real league (`match_attendance_estimate` takes the tier from the club's league
+  and caps the crowd at the stadium).
+- Without `--own-league` `means_tier` equals `tf`: the original's start is unchanged, as is
+  the random stream.
+- **Tests:** `newgame::tests::mod_own_league_keeps_the_club_where_it_stands` checks fans,
+  ticket price, stadium and skill level for the three lengths and tiers.
 
 ## Advertising contracts
 

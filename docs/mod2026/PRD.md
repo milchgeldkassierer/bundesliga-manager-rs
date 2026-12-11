@@ -802,6 +802,8 @@ stands, and an endless game always starts at the bottom.
 - **Start values:** the manager's league, stadium, fans, costs and squad skills are those
   the original gives a start in that tier (the Bundesliga values of a three-year game,
   the third-tier values of an endless game, values in between for the 2. Bundesliga).
+  Changed by R28: only the league follows the club; the other start values follow the
+  game's length.
 - **European cups:** the manager is in the league phase of every cup the club qualified
   for: the office announces the cup's days ("Europapokal") and the season log counts them.
   (Fix of 2026-12-11, owner report: the first Champions League day read "Spielfrei". The
@@ -892,6 +894,29 @@ European match day, and that day should show the cup of the manager's club only.
   after its last byte (a mark, a version and the results of 3 cups x 8 days x 18
   pairings); the original's loader reads nothing there, and a save without them loads as
   before. The game's own state still keeps the tables only.
+
+### R28 The manager's club starts as a nobody (mod data only, owner statement 2026-12-11)
+
+The owner, on seeing more than 20,000 spectators at the first home match of a new game with
+Dynamo Dresden: "der Verein mit dem man startet gilt als nobody, alles reale zählt da nicht,
+man will sich ja weiterentwickeln von unten her, alle AI Vereine sollten sich wie in real
+verhalten." The start in the club's own league (R24) had given the club the means of its
+league: in the 2. Bundesliga a stadium of 19,000 places and a ticket price and fans to match.
+
+- **Means of the start:** with the start in the club's own league the club keeps its league
+  and its places in the European cups, nothing else. What it starts with is what the game's
+  length gives every manager, or what the club's own league gives when that is less: an
+  endless game starts every club with the third tier's means (a standing terrace of 12,000
+  places, the lowest ticket price, few fans, a squad of the third tier's level), a one-year
+  or three-year game with the Bundesliga's means unless the club plays below it.
+- **Scope (interpretation of the statement):** "alles reale zählt da nicht" is read as the
+  whole start package, the squad's level included, because the package is balanced as one:
+  a Bundesliga squad's salaries do not fit a third-tier stadium. The players' names and ages
+  stay those of the club.
+- **Computer clubs:** unchanged; they keep their real stadiums, crowds and reputation (R11,
+  R13).
+- **Running games:** unchanged; the rule applies to new games.
+- **Save format:** unchanged.
 
 ### R7 Verification
 
