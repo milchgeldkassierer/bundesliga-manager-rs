@@ -45,9 +45,9 @@ play. A click on a tile starts it:
 | Points and money | Two points for a win, D-Mark | Three points for a win, euro, sponsor offers that follow the club's brand value, haggling in rounds |
 | DFB-Pokal | As in the original | 64 clubs in the first round |
 | European cups | Three cups, knock-out rounds from the start | Champions, Europa and Conference League: league phase with 36 clubs, play-offs, knock-out rounds, and a five-year ranking of the countries |
-| Statistics | As in the original | Additional league statistics, assists and cards |
-| Display | 320x240 | The same screens; crests, portraits and sponsor logos are sharper, and a local tool makes the stadium and training camp pictures sharper too |
-| Save games | Those of the DOS version, in both directions | Its own; the two games refuse each other's saves |
+| Statistics | As in the original | Additional league statistics, assists and cards, and an archive of every season played with all-time lists of your own players |
+| Display | 320x240 | The same screens; crests, portraits and sponsor logos are sharper, and a local tool makes the stadium and training camp pictures sharper too; goal scenes in the clubs' own kits |
+| Save games | Those of the DOS version, in both directions | Its own, plus an automatic save every game day; the two games refuse each other's saves |
 
 | | |
 |---|---|
@@ -293,7 +293,7 @@ window ends the program.
 
 **Save games** are written into the data directory (or a subdirectory picked in the game's file
 dialog) as `<NAME>.MAN`, in the DOS game's format: saves of the DOS version load in the port and
-the other way round. At every month end the game also writes `AUTOSAVE.MAN`; the high scores
+the other way round. At every month end the game also writes `AUTOSAVE.MAN` (Mod 2026: every game day); the high scores
 are kept in the `HIGH.*` files.
 
 ### Team editor
