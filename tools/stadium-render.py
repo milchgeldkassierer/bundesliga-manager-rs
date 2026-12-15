@@ -33,7 +33,10 @@ from mathutils import Vector
 WIDTH, HEIGHT = 1104, 648
 PITCH_X, PITCH_Y = 52.5, 34.0
 # Metres the picture is wide, per size: the camera steps back a little as the ground grows.
-VIEW = [204, 228, 270, 312]
+VIEW = [204, 228, 286, 332]
+# How far the stadium is moved up in the picture, per size, in pixels of the 2x picture: the
+# head of the far right floodlight just leaves the picture in the two smaller ones.
+RAISED = [18, 14, 7, 7]
 # Metres of paving round the stadium, per size.
 MARGIN = [5, 9, 14, 16]
 # The turn of a score board in the corner.
@@ -743,7 +746,7 @@ def build(size, roofs, look, night):
         board = (63, PITCH_Y + 14, 5, -CORNER, False)
     else:
         out_by = 14 + o + 1.5
-        board = (PITCH_X - 7 + out_by * 0.707, PITCH_Y - 7 + out_by * 0.707, h + 3, -CORNER, False)
+        board = (PITCH_X - 7 + out_by * 0.707, PITCH_Y - 7 + out_by * 0.707, h + 1, -CORNER, False)
     rim = (ring_path()[0], inner - 1.2, h + 9.6) if size == 3 and roofs else None
     return masts, rim, board, mats, h, reach
 
@@ -917,6 +920,7 @@ def camera(scene, size):
     distance = 620
     cam.clip_end = 3000
     cam.angle = 2 * math.atan(VIEW[size] / 2 / distance)
+    cam.shift_y = -RAISED[size] / 276
     target = Vector((0, [15, 17, 15, 18][size], [4, 6, 10, 16][size]))
     direction = Vector(
         (-math.sin(AZIMUTH) * math.cos(ELEVATION), -math.cos(AZIMUTH) * math.cos(ELEVATION), math.sin(ELEVATION))

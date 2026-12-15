@@ -31,7 +31,7 @@ BOARD_COLOURS = 8
 # And those chosen from the pitch alone: turf without dithering looks clean.
 PITCH_COLOURS = 9
 # A part of the 2x picture that shows nothing but the pitch, at every size: x, y, width, height.
-PITCH = (112, 74, 74, 48)
+PITCH = (105, 80, 80, 24)
 SIZES, ROOFS, LOOKS, LEVELS = 4, 3, 3, 3
 DITHER = 0.45
 # The sRGB value of the seats' albedo (SEAT_GREY = 0.5 of the render script): a seat in full
