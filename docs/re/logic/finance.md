@@ -733,8 +733,8 @@ int stadium_expansion_order(i8 aa, i32 amount, i32 cost) {
 S.scoreboard != 0`: `ov = vga_load_picture(0x28)` and a 0x28×0x28 scratch bitmap.
 Floodlights (`f = S.floodlights` low word, nonzero): `v = 3 - f`; for `j = 0..1`:
 `ui_blit_transparent(ov, 0x67 + 0x11*(v - 3*cond), 1, rp, DS:0070[2*size+j] + x, DS:0078[size] + y - 1,
-0x11, DS:006c[size])`. Scoreboard (`s = S.scoreboard`, nonzero): `sx = (s-1)*0x16 + 0x29`, `sy = 0x43 -
-0x21*cond`, `dx = DS:007c[size] + x`, `dy = DS:0080[size] + y`: copy work bitmap `FAR:a6ca` (dx,dy,0x1f,0x14)
+0x11, DS:006c[size])`. Scoreboard (`s = S.scoreboard`, nonzero): `sx = 0x43 - 0x21*cond`, `sy = (s-1)*0x16 + 0x29`
+(1000:19d9 pushes them in this order: a column per look, a row per size), `dx = DS:007c[size] + x`, `dy = DS:0080[size] + y`: copy work bitmap `FAR:a6ca` (dx,dy,0x1f,0x14)
 to scratch, transparent-blit `ov (sx,sy)` onto scratch, copy scratch back to `FAR:a6ca` at (dx,dy).
 
 ### 3.4 1000:1a49 `stadium_draw_status_panel` (was FUN_1000_1a49)

@@ -186,14 +186,20 @@ fn stadium_draw_picture(host: &mut Host, m: &Manager, x: i16, y: i16) {
         // The original copies the screen rectangle into a 0x28x0x28 scratch
         // bitmap, blits the board transparently onto it and copies it back:
         // the same as a transparent blit onto the screen.
-        let sx = (board - 1) * 0x16 + 0x29;
-        let sy = 0x43 - 0x21 * cond;
+        let (sx, sy) = board_source(board, cond);
         let dx = BOARD_X[size] + x;
         let dy = BOARD_Y[size] + y;
         host.g
             .blit_bitmap_transparent(ov, sx, sy, screen, dx, dy, 0x1f, 0x14);
     }
     host.g.free(ov);
+}
+
+/// Top left of scoreboard `board` (1..3) in the look `cond` (0..2) on the overlay sheet
+/// `PIC\40.VGA`: a column per look, a row per size. The original passes
+/// `0x43 - 0x21 * cond` as x and `(board - 1) * 0x16 + 0x29` as y (1000:19d9).
+fn board_source(board: i16, cond: i16) -> (i16, i16) {
+    (0x43 - 0x21 * cond, (board - 1) * 0x16 + 0x29)
 }
 
 /// The texts of one row of the status table: current value, value after the
@@ -829,6 +835,22 @@ mod tests {
         m.stadium = [[0, 0], [15_000, 0], [0, 0], [0, 0], [0, 0], [4, 0], [4, 0]];
         m.value_10a = 13;
         m
+    }
+
+    #[test]
+    fn scoreboard_comes_from_its_column_and_row() {
+        // The sheet's boards: columns at x 1, 34, 67 (looks), rows from y 45, 63, 84 (sizes);
+        // its floodlights fill the rows above y 37.
+        assert_eq!(board_source(1, 0), (0x43, 0x29));
+        assert_eq!(board_source(3, 0), (0x43, 0x55));
+        assert_eq!(board_source(2, 2), (1, 0x3f));
+        for board in 1..=3 {
+            for cond in 0..=2 {
+                let (x, y) = board_source(board, cond);
+                assert!(y > 37, "a board is not taken from the floodlights");
+                assert!(x + 0x1f <= 0x99 && y + 0x14 <= 0x69, "inside the sheet");
+            }
+        }
     }
 
     #[test]
