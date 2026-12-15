@@ -114,10 +114,16 @@ All screenshots are rendered by the port.
 
 ## Installation and running
 
-The program is built from source with Rust and needs the SDL2 library. **Linux (x86-64) is
-where the port is built and tested.** The source also compiles for Windows and macOS, and
-the steps below follow the usual way of building an SDL2 program there, but the project has
-not tested those builds yet; reports are welcome in the [issues](../../issues).
+**Ready-made downloads:** every [release](../../releases) has a prebuilt program for Linux
+x86-64 and, since 1.1.1, for Windows x86-64 (with `SDL2.dll` and two start files, one for the
+game and one for the team editor). The release notes say how to run them. The Windows
+download is tested under Wine, not yet on a real Windows machine.
+
+To build it yourself: the program is built from source with Rust and needs the SDL2 library.
+**Linux (x86-64) is where the port is built and tested.** The source also compiles for
+Windows and macOS, and the steps below follow the usual way of building an SDL2 program
+there, but the project has not tested those builds yet; reports are welcome in the
+[issues](../../issues).
 
 On every system you also need **your own copy of the DOS game** (see
 [The original game data](#the-original-game-data)) and **Rust 1.88 or newer**: the code uses
@@ -300,6 +306,11 @@ are kept in the `HIGH.*` files.
 
 The team editor `TEAMED.EXE` is ported too:
 
+| | |
+|---|---|
+| ![Team editor: a club with its players and crest](docs/screenshots/team-editor.png) | ![Team editor: the foreign UEFA clubs](docs/screenshots/team-editor-uefa.png) |
+| *A club: name, league, last season, players and the crest to paint* | *The foreign UEFA clubs and their strengths* |
+
 ```sh
 ./target/release/bmp --data ~/games/BMP teamed
 ```
@@ -309,6 +320,7 @@ league placement, last season's table (rank, points, goals), player names, the c
 (paint them or import an IFF/ILBM picture) and the names and strengths of the foreign UEFA
 clubs. "PROGRAMM-ENDE" followed by "MACH MAL !" saves, and the next `bmp run` uses the edited
 data. The editor writes into the data directory, so keep a backup of `MANA.DAT` and `PIC/`.
+In the Windows download, `start-team-editor.bat` starts it on the folder `BMP` next to it.
 
 ### Mod 2026 by hand
 
