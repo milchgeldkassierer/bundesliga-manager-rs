@@ -1483,3 +1483,11 @@ original's fields.
   for ever) is gone, the relegation cut, the extension raise and haggling (an expected raise
   of 3.6 %, 5.4 % or 4.5 % for one, two or three rounds, with the risk of losing the offer in
   10, 33 or 63 of 100 cases; PRD R29).
+
+## Program version in the settings
+
+Owner request 2026-12-15. The settings screen's top line names the DOS game's version,
+`"V2.0 - ENDE: "` (`FAR:4a20`). `disk::version_line` gives a mod game the version of this
+program instead (`"V1.1.1 - ENDE: NIE. (LEVEL 4)"`, from `CARGO_PKG_VERSION`); the original
+keeps `V2.0`. Test: `disk::tests::settings_name_the_program_version_in_mod2026_only`.
+Checked by eye on a headless run of a mod save: the line fits the panel.

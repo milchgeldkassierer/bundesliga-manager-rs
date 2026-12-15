@@ -349,6 +349,17 @@ fn settings_cheat(session: &mut Session, state: &mut GameState, key: u8) -> bool
 }
 
 /// The end year after "ENDE:" on the settings screen, or " NIE." for an endless game.
+/// The start of the settings' version line: the original's `"V2.0 - ENDE: "`.
+///
+/// MOD2026: a mod game names the version of this program instead of the DOS game's 2.0.
+fn version_line(mod2026: bool) -> Vec<u8> {
+    if mod2026 {
+        format!("V{} - ENDE: ", env!("CARGO_PKG_VERSION")).into_bytes()
+    } else {
+        VERSION_LINE.to_vec()
+    }
+}
+
 fn end_year_text(state: &GameState, mod2026: bool, fmt: NumberFormat) -> Vec<u8> {
     // MOD2026: a mod game shows its real end year, not the original's code.
     match game_end_year(state, mod2026) {
@@ -375,7 +386,7 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
         .1;
     let rects = [panel, exit];
     host.set_font(2);
-    let mut line = VERSION_LINE.to_vec();
+    let mut line = version_line(session.rt.mod2026);
     let fmt = host.number_format();
     line.extend(end_year_text(state, session.rt.mod2026, fmt));
     line.extend_from_slice(LEVEL);
@@ -632,6 +643,14 @@ pub fn highscore_screen(
 mod tests {
     use super::*;
     use bmp_formats::savegame::SaveGame;
+
+    #[test]
+    fn settings_name_the_program_version_in_mod2026_only() {
+        assert_eq!(version_line(false), b"V2.0 - ENDE: ");
+        let mod_line = version_line(true);
+        assert_eq!(mod_line, format!("V{} - ENDE: ", env!("CARGO_PKG_VERSION")).as_bytes());
+        assert!(mod_line.starts_with(b"V1."), "the port's version, not the DOS game's");
+    }
 
     /// The RNG state right before the header draws of each shipped save,
     /// found by searching all 2^32 states for the save id, key and pad byte
