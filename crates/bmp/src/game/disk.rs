@@ -648,8 +648,14 @@ mod tests {
     fn settings_name_the_program_version_in_mod2026_only() {
         assert_eq!(version_line(false), b"V2.0 - ENDE: ");
         let mod_line = version_line(true);
-        assert_eq!(mod_line, format!("V{} - ENDE: ", env!("CARGO_PKG_VERSION")).as_bytes());
-        assert!(mod_line.starts_with(b"V1."), "the port's version, not the DOS game's");
+        assert_eq!(
+            mod_line,
+            format!("V{} - ENDE: ", env!("CARGO_PKG_VERSION")).as_bytes()
+        );
+        assert!(
+            mod_line.starts_with(b"V1."),
+            "the port's version, not the DOS game's"
+        );
     }
 
     /// The RNG state right before the header draws of each shipped save,

@@ -7,6 +7,8 @@
 //! construction progress is [`bmp_game::finance::stadium_construction_daily`].
 
 use bmp_game::rng::{format_long_thousands, ldiv, lmul};
+use bmp_game::scene_kits::club_colours;
+use bmp_game::stadium_view::{self, StadiumView};
 use bmp_game::state::{GameState, Manager, STADIUM_QUALITY_LEVELS, STADIUM_SIZE_LEVELS};
 
 use super::widgets::{TextButtons, ui_dialog_box, ui_value_spinner, ui_wait_right_click_button};
@@ -29,6 +31,9 @@ const ROW_HELP: [&[u8]; 10] = [
     b"EINTRITTSPREIS [NDERN",
     b"",
 ];
+/// MOD2026: the help texts of the stadium picture by day and by night.
+const SHOW_NIGHT: &[u8] = b"STADION BEI NACHT ZEIGEN";
+const SHOW_DAY: &[u8] = b"STADION BEI TAG ZEIGEN";
 /// `DS:283c`: condition / comfort levels 0..6.
 const QUALITY_NAMES: [&[u8]; STADIUM_QUALITY_LEVELS] = [
     b"",
@@ -195,6 +200,32 @@ fn stadium_draw_picture(host: &mut Host, m: &Manager, x: i16, y: i16) {
     host.g.free(ov);
 }
 
+/// MOD2026 (PRD R43): draws the mod's stadium picture into the frame at `(x, y)`: the
+/// manager's stadium with the seats in his club's colours, by night if `night` and it has
+/// floodlights.
+fn stadium_draw_view(host: &mut Host, state: &GameState, x: i16, y: i16, night: bool) {
+    let m = &state.managers[current(state)];
+    let view = StadiumView::of(m, night);
+    panel(host, x, y, 0x8b, 0x52, 7);
+    // The embedded sheets are checked by the tests of `stadium_view`.
+    let (Ok((low, high)), Ok(colours)) =
+        (view.pictures(), view.colours(club_colours(state, m.team)))
+    else {
+        return;
+    };
+    for (k, c) in colours.iter().enumerate() {
+        // The DAC takes 6 bits a channel.
+        let entry = (stadium_view::COLOUR_FIRST + k) as u8;
+        host.g
+            .palette_set_entry(entry, c[0] >> 2, c[1] >> 2, c[2] >> 2);
+    }
+    let screen = host.screen();
+    let id = host.own_picture(&low, &high);
+    host.g
+        .blit_bitmap(id, 0, 0, screen, x + 1, y + 1, 0x8a, 0x51);
+    host.g.free(id);
+}
+
 /// Top left of scoreboard `board` (1..3) in the look `cond` (0..2) on the overlay sheet
 /// `PIC\40.VGA`: a column per look, a row per size. The original passes
 /// `0x43 - 0x21 * cond` as x and `(board - 1) * 0x16 + 0x29` as y (1000:19d9).
@@ -355,6 +386,8 @@ pub enum StatusText<'a> {
     CampLegend(usize),
     /// `15..=22`: a training camp's name and, unless 0, its weekly price.
     CampPrice(&'a [u8], i32),
+    /// MOD2026: what a click on the stadium picture shows.
+    Picture(&'static [u8]),
     /// `-1`: only restore the strip.
     None,
 }
@@ -388,6 +421,7 @@ pub fn status_line_show(host: &mut Host, session: &mut Session, text: StatusText
             (t, false)
         }
         StatusText::Prompt(p) => (p.to_vec(), true),
+        StatusText::Picture(t) => (t.to_vec(), false),
         StatusText::CampLegend(i) => (CAMP_LEGEND[i.min(4)].to_vec(), false),
         StatusText::CampPrice(name, price) => {
             let t = if price != 0 {
@@ -768,7 +802,15 @@ fn choose_level(
 pub fn screen_stadium(host: &mut Host, session: &mut Session, state: &mut GameState) -> Run<()> {
     // copy_protection_penalty: the protection is treated as passed (DS:05ac != 0).
     let m = state.managers[current(state)].clone();
-    stadium_draw_picture(host, &m, 6, 0xf);
+    // MOD2026 (PRD R43): the mod's own picture; a click on it changes between day and night.
+    let day_and_night = host.mod2026 && m.stadium[3][0] > 0;
+    let mut night = false;
+    let mut over_picture = false;
+    if host.mod2026 {
+        stadium_draw_view(host, state, 6, 0xf, night);
+    } else {
+        stadium_draw_picture(host, &m, 6, 0xf);
+    }
     panel(host, 0x96, 0xf, 0x8b, 0x52, 8);
     panel(host, 6, 0x68, 0x11b, 0x52, 8);
     let exit = host
@@ -807,6 +849,24 @@ pub fn screen_stadium(host: &mut Host, session: &mut Session, state: &mut GameSt
             status_line_show(host, session, StatusText::None);
             hover = -1;
             host.set_font(2);
+        }
+        if day_and_night {
+            let over = (7..0x91).contains(&mx) && (0x10..0x61).contains(&my);
+            let click = over && host.button == LEFT_DOWN;
+            if click {
+                night = !night;
+                stadium_draw_view(host, state, 6, 0xf, night);
+            }
+            if click || over != over_picture {
+                let text = match (over, night) {
+                    (false, _) => StatusText::None,
+                    (true, false) => StatusText::Picture(SHOW_NIGHT),
+                    (true, true) => StatusText::Picture(SHOW_DAY),
+                };
+                status_line_show(host, session, text);
+                host.set_font(2);
+                over_picture = over;
+            }
         }
         if si == 1 || session.auto_play {
             break;

@@ -97,7 +97,7 @@ pub(crate) fn file_side(png: &[u8], img: &VgaImage) -> Option<Vec<Block>> {
 }
 
 /// One block per pixel of `img` from its 2x version `hires`.
-fn blocks_of(hires: &VgaImage, img: &VgaImage) -> Vec<Block> {
+pub(crate) fn blocks_of(hires: &VgaImage, img: &VgaImage) -> Vec<Block> {
     let (w, h) = (usize::from(img.width), usize::from(img.height));
     let at = |x: usize, y: usize| hires.pixels[y * 2 * w + x];
     (0..h)

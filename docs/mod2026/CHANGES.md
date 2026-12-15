@@ -1491,3 +1491,21 @@ Owner request 2026-12-15. The settings screen's top line names the DOS game's ve
 program instead (`"V1.1.1 - ENDE: NIE. (LEVEL 4)"`, from `CARGO_PKG_VERSION`); the original
 keeps `V2.0`. Test: `disk::tests::settings_name_the_program_version_in_mod2026_only`.
 Checked by eye on a headless run of a mod save: the line fits the panel.
+
+## Stadium picture
+
+PRD R43, owner request 2026-12-15. A mod game draws its own stadium instead of `PIC/9.VGA` to
+`20.VGA` and the sheet `PIC/40.VGA`.
+
+- `crates/bmp-game/src/stadium_view.rs`: `StadiumView::of` maps the manager's stadium to the
+  stages of the picture; `pictures` lays the stadium, its stalls, its floodlights and its board
+  over each other from the embedded sheets of `docs/mod2026/stadium/` (320x240 and 2x) and
+  turns the blocks of seats that `blocks.png` names for the share of standing places into
+  terraces; `colours` gives the palette entries 188..251: 40 fixed colours and eight shades
+  each of the club's two colours (`scene_kits::club_colours`) and of the terraces.
+- `crates/bmp/src/game/stadium.rs`: `stadium_draw_view` draws it in place of
+  `stadium_draw_picture` when `Host::mod2026` is set; `screen_stadium` changes between day and
+  night on a click on the picture and shows the help text for it.
+- `crates/bmp/src/host.rs`: the entries fade with the mod's other colours (`MOD_COLOURS`);
+  `Host::own_picture` makes a bitmap of an embedded picture and its 2x version.
+- The original game calls none of this.

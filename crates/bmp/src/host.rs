@@ -30,9 +30,10 @@ const TICKS_PER_SECOND: f64 = 1_193_182.0 / 65_536.0;
 const SCRIPT_MS_PER_PUMP: u64 = 1;
 /// The refresh rate of VGA mode X: one DAC upload of a palette fade per retrace.
 const VRETRACE_HZ: f64 = 70.0;
-/// MOD2026: the palette entries of the mod's own colours (crests and portraits).
+/// MOD2026: the palette entries of the mod's own colours (crests, portraits, kits and the
+/// stadium picture).
 const MOD_COLOURS: std::ops::Range<usize> = bmp_game::mod2026::MOD_COLOURS.start
-    ..bmp_game::scene_kits::KIT_COLOUR_FIRST + bmp_game::scene_kits::KIT_COLOUR_COUNT;
+    ..bmp_game::stadium_view::COLOUR_FIRST + bmp_game::stadium_view::COLOUR_COUNT;
 /// `GameState::options` index of "Blenden" (`DS:060c` = `DS:05fe + 14`).
 pub const PALETTE_FADE_OPTION: usize = 14;
 
@@ -939,6 +940,15 @@ impl Host {
     /// data holds: [`Host::load_picture`] ends the game on a missing file.
     pub fn has_picture(&self, n: u16) -> bool {
         self.data.join("PIC").join(format!("{n}.VGA")).is_file()
+    }
+
+    /// MOD2026: a bitmap of the program's own picture `low` with its 2x version `high` as
+    /// its display side.
+    pub fn own_picture(&mut self, low: &vga::VgaImage, high: &vga::VgaImage) -> BitmapId {
+        let id = self.g.alloc(Bitmap::from_image(low));
+        self.g
+            .set_display_side(id, crate::display::blocks_of(high, low));
+        id
     }
 
     /// [`Host::load_picture`] for callers that end the run on a failure.

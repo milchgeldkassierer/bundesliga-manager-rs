@@ -237,6 +237,19 @@ pub fn row_colours(home: usize, away: usize) -> Option<[Rgb; KIT_COLOUR_COUNT]> 
     Some(colours)
 }
 
+/// The two colours of the club in slot `club`: its shirt, and the first of the shirt's second
+/// colour and the shorts that differs from it, else a shade of the shirt. `None` where the
+/// club has no kit in the mod's data.
+pub fn club_colours(state: &GameState, club: u8) -> Option<[Rgb; 2]> {
+    let kit = (*all_kits().get(kit_row(state, club))?)?.home;
+    let second = [kit.second, Some(kit.shorts)]
+        .into_iter()
+        .flatten()
+        .find(|&c| distance(c, kit.shirt) >= OWN_COLOUR)
+        .unwrap_or_else(|| shaded(kit.shirt));
+    Some([kit.shirt, second])
+}
+
 /// The first palette entry of outfit `outfit` (0 home side, 1 away side, 2 home keeper,
 /// 3 away keeper).
 pub fn outfit_entry(outfit: usize) -> u8 {

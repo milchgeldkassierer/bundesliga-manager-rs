@@ -30,6 +30,7 @@ pub mod scene_kits;
 pub mod season;
 pub mod sponsors;
 pub mod squad;
+pub mod stadium_view;
 pub mod state;
 pub mod stats;
 pub mod strength;
