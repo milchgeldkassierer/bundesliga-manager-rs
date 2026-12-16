@@ -825,7 +825,8 @@ each with a short description of what the game is, drawn in the look of the orig
   sponsors, the DFB-Pokal with 64 clubs, the European cups with league phase and pots, the
   five-year ranking, the league statistics and the sharper crests and pictures. (Until
   2026-12-11 the list said "new sponsors" and "double resolution"; the owner pointed out
-  that the sponsors are the original's and that only some pictures are sharper.) The name
+  that the sponsors are the original's and that only some pictures are sharper.) The
+  line below the tiles ends with the program's version (owner request 2026-12-16). The name
   of the tile under the pointer lights up; a click on a tile starts that game. Closing the
   window ends the program.
 - **Mod data:** the mod plays on a data directory of its own: `<original data>-MOD2026`

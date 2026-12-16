@@ -357,6 +357,9 @@ pub(crate) const FLOW: u16 = 2;
 #[cfg(test)]
 pub(crate) const NEWBOLD: u16 = 3;
 
+/// MOD2026: the version of this program as its screens name it.
+pub(crate) const PROGRAM_VERSION: &str = concat!("V", env!("CARGO_PKG_VERSION"));
+
 /// Test support: whether `text` in library font `font`, centred on `x0..x1` like
 /// [`crate::gfx::ui_draw_text_centered_shadow`], lies within the pixel columns `field`.
 #[cfg(test)]

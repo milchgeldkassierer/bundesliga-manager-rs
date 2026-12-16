@@ -121,6 +121,17 @@ fn read_png(path: &Path) -> (u32, u32, Vec<u8>) {
     (info.width, info.height, pixels)
 }
 
+/// The shots of the choice between the games: it names the program's version, which changes
+/// with every release.
+const VERSION_SHOTS: [&str; 2] = ["e01-edition", "e02-edition-mod"];
+
+/// Blackens the version in the lower right corner of a 320x240 picture.
+fn clear_version(width: usize, pixels: &mut [u8]) {
+    for row in pixels.chunks_exact_mut(3 * width).skip(228) {
+        row[3 * 268..].fill(0);
+    }
+}
+
 /// Compares each screenshot `shot` of `run` with its golden `tests/mod2026/golden/<golden>.png`,
 /// or writes the goldens when `BMP_PLAYTHROUGH_GOLDEN_WRITE` is set.
 fn assert_goldens(run: &Run, shots: &[(&str, &str)]) {
@@ -133,8 +144,13 @@ fn assert_goldens(run: &Run, shots: &[(&str, &str)]) {
             std::fs::copy(&actual, &golden).unwrap();
             continue;
         }
-        let (w, h, want) = read_png(&golden);
-        let (aw, ah, got) = read_png(&actual);
+        let (w, h, mut want) = read_png(&golden);
+        let (aw, ah, mut got) = read_png(&actual);
+        if VERSION_SHOTS.contains(shot) {
+            for (width, pixels) in [(w, &mut want), (aw, &mut got)] {
+                clear_version(width as usize, pixels);
+            }
+        }
         if (w, h) != (aw, ah) {
             differing.push(format!("{shot}: {aw}x{ah} instead of {w}x{h}"));
         } else if got != want {

@@ -348,7 +348,7 @@ fn settings_cheat(session: &mut Session, state: &mut GameState, key: u8) -> bool
 /// MOD2026: a mod game names the version of this program instead of the DOS game's 2.0.
 fn version_line(mod2026: bool) -> Vec<u8> {
     if mod2026 {
-        format!("V{} - ENDE: ", env!("CARGO_PKG_VERSION")).into_bytes()
+        format!("{} - ENDE: ", super::PROGRAM_VERSION).into_bytes()
     } else {
         VERSION_LINE.to_vec()
     }

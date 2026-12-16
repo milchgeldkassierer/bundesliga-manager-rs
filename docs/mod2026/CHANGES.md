@@ -953,7 +953,9 @@ data directory.
   crests from the pictures the program embeds (`mod2026::CRESTS`, `FOREIGN_CRESTS`). The
   mod's crest colours are written into DAC entries 64..127, and `Host::fade_mod_colours`
   makes `screen_fade` fade them on this host without mod data. The pointer over a tile
-  redraws its name in white; a left click on a tile fades out and returns the choice.
+  redraws its name in white; a left click on a tile fades out and returns the choice. The
+  program's version (`game::PROGRAM_VERSION`, as in the settings) stands below the right
+  tile; the goldens `e01` and `e02` are compared without it.
 - **Mod data** (`crates/bmp/src/moddata.rs`): `default_dir` is the sibling
   `<original>-MOD2026`; `prepare` builds a missing or empty directory with
   `mod2026::build` and writes the stamp `MOD2026.VER` (package version, size and

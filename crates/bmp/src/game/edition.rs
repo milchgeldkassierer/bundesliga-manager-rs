@@ -8,7 +8,7 @@
 use bmp_game::mod2026::{self, CRESTS, FOREIGN_CRESTS};
 
 use super::tables::{centered, fill, line, panel, text_at};
-use super::{load_main_pictures, office_show_cached_background};
+use super::{PROGRAM_VERSION, load_main_pictures, office_show_cached_background};
 use crate::gfx::Bitmap;
 use crate::host::{Host, LEFT_DOWN, Run};
 
@@ -40,6 +40,10 @@ const BANNER: u16 = 4;
 const BANNER_H: i16 = 0x2c;
 /// The line below the tiles.
 const HINT: &[u8] = b"EIN KLICK AUF EINE KACHEL STARTET DAS SPIEL";
+/// Baseline of the line below the tiles, and where the program's version ends in it: at the
+/// right edge of the tiles.
+const HINT_Y: i16 = 0xec;
+const VERSION_RIGHT: i16 = TILE_X[1] + TILE_W;
 
 /// A tile's texts: its name, the season below it and the list (a line that starts with a
 /// blank continues the entry above it).
@@ -185,7 +189,11 @@ pub fn choose(host: &mut Host) -> Result<Run<Edition>, String> {
         draw_tile(host, t)?;
     }
     host.set_font(2);
-    centered(host, HINT, 0, 0x140, 0xec, 1, 0);
+    centered(host, HINT, 0, 0x140, HINT_Y, 1, 0);
+    let version = PROGRAM_VERSION.as_bytes();
+    let x = VERSION_RIGHT - host.g.rastport_text_width(&host.rp, version);
+    text_at(host, version, x + 1, HINT_Y + 1, 0);
+    text_at(host, version, x, HINT_Y, 1);
     // A new host hides the pointer; the game shows it with its title picture.
     host.g.mouse_pointer_show();
     let run = |host: &mut Host| -> Run<Edition> {
