@@ -11,7 +11,8 @@
 //! [`MatchLog`] holds what the original's match record does not: who started, the minute of a
 //! sending-off and of an injury, and the opponent's scorers. Nothing of it is saved.
 //!
-//! The texts are in [`texts`]. A report draws them with its own random generator, so the
+//! The texts are in [`texts`], in normal spelling; the page shows capitals ([`capitals`]) like
+//! the original's. A report draws them with its own random generator, so the
 //! game's random numbers stay those of the original's newspaper.
 
 mod texts;
@@ -296,9 +297,9 @@ impl<'a> Facts<'a> {
                 "gb",
                 [
                     if self.home {
-                        b"gegen " as &[u8]
+                        b"GEGEN " as &[u8]
                     } else {
-                        b"bei "
+                        b"BEI "
                     },
                     &self.opponent,
                 ]
@@ -307,7 +308,7 @@ impl<'a> Facts<'a> {
             (
                 "spiel",
                 [
-                    encode_cp437(if self.home {
+                    capitals(if self.home {
                         "Heimspiel gegen "
                     } else {
                         "Auswärtsspiel bei "
@@ -318,7 +319,7 @@ impl<'a> Facts<'a> {
             ),
             (
                 "heim",
-                encode_cp437(if self.home { "Heim" } else { "Auswärts" }),
+                capitals(if self.home { "Heim" } else { "Auswärts" }),
             ),
             (
                 "e",
@@ -336,7 +337,7 @@ impl<'a> Facts<'a> {
                 format!("den {}", dative(who)),
                 format!("der {who}"),
             ];
-            v.extend(names.into_iter().zip(texts.map(|t| encode_cp437(&t))));
+            v.extend(names.into_iter().zip(texts.map(|t| capitals(&t))));
         }
         // The record's chances include neither side's goals.
         let own_chances = self.misses.iter().filter(|c| c.own).count() as u8;
@@ -359,7 +360,7 @@ impl<'a> Facts<'a> {
             .checked_sub(3)
             .and_then(|i| yellow.get(i))
         {
-            v.push(("y", encode_cp437(y)));
+            v.push(("y", capitals(y)));
         }
         v
     }
@@ -390,7 +391,7 @@ impl<'a> Facts<'a> {
         {
             let later = ["", "eine Minute", "zwei Minuten", "drei Minuten"];
             if let Some(&l) = later.get(usize::from(before)).filter(|l| !l.is_empty()) {
-                v.push(("later", l.into()));
+                v.push(("later", capitals(l)));
             }
         }
         let nth = ["dritten", "vierten", "fünften", "sechsten"];
@@ -398,10 +399,15 @@ impl<'a> Facts<'a> {
             .checked_sub(3)
             .and_then(|i| nth.get(i))
         {
-            v.push(("k", encode_cp437(k)));
+            v.push(("k", capitals(k)));
         }
         v
     }
+}
+
+/// A text of the report in the page's capitals, as the original's newspaper; "ß" becomes "SS".
+fn capitals(text: &str) -> Vec<u8> {
+    encode_cp437(&text.to_uppercase())
 }
 
 /// Puts the values into a text; `None` when it names something unknown.
@@ -409,7 +415,7 @@ fn fill(text: &str, values: &[&Values]) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     let mut rest = text;
     while let Some(open) = rest.find('{') {
-        out.extend(encode_cp437(&rest[..open]));
+        out.extend(capitals(&rest[..open]));
         let close = open + rest[open..].find('}')?;
         let name = &rest[open + 1..close];
         let value = values
@@ -419,11 +425,7 @@ fn fill(text: &str, values: &[&Values]) -> Option<Vec<u8>> {
         out.extend_from_slice(&value.1);
         rest = &rest[close + 1..];
     }
-    out.extend(encode_cp437(rest));
-    // A text may begin with a value that is not a name ("zwei Minuten später ...").
-    if let Some(c) = out.first_mut() {
-        c.make_ascii_uppercase();
-    }
+    out.extend(capitals(rest));
     Some(out)
 }
 
@@ -432,7 +434,7 @@ fn enumerate(parts: &[Vec<u8>]) -> Vec<u8> {
     match parts {
         [] => Vec::new(),
         [one] => one.clone(),
-        [init @ .., last] => [init.join(&b", "[..]), last.clone()].join(&b" und "[..]),
+        [init @ .., last] => [init.join(&b", "[..]), last.clone()].join(&b" UND "[..]),
     }
 }
 
@@ -618,9 +620,9 @@ impl Writer<'_, '_> {
                 let goals = &f.goals[i..i + run];
                 let mut values = self.facts.goal_values(i + run - 1);
                 let minutes: Vec<Vec<u8>> = goals.iter().map(|g| f.minute(g.minute)).collect();
-                let mut when = b"in der ".to_vec();
+                let mut when = b"IN DER ".to_vec();
                 when.extend(enumerate(&minutes));
-                when.extend_from_slice(b" Minute");
+                when.extend_from_slice(b" MINUTE");
                 values.push(("when", when));
                 // One man's goals would need a verb in the singular.
                 let names: Option<Vec<&Vec<u8>>> =
@@ -748,14 +750,14 @@ impl Writer<'_, '_> {
             };
             let mut values = who(e);
             if f.log.opponent_red.is_none_or(|minute| minute > e.minute) {
-                values.push(("unter", b"Unterzahl".to_vec()));
+                values.push(("unter", b"UNTERZAHL".to_vec()));
             }
             self.add(at(e.minute), 88, pool, &values);
         }
         if let Some(minute) = f.log.opponent_red {
             let mut values = vec![("m", f.minute(minute))];
             if f.log.red.is_none_or(|(e, _)| e.minute > minute) {
-                values.push(("ueber", encode_cp437("Überzahl")));
+                values.push(("ueber", capitals("Überzahl")));
             }
             self.add(at(minute), 78, Pool::RedOpponent, &values);
         }
@@ -932,7 +934,7 @@ impl Writer<'_, '_> {
         common.extend(late.map(|g| ("m", f.minute(g.minute))));
         common.extend(sent_off.map(|x| ("x", x)));
         if f.log.opponent_red.is_none() {
-            common.push(("unter", b"Unterzahl".to_vec()));
+            common.push(("unter", b"UNTERZAHL".to_vec()));
         }
         let values_of = |pool: Pool| -> Values {
             let man = if pool == Pool::HeadStar {
@@ -948,7 +950,7 @@ impl Writer<'_, '_> {
             let own = values_of(pool);
             let values = [&own, &common_values];
             let (first, second) = text.split_once('/')?;
-            Some([fill(first, &values)?, fill_rest(second, &values)?])
+            Some([fill(first, &values)?, fill(second, &values)?])
         };
         let mut left: Vec<(i16, Pool)> =
             stories.iter().filter(|s| s.0).map(|s| (s.1, s.2)).collect();
@@ -974,15 +976,6 @@ impl Writer<'_, '_> {
         // Only with club names wider than the page.
         [self.facts.own.clone(), self.facts.opponent.clone()]
     }
-}
-
-/// [`fill`] for a text that goes on from the line above: its first letter stays.
-fn fill_rest(text: &str, values: &[&Values]) -> Option<Vec<u8>> {
-    let mut out = fill(text, values)?;
-    if text.starts_with(|c: char| c.is_ascii_lowercase()) || text.starts_with("{gb}") {
-        out[0].make_ascii_lowercase();
-    }
-    Some(out)
 }
 
 /// An opponent's remarkable place in the table at kick-off.
@@ -1345,10 +1338,10 @@ mod tests {
                 let (headline, body) = report(&s, &mut rt, seed, 1);
                 assert!(!headline.contains("0:1"), "{headline}");
                 assert!(
-                    !body.contains("0:1 in F") && !body.contains("0:1 vorn"),
+                    !body.contains("0:1 IN F") && !body.contains("0:1 VORN"),
                     "{body}"
                 );
-                assert!(!body.contains("Zuschauer"), "{body}");
+                assert!(!body.contains("ZUSCHAUER"), "{body}");
             }
         });
     }
@@ -1369,7 +1362,8 @@ mod tests {
                 let (headline, body) = report(&s, &mut rt, k, dominance);
                 assert_eq!((&s, &rt.news_records), (&before.0, &before.1));
                 for t in [&headline, &body] {
-                    assert!(!t.contains(['{', '}', '_']), "{t}");
+                    assert!(!t.contains(['{', '}', '_', 'ß']), "{t}");
+                    assert_eq!(*t, t.to_uppercase());
                 }
                 assert!(body.len() > 350, "{body}");
                 let end = &body[body.len() - 2..];
@@ -1420,7 +1414,7 @@ mod tests {
             rt.match_log[0].opponent_red = Some(65);
             for seed in 0..100 {
                 let (headline, body) = report(&s, &mut rt, seed, 0);
-                assert!(!headline.contains("Unterzahl") && !body.contains("Unterzahl"));
+                assert!(!headline.contains("UNTERZAHL") && !body.contains("UNTERZAHL"));
                 assert!(body.contains("SPIELER3"), "{body}");
             }
         });

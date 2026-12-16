@@ -1339,9 +1339,11 @@ kicker manier, gehe auf den spielverlauf ein".
   substitute's. In a match of many goals a side's successive ones are told in one sentence.
 - **The headline** takes one of the stories of the match, the special ones more often than the
   bare result.
-- **Texts:** 545 sentences and 214 headlines in normal spelling instead of the original's 110
+- **Texts:** 545 sentences and 214 headlines instead of the original's 110
   and 69. A text only comes back when the others for the same situation have been used (until
   the program is closed).
+- **Capitals** like the original's newspaper (owner 2026-12-16: normal spelling "sieht
+  schrecklich aus" in the small font), with "SS" for "ß".
 - **Scores:** running scores are the stadium board's (home side first); the result and "mit 1:0
   in Führung" name the manager's club or the leader first.
 - **The opponent's scorers** are the players to whom the goal statistics credit the goals. The
