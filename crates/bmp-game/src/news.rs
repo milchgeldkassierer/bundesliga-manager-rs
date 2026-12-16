@@ -250,6 +250,11 @@ pub(crate) fn mark_players_used(state: &GameState, rt: &mut Runtime) {
                 rt.players_used[m] |= 1 << i;
             }
         }
+        // PRD R46: the first minute's players started.
+        let log = &mut rt.match_log[m];
+        if log.starters == 0 {
+            log.starters = rt.players_used[m];
+        }
     }
 }
 
@@ -291,6 +296,8 @@ pub struct NewsEnv<'a> {
     pub fmt: NumberFormat,
     /// `rastport_text_width` in game font 2.
     pub text_width: &'a dyn Fn(&[u8]) -> i16,
+    /// MOD2026 (PRD R46): the same in the headline's font 1.
+    pub headline_width: &'a dyn Fn(&[u8]) -> i16,
 }
 
 /// How a laid-out line is drawn (`draw_line` of `news_text_flow`).
@@ -1091,14 +1098,56 @@ pub fn newspaper_generate(
     layout_body(&mut exp, &mut flow, &body_templates);
     let body = std::mem::take(&mut flow.lines);
     layout_sidebar(state, rt, m, env.fmt, &mut flow);
-    Some(Newspaper {
+    let mut paper = Newspaper {
         photo,
         headline_index,
         body_templates,
         headline: [first, second],
         body,
         sidebar: flow.lines,
-    })
+    };
+    // MOD2026 (PRD R46): the mod tells the course of the match instead.
+    if rt.mod2026 {
+        mod_match_report(state, rt, rng, m, env, analysis.dominance, &mut paper);
+    }
+    Some(paper)
+}
+
+/// MOD2026 (PRD R46): puts the match report ([`crate::match_report`]) on the page: the headline
+/// and as much text as fits above the sidebar.
+fn mod_match_report(
+    state: &GameState,
+    rt: &mut Runtime,
+    rng: &Rng,
+    m: u8,
+    env: &NewsEnv<'_>,
+    dominance: i32,
+    paper: &mut Newspaper,
+) {
+    let lines = |text: &[u8]| {
+        let mut flow = TextFlow::new(env.text_width);
+        flow.start(0x0d, 0x3c);
+        news_flow_words(&mut flow, text, BODY_WIDTH);
+        flow.flush(BODY_WIDTH, 0);
+        flow.lines
+    };
+    let sidebar_y = paper.sidebar.first().map_or(0xbb, |l| l.y);
+    let report = crate::match_report::write(
+        state,
+        rt,
+        rng,
+        m,
+        env.fmt,
+        dominance,
+        &|line| (env.headline_width)(line) <= SIDEBAR_WIDTH,
+        &|text| {
+            lines(text)
+                .last()
+                .is_none_or(|l| l.y < sidebar_y - LINE_HEIGHT - 1)
+        },
+    );
+    paper.body = lines(&report.body);
+    paper.headline = report.headline;
 }
 
 /// After a match day: for every human manager whose club played, makes that
@@ -1514,6 +1563,7 @@ mod tests {
         let env = NewsEnv {
             fmt: NumberFormat::default(),
             text_width: &narrow,
+            headline_width: &narrow,
         };
         let rng = Rng::new(1);
         let mut r = rng;
@@ -1577,6 +1627,7 @@ mod tests {
         let env = NewsEnv {
             fmt: NumberFormat::default(),
             text_width: &narrow,
+            headline_width: &narrow,
         };
         assert!(match_rate_players_and_newspaper(&mut s, &mut rt, &mut rng, 1, &env).is_empty());
         assert_eq!(grades(&rt, 0, 3), [3, 5, 2]);
@@ -2102,6 +2153,7 @@ mod tests {
         NewsEnv {
             fmt: NumberFormat::default(),
             text_width,
+            headline_width: text_width,
         }
     }
 

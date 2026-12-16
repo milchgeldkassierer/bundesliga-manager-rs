@@ -14,6 +14,7 @@ pub mod highscore;
 pub mod league;
 pub mod league_layout;
 pub mod league_stats;
+pub mod match_report;
 pub mod match_stats;
 pub mod matchsim;
 pub mod mod2026;

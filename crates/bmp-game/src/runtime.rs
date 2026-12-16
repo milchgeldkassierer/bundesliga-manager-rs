@@ -110,6 +110,14 @@ pub struct Runtime {
     /// match, bit `i` = record `i`. Cleared at kick-off, filled by
     /// [`crate::news::mark_players_used`]. Not part of the original.
     pub players_used: [u32; MANAGER_SLOTS],
+    /// MOD2026 (PRD R46): the minute being played, for [`Runtime::match_log`]. Not part of the
+    /// original.
+    pub match_minute: u8,
+    /// MOD2026 (PRD R46): what the newspaper's match report tells of manager `m`'s match
+    /// besides [`Runtime::news_records`]. Cleared at kick-off. Not part of the original.
+    pub match_log: [crate::match_report::MatchLog; MANAGER_SLOTS],
+    /// MOD2026 (PRD R46): the texts the match reports used lately. Not part of the original.
+    pub report_texts: crate::match_report::UsedTexts,
     /// FAR:1d14 + m: manager `m`'s team plays now. Set by 2a58:20b2, cleared by 27c2:1226
     /// (which also writes FAR:1d13 + r, i.e. index `r - 1`), read by 1310:2ee5.
     pub manager_plays_now: [u8; MANAGER_SLOTS],
@@ -203,6 +211,9 @@ impl Default for Runtime {
             players_on_pitch: [0; MANAGER_SLOTS],
             substitutions_left: [[0; 2]; MANAGER_SLOTS],
             players_used: [0; MANAGER_SLOTS],
+            match_minute: 0,
+            match_log: Default::default(),
+            report_texts: Default::default(),
             manager_plays_now: [0; MANAGER_SLOTS],
             period_chances_used: [[0; 2]; MANAGER_SLOTS],
             relegation_mode: 0,

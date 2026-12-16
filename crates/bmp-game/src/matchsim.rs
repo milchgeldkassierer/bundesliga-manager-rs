@@ -836,6 +836,7 @@ pub fn match_minute_card_injury_events<H: MatchHooks + ?Sized>(
         // (PRD R14); a player it loses re-plans the manager's match like the manager's own.
         if rt.mod2026 {
             let club = if team == home { away } else { home };
+            let sent_off = rt.opponent_match[usize::from(m)].red_cards;
             let mut report = |s: &GameState, r: &Runtime, e: &OpponentEvent| {
                 hooks.opponent_event(s, r, e);
             };
@@ -851,6 +852,11 @@ pub fn match_minute_card_injury_events<H: MatchHooks + ?Sized>(
                 &mut report,
             ) {
                 ret = m + 1;
+            }
+            // PRD R46: for the newspaper's match report.
+            if rt.opponent_match[usize::from(m)].red_cards > sent_off {
+                let first = &mut rt.match_log[usize::from(m)].opponent_red;
+                *first = first.or(Some(rt.match_minute));
             }
         }
         // UI: 1310:322c redraws the event panel here.
@@ -1236,6 +1242,8 @@ pub fn match_live_period<H: MatchHooks + ?Sized>(
         }
         // MOD2026 (PRD R44): the newspaper grades everybody who was on the pitch.
         if rt.mod2026 {
+            // PRD R46: the newspaper tells the minutes of the match.
+            rt.match_minute = minute;
             crate::news::mark_players_used(state, rt);
         }
         // The goal-scene author box of a right click (FAR:4bd8, 1310:252a..256e) is display
@@ -1304,7 +1312,14 @@ pub fn match_live_period<H: MatchHooks + ?Sized>(
             if (active >> tier) & 1 != 0 {
                 if to == 90 {
                     league_apply_round_and_sort(state, rng, tier, RoundMode::Apply, 1, false);
+                    // MOD2026 (PRD R46): the newspaper names the opponent's scorers.
+                    let goals = if rt.mod2026 {
+                        crate::match_report::opponent_goals(state, rt, tier)
+                    } else {
+                        Vec::new()
+                    };
                     matchday_assign_ai_scorers(state, rng, tier);
+                    crate::match_report::note_opponent_scorers(state, rt, &goals);
                     // MOD2026: the cards of the matches between computer clubs (PRD R15).
                     if rt.mod2026 {
                         crate::match_stats::matchday_computer_cards(state, rng, tier);

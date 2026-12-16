@@ -25,6 +25,7 @@ use crate::cups::{self, NOT_IN_CUP};
 use crate::finance::{DAYS_IN_MONTH, FinanceEvent, finance_daily_processing, message_queue_add};
 use crate::highscore::{highscore_build_entry, highscore_game_end_insert};
 use crate::league_layout::layout;
+use crate::match_report::PlayerEvent;
 use crate::match_stats::{self, Card};
 use crate::matchsim::{
     MATCH_DAY_MANAGER, MatchHooks, TickerEvent, has_rescheduled_match_today,
@@ -1133,6 +1134,7 @@ fn match_aftermath(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng, m: us
     rt.substitutions_left[m] = [1, 2];
     // MOD2026 (PRD R44): nobody has played yet.
     rt.players_used[m] = 0;
+    rt.match_log[m] = Default::default();
     rt.booked_players[m] = [NO_BOOKING; 6];
     rt.live_match_shown = 1;
 }
@@ -1255,6 +1257,14 @@ pub fn match_ticker_events<U: SeasonUi + ?Sized>(
                 match_stats::add_card(state, side_team, card);
             }
             news::news_record_match_event(rt, e.manager_or_kind, EVENT_RED_CARD, pl as u8, 0, 0);
+            // MOD2026 (PRD R46): the minute for the newspaper's match report.
+            if rt.mod2026 {
+                let event = PlayerEvent {
+                    player: pl as u8,
+                    minute: rt.match_minute,
+                };
+                rt.match_log[m].red = Some((event, e.arg10 != 0));
+            }
             rt.players_on_pitch[m] = rt.players_on_pitch[m].wrapping_sub(1);
             squad_recalc_team_strength(state, rt, rng, e.manager_or_kind, true);
         }
@@ -1273,6 +1283,12 @@ pub fn match_ticker_events<U: SeasonUi + ?Sized>(
             // MOD2026 (PRD R42): the injuries and layoffs of today.
             if rt.mod2026 {
                 mod_player_injure(state, rng, m, pl);
+                // PRD R46: for the newspaper's match report.
+                let event = PlayerEvent {
+                    player: pl as u8,
+                    minute: rt.match_minute,
+                };
+                rt.match_log[m].injuries.push(event);
             } else {
                 player_injure(state, rng, m, pl);
             }
@@ -1381,6 +1397,14 @@ fn ticker_chance<U: SeasonUi + ?Sized>(
             if rt.mod2026 && e.kind == EVENT_GOAL && comp == 0 {
                 let id = usize::from(a.player_id);
                 match_stats::add_assist(&mut state.players[id]);
+            }
+        }
+        // MOD2026 (PRD R46): the newspaper names the assistants that the match named.
+        if rt.mod2026 && e.kind == EVENT_GOAL && (scene != 0 || e.arg10 != 0) {
+            let rec = &mut rt.news_records[m];
+            let last = usize::from(rec.n_goals).wrapping_sub(1);
+            if let Some(a) = rec.goal_arg4.get_mut(last) {
+                *a = NOBODY;
             }
         }
         ui.chance_credits(mu, sc, assist, scene == 0 && e.arg10 == 0);
@@ -3504,6 +3528,7 @@ mod tests {
             NewsEnv {
                 fmt: NumberFormat::default(),
                 text_width: &narrow,
+                headline_width: &narrow,
             }
         }
         fn show_newspapers(&mut self, _: &GameState, _: Vec<Newspaper>) {}

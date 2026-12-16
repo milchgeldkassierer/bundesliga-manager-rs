@@ -1556,3 +1556,22 @@ port, not a change of the mod: the goal in another match is now shown in both ed
 (`MatchHooks::goal_elsewhere`, `live_match::goal_elsewhere`; BMMAIN.EXE 1f9d:0c3b). In a mod game
 the two pairings of a European league match day outside the cup rows (R20) are played before the
 live match and are not reported.
+
+## Newspaper: match reports that tell the match
+
+PRD R46, owner request 2026-12-16. `bmp-game/src/match_report.rs` (new) with the texts in
+`match_report/texts.rs`, one pool for each situation.
+
+- `news::newspaper_generate` runs the original's analysis, choice and expansion as before, so
+  the grades and the random numbers stay the same; in a mod game `mod_match_report` then puts
+  the report's headline and body on the page. The report draws its texts with its own generator,
+  seeded from the game's, and `Runtime::report_texts` keeps the texts used lately.
+- `Runtime::match_log` holds what the match record lacks: who started (`mark_players_used` in the
+  first minute), the minute of a sending-off and of an injury (`Runtime::match_minute`), the
+  opponent's first sending-off and, from the difference of the goal counters around
+  `matchday_assign_ai_scorers`, the opponent's scorers. Cleared at kick-off, not saved.
+- `match_ticker_events` clears the assistant of a goal in the match record when the match named
+  none (a goal scene that showed one); only the report reads him.
+- `NewsEnv::headline_width` measures the headline's font.
+- Tests: `match_report::tests` (3000 random matches among them). Read with the mod's data: 101
+  papers of three simulated seasons.

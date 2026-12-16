@@ -1323,6 +1323,34 @@ und auch negative Rekorde 100 gelbe Karten, 100 rote, und das alle 100".
   from before this change still reads the save with its archive; it ignores the switches.
 - The original's settings screen, game and save are unchanged.
 
+### R46 Match reports that tell the match (mod data only, owner request 2026-12-16)
+
+Owner request: "kannst du noch die Zeitungsartikel erneuern, also mindestens verdreifachen, so in
+kicker manier, gehe auf den spielverlauf ein".
+
+- **The report** replaces the original's headline and body text. It opens with the result and
+  what it was like (clear, hard-won, a comeback, a lead given away, a debacle), then tells the
+  match in its order: each goal with minute, scorer, assistant and score, missed chances, the
+  half-time score, sendings-off and injuries. After that come a verdict from the chances of both
+  sides, the best or weakest player, the cards, a comment of the manager, the crowd and the
+  place in the table.
+- **What a goal was** decides its sentence: an early one, the opening, an equaliser, a lead, a
+  late winner, a quick second one, an answer at once, a scorer's second or third, a
+  substitute's. In a match of many goals a side's successive ones are told in one sentence.
+- **The headline** takes one of the stories of the match, the special ones more often than the
+  bare result.
+- **Texts:** 545 sentences and 214 headlines in normal spelling instead of the original's 110
+  and 69. A text only comes back when the others for the same situation have been used (until
+  the program is closed).
+- **Scores:** running scores are the stadium board's (home side first); the result and "mit 1:0
+  in Führung" name the manager's club or the leader first.
+- **The opponent's scorers** are the players to whom the goal statistics credit the goals. The
+  computer clubs have few players there, so many of their goals stay without a name.
+- **Room:** the report takes the page down to the players' list (up to 17 lines); what matters
+  least is left out when it does not fit.
+- **Unchanged:** the page, the photo, the grades and the list below, the game's random numbers,
+  and the original's newspaper. There is still no newspaper after a cup match.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

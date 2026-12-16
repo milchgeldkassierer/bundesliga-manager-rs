@@ -21,8 +21,10 @@ use super::start_menu::Pictures;
 use super::{Exit, Session, newspaper, season_events};
 use crate::host::{Host, Quit, Run};
 
-/// Game font 2 (`flow`), whose widths the newspaper layout measures.
+/// Font library index of game font 2 (`micro4`), whose widths the newspaper layout measures.
 const NEWS_FONT: u16 = 1;
+/// Font library index of game font 1, the newspaper's headline.
+const HEADLINE_FONT: u16 = 2;
 
 /// `rastport_text_width` of one font.
 type TextWidth = dyn Fn(&[u8]) -> i16;
@@ -42,6 +44,8 @@ pub struct ScreenSeason<'a> {
     fmt_lent: bool,
     /// Glyph widths of game font 2 for [`SeasonUi::news_env`].
     text_width: Box<TextWidth>,
+    /// The same of game font 1.
+    headline_width: Box<TextWidth>,
     pub(crate) live: LiveView,
     /// The cup draw screen.
     draw: DrawBoard,
@@ -54,13 +58,16 @@ impl<'a> ScreenSeason<'a> {
         pics: &'a Pictures,
         bitmaps: &'a OfficeBitmaps,
     ) -> Self {
-        let widths: Vec<u16> = (0..=255u8)
-            .map(|c| host.g.text_width(NEWS_FONT, &[c]))
-            .collect();
-        let text_width = Box::new(move |t: &[u8]| {
-            t.iter()
-                .fold(0u16, |a, &c| a.wrapping_add(widths[usize::from(c)])) as i16
-        });
+        let glyph_widths = |font: u16| -> Box<TextWidth> {
+            let widths: Vec<u16> = (0..=255u8).map(|c| host.g.text_width(font, &[c])).collect();
+            Box::new(move |t: &[u8]| {
+                t.iter()
+                    .fold(0u16, |a, &c| a.wrapping_add(widths[usize::from(c)]))
+                    as i16
+            })
+        };
+        let text_width = glyph_widths(NEWS_FONT);
+        let headline_width = glyph_widths(HEADLINE_FONT);
         let fmt = host.number_format();
         Self {
             host,
@@ -71,6 +78,7 @@ impl<'a> ScreenSeason<'a> {
             fmt,
             fmt_lent: false,
             text_width,
+            headline_width,
             live: LiveView::default(),
             draw: DrawBoard::default(),
         }
@@ -417,6 +425,7 @@ impl SeasonUi for ScreenSeason<'_> {
                 ..self.host.number_format()
             },
             text_width: &*self.text_width,
+            headline_width: &*self.headline_width,
         }
     }
 
