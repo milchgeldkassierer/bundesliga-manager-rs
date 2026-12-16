@@ -1283,8 +1283,8 @@ pub const NO_FREE_SLOT: u8 = 0x7f;
 ///
 /// Origin: BMMAIN.EXE 4091:0000 (team_slot_free_index)
 pub fn team_slot_free_index(state: &GameState, t: u8) -> u8 {
-    // TODO(re): `random_weekly_events` passes manager 3, whose row lies past the three saved
-    // rows (in the high-score table at FAR:1d52); here that row has no free slot.
+    // `random_weekly_events` also has a manager 3, whose row lies past the three saved rows (in
+    // the high-score table at FAR:1d52); here that row has no free slot and the caller handles it.
     state
         .team_slots
         .get(usize::from(t))

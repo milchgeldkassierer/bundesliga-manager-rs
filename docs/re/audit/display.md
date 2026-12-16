@@ -30,5 +30,29 @@ Compared with the decompilation: `match_screen_clear_background` 1310:00fa, `mat
 | The time bar at the start of a period | 1310:2303 draws it before the ball changes its half | drawn afterwards, so the bar of extra time started empty | **fixed** |
 | A red card, a yellow card and an injury of one manager in the same minute | one redraw after all of them (1310:2ee5) | a redraw after each | kept: the end state is the same |
 
-The crash was reproduced with a save of four managers on a European day (`save_patch`
-`clone-manager`, `cup-ties`; seed 11), and the same run passes with the fix.
+## The other screens
+
+Compared the same way, by reading: tables and cups (3a41, 27c2), squad, training, transfers and
+scorers (2ecd, 3277, parts of 212a and 24a4), office, messages, stadium, loans, contract, settings
+and high scores (18bc, 1000, 212a, 362f, 4091, parts of 422b), season, newspaper, statistics, start
+menu and loading (1cb5, 2a58, 3e3a, parts of 362f and 422b). Tables and cups: no difference.
+
+| Behaviour | Original | Port before | Status |
+|---|---|---|---|
+| The fourth manager is told that a player will not renew his contract | 1cb5:13bd, 4091:0000 reads past the table and finds a free slot | the message was deleted at once | **fixed** (the stray writes are left out) |
+| A loan from a fellow manager that is more than he owns and over the limit | 212a:200e and 20a9: two boxes in a row | only the limit | **fixed** |
+| The office's notices of the day (winter break, relegation match) after a cancelled or failed load | 18bc:1b87..1b9a: shown again | only after a successful load | **fixed** |
+| Floodlights and scoreboard in the stadium picture | 1000:1821, 1827: counted from the picture inside the frame | one pixel up and left | **fixed** |
+| The question to another manager about a bid | 3277:1531 with `DS:07b2 = 1`: no thousands dots | with dots, also in the contract panel after it | **fixed** |
+| Clicks beside the list before the first hit on the squad screen | 2ecd:1975: ignored, DI holds the squad size | switched the automatic lineup off | **fixed** |
+| Row 19 of the high scores after a one or three year game | 422b:24fb, 266e: marked, whoever stands there | not marked | kept as a DEVIATION, an accident of the original |
+
+Not compared in full: the row cells of the squad list (2ecd:06af), the fee formula (3277:25de), the
+status line (1000:243f), `stats.rs`, items 20..27 of the statistics 362f:0af7 and the newspaper's
+sidebar 3e3a:000e (only against the notes, the decompilation is damaged there), and most drawing
+helpers of 16c7 and 176b, which the picture comparisons of `tools/visual-check.sh` exercise.
+
+## Reproduction of the crash
+
+The crash of the live match was reproduced with a save of four managers on a European day
+(`save_patch` `clone-manager`, `cup-ties`; seed 11), and the same run passes with the fix.

@@ -825,9 +825,10 @@ pub fn office_menu_dispatcher(
                         let who = state.managers[cur].name().to_vec();
                         if let Some(loaded) = screen_load_game(host, session, pics, 0, &who)? {
                             *state = *loaded;
-                            day_saved = state.day_counter;
-                            warned = false;
                         }
+                        // Also after a load that was cancelled or failed (18bc:1b87..1b9a).
+                        day_saved = state.day_counter;
+                        warned = false;
                     }
                     (5, 2) if !session.save_disabled => {
                         screen_save_game(host, session, state, b"")?

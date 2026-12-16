@@ -169,6 +169,8 @@ fn stadium_draw_picture(host: &mut Host, m: &Manager, x: i16, y: i16) {
     if lights == 0 && board == 0 {
         return;
     }
+    // The overlays count from the picture inside the frame (1000:1821, 1827).
+    let (x, y) = (x + 1, y + 1);
     let Ok(ov) = host.load_picture(0x28) else {
         return;
     };

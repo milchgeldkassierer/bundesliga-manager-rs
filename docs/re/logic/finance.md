@@ -729,7 +729,8 @@ int stadium_expansion_order(i8 aa, i32 amount, i32 cost) {
 `cap = S.seats + S.standing`; `size = (cap > 34000) + (cap > 14000) + (cap > 54000)` (i32 compares);
 `cond = (u8)((S.condition - 1) >> 1)` (i32 arithmetic shift); `pic = (u8)(3*size - cond + 2 + 9)`.
 `b = vga_load_picture(pic)`; `ui_draw_button(rp, x, y, 0x8b, 0x52, tmp, 0, 7)`;
-`blit_bitmap(b, 0,0, rp, x+1, y+1, 0x8a, 0x51, 0xc0)`; free `b`. If `S.floodlights != 0 ||
+`blit_bitmap(b, 0,0, rp, x+1, y+1, 0x8a, 0x51, 0xc0)`; free `b`. From here on `x` and `y` are one larger
+(INC at 1000:1821 and 1827, for the blit and all that follows). If `S.floodlights != 0 ||
 S.scoreboard != 0`: `ov = vga_load_picture(0x28)` and a 0x28×0x28 scratch bitmap.
 Floodlights (`f = S.floodlights` low word, nonzero): `v = 3 - f`; for `j = 0..1`:
 `ui_blit_transparent(ov, 0x67 + 0x11*(v - 3*cond), 1, rp, DS:0070[2*size+j] + x, DS:0078[size] + y - 1,

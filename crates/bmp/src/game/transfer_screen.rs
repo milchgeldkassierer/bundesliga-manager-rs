@@ -322,7 +322,7 @@ fn market_click(
             )?;
             mk.refused_msg = true;
         } else {
-            host.number_no_separators = false;
+            // The amount has no thousands dots: the flag is still set from the balance (3277:0760).
             let mut l1 = b"NEHMEN SIE DAS ANGEBOT (".to_vec();
             l1.extend(money(host, offer, b")"));
             let mut l2 = b"F]R ".to_vec();

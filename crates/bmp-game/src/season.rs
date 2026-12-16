@@ -474,7 +474,12 @@ fn squad_week(state: &mut GameState, rt: &Runtime, rng: &mut Rng, fmt: &mut Numb
                 .name()
                 .to_vec();
             let msg = message_post(state, rng, fmt, false, 4, &[MessageArg::Text(&name)]);
-            if slot == NO_FREE_SLOT {
+            if g >= state.team_slots.len() {
+                // DEVIATION: the fourth manager has no row of slots. The original reads and
+                // writes his past the table, in the high-score buffer FAR:1d52, where it finds a
+                // free slot: the message stays until he deletes it. Only the stray writes are
+                // left out.
+            } else if slot == NO_FREE_SLOT {
                 message_delete(state, msg.pointer);
             } else {
                 state.message_pointers[g][usize::from(slot)] = msg.pointer;
@@ -3929,13 +3934,13 @@ mod tests {
                 m as u8,
             );
             assert_eq!(s.squads[m][0].negotiation, LEAVES);
+            let text = b"OTTO k}ndigt an,^da~ er seinen Vertrag nicht^mehr verl{ngern wird.^";
+            assert_eq!(inbox(&s, m), [text.to_vec()]);
             if m == 1 {
-                let text = b"OTTO k}ndigt an,^da~ er seinen Vertrag nicht^mehr verl{ngern wird.^";
-                assert_eq!(inbox(&s, 1), [text.to_vec()]);
                 assert_eq!(s.team_slots[1][0], 3);
                 assert_eq!(s.message_pointers[1][0], s.messages[1][0].old_pointer);
             } else {
-                assert!(inbox(&s, 3).is_empty(), "no slot row for manager 3");
+                assert_eq!(s.team_slots, [[0; 10]; 3], "no slot row for manager 3");
             }
         }
     }

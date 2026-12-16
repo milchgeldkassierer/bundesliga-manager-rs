@@ -205,7 +205,7 @@ fn restore_status_strip(host: &mut Host) {
     }
 }
 
-/// Why a loan request is refused, checked in this order (later checks win).
+/// Why a loan request is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoanRefusal {
     /// "So viel Geld besitzt <name> gar nicht..."
@@ -217,26 +217,24 @@ pub enum LoanRefusal {
 }
 
 /// The checks of a loan of `amount` from `lender` before the duration and the
-/// rate are asked for.
+/// rate are asked for. A fellow manager can fail both of his, with a box for each.
 ///
 /// Origin: BMMAIN.EXE 212a:167f (screen_credits, 212a:1f8a..20b0)
-pub fn loan_refusal(state: &GameState, lender: usize, amount: i32) -> Option<LoanRefusal> {
+pub fn loan_refusals(state: &GameState, lender: usize, amount: i32) -> Vec<LoanRefusal> {
     let m = &state.managers[current(state)];
+    let mut r = Vec::new();
     if lender != BANK {
-        let mut r = None;
         if state.managers[lender].balance < amount {
-            r = Some(LoanRefusal::LenderTooPoor);
+            r.push(LoanRefusal::LenderTooPoor);
         }
         if credit_sum(m, CreditField::Principal, Some(lender)).wrapping_add(amount) > MANAGER_LIMIT
         {
-            r = Some(LoanRefusal::ManagerLimit);
+            r.push(LoanRefusal::ManagerLimit);
         }
-        r
     } else if credit_sum(m, CreditField::Principal, Some(BANK)).wrapping_add(amount) > BANK_LIMIT {
-        Some(LoanRefusal::BankLimit)
-    } else {
-        None
+        r.push(LoanRefusal::BankLimit);
     }
+    r
 }
 
 /// Asks for the amount (and, from a fellow manager, the duration and rate)
@@ -258,45 +256,46 @@ fn take_loan(
     let lender_name = state.managers[lender.min(3)].name().to_vec();
     // MOD2026: the mod's limits and fine are in euros.
     let mod2026 = host.mod2026;
-    match loan_refusal(state, lender, amount) {
-        Some(LoanRefusal::LenderTooPoor) => {
-            refused = if GAME_OPTION_A == 1 {
-                dialog_okay(
+    for refusal in loan_refusals(state, lender, amount) {
+        match refusal {
+            LoanRefusal::LenderTooPoor => {
+                refused = if GAME_OPTION_A == 1 {
+                    dialog_okay(
+                        host,
+                        b"So viel Geld",
+                        b"besitzt",
+                        &lender_name,
+                        b"gar nicht...",
+                    )?
+                } else {
+                    dialog_okay(
+                        host,
+                        &lender_name,
+                        b"So viel Geld",
+                        b"besitzt",
+                        b"gar nicht...",
+                    )?
+                };
+            }
+            LoanRefusal::ManagerLimit => {
+                refused = dialog_okay(
                     host,
-                    b"So viel Geld",
-                    b"besitzt",
-                    &lender_name,
-                    b"gar nicht...",
-                )?
-            } else {
-                dialog_okay(
+                    b"Sie k|nnen nur",
+                    &limit_line(false, mod2026),
+                    b"Kredit von einem",
+                    b"Mitspieler aufnehmen.",
+                )?;
+            }
+            LoanRefusal::BankLimit => {
+                refused = dialog_okay(
                     host,
-                    &lender_name,
-                    b"So viel Geld",
-                    b"besitzt",
-                    b"gar nicht...",
-                )?
-            };
+                    b"Sie k|nnen nur",
+                    &limit_line(true, mod2026),
+                    b"Kredit von der",
+                    b"Bank aufnehmen.",
+                )?;
+            }
         }
-        Some(LoanRefusal::ManagerLimit) => {
-            refused = dialog_okay(
-                host,
-                b"Sie k|nnen nur",
-                &limit_line(false, mod2026),
-                b"Kredit von einem",
-                b"Mitspieler aufnehmen.",
-            )?;
-        }
-        Some(LoanRefusal::BankLimit) => {
-            refused = dialog_okay(
-                host,
-                b"Sie k|nnen nur",
-                &limit_line(true, mod2026),
-                b"Kredit von der",
-                b"Bank aufnehmen.",
-            )?;
-        }
-        None => {}
     }
     host.set_font(1);
     if !refused && amount != 0 {
@@ -601,25 +600,18 @@ mod tests {
         let mut s = GameState::zeroed();
         s.manager_count = 2;
         s.managers[1].balance = 50_000;
-        assert_eq!(loan_refusal(&s, BANK, 4_000_000), None);
-        assert_eq!(
-            loan_refusal(&s, BANK, 4_000_001),
-            Some(LoanRefusal::BankLimit)
-        );
+        assert_eq!(loan_refusals(&s, BANK, 4_000_000), []);
+        assert_eq!(loan_refusals(&s, BANK, 4_000_001), [LoanRefusal::BankLimit]);
         s.managers[0].credits[BANK][0].principal = 3_000_000;
+        assert_eq!(loan_refusals(&s, BANK, 1_000_001), [LoanRefusal::BankLimit]);
+        assert_eq!(loan_refusals(&s, 1, 40_000), []);
+        assert_eq!(loan_refusals(&s, 1, 60_000), [LoanRefusal::LenderTooPoor]);
+        // Too much for him and over the limit: the original shows both boxes.
         assert_eq!(
-            loan_refusal(&s, BANK, 1_000_001),
-            Some(LoanRefusal::BankLimit)
-        );
-        assert_eq!(loan_refusal(&s, 1, 40_000), None);
-        assert_eq!(
-            loan_refusal(&s, 1, 60_000),
-            Some(LoanRefusal::LenderTooPoor)
+            loan_refusals(&s, 1, 1_000_001),
+            [LoanRefusal::LenderTooPoor, LoanRefusal::ManagerLimit]
         );
         s.managers[1].balance = 5_000_000;
-        assert_eq!(
-            loan_refusal(&s, 1, 1_000_001),
-            Some(LoanRefusal::ManagerLimit)
-        );
+        assert_eq!(loan_refusals(&s, 1, 1_000_001), [LoanRefusal::ManagerLimit]);
     }
 }

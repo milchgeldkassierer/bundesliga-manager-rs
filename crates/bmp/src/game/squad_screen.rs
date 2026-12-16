@@ -1259,6 +1259,10 @@ pub fn screen_squad_lineup(
             // number of repeated passes depends on it.
             renumber_pass(host, state, &sc, rules, p1, board_is_open, next_res);
             first = false;
+            // The pass leaves its loop counter in DI and the polling starts behind the line that
+            // clears it (2ecd:1b46 to 1865): until the first hit on a row or a button, clicks
+            // beside them do not switch off the automatic lineup.
+            di = i16::from(nmax) + 1;
         }
         // Poll until a list row or a button is hit (2ecd:1865).
         loop {

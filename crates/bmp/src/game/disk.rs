@@ -581,6 +581,9 @@ pub fn highscore_screen(
     }
     // `[bp-0x70]`: the sort's outer counter, later the preview row + 1.
     let mut mark = 0usize;
+    // DEVIATION: the original's insertion does not ask for the mode. After a one or three year
+    // game it finds the entry just saved once more when it shows the table, and its loop counter
+    // then marks row 19, whoever stands there (422b:24fb, 266e). The port marks no row.
     let inserted = mode != HighscoreMode::Show
         && highscore_insert(&mut table, &mut cand, session.highscore_tag).is_some();
     session.rt.highscore_candidate = cand;
