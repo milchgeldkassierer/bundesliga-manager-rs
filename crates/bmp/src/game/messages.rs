@@ -88,6 +88,18 @@ fn messages_click(sel: i16, i: i16, row: u8, count: u8) -> Click {
     }
 }
 
+/// MOD2026 (PRD R45): [`messages_click`] by whole pages: "down" goes on with the message after
+/// the page, "up" with the three before it, so that no message shows twice on the way.
+fn mod_messages_click(sel: i16, i: i16, row: u8, count: u8) -> Click {
+    let first = i + 1 - i16::from(row);
+    match sel {
+        0 if first > 0 => Click::Page((first - 1 - i16::from(PAGE_ROWS)).max(-1)),
+        1 => Click::Exit,
+        2 if i16::from(count) > i + 1 => Click::Page(i),
+        _ => Click::Again,
+    }
+}
+
 /// The message viewer. With `single`, it shows only that message; without, the inbox of
 /// the current manager (`FAR:304a`) from the newest message on, or "Keine Nachricht
 /// vorhanden." when it is empty. Every `^`-terminated line of a message is drawn centred
@@ -174,7 +186,12 @@ pub(super) fn screen_messages(
                 blit(host, pic, 0x13, dy, 0xf5, 0x71 + dy, 0x12, h);
                 while !auto && host.input_poll_mouse()? != LEFT_UP {}
                 blit(host, pic, 0, dy, 0xf5, 0x71 + dy, 0x12, h);
-                match messages_click(sel, i, row, count) {
+                let click = if host.mod2026 {
+                    mod_messages_click(sel, i, row, count)
+                } else {
+                    messages_click(sel, i, row, count)
+                };
+                match click {
                     Click::Again => {}
                     Click::Exit => break EXIT,
                     Click::Page(next) => break next,
@@ -203,13 +220,20 @@ pub(super) fn screen_messages(
     Ok(())
 }
 
-/// The office mail of the current manager (`screen_messages(NULL)`).
+/// The office mail of the current manager (`screen_messages(NULL)`), its newest `limit`
+/// messages.
 ///
 /// Origin: BMMAIN.EXE 4091:05c4 (screen_messages)
-pub(super) fn screen_messages_inbox(host: &mut Host, state: &GameState, auto: bool) -> Run<()> {
+pub(super) fn screen_messages_inbox(
+    host: &mut Host,
+    state: &GameState,
+    limit: u8,
+    auto: bool,
+) -> Run<()> {
     let m = (state.current_manager as usize).min(3);
     let inbox = state.messages.get(m).map_or(&[][..], Vec::as_slice);
-    screen_messages(host, inbox, state.message_counts[m], None, auto)
+    let count = state.message_counts[m].min(limit);
+    screen_messages(host, inbox, count, None, auto)
 }
 
 #[cfg(test)]
@@ -341,7 +365,7 @@ mod tests {
 
         host.screen_fade(0).unwrap();
         assert!(host.g.blanked);
-        screen_messages_inbox(&mut host, &state, false).unwrap();
+        screen_messages_inbox(&mut host, &state, u8::MAX, false).unwrap();
         assert_eq!(
             host.script_clicks_left(),
             0,
@@ -373,6 +397,20 @@ mod tests {
         // Empty inbox (i = -1).
         assert_eq!(messages_click(2, -1, 1, 0), Click::Again);
         assert_eq!(messages_click(0, -1, 1, 0), Click::Again);
+    }
+
+    /// MOD2026 (PRD R45): five messages are the pages 0..2 and 3..4, back and forth.
+    #[test]
+    fn the_mod_turns_whole_pages() {
+        assert_eq!(mod_messages_click(0, 2, 3, 5), Click::Again);
+        assert_eq!(mod_messages_click(2, 2, 3, 5), Click::Page(2));
+        assert_eq!(mod_messages_click(2, 4, 2, 5), Click::Again);
+        assert_eq!(mod_messages_click(0, 4, 2, 5), Click::Page(-1));
+        assert_eq!(mod_messages_click(0, 6, 1, 7), Click::Page(2));
+        assert_eq!(mod_messages_click(1, 2, 3, 5), Click::Exit);
+        // An empty inbox.
+        assert_eq!(mod_messages_click(2, -1, 1, 0), Click::Again);
+        assert_eq!(mod_messages_click(0, -1, 1, 0), Click::Again);
     }
 
     #[test]

@@ -505,7 +505,7 @@ fn office_handle_free_click(
         return Ok(2);
     }
     if sel == -1 && mx > 0x39 && my > 0x71 && mx < 0x108 && my < 0xfd {
-        screen_messages_inbox(host, state, auto)?;
+        screen_messages_inbox(host, state, u8::MAX, auto)?;
     }
     Ok(0)
 }
@@ -631,8 +631,11 @@ pub fn office_menu_dispatcher(
             ui_draw_line(&mut host.g, &mut host.rp, x0, y0, x1, y1, color);
         }
         if state.far_56e2[cur] != 0 {
-            state.far_56e2[cur] = 0;
-            screen_messages_inbox(host, state, session.auto_play)?;
+            let new = std::mem::take(&mut state.far_56e2[cur]);
+            // MOD2026 (PRD R45): only the new messages; the original shows the whole inbox,
+            // whose older ones the manager has read.
+            let limit = if host.mod2026 { new } else { u8::MAX };
+            screen_messages_inbox(host, state, limit, session.auto_play)?;
         }
         if reopen == 0 {
             host.screen_fade(1)?;

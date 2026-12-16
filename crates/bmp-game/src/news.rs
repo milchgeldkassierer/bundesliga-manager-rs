@@ -1256,7 +1256,11 @@ pub(crate) fn message_post_dated(
                 },
             );
         }
-        if !show_now {
+        // MOD2026 (PRD R45): the flag counts the unread messages, which are the newest of the
+        // inbox. One shown at once counts until its caller deletes it.
+        if crate::league_layout::is_mod2026() {
+            state.far_56e2[mi] = state.far_56e2[mi].saturating_add(1);
+        } else if !show_now {
             state.far_56e2[mi] = 1;
         }
     }
@@ -1285,6 +1289,10 @@ pub fn message_delete(state: &mut GameState, pointer: u32) {
         {
             group.remove(j);
             state.message_counts[m] = state.message_counts[m].wrapping_sub(1);
+            // MOD2026 (PRD R45): an unread message is gone.
+            if crate::league_layout::is_mod2026() && j < usize::from(state.far_56e2[m]) {
+                state.far_56e2[m] -= 1;
+            }
             return;
         }
     }

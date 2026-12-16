@@ -290,7 +290,7 @@ const SPEED: &[u8] = b"Spielgeschwindigkeit";
 /// original's one: x, y, width, height.
 const NEWS_PANEL: [i16; 4] = [0xd, 0xc1, 0xf4, 0x29];
 /// Its head line, drawn like the version line.
-const NEWS_HEAD: &[u8] = b"POST BEI NEUIGKEITEN:";
+const NEWS_HEAD: &[u8] = b"NACHRICHTEN BEI:";
 /// The labels of the mails ([`News::ALL`]) and the columns they are centred in.
 const NEWS_LABELS: [(&[u8], i16, i16); 3] = [
     (b"Sponsoren", 0x10, 0x5e),

@@ -303,6 +303,28 @@ mod tests {
         assert!(*full == *before);
     }
 
+    /// The office shows the unread messages only: a later one does not bring the older ones
+    /// back, and what is deleted unread no longer counts.
+    #[test]
+    fn the_flag_counts_the_unread_messages() {
+        use crate::news::message_delete;
+        let mut s = state();
+        s.far_002e[88..92].copy_from_slice(&85_000i32.to_le_bytes());
+        let all = NewsSwitches::default();
+        assert!(new_offers(&mut s, all) && new_offers(&mut s, all));
+        assert_eq!(s.far_56e2[1], 2);
+        // The manager reads them; one more comes.
+        s.far_56e2[1] = 0;
+        assert!(new_offers(&mut s, all));
+        assert_eq!((s.far_56e2[1], s.message_counts[1]), (1, 3));
+        // A read one goes, then the unread one.
+        let [new, _, old] = [0, 1, 2].map(|i| s.messages[1][i].old_pointer);
+        message_delete(&mut s, old);
+        assert_eq!(s.far_56e2[1], 1);
+        message_delete(&mut s, new);
+        assert_eq!((s.far_56e2[1], s.message_counts[1]), (0, 1));
+    }
+
     #[test]
     fn new_players_on_the_transfer_list_come_by_mail_to_every_manager() {
         let mut s = state();

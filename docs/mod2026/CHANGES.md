@@ -1530,6 +1530,10 @@ PRD R45, owner request 2026-12-16. `bmp-game/src/mod_mail.rs` (new).
   (template 2, kept for three half-weeks), but dated today (`news::message_post_dated`), so it
   needs no random number. It takes a slot of row 0, which the original never uses, then of
   rows 1 and 2; without a free one there is no mail.
+- The original's flag for new messages (`GameState::far_56e2`) counts them in a mod game
+  (`news::message_post`, `message_delete`); the office hands the count to
+  `screen_messages_inbox`. `messages::mod_messages_click` turns whole pages. A save from before
+  has the flag 1 and shows only the newest message by itself, once.
 - `mod_save`: the switches are the block `BMPNEWS1` and a byte before the block with the
   archive, whose version and place from the file's end stay as they were.
 - Tests: `mod_mail::tests`, `season::tests::the_mails_about_news_come_and_change_nothing` (three

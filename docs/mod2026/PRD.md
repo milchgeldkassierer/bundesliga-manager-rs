@@ -1293,7 +1293,7 @@ Owner request: switches in the settings for news about new sponsors, new players
 transfer list and "so Rekorde, Spieler xy macht 100 Spiele für den Verein, 100 Tore, Vorlagen,
 und auch negative Rekorde 100 gelbe Karten, 100 rote, und das alle 100".
 
-- **The settings screen** has a second panel "POST BEI NEUIGKEITEN" below the original's, with
+- **The settings screen** has a second panel "NACHRICHTEN BEI" below the original's, with
   a switch each for "Sponsoren", "Transferliste" and "Rekorde". All are on until switched off.
   Like the other settings they belong to the game and are saved with it; a save from before
   has them all on.
@@ -1311,6 +1311,11 @@ und auch negative Rekorde 100 gelbe Karten, 100 rote, und das alle 100".
   game with several human managers a player who moved from one to the other takes his numbers
   along, as in the lists. The mail goes to the manager whose player he is, on the day of the
   match.
+- **No message twice (owner report 2026-12-16):** a message stays in the inbox for three
+  half-weeks, and the original opens the whole inbox with every new one, so the manager saw
+  the older ones again. In a mod game the inbox opens by itself with the new messages only;
+  a click on the desk still shows all. The arrows turn whole pages instead of moving by one
+  message.
 - **Nothing else changes:** the mails only inform; the game's random numbers and every result
   are the same with and without them. When all of the game's thirty message slots are taken,
   a mail is left out.

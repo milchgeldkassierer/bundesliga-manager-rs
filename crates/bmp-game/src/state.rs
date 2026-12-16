@@ -843,7 +843,8 @@ pub struct GameState {
     pub ds_0620: [i16; 8],
     /// #52 FAR:4bce month copy at loop start.
     pub loop_month: u8,
-    /// #53 FAR:56e2 four bytes (`office_menu_dispatcher`, `message_box`).
+    /// #53 FAR:56e2 four bytes (`office_menu_dispatcher`, `message_box`): manager `m` has new
+    /// messages. MOD2026 (PRD R45): how many, the newest of his inbox.
     pub far_56e2: [u8; 4],
     /// #54 DS:05fa four bytes; `[0]` = copy-protection flag DS:05ac at save.
     pub ds_05fa: [u8; 4],
