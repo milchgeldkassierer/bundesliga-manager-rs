@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bmp_formats::font::{decode_cp437, encode_cp437};
 use bmp_formats::savegame::{self, SaveGame};
 use bmp_game::league_layout::{is_mod2026, layout, saved_layout};
 use bmp_game::rng::format_long_thousands;
@@ -17,12 +18,15 @@ use super::widgets::{
 };
 use super::{Session, text_to_upper_de};
 use crate::gfx::{
-    Gfx, Ui, ui_draw_line, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect,
+    Gfx, RastPort, Ui, ui_draw_line, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect,
 };
 use crate::host::{Host, LEFT_DOWN, RIGHT_DOWN, Run};
 
 /// Entries per page of the file list (two columns of 18).
 const PAGE: usize = 0x24;
+/// Pixels a name may take in a column of the list and in the line "FILENAME".
+pub(crate) const COLUMN_WIDTH: i16 = 0x73;
+pub(crate) const NAME_WIDTH: i16 = 0x8c;
 /// Most directories (`FAR:2f40`, 13-byte names) and files (`FAR:04a4`) listed.
 const MAX_DIRS: usize = 0x13;
 const MAX_FILES: usize = 199;
@@ -81,7 +85,7 @@ impl SaveSession {
     /// `C:\` plus the directory, as `getcwd` reports it.
     pub(crate) fn cwd_text(&self) -> Vec<u8> {
         let mut s = b"C:\\".to_vec();
-        s.extend_from_slice(self.dir.join("\\").as_bytes());
+        s.extend(encode_cp437(&self.dir.join("\\")));
         s
     }
 
@@ -109,7 +113,7 @@ impl SaveSession {
     /// `chdir(name)` relative to the current directory; unknown names are ignored
     /// like a failing `chdir`.
     pub(crate) fn change_dir(&mut self, data: &Path, name: &[u8]) {
-        let name = String::from_utf8_lossy(name).to_string();
+        let name = decode_cp437(name);
         match name.as_str() {
             "." | "" => {}
             ".." => {
@@ -139,7 +143,7 @@ impl SaveSession {
                     let found = std::fs::read_dir(&path).ok().and_then(|rd| {
                         rd.flatten()
                             .map(|e| e.file_name().to_string_lossy().to_string())
-                            .find(|n| n.eq_ignore_ascii_case(c))
+                            .find(|n| listed_name(n) == listed_name(c))
                     });
                     let Some(found) = found else {
                         return;
@@ -179,6 +183,10 @@ impl SaveSession {
 /// and `..`, then the sub-directories and the files, each sorted by name.
 /// Directories are capped at 19 entries and files at 199 (the loop stops at the
 /// first cap that is reached).
+///
+/// DEVIATION: DOS cuts the name of a new file to 8.3 characters, so the original only ever
+/// lists short ones. The port's saves keep the name the player typed, and the list holds it in
+/// full: a name cut to 12 characters would not find its file again.
 pub fn list_directory(path: &Path) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
     let mut dirs: Vec<Vec<u8>> = vec![b".".to_vec(), b"..".to_vec()];
     let mut files: Vec<Vec<u8>> = Vec::new();
@@ -190,9 +198,7 @@ pub fn list_directory(path: &Path) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
                     if name.starts_with('.') {
                         return None;
                     }
-                    let mut n = text_to_upper_de(name.as_bytes());
-                    n.truncate(12);
-                    Some((n, e.path().is_dir()))
+                    Some((listed_name(&name), e.path().is_dir()))
                 })
                 .collect()
         })
@@ -209,6 +215,31 @@ pub fn list_directory(path: &Path) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
         }
     }
     (dirs, files)
+}
+
+/// A host file name as the selector lists it: CP437 in capitals.
+fn listed_name(name: &str) -> Vec<u8> {
+    text_to_upper_de(&encode_cp437(name))
+}
+
+/// The file `name` (as listed or typed) of `dir`: an existing one whatever its case, else the
+/// path for a new file in capitals.
+pub(crate) fn file_in(dir: &Path, name: &[u8]) -> PathBuf {
+    let want = text_to_upper_de(name);
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .find(|e| listed_name(&e.file_name().to_string_lossy()) == want)
+        .map_or_else(|| dir.join(decode_cp437(&want)), |e| e.path())
+}
+
+/// The start of `text` that fits into `width` pixels of the current font.
+pub(crate) fn fitting<'a>(g: &Gfx, rp: &RastPort, text: &'a [u8], width: i16) -> &'a [u8] {
+    let n = (0..=text.len())
+        .rev()
+        .find(|&n| g.rastport_text_width(rp, &text[..n]) <= width);
+    &text[..n.unwrap_or(0)]
 }
 
 /// `true` for names ending in `.MAN` (drawn in colour 0x13 instead of 1).
@@ -289,7 +320,8 @@ pub fn file_selector(
         ui_fill_rect(g, rp, 0xa, 0xaf, 0xf2, 0xb5, 8);
         ui_draw_text_at(g, rp, b"FILENAME      :", 0xa, 0xb4, 1);
         if !name.is_empty() {
-            ui_draw_text_at(g, rp, &name, 0x3f, 0xb4, 1);
+            let shown = fitting(g, rp, &name, NAME_WIDTH);
+            ui_draw_text_at(g, rp, shown, 0x3f, 0xb4, 1);
         }
         'page: loop {
             let mut hl_row: i16 = -1;
@@ -310,13 +342,15 @@ pub fn file_selector(
                 }
             };
             for d in dirs.iter().take(first + PAGE).skip(first) {
+                let d = fitting(&host.g, &host.rp, d, COLUMN_WIDTH);
                 ui_draw_text_at(&mut host.g, &mut host.rp, d, x, y, 3);
                 advance(&mut x, &mut y);
             }
             let mut i = first.saturating_sub(dirs.len());
             while i < files.len() && dirs.len() + i < first + PAGE {
                 let color = if is_save_name(&files[i]) { 0x13 } else { 1 };
-                ui_draw_text_at(&mut host.g, &mut host.rp, &files[i], x, y, color);
+                let f = fitting(&host.g, &host.rp, &files[i], COLUMN_WIDTH);
+                ui_draw_text_at(&mut host.g, &mut host.rp, f, x, y, color);
                 advance(&mut x, &mut y);
                 i += 1;
             }
@@ -393,7 +427,10 @@ pub fn file_selector(
                     }
                     if !name.is_empty() {
                         for c in name.iter_mut() {
-                            if *c == b' ' {
+                            // DEVIATION: the original replaces the space only. DOS refuses the
+                            // other characters; today some systems do, and Windows would
+                            // write "1:0" into a hidden part of the file "1".
+                            if b" <>:\"/\\|?*".contains(c) {
                                 *c = b'_';
                             }
                         }
@@ -419,7 +456,8 @@ pub fn file_selector(
                         }
                         name = file.clone();
                         ui_fill_rect(&mut host.g, &mut host.rp, 0x3f, 0xaf, 0xf2, 0xb5, 8);
-                        ui_draw_text_at(&mut host.g, &mut host.rp, &name, 0x3f, 0xb4, 1);
+                        let shown = fitting(&host.g, &host.rp, &name, NAME_WIDTH);
+                        ui_draw_text_at(&mut host.g, &mut host.rp, shown, 0x3f, 0xb4, 1);
                     }
                 }
                 let slot = buttons.hit(px, py);
@@ -428,8 +466,9 @@ pub fn file_selector(
                         let [l3, yes, no] = DELETE_QUESTION;
                         // Automatic play (`DS:05d4`) cannot be on here: the
                         // selector is only reached from menus the player opens.
+                        let shown = fitting(&host.g, &host.rp, &name, NAME_WIDTH).to_vec();
                         let answer =
-                            dialog_two_choice(host, false, who, DELETE_FILE, &name, l3, yes, no)?;
+                            dialog_two_choice(host, false, who, DELETE_FILE, &shown, l3, yes, no)?;
                         if answer != 0 {
                             if !saves.on_floppy() {
                                 delete_file(&saves.path(&data), &name);
@@ -453,10 +492,7 @@ pub fn file_selector(
 ///
 /// Origin: BMMAIN.EXE 45ac:3690 (dos_delete_file)
 fn delete_file(dir: &Path, name: &[u8]) {
-    let path = dir.join(String::from_utf8_lossy(name).to_string());
-    if let Some(path) = find_case_insensitive(&path) {
-        let _ = std::fs::remove_file(path);
-    }
+    let _ = std::fs::remove_file(file_in(dir, name));
 }
 
 /// Why a save could not be loaded (each case but [`LoadError::Corrupt`] and
@@ -638,11 +674,7 @@ pub fn screen_load_game(
     if name.is_empty() {
         return Ok(None);
     }
-    let path = session
-        .saves
-        .path(&host.data)
-        .join(String::from_utf8_lossy(&name).to_string());
-    let path = find_case_insensitive(&path).unwrap_or(path);
+    let path = file_in(&session.saves.path(&host.data), &name);
     let mut state = match read_save(&mut session.saves, &path) {
         Ok(s) => s,
         Err(LoadError::Checksum) => {
@@ -949,6 +981,44 @@ pub(crate) mod tests {
         sorted.sort();
         assert_eq!(files, sorted);
         assert!(files.iter().any(|f| is_save_name(f)));
+    }
+
+    /// A save keeps the name the player typed, however long, and the list finds it again; also
+    /// one with an umlaut, and one an older version wrote with a replacement character.
+    #[test]
+    fn long_and_german_names_are_found_again() {
+        let dir = std::env::temp_dir().join(format!("bmp-names-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let typed = [
+            b"MEINSPIELSTAND.MAN".to_vec(),
+            b"M\x9aNCHEN_2026.MAN".to_vec(),
+            b"AUTOSAVE.MAN".to_vec(),
+        ];
+        for (i, name) in typed.iter().enumerate() {
+            std::fs::write(file_in(&dir, name), [i as u8]).unwrap();
+        }
+        assert!(dir.join("MÜNCHEN_2026.MAN").is_file());
+        std::fs::write(dir.join("K\u{fffd}LN UND UMGEBUNG.MAN"), [3]).unwrap();
+        std::fs::write(dir.join("lower case name.man"), [4]).unwrap();
+        std::fs::create_dir(dir.join("Meine alten Spielstände")).unwrap();
+        let (dirs, files) = list_directory(&dir);
+        let found: Vec<u8> = files
+            .iter()
+            .map(|f| {
+                assert!(is_save_name(f));
+                std::fs::read(file_in(&dir, f)).unwrap()[0]
+            })
+            .collect();
+        let mut saves = SaveSession::default();
+        saves.change_dir(&dir, &dirs[2]);
+        delete_file(&dir, b"MEINSPIELSTA");
+        let kept = dir.join("MEINSPIELSTAND.MAN").is_file();
+        delete_file(&dir, &typed[0]);
+        let deleted = !dir.join("MEINSPIELSTAND.MAN").is_file();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(found, [2, 3, 4, 0, 1]);
+        assert_eq!(saves.dir, ["Meine alten Spielstände"]);
+        assert!(kept && deleted);
     }
 
     #[test]

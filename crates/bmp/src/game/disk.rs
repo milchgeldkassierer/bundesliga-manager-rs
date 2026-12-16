@@ -14,7 +14,7 @@ use bmp_game::newgame::game_end_year;
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
 use bmp_game::state::GameState;
 
-use super::load_game::{SaveSession, file_selector, find_case_insensitive};
+use super::load_game::{SaveSession, file_in, file_selector, find_case_insensitive};
 use super::widgets::{
     dialog_okay, dialog_two_choice, input_wait_click, ui_wait_right_click_button,
 };
@@ -166,10 +166,7 @@ pub(crate) fn copy_protection(host: &mut Host, session: &mut Session) -> Run<()>
 /// The file the original opens for `name` in the selector's directory:
 /// an existing file whatever its case, else the DOS (upper-case) spelling.
 fn save_path(host: &Host, saves: &SaveSession, name: &[u8]) -> PathBuf {
-    let path = saves
-        .path(&host.data)
-        .join(String::from_utf8_lossy(&text_to_upper_de(name)).to_string());
-    find_case_insensitive(&path).unwrap_or(path)
+    file_in(&saves.path(&host.data), name)
 }
 
 /// "Spielstand Speichern": picks a file name with the file selector (or
@@ -207,10 +204,7 @@ pub fn screen_save_game(
         path
     } else {
         // DOS file names ignore case: "autosave.man" is the AUTOSAVE.MAN of the game.
-        let path = host
-            .data
-            .join(String::from_utf8_lossy(&text_to_upper_de(fixed_name)).to_string());
-        find_case_insensitive(&path).unwrap_or(path)
+        file_in(&host.data, fixed_name)
     };
     let trailer = mod_trailer(session);
     if let Err(e) = savegame_write_man(

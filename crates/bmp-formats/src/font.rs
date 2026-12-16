@@ -188,6 +188,24 @@ pub fn encode_cp437(s: &str) -> Vec<u8> {
         .collect()
 }
 
+/// The characters of CP437 text, the reverse of [`encode_cp437`]; a code it never produces
+/// becomes `_`. Used for the names of files.
+pub fn decode_cp437(text: &[u8]) -> String {
+    text.iter()
+        .map(|&c| match c {
+            0x20..=0x7e => char::from(c),
+            0x8e => 'Ä',
+            0x99 => 'Ö',
+            0x9a => 'Ü',
+            0x84 => 'ä',
+            0x94 => 'ö',
+            0x81 => 'ü',
+            0xe1 => 'ß',
+            _ => '_',
+        })
+        .collect()
+}
+
 /// MOD2026: the euro glyph drawn for the mod in the style of font `id`
 /// (`data/euro_glyphs.txt`). Its height is the font's cell height and the last row is the
 /// descent, like the original glyphs.
@@ -510,6 +528,9 @@ mod tests {
     fn cp437() {
         assert_eq!(encode_cp437("Mühle ß"), b"M\x81hle \xe1".to_vec());
         assert_eq!(encode_cp437("1.000 €"), b"1.000 \xd5".to_vec());
+        let all = "AZ 09.-ÄÖÜäöüß";
+        assert_eq!(decode_cp437(&encode_cp437(all)), all);
+        assert_eq!(decode_cp437(b"A\x7f\x08"), "A__");
     }
 
     /// `map_char` is v1.0.0's for every byte: the euro code stays a space without the mod.

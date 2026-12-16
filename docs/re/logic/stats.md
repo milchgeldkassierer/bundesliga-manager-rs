@@ -1682,6 +1682,11 @@ buffer as it was, and the selector stays on that drive until C: is clicked. Load
 saving still use `FAR:4af6`, which keeps the C: directory. D:..G: fail and change nothing.
 Port: `file_selector` with `SaveSession::drive`.
 
+DEVIATION: DOS cuts the name of a new file to 8.3 characters. The port keeps the typed name and
+lists it in full (`list_directory`, `file_in`); up to 1.1.1 the list cut it to 12 characters, so a
+save with a longer name could not be opened from the list (disk error dialog). `<>:"/\|?*` in a
+typed name become `_` like the space.
+
 ### 5.5 New-game player pool from MANA.DAT
 
 **`mana_team_player_name_ptr` 422b:01d0** `char far *(char far *buf, uint8 t, int16 slot)`:

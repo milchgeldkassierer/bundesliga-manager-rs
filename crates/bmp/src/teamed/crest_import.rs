@@ -13,7 +13,9 @@ use std::path::PathBuf;
 
 use bmp_formats::iff::{self, BMHD_LEN};
 
-use crate::game::load_game::{SaveSession, find_case_insensitive, list_directory};
+use crate::game::load_game::{
+    COLUMN_WIDTH, NAME_WIDTH, SaveSession, file_in, fitting, list_directory,
+};
 use crate::game::text_to_upper_de;
 use crate::game::widgets::TextButtons;
 use crate::gfx::{self, Bitmap, Gfx, RastPort};
@@ -173,14 +175,12 @@ fn load_picture(host: &mut Host, ed: &mut Editor, path: &[u8]) -> bool {
 /// The host file of a browser result `C:\DIR\NAME` (DOS names ignore case); `None` for
 /// other drives (the port only knows the game drive C:).
 fn resolve(data: &std::path::Path, path: &[u8]) -> Option<PathBuf> {
-    let text = String::from_utf8_lossy(path).to_string();
-    let rest = text
-        .strip_prefix("C:\\")
-        .or_else(|| text.strip_prefix("c:\\"))?;
+    let rest = path
+        .strip_prefix(b"C:\\")
+        .or_else(|| path.strip_prefix(b"c:\\"))?;
     let mut p = data.to_path_buf();
-    for part in rest.split('\\').filter(|s| !s.is_empty()) {
-        let next = p.join(part);
-        p = find_case_insensitive(&next).unwrap_or(next);
+    for part in rest.split(|&c| c == b'\\').filter(|s| !s.is_empty()) {
+        p = file_in(&p, part);
     }
     p.is_file().then_some(p)
 }
@@ -259,7 +259,7 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
         gfx::ui_fill_rect(g, rp, 0xa, 0xaf, 0xf0, 0xb4, 8);
         gfx::ui_draw_text_at(g, rp, b"FILENAME      :", 0xa, 0xb4, 1);
         if !result.is_empty() {
-            gfx::ui_draw_text_at(g, rp, &result, 0x3f, 0xb4, 1);
+            gfx::ui_draw_text_at(g, rp, fitting(g, rp, &result, NAME_WIDTH), 0x3f, 0xb4, 1);
         }
         'page: loop {
             let (mut hl_row, mut hl_col) = (-1i16, -1i16);
@@ -278,7 +278,7 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
             };
             for d in dirs.iter().take(first + PAGE).skip(first) {
                 let color = if k_mode && d == b"PIC" { 0x12 } else { 3 };
-                gfx::ui_draw_text_at(g, rp, d, x, y, color);
+                gfx::ui_draw_text_at(g, rp, fitting(g, rp, d, COLUMN_WIDTH), x, y, color);
                 advance(&mut x, &mut y);
             }
             let mut i = first.saturating_sub(dirs.len());
@@ -290,7 +290,7 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
                 } else {
                     1
                 };
-                gfx::ui_draw_text_at(g, rp, f, x, y, color);
+                gfx::ui_draw_text_at(g, rp, fitting(g, rp, f, COLUMN_WIDTH), x, y, color);
                 advance(&mut x, &mut y);
                 i += 1;
             }
@@ -370,7 +370,14 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
                         strcpy(&mut ed.import.name_buf, &result);
                         let g = &mut host.g;
                         gfx::ui_fill_rect(g, rp, 0x3f, 0xaf, 0xf0, 0xb4, 8);
-                        gfx::ui_draw_text_at(g, rp, &result, 0x3f, 0xb4, 1);
+                        gfx::ui_draw_text_at(
+                            g,
+                            rp,
+                            fitting(g, rp, &result, NAME_WIDTH),
+                            0x3f,
+                            0xb4,
+                            1,
+                        );
                     }
                 }
                 let (px, py) = host.mouse_xy();
