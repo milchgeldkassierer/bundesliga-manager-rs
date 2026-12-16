@@ -1377,6 +1377,7 @@ fn ticker_chance<U: SeasonUi + ?Sized>(
                 match_stats::add_assist(&mut state.players[id]);
             }
         }
+        ui.chance_credits(mu, sc, assist, scene == 0 && e.arg10 == 0);
     }
     if human {
         return;
@@ -1702,8 +1703,16 @@ pub trait SeasonUi {
     /// Origin: BMMAIN.EXE 2a58:0ca3 (match_ticker_events, the screen before 2a58:11b0)
     fn ticker_event_start(&mut self, _state: &GameState, _rt: &Runtime, _event: &TickerEvent) {}
 
-    /// Display: a live ticker event was applied: the event texts (scorer and assistant are
-    /// the last entries of the newspaper record), the waits and the panel redraw.
+    /// Display: who took the chance or scored the goal that is being applied for manager
+    /// `m`'s attacking club: the squad slots of the scorer and the assistant (0xfe = nobody).
+    /// The assistant is named only with `name_assistant`: not after a penalty, nor after a
+    /// goal scene that showed one. [`SeasonUi::ticker_event_end`] of the event follows.
+    ///
+    /// Origin: BMMAIN.EXE 2a58:0ca3 (match_ticker_events, the texts in 2a58:14c0..1800)
+    fn chance_credits(&mut self, m: u8, scorer: u8, assistant: u8, name_assistant: bool);
+
+    /// Display: a live ticker event was applied: the event texts (scorer and assistant come
+    /// from [`SeasonUi::chance_credits`]), the waits and the panel redraw.
     ///
     /// Origin: BMMAIN.EXE 2a58:0ca3 (match_ticker_events, the screen after the logic) and
     /// 1310:322c (match_event_redraw)
@@ -3242,6 +3251,8 @@ mod tests {
         auto_play: bool,
         scenes: Vec<(bool, u8, u8)>,
         scene_result: u8,
+        /// Every [`SeasonUi::chance_credits`] call: manager, scorer, assistant, named.
+        credits: Vec<(u8, u8, u8, bool)>,
         substitutions: Vec<(u8, u8)>,
         season_end: Vec<String>,
         negotiations: Vec<(i8, u8)>,
@@ -3289,6 +3300,7 @@ mod tests {
                 auto_play: false,
                 scenes: Vec::new(),
                 scene_result: 0,
+                credits: Vec::new(),
                 substitutions: Vec::new(),
                 season_end: Vec::new(),
                 negotiations: Vec::new(),
@@ -3442,6 +3454,9 @@ mod tests {
         ) -> u8 {
             self.scenes.push((goal, side, penalty));
             self.scene_result
+        }
+        fn chance_credits(&mut self, m: u8, scorer: u8, assistant: u8, name_assistant: bool) {
+            self.credits.push((m, scorer, assistant, name_assistant));
         }
         fn substitution(
             &mut self,
@@ -4204,6 +4219,8 @@ mod tests {
                 "a penalty goal is not counted"
             );
             assert_eq!(ui.scenes.len(), usize::from(scenes));
+            // The panel names the assistant only when he gets his rating for it.
+            assert_eq!(ui.credits, [(0, sc, assist, assisted)]);
         }
     }
 

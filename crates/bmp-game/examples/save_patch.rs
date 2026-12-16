@@ -14,6 +14,10 @@
 //!   final (PRD R19) between clubs `home` and `away`, as the mod's draw leaves it: round 5,
 //!   played as the return leg of a goalless first leg, a human manager of either club at
 //!   that stage.
+//! * `clone-manager <team>`: a further manager with a copy of manager 0 and his squad gets club
+//!   `team` (at most four managers), for match days with several live matches.
+//! * `cup-ties <cup> <round> <n> <home> <away>...`: cup row `cup` is at round `round` (3 =
+//!   four ties) with the `n` given ties in its first slots and no goals.
 //! * `weak <team>`: club `team` gets the lowest form and strengths (1), so it hardly wins.
 //! * `mark-all`: every club is marked with "ANZEIGEN", as a click in its info window does
 //!   (3a41:0e72), so every goal of another match is reported during a match shown live.
@@ -164,6 +168,34 @@ fn apply(s: &mut GameState, ops: &[String]) -> Result<(), String> {
                     }
                 }
             }
+            "clone-manager" => {
+                let team: u8 = arg(&mut it)?;
+                let m = usize::from(s.manager_count);
+                if m >= 4 {
+                    return Err("there are four managers already".into());
+                }
+                s.managers[m] = s.managers[0].clone();
+                s.managers[m].team = team;
+                s.squads[m] = s.squads[0].clone();
+                s.manager_count += 1;
+                // No mail: a save holds one message list per manager.
+                s.message_counts[m] = 0;
+                s.messages.resize(m, Vec::new());
+                s.messages.push(Vec::new());
+            }
+            "cup-ties" => {
+                let cup: usize = arg(&mut it)?;
+                let round: u8 = arg(&mut it)?;
+                let n: usize = arg(&mut it)?;
+                if cup > 3 || n > 16 {
+                    return Err("cup must be 0..3 with at most 16 ties".into());
+                }
+                s.event_state[cup] = round;
+                s.cup_results.as_flattened_mut()[row(cup)].fill(0);
+                for slot in 0..2 * n {
+                    s.cup_pairings.as_flattened_mut()[row(cup)][slot] = arg(&mut it)?;
+                }
+            }
             "weak" => {
                 let team: usize = arg(&mut it)?;
                 let c = s.clubs.get_mut(team).ok_or("club out of range")?;
@@ -288,6 +320,35 @@ mod tests {
         apply(&mut s, &ops(&["second-legs"])).unwrap();
         assert_eq!(s.euro_second_leg_pending, [1; 3]);
         assert!(s.cup_first_leg_goals.chunks(2).all(|p| p == [9, 0]));
+    }
+
+    #[test]
+    fn cloned_managers_get_their_clubs_and_ties() {
+        let mut s = squad_state();
+        s.managers[0].team = 7;
+        apply(
+            &mut s,
+            &ops(&[
+                "clone-manager",
+                "9",
+                "cup-ties",
+                "3",
+                "3",
+                "2",
+                "7",
+                "70",
+                "71",
+                "9",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(s.manager_count, 2);
+        assert_eq!((s.managers[0].team, s.managers[1].team), (7, 9));
+        assert_eq!(squad_count_starters(&s, 1), 11);
+        assert_eq!(s.event_state[3], 3);
+        assert_eq!(s.cup_pairings.as_flattened()[row(3)][..4], [7, 70, 71, 9]);
+        apply(&mut s, &ops(&["clone-manager", "1", "clone-manager", "2"])).unwrap();
+        assert!(apply(&mut s, &ops(&["clone-manager", "3"])).is_err());
     }
 
     #[test]

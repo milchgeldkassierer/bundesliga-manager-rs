@@ -10,12 +10,12 @@ use bmp_game::euro_league;
 use bmp_game::league_layout::is_mod2026;
 use bmp_game::matchsim::TickerEvent;
 use bmp_game::newgame::mana_team_player_name_ptr;
-use bmp_game::news::{EVENT_CHANCE, EVENT_GOAL, EVENT_RED_CARD, EVENT_YELLOW_CARD, OPPONENT};
+use bmp_game::news::{EVENT_CHANCE, EVENT_GOAL, EVENT_RED_CARD, EVENT_YELLOW_CARD};
 use bmp_game::opponent::{OpponentEvent, OpponentEventKind};
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
 use bmp_game::runtime::Runtime;
 use bmp_game::squad::squad_count_starters;
-use bmp_game::state::{GameState, Layout, NewsRecord};
+use bmp_game::state::GameState;
 use bmp_game::stats::INJURY_NAMES;
 
 use super::cup_screens::{screen_cup_matches, screen_euro_league_table};
@@ -72,6 +72,8 @@ const SCENE_AUTHOR: [&[u8]; 3] = [b"Der Erbauer der", b"letzten gespielten", b"T
 const FAST_SPEED: u16 = 0x47;
 /// [`TickerEvent::kind`] of an injury.
 const EVENT_INJURY: u8 = 4;
+/// The original's "nobody" for a scorer or an assistant.
+const NOBODY: u8 = 0xfe;
 /// MOD2026: the name of a computer club's player whom MANA.DAT does not hold.
 const UNKNOWN_PLAYER: &[u8] = b"Ein Spieler";
 /// MOD2026: appended to the injury text of a computer club's player who is replaced.
@@ -122,12 +124,42 @@ pub struct LiveView {
     event_y: i16,
     /// The injury whose panel waits for its text ([`injury_and_substitution`]).
     pending_injury: Option<TickerEvent>,
+    /// Who took the running event's chance, per manager of the attacking club
+    /// (`bmp_game::season::SeasonUi::chance_credits`).
+    credits: [Option<ChanceCredits>; 4],
     /// MOD2026: MANA.DAT, read at the first card or injury of a computer club for the
     /// player's name ([`opponent_event`]).
     mana: Option<ManaDat>,
 }
 
+/// The people named in the event panel after a chance or a goal of a manager's club.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ChanceCredits {
+    /// Squad slot of the scorer, [`NOBODY`] for an own goal.
+    scorer: u8,
+    /// Squad slot of the assistant or [`NOBODY`].
+    assistant: u8,
+    /// Whether the assistant's line is drawn. Without it the scorer keeps the upper line that
+    /// makes room for it, as in the original.
+    name_assistant: bool,
+}
+
 impl LiveView {
+    /// Remembers who took the running event's chance for [`ticker_event_end`].
+    pub(crate) fn chance_credits(
+        &mut self,
+        m: u8,
+        scorer: u8,
+        assistant: u8,
+        name_assistant: bool,
+    ) {
+        self.credits[usize::from(m) & 3] = Some(ChanceCredits {
+            scorer,
+            assistant,
+            name_assistant,
+        });
+    }
+
     /// Frees the sprites (`PIC\\8.VGA`) and the score panel (`PIC\\38.VGA`) for a goal scene.
     ///
     /// Origin: BMMAIN.EXE 1310:2253 (match_live_free_pictures)
@@ -628,12 +660,13 @@ pub fn period_start(
     } else {
         match_draw_live_screen(ui, state, rt, cup_mask != 0)?;
         state.ticker_slots = ui.live.slots;
+        // The bar is still the one of the period that ended: the ball moves to its new half
+        // afterwards, with the first minute.
+        match_draw_time_bar(ui.host, &ui.live, from);
         let live = &mut ui.live;
         live.half = (live.half + 1) % 2;
         live.dir = -live.dir;
         live.ball_x = BALL_START[usize::from(live.half)];
-        let minute = from;
-        match_draw_time_bar(ui.host, &ui.live, minute);
         ui.host.voice_play(1);
     }
     ui.host.input_wait_release()
@@ -1101,6 +1134,7 @@ pub fn ticker_event_start(
         _ => {}
     }
     live.event_y = yb + 1;
+    live.credits = [None; 4];
     if e.kind == EVENT_INJURY {
         live.pending_injury = Some(*e);
     }
@@ -1139,19 +1173,6 @@ pub fn ticker_event_start(
     }
     // With the goal-scene option the logic plays the scene next (SeasonUi::goal_scene).
     Ok(())
-}
-
-/// The last newspaper entry of `kind` (goal or chance) of a record: the player and the
-/// assistant.
-fn last_entry(rec: &NewsRecord, kind: u8) -> Option<(u8, u8)> {
-    let image = rec.to_bytes();
-    let (count, player, assist) = if kind == EVENT_GOAL {
-        (0x8b, 0x27, 0x63)
-    } else {
-        (0x8c, 0x4f, 0x77)
-    };
-    let n = usize::from(image[count]);
-    (n > 0 && n <= 20).then(|| (image[player + n - 1], image[assist + n - 1]))
 }
 
 /// The event panel after the logic: the scorer and the assistant of a human club's chance,
@@ -1200,20 +1221,26 @@ pub fn ticker_event_end(
             let mut human = 0;
             for am in managers_of(state, att).collect::<Vec<_>>() {
                 human = 1;
-                let (sc, assist) =
-                    last_entry(&rt.news_records[am & 3], e.kind).unwrap_or((0xfe, 0xfe));
+                let Some(ChanceCredits {
+                    scorer: sc,
+                    assistant: assist,
+                    name_assistant,
+                }) = live.credits[am & 3]
+                else {
+                    continue;
+                };
                 let mut buf = if goal {
                     blit(host, live.sprites, 0x7c, 0x66, tor_x, yb + 0x3d, 0x27, 0x28);
                     SCORER.to_vec()
                 } else {
                     MISSED.to_vec()
                 };
-                if sc != 0xfe {
+                if sc != NOBODY {
                     buf.extend(player_name(state, am, usize::from(sc)));
                 } else {
                     buf.extend_from_slice(OWN_GOAL);
                 }
-                if goal && e.arg10 == 0 && sc != 0xfe {
+                if goal && e.arg10 == 0 && sc != NOBODY {
                     let s = &state.squads[am][usize::from(sc)];
                     let total =
                         i32::from(s.goals[0]) + i32::from(s.goals[1]) + i32::from(s.goals[2]);
@@ -1222,11 +1249,10 @@ pub fn ticker_event_end(
                     buf.push(b')');
                 }
                 fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x7a, 0);
-                if goal || sc != 0xfe {
-                    let y = yb + 0x70 + 5 * i16::from(assist == 0xfe);
+                if goal || sc != NOBODY {
+                    let y = yb + 0x70 + 5 * i16::from(assist == NOBODY);
                     centered(host, &buf, 0, 0x13f, y, 1, 0);
-                    // The penalty-scene flag of a goal scene would suppress the line too.
-                    if assist != 0xfe && assist != OPPONENT && e.arg10 == 0 {
+                    if assist != NOBODY && name_assistant {
                         let mut b = ASSIST.to_vec();
                         b.extend(player_name(state, am, usize::from(assist)));
                         centered(host, &b, 0, 0x13f, yb + 0x7a, 1, 0);
@@ -1278,7 +1304,9 @@ pub fn ticker_event_end(
     host.set_font(2);
     match_draw_manager_bar_stats(host, live, state, k, hm, e.side);
     match_draw_opponent_bar_stats(host, live, state, rt, k);
-    event_redraw(ui, state, rt, k, e.comp >= 10, e.kind <= EVENT_GOAL)
+    // The event's `comp` does not tell a cup match: cards and injuries pass the bare cup row.
+    let cup_mode = live.cup_mask != 0;
+    event_redraw(ui, state, rt, k, cup_mode, e.kind <= EVENT_GOAL)
 }
 
 /// Closes the event panel of score panel `k`: clears it (or redraws everything with three
@@ -1675,7 +1703,6 @@ mod tests {
         s.options[OPTION_EURO_CUPS] = 1;
         assert_eq!(shootout_cup_rows(&s, 0x0a, false), [1, 3]);
     }
-    use bmp_game::news::news_record_match_event;
 
     /// Two managers: 0 manages club 7 (home of panel 0), 1 manages club 12 (away of panel 1).
     fn panel_state() -> (GameState, [[u8; 2]; 4]) {
@@ -1741,7 +1768,6 @@ mod tests {
         assert_eq!(panel_click_manager(&s, &none, 0x30, 0x30, 7, 8), None);
     }
 
-    /// MOD2026: the text of a computer club's event names the player.
     #[test]
     fn goal_elsewhere_line_names_the_match_and_its_score() {
         let mut s = GameState::zeroed();
@@ -1757,6 +1783,7 @@ mod tests {
         );
     }
 
+    /// MOD2026: the text of a computer club's event names the player.
     #[test]
     fn the_event_text_of_a_computer_club_names_the_player() {
         use OpponentEventKind::*;
@@ -1827,21 +1854,6 @@ mod tests {
         assert_eq!(event_panel(&live, 11), (2, 0));
         // A club without a panel runs off the end: row 4, top half.
         assert_eq!(event_panel(&live, 3), (4, 0));
-    }
-
-    #[test]
-    fn the_last_goal_and_chance_of_the_record_name_the_players() {
-        let mut rt = Runtime::default();
-        assert_eq!(last_entry(&rt.news_records[0], EVENT_GOAL), None);
-        news_record_match_event(&mut rt, 0, EVENT_GOAL, 4, 6, 12);
-        news_record_match_event(&mut rt, 0, EVENT_CHANCE, 2, 0xfe, 20);
-        news_record_match_event(&mut rt, 0, EVENT_GOAL, 8, 3, 33);
-        assert_eq!(last_entry(&rt.news_records[0], EVENT_GOAL), Some((8, 3)));
-        assert_eq!(
-            last_entry(&rt.news_records[0], EVENT_CHANCE),
-            Some((2, 0xfe))
-        );
-        assert_eq!(last_entry(&rt.news_records[1], EVENT_CHANCE), None);
     }
 
     #[test]

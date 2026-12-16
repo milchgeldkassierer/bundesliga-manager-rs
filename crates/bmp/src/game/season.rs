@@ -589,6 +589,11 @@ impl SeasonUi for ScreenSeason<'_> {
         }
     }
 
+    fn chance_credits(&mut self, m: u8, scorer: u8, assistant: u8, name_assistant: bool) {
+        self.live
+            .chance_credits(m, scorer, assistant, name_assistant);
+    }
+
     fn ticker_event_end(&mut self, state: &GameState, rt: &Runtime, event: &TickerEvent) {
         self.sync_format();
         if !self.quitting() {
