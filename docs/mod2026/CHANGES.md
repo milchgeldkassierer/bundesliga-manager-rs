@@ -1245,10 +1245,20 @@ PRD R38. `crates/bmp-game/src/scene_gen.rs`, `crates/bmp/src/game/goal_scene.rs`
   to the left, and so on), standing with the face to the ball, or a set pose (header `19,20`,
   keeper dive `12,13,14` or `46,45,44`, arms up `27`).
 - The measures were read from the 84 shipped scenes: players run about 2 pixels a frame, the
-  ball flies 3 to 8, the keeper dives in the four frames before the ball arrives, the camera
-  follows the ball with it about 122 columns from the left edge, sound 2 is the cheer and
-  sound 5 the groan. The posts of the right goal stand at (294,28) and (314,38) of the
-  pitch picture; a goal ends with the ball in the net behind that line.
+  ball flies 3 to 8, the keeper dives in the four frames before the ball arrives, sound 2 is
+  the cheer and sound 5 the groan. The posts of the right goal stand at (294,28) and
+  (314,38) of the pitch picture; a goal ends with the ball in the net behind that line.
+- The camera (`camera_of`, `glide`): the first version copied the ball's column in every
+  frame. The ball hops at a runner's feet (+3, +4, -1 pixels), so the whole picture did too:
+  28 changes of the step in 100 frames and 5.4 turns back a scene, against 11 and 0.12 in the
+  shipped scenes. Those let the ball run inside the window (columns 47 to 147) and move in few
+  even runs. The play is known before its first frame, so the track is now planned as a whole,
+  per axis, by dynamic programming over place and step: whole pixels, the step changes by one
+  pixel a frame at most, few changes weighed against keeping the ball's ground point inside
+  the window's columns 47 to 147 and rows 51 to 75, and at the goal two frames before the
+  ball. It starts with the ball in column 100, or at the goal when that is 14 columns away at
+  most. Now 4.3 changes in 100 frames and no turn back along the pitch. The plays and their
+  random numbers are the same as before.
 - Ten kinds (`scene_gen::Kind`): solo run, through pass, cross, corner, free kick, long shot,
   cut-back, lob, rebound, keeper's mistake; each as a goal or as a miss (saved, wide, over,
   post). A keeper's mistake is always a goal and rare (8 of 100 made goals).
@@ -1262,7 +1272,8 @@ PRD R38. `crates/bmp-game/src/scene_gen.rs`, `crates/bmp/src/game/goal_scene.rs`
 - `bmp show-scene made:<kind>:<goal|miss>:<seed>` draws a made scene into a PNG.
 - Tests: `scene_gen::tests` (every kind and end: a whole scene the file reader takes, the
   same seed makes the same scene, a goal rests in the net and a miss does not, nobody
-  jumps, the kinds are drawn evenly, half of the chances are made).
+  jumps, the camera is as calm as in the shipped scenes and shows the ball and the goal, the
+  kinds are drawn evenly, half of the chances are made).
 
 ## Archive of the seasons and all-time lists of the players
 

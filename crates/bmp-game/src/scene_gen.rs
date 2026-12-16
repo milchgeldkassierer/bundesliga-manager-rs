@@ -15,7 +15,7 @@
 //! The random numbers come from a generator of this module that the caller seeds: the
 //! game's own random numbers are not touched.
 
-use bmp_formats::tore::{Frame, OBJECTS_PER_FRAME, Scene, SceneObject};
+use bmp_formats::tore::{Frame, OBJECTS_PER_FRAME, PITCH_TOP, Scene, SceneObject};
 
 /// A point of the pitch: where a player's feet or the ball touch the ground. `x` is the
 /// column of the pitch picture, `y` the row below the top of the scene's strip.
@@ -61,8 +61,20 @@ const CORNER: P = p(258.0, 10.5);
 const TOP: f32 = 11.0;
 const BOTTOM: f32 = 75.0;
 /// The widest view: the window is 182 of the 320 columns and 96 of the 112 rows.
-const CAMERA_X_MAX: f32 = 138.0;
-const CAMERA_Y_MAX: f32 = 16.0;
+const CAMERA_X_MAX: i32 = 138;
+const CAMERA_Y_MAX: i32 = 16;
+/// The columns and rows of the window the camera keeps the ball's cell in: while the ball is
+/// between them the camera has no reason to move. The shipped scenes let it run from column
+/// 47 to column 147 of the window and mostly between the rows 51 and 75.
+const VIEW_COLUMNS: (i32, i32) = (47, 147);
+const VIEW_ROWS: (i32, i32) = (51, 75);
+/// The column of the window the ball starts in, and the way to the goal that is too short for
+/// a move of the camera: it then stands at the goal from the start, as in 8 of the shipped
+/// scenes.
+const VIEW_START: i32 = 100;
+const SHORT_WAY: i32 = 14;
+/// The fastest the camera moves, in pixels a frame, along the pitch and across it.
+const CAMERA_FASTEST: (i32, i32) = (6, 2);
 
 /// The speeds, in pixels a frame.
 const RUN: f32 = 2.2;
@@ -589,7 +601,7 @@ impl Play {
 }
 
 /// The frame `f` of the play as a frame of a scene file.
-fn frame_of(play: &Play, f: i32, camera: (f32, f32)) -> Frame {
+fn frame_of(play: &Play, f: i32, camera: (i32, i32)) -> Frame {
     let (ball, height) = play.ball_at(f);
     let moving = play.ball_at(f + 1).0 != ball || play.ball_at(f - 1).0 != ball;
     // (order row, tie, object)
@@ -633,8 +645,8 @@ fn frame_of(play: &Play, f: i32, camera: (f32, f32)) -> Frame {
     }
     objects.sort_by(|a, b| a.0.round().total_cmp(&b.0.round()).then(a.1.cmp(&b.1)));
     let mut frame = Frame {
-        camera_x: camera.0.round() as u8,
-        camera_y: camera.1.round() as u8,
+        camera_x: camera.0 as u8,
+        camera_y: camera.1 as u8,
         objects: [SceneObject::default(); OBJECTS_PER_FRAME],
     };
     for (slot, (_, _, o)) in frame.objects.iter_mut().zip(objects) {
@@ -697,24 +709,124 @@ fn pose_of(actor: &Actor, index: usize, f: i32, ball: P) -> u16 {
     cycle[turn]
 }
 
-/// The finished play as a scene: the camera follows the ball as in the shipped scenes.
+/// One axis of the camera's way through a scene: the position in every frame, from `start`
+/// on, between 0 and `max`. `zones` holds for every frame the positions that show the ball
+/// well, `speeds` the slowest and the fastest step (a negative one goes back).
+///
+/// The whole way is known before the first frame, so the track is planned as a whole: of all
+/// tracks whose step changes by one pixel a frame at most it is the one that best weighs few
+/// changes of the step against staying in the zones. It is made of whole pixels, so nothing is
+/// left to round.
+fn glide(zones: &[(i32, i32)], start: i32, max: i32, speeds: (i32, i32)) -> Vec<i32> {
+    /// What a change of the step costs, against the squared pixels outside of a zone.
+    const CHANGE: u32 = 2;
+    const NEVER: u32 = u32::MAX;
+    let (slowest, fastest) = speeds;
+    let steps = (fastest - slowest + 1) as usize;
+    let state = |at: i32, step: i32| at as usize * steps + (step - slowest) as usize;
+    let states = (max as usize + 1) * steps;
+    let outside = |f: usize, at: i32| {
+        let (lo, hi) = zones[f];
+        let miss = (lo - at).max(at - hi).max(0) as u32;
+        miss * miss
+    };
+    // The cheapest way to be at a place with a step, and the step before it, frame by frame.
+    let mut cost = vec![NEVER; states];
+    cost[state(start, 0)] = 0;
+    let mut before: Vec<Vec<i32>> = Vec::with_capacity(zones.len());
+    for f in 1..zones.len() {
+        let mut next = vec![NEVER; states];
+        let mut from = vec![0; states];
+        for at in 0..=max {
+            for old in slowest..=fastest {
+                let so_far = cost[state(at, old)];
+                if so_far == NEVER {
+                    continue;
+                }
+                for step in (old - 1).max(slowest)..=(old + 1).min(fastest) {
+                    let to = at + step;
+                    if !(0..=max).contains(&to) {
+                        continue;
+                    }
+                    let change = if step == old { 0 } else { CHANGE };
+                    let sum = so_far + change + outside(f, to);
+                    let s = state(to, step);
+                    if sum < next[s] {
+                        next[s] = sum;
+                        from[s] = old;
+                    }
+                }
+            }
+        }
+        cost = next;
+        before.push(from);
+    }
+    // Back from the cheapest end.
+    let end = (0..states).min_by_key(|&s| cost[s]).unwrap_or(0);
+    let mut at = (end / steps) as i32;
+    let mut step = (end % steps) as i32 + slowest;
+    let mut track = vec![at];
+    for from in before.iter().rev() {
+        let old = from[state(at, step)];
+        at -= step;
+        step = old;
+        track.push(at);
+    }
+    track.reverse();
+    track
+}
+
+/// The camera of the play in every frame up to `end`: the column and the row of the pitch
+/// picture at the window's upper left corner. It does not hang on the ball, which hops at the
+/// feet of a player, but glides to the goal and is there when the ball is.
+fn camera_of(play: &Play, end: i32) -> Vec<(i32, i32)> {
+    let clamp = |v: i32, max: i32| v.clamp(0, max);
+    // It stands at the goal a moment before the ball crosses the line.
+    let at_goal = play.cheer.or(play.groan).unwrap_or(end) - 2;
+    // The ball's cell on the ground: the camera leaves a high ball to fly.
+    let cells: Vec<(i32, i32)> = (0..=end)
+        .map(|f| {
+            let (ball, _) = play.ball_at(f);
+            (
+                (ball.x - 2.0).round() as i32,
+                (ball.y - 6.0).round() as i32 + i32::from(PITCH_TOP),
+            )
+        })
+        .collect();
+    let zone = |cell: i32, view: (i32, i32), max: i32| {
+        (clamp(cell - view.1, max), clamp(cell - view.0, max))
+    };
+    let columns: Vec<(i32, i32)> = (0..)
+        .zip(&cells)
+        .map(|(f, &(x, _))| {
+            if f < at_goal {
+                zone(x, VIEW_COLUMNS, CAMERA_X_MAX)
+            } else {
+                (CAMERA_X_MAX, CAMERA_X_MAX)
+            }
+        })
+        .collect();
+    let rows: Vec<(i32, i32)> = cells
+        .iter()
+        .map(|&(_, y)| zone(y, VIEW_ROWS, CAMERA_Y_MAX))
+        .collect();
+    let mut x = clamp(cells[0].0 - VIEW_START, CAMERA_X_MAX);
+    if CAMERA_X_MAX - x <= SHORT_WAY {
+        x = CAMERA_X_MAX;
+    }
+    let (along, across) = CAMERA_FASTEST;
+    let x = glide(&columns, x, CAMERA_X_MAX, (0, along));
+    let y = glide(&rows, rows[0].0, CAMERA_Y_MAX, (-across, across));
+    x.into_iter().zip(y).collect()
+}
+
+/// The finished play as a scene.
 fn scene_of(play: &Play) -> Scene {
     let end = play.end.clamp(12, 120);
-    let aim = |f: i32| {
-        let (ball, _) = play.ball_at(f);
-        (
-            (ball.x - 122.0).clamp(0.0, CAMERA_X_MAX),
-            (ball.y - 46.0).clamp(0.0, CAMERA_Y_MAX),
-        )
-    };
-    let mut camera = aim(0);
-    let mut frames = Vec::with_capacity(end as usize + 1);
-    for f in 0..=end {
-        let want = aim(f);
-        camera.0 += (want.0 - camera.0).clamp(-4.0, 4.0);
-        camera.1 += (want.1 - camera.1).clamp(-1.0, 1.0);
-        frames.push(frame_of(play, f, camera));
-    }
+    let frames = (0..)
+        .zip(camera_of(play, end))
+        .map(|(f, camera)| frame_of(play, f, camera))
+        .collect();
     let sound = |f: Option<i32>| f.map_or(0xff, |f| f.clamp(0, end) as u8);
     Scene {
         // Sound 2 is the cheer of a goal, sound 5 the groan of a miss.
@@ -1172,8 +1284,8 @@ mod tests {
                         assert_eq!(count(142, 145), 1);
                         assert_eq!(count(145, 146), 1);
                         assert_eq!(count(1000, 1025), 2);
-                        assert!(f32::from(frame.camera_x) <= CAMERA_X_MAX);
-                        assert!(f32::from(frame.camera_y) <= CAMERA_Y_MAX);
+                        assert!(i32::from(frame.camera_x) <= CAMERA_X_MAX);
+                        assert!(i32::from(frame.camera_y) <= CAMERA_Y_MAX);
                         let rows: Vec<u8> = frame
                             .objects
                             .iter()
@@ -1186,6 +1298,127 @@ mod tests {
                     let read = bmp_formats::tore::parse_scene(&made.to_bytes()).unwrap();
                     assert_eq!(read.frames, made.frames);
                     assert_eq!(read.author_text(), b"MOD 2026");
+                }
+            }
+        }
+    }
+
+    /// How restless the camera of some scenes is: the steps from frame to frame, and per axis
+    /// the changes of the step, the turns back and the steps that differ from two equal ones
+    /// around them.
+    #[derive(Debug, Default)]
+    struct Unrest {
+        scenes: u32,
+        steps: u32,
+        changes: [u32; 2],
+        turns: [u32; 2],
+        stutters: [u32; 2],
+    }
+
+    impl Unrest {
+        fn add(&mut self, scene: &Scene) {
+            self.scenes += 1;
+            self.steps += u32::from(scene.last_frame);
+            let axes: [fn(&Frame) -> u8; 2] = [|f| f.camera_x, |f| f.camera_y];
+            for (axis, of) in axes.into_iter().enumerate() {
+                let steps: Vec<i32> = scene
+                    .frames
+                    .windows(2)
+                    .map(|w| i32::from(of(&w[1])) - i32::from(of(&w[0])))
+                    .collect();
+                let count = |it: &mut dyn Iterator<Item = bool>| it.filter(|&b| b).count() as u32;
+                self.changes[axis] += count(&mut steps.windows(2).map(|w| w[0] != w[1]));
+                self.stutters[axis] +=
+                    count(&mut steps.windows(3).map(|w| w[0] == w[2] && w[0] != w[1]));
+                let moves: Vec<i32> = steps.into_iter().filter(|&s| s != 0).collect();
+                self.turns[axis] += count(&mut moves.windows(2).map(|w| w[0] * w[1] < 0));
+            }
+        }
+
+        /// Changes and stutters in 1000 steps, turns in 1000 scenes: along, then across.
+        fn rates(&self) -> [u32; 6] {
+            let steps = |n: u32| n * 1000 / self.steps;
+            let scenes = |n: u32| n * 1000 / self.scenes;
+            [
+                steps(self.changes[0]),
+                steps(self.changes[1]),
+                steps(self.stutters[0]),
+                steps(self.stutters[1]),
+                scenes(self.turns[0]),
+                scenes(self.turns[1]),
+            ]
+        }
+    }
+
+    /// What [`Unrest::rates`] gives for the 84 plain scenes of the original.
+    const SHIPPED_UNREST: [u32; 6] = [113, 82, 4, 10, 119, 476];
+
+    /// The camera of every kind of made scene is at least as calm as that of the shipped
+    /// scenes, and no single scene shakes.
+    #[test]
+    fn the_camera_is_as_calm_as_in_the_shipped_scenes() {
+        for kind in KINDS {
+            let mut unrest = Unrest::default();
+            for seed in 1..60u32 {
+                for goal in [true, false] {
+                    let made = scene(kind, goal, seed * 7919);
+                    let mut one = Unrest::default();
+                    one.add(&made);
+                    assert_eq!(one.turns[0], 0, "{kind:?} {seed}: turns back");
+                    assert!(one.turns[1] <= 1, "{kind:?} {seed}: {one:?}");
+                    unrest.add(&made);
+                }
+            }
+            let rates = unrest.rates();
+            assert!(
+                rates.iter().zip(SHIPPED_UNREST).all(|(&r, s)| r <= s),
+                "{kind:?}: {rates:?} against {SHIPPED_UNREST:?}"
+            );
+        }
+    }
+
+    /// [`SHIPPED_UNREST`] is what the original's files give. Needs `BMP_DATA`.
+    #[test]
+    fn the_shipped_scenes_are_as_calm_as_noted() {
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        let mut unrest = Unrest::default();
+        for n in 2..=43 {
+            for end in ["T", "V"] {
+                let file = data.join("TORE").join(format!("{n}.{end}"));
+                unrest.add(&bmp_formats::tore::parse_scene(&std::fs::read(file).unwrap()).unwrap());
+            }
+        }
+        assert_eq!(unrest.rates(), SHIPPED_UNREST);
+    }
+
+    /// The ball is in the picture in every frame, and the camera stands at the goal from the
+    /// moment the ball is there.
+    #[test]
+    fn the_camera_shows_the_ball_and_the_goal() {
+        use bmp_formats::tore::{VIEW_HEIGHT, VIEW_WIDTH};
+        for kind in KINDS {
+            for goal in [true, false] {
+                for seed in 1..100u32 {
+                    let made = scene(kind, goal, seed * 7919);
+                    let at_goal = made.sound_frames[0].min(made.sound_frames[3]);
+                    for (f, frame) in made.frames.iter().enumerate() {
+                        let ball = frame.objects.iter().find(|o| BALL.contains(&o.sprite));
+                        let ball = ball.expect("a ball in every frame");
+                        let x = i32::from(ball.x) - i32::from(frame.camera_x);
+                        let y =
+                            i32::from(ball.y) + i32::from(PITCH_TOP) - i32::from(frame.camera_y);
+                        // The ball's picture fills the rows 3 to 5 of its 4 columns wide cell.
+                        assert!(
+                            (0..=i32::from(VIEW_WIDTH) - 4).contains(&x)
+                                && (-3..=i32::from(VIEW_HEIGHT) - 6).contains(&y),
+                            "{kind:?} {goal} {seed}: the ball at ({x}, {y}) in frame {f}"
+                        );
+                        if f >= usize::from(at_goal) {
+                            assert_eq!(i32::from(frame.camera_x), CAMERA_X_MAX, "{kind:?} {seed}");
+                        }
+                    }
                 }
             }
         }

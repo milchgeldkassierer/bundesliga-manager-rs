@@ -1068,8 +1068,11 @@ times. The owner asked for more variety.
   wide, a shot over, the post). Places, runs and aims are drawn anew every time, so no two
   look alike.
 - It is built from the original's figures and measures: the same sprites, run cycles,
-  speeds, keeper dives, camera and sounds as the shipped scenes, with all 22 players and the
+  speeds, keeper dives and sounds as the shipped scenes, with all 22 players and the
   referee on the pitch.
+- The camera moves as calmly as in the shipped scenes (owner report 2026-12-16: it jerked).
+  It does not hang on the ball: it glides to the goal in one even move, never turns back on
+  the way, keeps the ball in the picture and stands at the goal when the ball gets there.
 - The made scenes take their random numbers from a stream of their own: the game's random
   numbers, and with them every result, are those of a game without made scenes.
 - Not done: variants of the shipped scenes themselves (they are lists of frames without
