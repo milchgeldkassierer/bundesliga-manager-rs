@@ -1249,7 +1249,7 @@ owner approved the stages before they went into the game.
   `docs/mod2026/stadium/`, for the 320x240 frame and the 2x display.
 - **Size and roof:** four sizes by the places (up to 14 000, 34 000, 54 000, more: the
   original's limits); no roof, the main stand covered (in the two large stadiums the far
-  half), or all stands from three covered places of four on.
+  side with its two corners), or all stands from three covered places of four on.
 - **Standing places:** grey terraces. They cover about the share of the standing places in the
   visible stands, block by block: first behind the goals, then the corners, the near side and
   the far side.
@@ -1262,16 +1262,19 @@ owner approved the stages before they went into the game.
 - **Floodlights:** three stages of four masts in the four corners of the stadium, their heads
   turned by 45 degrees to the pitch; the largest stadium has them along the edge of its roof
   once all its stands are covered.
-- **Score board:** one: an old board, one with LED digits, a video wall. It stands on a stand
-  without a roof (the right one, behind the goal) as long as there is one, and hangs below the
-  roof only when all stands are covered.
+- **Score board:** one: an old board, one with LED digits, a video wall with the score and the
+  picture of a shot at goal. It stands on a stand without a roof as long as there is one: the
+  right one, in the middle behind the goal, straight to the pitch and larger than below a roof,
+  for the camera sees it from the side. It hangs below the roof only when all stands are covered.
 - **Club colours:** the seats have the colours of the club's home kit (R36), the shirt and the
   shirt's second colour or the shorts, less saturated and darker. A club without a kit has
   blue seats.
 - **Day and night:** a stadium without floodlights is shown by day, one with them by night
   (owner decision 2026-12-16; before, a click on the picture changed between the two).
 - **Owner corrections 2026-12-16:** the masts stood beside the halves of the pitch, not in the
-  corners, and the board hung below the main stand's roof while other stands had none.
+  corners, and the board hung below the main stand's roof while other stands had none; then
+  the board behind the goal was turned towards the camera, and the dearest one showed the score
+  alone.
 - **Palette:** the pictures use the entries 188 to 251, which no picture of the game uses.
 - The original's screen, the building rules, the prices and the saves are unchanged. The 2x
   versions of the original's stadium pictures (R30) are no longer shown in a mod game.

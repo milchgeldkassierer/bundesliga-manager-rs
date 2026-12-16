@@ -16,7 +16,7 @@ written as <name>.png at four times the size of the 2x display's picture:
                                             the level is the comfort
 time day or night (by night alone with floodlights: the program shows a stadium that has them by night), size 0..3 (up to 14 000, 34 000, 54 000 places, more), roof 0..2 (none, a
 part, all stands), look 0..2 (run-down, used, new), level 1..3. The score
-board stands on the right stand, which has no roof until all stands have one; then it hangs
+board stands on the right stand behind the goal, which has no roof until all stands have one; then it hangs
 below the front edge of the roof. The floodlights stand in the four corners; the roof of the
 largest stadium carries them once it covers all stands. A filter is a prefix of layer names.
 tools/stadium-convert.py turns the layers into the sheets the program embeds.
@@ -39,10 +39,9 @@ VIEW = [204, 228, 286, 332]
 RAISED = [10, 10, 7, 7]
 # Metres of paving round the stadium, per size.
 MARGIN = [5, 9, 14, 16]
-# The turn of a score board in the corner, and of one on the right stand: it faces the pitch,
-# turned a little towards the camera.
+# The turn of a score board in the corner, and of one on the right stand, behind the goal.
 CORNER = math.radians(45)
-SIDE = math.radians(65)
+SIDE = math.radians(90)
 # The albedo of the seats in the base layers: tools/stadium-convert.py divides by it.
 SEAT_GREY = 0.5
 AZIMUTH, ELEVATION = math.radians(24), math.radians(43)
@@ -703,7 +702,7 @@ def build(size, roofs, look, night):
         reach = (66, 55)
         hang = (28, PITCH_Y + 7 + 0.6, h + 6.8, 0)
         masts = (64, 47)
-        on_stand = (63, 8, 5)
+        on_stand = (63, 0, 5)
     elif size == 1:
         far, near = side_path("n", 108), side_path("s", 104)
         o, h = stand(far, [(0, 1.5, 18, 10.5, first)], mats, "far")
@@ -719,7 +718,7 @@ def build(size, roofs, look, night):
         reach = (76, 62)
         hang = (40, PITCH_Y + 7 + 3.1, h + 7.3, 0)
         masts = (68, 50)
-        on_stand = (72, 12, 11)
+        on_stand = (72, 0, 11)
     else:
         bowl = ring_path()
         if size == 2:
@@ -730,9 +729,10 @@ def build(size, roofs, look, night):
         depth = tiers[-1][0] + tiers[-1][2]
         inner = depth * (0.42 if roofs == 1 else 0.46 if size == 2 else 0.5)
         if roofs == 1:
-            # The far straight and both far corners.
+            # The far straight and both far corners; the stands behind the goals stay free for
+            # the score board.
             points, _ = bowl
-            part = ([p for p in points if p[0][1] > 12], False)
+            part = ([p for p in points if p[0][1] > 26], False)
             part[0].sort(key=lambda p: math.atan2(p[0][1], p[0][0]))
             roof(part, inner, o + 1.5, h + 6, mats, "roof", 3.0)
         elif roofs == 2:
@@ -744,7 +744,7 @@ def build(size, roofs, look, night):
         # Outside the bowl's round corners.
         out_by = (14 + o + 6) * 0.707
         masts = (PITCH_X - 7 + out_by, PITCH_Y - 7 + out_by)
-        on_stand = (PITCH_X + 7 + o - 1, [-8, -12][size - 2], h + 1)
+        on_stand = (PITCH_X + 7 + o - 1, 0, h + 1)
     surroundings(size, reach, mats)
     # On the stand that has no roof yet; below the roof when all stands have one.
     board = (*hang, True) if roofs == 2 else (*on_stand, -SIDE, False)
@@ -811,7 +811,14 @@ def night_lights(reach, size, height):
         lamp_at((x, -(reach[1] + MARGIN[size] + 4), 8), 1800, (1.0, 0.66, 0.32), 0.5)
 
 
-# Width and height of the score boards per size and level.
+# Width and height of the score boards per size and level: on the right stand, which the camera
+# sees from the side, and below the roof.
+STAND_WALLS = [
+    [(18, 8.5), (22, 10.5), (28, 16)],
+    [(22, 10.5), (27, 13), (35, 20)],
+    [(28, 13), (34, 16), (44, 25)],
+    [(32, 15), (38, 18), (48, 28)],
+]
 WALLS = [
     [(11, 5.5), (15, 7), (23, 11.5)],
     [(13, 6.5), (18, 8.5), (30, 15)],
@@ -822,9 +829,9 @@ WALLS = [
 
 def video_wall(level, board, mats, size, look):
     """The score board: an old one with bulbs, one with LED digits, a video wall."""
-    w, h = WALLS[size][level - 1]
     old = [0.55, 0.85, 1.0][look]
     x, y, edge, turn, hanging = board
+    w, h = (WALLS if hanging else STAND_WALLS)[size][level - 1]
     bw, bh = w, h
     z = edge - 0.8 - bh / 2 if hanging else edge + bh / 2
     c, s = math.cos(turn), math.sin(turn)
@@ -865,10 +872,33 @@ def video_wall(level, board, mats, size, look):
         panel("face", -1, -1, 1, 1, plain("face", (0.006, 0.006, 0.008), 0.5))
         write("2:1", 0, 0, 1.15, plain("digits", (1.0, 0.62, 0.05), emit=1.6 * old))
     else:
-        # A dark screen with the score, below it the running text.
-        panel("face", -1, -1, 1, 1, plain("face", (0.0, 0.02, 0.10), emit=0.7 * old))
-        panel("ticker", -1, -1, 1, -0.68, plain("ticker", (0.10, 0.30, 0.55), emit=0.9 * old), 0.95)
-        write("2:1", 0, 0.16, 1.05, plain("white-glow", (1, 1, 1), emit=1.6 * old))
+        # A screen with the score and the picture of a shot at goal: side by side below the
+        # roof, on the stand one above the other, for there the camera sees it narrow.
+        def glow(name, rgb, strength):
+            return plain(name, rgb, emit=strength * old)
+
+        panel("face", -1, -1, 1, 1, glow("face", (0.0, 0.03, 0.16), 0.8))
+        u0, v0, u1, v1 = (0.0, -0.74, 0.98, 0.96) if hanging else (-0.97, -0.97, 0.97, 0.08)
+
+        def scene(name, a0, b0, a1, b1, mat, d):
+            """A part of the picture; a and b run from 0 to 1."""
+            at_u, at_v = (lambda a: u0 + (u1 - u0) * a), (lambda b: v0 + (v1 - v0) * b)
+            panel(name, at_u(a0), at_v(b0), at_u(a1), at_v(b1), mat, d)
+
+        scene("video-crowd", 0, 0.5, 1, 1, glow("video-crowd", (0.035, 0.03, 0.07), 0.8), 0.90)
+        scene("video-turf", 0, 0, 1, 0.5, glow("video-turf", (0.03, 0.20, 0.03), 0.9), 0.90)
+        white = glow("video-white", (1, 1, 1), 1.5)
+        scene("video-bar", 0.36, 0.66, 0.94, 0.76, white, 0.95)
+        for a in (0.36, 0.86):
+            scene("video-post", a, 0.28, a + 0.08, 0.70, white, 0.95)
+        shirt = glow("video-shirt", (0.95, 0.10, 0.05), 1.3)
+        scene("video-player", 0.08, 0.14, 0.26, 0.66, shirt, 1.0)
+        scene("video-ball", 0.58, 0.14, 0.70, 0.28, white, 1.0)
+        if hanging:
+            panel("ticker", -1, -1, 1, -0.76, glow("ticker", (1.0, 0.78, 0.10), 1.1), 0.95)
+            write("2:1", -0.5, 0.1, 0.92, glow("white-glow", (1, 1, 1), 1.6))
+        else:
+            write("2:1", 0, 0.58, 0.60, glow("white-glow", (1, 1, 1), 1.6))
 
 
 # ----- rendering --------------------------------------------------------------------------
