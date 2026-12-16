@@ -3,6 +3,7 @@
 //! `$OUT_DIR/mod2026_hires_crests.rs`, each a sorted array of `(n, include_bytes!(<n>.png))`.
 //! The crests of the foreign clubs `docs/mod2026/crests/foreign/<slot>.png` and their 2x
 //! versions become `mod2026_foreign_crests.rs` and `mod2026_foreign_hires_crests.rs` alike.
+//! The newspaper photos `docs/mod2026/photos/<mood>/<n>.png` become `mod2026_photos_<mood>.rs`.
 //! Also records the checkout's common git directory as `BMP_GIT_COMMON_DIR` (empty without
 //! git metadata), from which the Mod 2026 build guard derives the owner's play directory.
 
@@ -17,6 +18,12 @@ fn main() {
     let foreign = crests.join("foreign");
     embed(&foreign, "mod2026_foreign_crests.rs");
     embed(&foreign.join("hires"), "mod2026_foreign_hires_crests.rs");
+    for mood in ["play", "joy", "grief"] {
+        let photos = Path::new(&manifest)
+            .join("../../docs/mod2026/photos")
+            .join(mood);
+        embed(&photos, &format!("mod2026_photos_{mood}.rs"));
+    }
     println!(
         "cargo:rustc-env=BMP_GIT_COMMON_DIR={}",
         git_common_dir(Path::new(&manifest)).unwrap_or_default()

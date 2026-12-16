@@ -1575,3 +1575,15 @@ PRD R46, owner request 2026-12-16. `bmp-game/src/match_report.rs` (new) with the
 - `NewsEnv::headline_width` measures the headline's font.
 - Tests: `match_report::tests` (3000 random matches among them). Read with the mod's data: 101
   papers of three simulated seasons.
+
+## Newspaper: 90 more photos
+
+PRD R47, owner request 2026-12-16. `docs/mod2026/photos/` holds the pictures by mood (`play`,
+`joy`, `grief`) and their sources, made by `tools/newsphoto-make.py`; `build.rs` embeds them.
+
+- `bmp-game/src/news_photos.rs` (new): `choose` draws a photo by the goal difference from the
+  original's 30 and the mod's 90 (numbers 1001 to 1090), `own_photo` decodes one of the mod's.
+- `news::newspaper_generate` still draws the original's photo, so the game's random numbers stay
+  the same; in a mod game `choose` then replaces it with a generator of its own.
+  `Runtime::news_photos` keeps the photos shown lately (not saved).
+- `newspaper_show` takes a photo of the mod from the program instead of the data directory.

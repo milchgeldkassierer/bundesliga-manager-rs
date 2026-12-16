@@ -118,6 +118,8 @@ pub struct Runtime {
     pub match_log: [crate::match_report::MatchLog; MANAGER_SLOTS],
     /// MOD2026 (PRD R46): the texts the match reports used lately. Not part of the original.
     pub report_texts: crate::match_report::UsedTexts,
+    /// MOD2026 (PRD R47): the photos the newspaper showed lately. Not part of the original.
+    pub news_photos: Vec<u16>,
     /// FAR:1d14 + m: manager `m`'s team plays now. Set by 2a58:20b2, cleared by 27c2:1226
     /// (which also writes FAR:1d13 + r, i.e. index `r - 1`), read by 1310:2ee5.
     pub manager_plays_now: [u8; MANAGER_SLOTS],
@@ -214,6 +216,7 @@ impl Default for Runtime {
             match_minute: 0,
             match_log: Default::default(),
             report_texts: Default::default(),
+            news_photos: Vec::new(),
             manager_plays_now: [0; MANAGER_SLOTS],
             period_chances_used: [[0; 2]; MANAGER_SLOTS],
             relegation_mode: 0,

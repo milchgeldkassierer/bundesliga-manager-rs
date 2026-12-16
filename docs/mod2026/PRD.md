@@ -1350,8 +1350,28 @@ kicker manier, gehe auf den spielverlauf ein".
   computer clubs have few players there, so many of their goals stay without a name.
 - **Room:** the report takes the page down to the players' list (up to 17 lines); what matters
   least is left out when it does not fit.
-- **Unchanged:** the page, the photo, the grades and the list below, the game's random numbers,
+- **Unchanged:** the page, the grades and the list below, the game's random numbers,
   and the original's newspaper. There is still no newspaper after a cup match.
+
+### R47 More newspaper photos (mod data only, owner request 2026-12-16)
+
+Owner request: "kannst du die schwarz weiss zeitungsbilder noch vervielfältigen und von original
+kicker bildern ableiten, ich weiss nicht wie viele es aktuell sind". The original has 30 photos
+and draws one at random.
+
+- **No kicker photos:** they belong to the photographers and agencies, and the mod is public.
+  The mod's 90 photos are made from freely licensed press photos, most of them of 1973 to 1990:
+  34 of the Dutch agency Anefo (CC0) and 56 of the German Federal Archives (CC BY-SA 3.0 DE),
+  many of them of matches of Dynamo Dresden. `docs/mod2026/photos/SOURCES.md` names each photo,
+  its licence and its author; the newspaper names nobody.
+- **Look:** like the original's, at most 104x105 pixels in 16 greys, also in the 2x display.
+  The tool `tools/newsphoto-make.py` cuts, scales and sharpens them and changes nothing else.
+- **Choice:** with the original's 30 there are 120. 95 show a scene of a match and may follow
+  every result. The 21 of cheering players only follow a win (40 of 100 newspapers), the 4 of
+  dejected players only a defeat (15 of 100). A photo only comes back when the others of its
+  kind have been shown (until the program is closed).
+- The pictures are in the program; the mod data, the saves, the game's random numbers and the
+  original's newspaper are unchanged.
 
 ### R7 Verification
 

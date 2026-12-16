@@ -22,6 +22,7 @@ pub mod mod_mail;
 pub mod mod_save;
 pub mod newgame;
 pub mod news;
+pub mod news_photos;
 pub mod opponent;
 pub mod pool;
 pub mod reputation;

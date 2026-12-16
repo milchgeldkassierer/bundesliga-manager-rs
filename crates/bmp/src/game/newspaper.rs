@@ -5,7 +5,9 @@
 use bmp_game::news::{LineStyle, NewsLine, Newspaper, label_value_split};
 
 use super::widgets::input_wait_click;
-use crate::gfx::{ui_draw_frame, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect};
+use crate::gfx::{
+    Bitmap, ui_draw_frame, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect,
+};
 use crate::host::{Host, Run};
 
 /// `PIC\44.VGA`: the masthead.
@@ -54,7 +56,11 @@ pub fn newspaper_show(host: &mut Host, paper: &Newspaper, auto: bool) -> Run<()>
     }
     host.g.palette_load_rgb4(&NEWS_PALETTE, 16);
     {
-        let pic = host.picture(paper.photo)?;
+        // MOD2026 (PRD R47): the mod's own photos are in the program.
+        let pic = match bmp_game::news_photos::own_photo(paper.photo) {
+            Some(photo) => host.g.alloc(Bitmap::from_image(&photo)),
+            None => host.picture(paper.photo)?,
+        };
         let (w, h) = {
             let bm = host.g.bitmap(pic);
             (bm.width, bm.height)

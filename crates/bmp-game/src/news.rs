@@ -326,7 +326,8 @@ pub struct NewsLine {
 /// The content of one newspaper page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Newspaper {
-    /// PIC number of the photo, 200..=229.
+    /// PIC number of the photo, 200..=229. MOD2026 (PRD R47): or the number of a photo of the
+    /// mod ([`crate::news_photos::own_photo`]).
     pub photo: u16,
     /// Index of the headline template.
     pub headline_index: u8,
@@ -1109,6 +1110,10 @@ pub fn newspaper_generate(
     // MOD2026 (PRD R46): the mod tells the course of the match instead.
     if rt.mod2026 {
         mod_match_report(state, rt, rng, m, env, analysis.dominance, &mut paper);
+        // MOD2026 (PRD R47): a photo by the result, drawn without the game's random numbers.
+        let mut own_rng = Rng::from_state(rng.state() ^ 0x2545_f491);
+        let diff = i16::from(record.goals_own) - i16::from(record.goals_opp);
+        paper.photo = crate::news_photos::choose(&mut own_rng, &mut rt.news_photos, diff);
     }
     Some(paper)
 }
