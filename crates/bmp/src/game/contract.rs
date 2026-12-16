@@ -468,10 +468,6 @@ fn haggle_dialogs(
             Haggle::Raise(p) => percent = p,
             Haggle::WalkAway => {
                 set_offer_amount(state, kind, offer, 0);
-                // MOD2026 (PRD R39): the next offers of this kind are worth a mail.
-                if let Some(notice) = session.rt.offer_notices.get_mut(manager(state)) {
-                    notice.partner_walked_away(usize::from(kind));
-                }
                 let [a, b] = HAGGLE_WALKED_AWAY;
                 ui_dialog_box(host, a, b)?;
                 return Ok(Some(Haggle::WalkAway));
@@ -776,10 +772,10 @@ mod tests {
         assert_eq!(s.manager_contracts[1][4], 45_000);
     }
 
-    /// MOD2026 (PRD R39): a partner who walks away in the haggle takes his offer with him,
-    /// and the next offers of his kind are worth a mail to this manager. Needs `BMP_DATA`.
+    /// MOD2026 (PRD R29): a partner who walks away in the haggle takes his offer with him.
+    /// Needs `BMP_DATA`.
     #[test]
-    fn a_partner_who_walks_away_makes_the_next_offers_news() {
+    fn a_partner_who_walks_away_takes_his_offer_with_him() {
         use crate::host::parse_script;
         use bmp_game::rng::Rng;
         let Some(data) = bmp_formats::data_dir() else {
@@ -804,14 +800,9 @@ mod tests {
         let mut session = Session::new(Rng::new(seed));
         let mut s = state();
         set_offer_amount(&mut s, KIND_BOARD, 7, 45_000);
-        for notice in &mut session.rt.offer_notices {
-            notice.told = [1, 3];
-        }
         let haggled = haggle_dialogs(&mut host, &mut session, &mut s, KIND_BOARD, 7).unwrap();
         assert_eq!(haggled, Some(Haggle::WalkAway));
         assert_eq!(offer_amount(&s, KIND_BOARD, 7), 0);
-        let told = session.rt.offer_notices.map(|notice| notice.told);
-        assert_eq!(told, [[1, 3], [1, 0], [1, 3], [1, 3]]);
         std::fs::remove_dir_all(&shots).unwrap();
     }
 

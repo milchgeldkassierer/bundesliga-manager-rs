@@ -1170,8 +1170,23 @@ pub fn message_post(
     tpl: usize,
     args: &[MessageArg<'_>],
 ) -> PostedMessage {
+    let days_back = rng.random_range(0, 3);
+    message_post_dated(state, days_back, fmt, show_now, tpl, args)
+}
+
+/// [`message_post`] with the days the date lies back given instead of drawn. MOD2026 (PRD
+/// R45): the mod's mails ([`crate::mod_mail`]) bear the date of the day itself and draw no
+/// number.
+pub(crate) fn message_post_dated(
+    state: &mut GameState,
+    days_back: i16,
+    fmt: &mut NumberFormat,
+    show_now: bool,
+    tpl: usize,
+    args: &[MessageArg<'_>],
+) -> PostedMessage {
     fmt.no_separators = true;
-    let mut day = (state.day_of_month as i16).wrapping_sub(rng.random_range(0, 3));
+    let mut day = (state.day_of_month as i16).wrapping_sub(days_back);
     let month_len = i16::from(MONTH_LENGTHS[state.month as i16 as usize]);
     if month_len < day {
         day = month_len;

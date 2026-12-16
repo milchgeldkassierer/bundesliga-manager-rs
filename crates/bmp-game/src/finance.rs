@@ -15,7 +15,10 @@
 //!
 //! Full documentation with Ghidra addresses: `docs/re/logic/finance.md`.
 
-use crate::news::{MessageArg, NO_FREE_SLOT, message_delete, message_post, team_slot_free_index};
+use crate::news::{
+    MessageArg, NO_FREE_SLOT, message_delete, message_post, message_post_dated,
+    team_slot_free_index,
+};
 use crate::rng::{NumberFormat, Rng, clamp_int, ldiv, lmul, lrem, lshr};
 use crate::runtime::Runtime;
 use crate::sponsors::{self, RenewalOffer, Slot};
@@ -223,10 +226,45 @@ pub fn message_queue_add(
     if slot == NO_FREE_SLOT {
         message_delete(state, msg.pointer);
     } else {
-        let (r, s) = (usize::from(row), usize::from(slot));
-        state.message_pointers[r][s] = msg.pointer;
-        state.team_slots[r][s] = QUEUED_DAYS;
+        message_keep(state, row, slot, msg.pointer);
     }
+}
+
+/// Keeps message `pointer` in the free slot `slot` of row `row` with the countdown of 3.
+fn message_keep(state: &mut GameState, row: u8, slot: u8, pointer: u32) {
+    let (r, s) = (usize::from(row), usize::from(slot));
+    state.message_pointers[r][s] = pointer;
+    state.team_slots[r][s] = QUEUED_DAYS;
+}
+
+/// MOD2026 (PRD R45): a mail like [`message_queue_add`]'s of kind 0 to manager `m`, dated
+/// today, in a free slot of the first of `rows` that has one. Draws no random number and
+/// leaves [`GameState::saved_manager`] alone. Returns whether a slot was free; without one
+/// there is no mail.
+pub(crate) fn message_queue_add_today(
+    state: &mut GameState,
+    m: usize,
+    lines: [&[u8]; 3],
+    rows: &[u8],
+) -> bool {
+    let free = rows.iter().find_map(|&row| {
+        let slot = team_slot_free_index(state, row);
+        (slot != NO_FREE_SLOT).then_some((row, slot))
+    });
+    let Some((row, slot)) = free else {
+        return false;
+    };
+    let saved = std::mem::replace(&mut state.saved_manager, m as i8);
+    let mut fmt = NumberFormat {
+        pad_width: 1,
+        ..Default::default()
+    };
+    let args = lines.map(MessageArg::Text);
+    let tpl = usize::from(QUEUED_TEMPLATE);
+    let msg = message_post_dated(state, 0, &mut fmt, false, tpl, &args);
+    message_keep(state, row, slot, msg.pointer);
+    state.saved_manager = saved;
+    true
 }
 
 /// Counts down the construction-firm locks (shared by all managers, so they

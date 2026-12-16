@@ -30,6 +30,7 @@ use crate::matchsim::{
     MATCH_DAY_MANAGER, MatchHooks, TickerEvent, has_rescheduled_match_today,
     league_postpone_matches_weather, match_pick_scorer, matchday_play, matchday_play_rescheduled,
 };
+use crate::mod_mail;
 use crate::mod2026::currency;
 use crate::newgame::{first_season_year, game_end_year, manager_compute_wage_budget};
 use crate::news::{
@@ -2032,7 +2033,14 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                     state.current_manager = saved_mgr;
                     resume = false;
                 }
+                // MOD2026 (PRD R45): new players on the transfer list are worth a mail, but not
+                // at the first turns of a new game, when nobody has seen the list yet.
+                let seen = state.season_week != 0 || state.logged_rounds != 0;
+                let listed = (rt.mod2026 && seen).then(|| mod_mail::club_listed(state));
                 office_turn_start(state, rng);
+                if let Some(listed) = listed {
+                    mod_mail::new_on_transfer_list(state, rt.news_switches, &listed);
+                }
                 ui.office_turn(state, rt, rng, state.season_week)?;
                 // TODO(re): season.md §7 Q1, the value 9 is not read as 0 here.
                 wf = state.week_competitions[usize::from(state.season_week)];
@@ -2055,7 +2063,9 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                 }
                 play_slot_matches(state, rt, rng, ui, wf)?;
                 if rt.mod2026 {
-                    rt.archive.after_matches(state);
+                    let reached = rt.archive.after_matches(state);
+                    // MOD2026 (PRD R45): the full hundreds are worth a mail.
+                    mod_mail::milestones(state, rt.news_switches, &reached);
                 }
                 At::DayAdvance
             }
@@ -2232,17 +2242,12 @@ fn day_advance<U: SeasonUi + ?Sized>(
 }
 
 /// Draws the current manager's advertising offers anew ([`advertising_offers_generate`]).
-/// MOD2026 (PRD R39): a mail tells him when the new offers for his free slots are news
-/// ([`sponsors::new_offers_mail`]); it draws no number from `rng`.
+/// MOD2026 (PRD R39, R45): a mail tells him about the offers for his free slots
+/// ([`mod_mail::new_offers`]); it draws no number from `rng`.
 fn advertising_offers_renew(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng) {
-    // MOD2026: what was on the table for the free slots before the draw.
-    let before = match state.current_index() {
-        Some(m) if rt.mod2026 && m < MANAGER_SLOTS => Some(sponsors::open_offers(state, m)),
-        _ => None,
-    };
     advertising_offers_generate(state, rng, rt.mod2026);
-    if let Some(before) = before {
-        sponsors::new_offers_mail(state, rt, rng, &before);
+    if rt.mod2026 {
+        mod_mail::new_offers(state, rt.news_switches);
     }
 }
 
@@ -3241,6 +3246,8 @@ mod tests {
     struct Headless {
         start_year: u16,
         turns: u32,
+        /// The mails the managers had in their inboxes at their office turns.
+        mails: std::collections::BTreeSet<(i8, Vec<u8>)>,
         stop_at: u32,
         /// Stop at the first season-end office turn.
         stop_at_season_end: bool,
@@ -3292,6 +3299,7 @@ mod tests {
             Headless {
                 start_year: state.start_year,
                 turns: 0,
+                mails: Default::default(),
                 stop_at: u32::MAX,
                 stop_at_season_end: false,
                 office_turns: Vec::new(),
@@ -3341,6 +3349,11 @@ mod tests {
         ) -> Result<(), Done> {
             self.turns += 1;
             self.office_turns.push((state.current_manager, arg));
+            if let Some(m) = state.current_index() {
+                let mails = state.messages.get(m).into_iter().flatten();
+                let mails = mails.map(|e| (m as i8, e.bytes.clone()));
+                self.mails.extend(mails);
+            }
             if self.turns == self.add_manager_at {
                 state.manager_count += 1;
             }
@@ -4580,9 +4593,9 @@ mod tests {
             let mut ui = Headless::new(&s);
             assert_eq!(day_advance(&mut s, &mut rt, &mut rng, &mut ui), Ok(true));
             assert_eq!(s.day_counter, 14);
-            (s, rt, rng)
+            (s, rng)
         };
-        let (s, rt, rng) = run(true);
+        let (s, rng) = run(true);
         assert!(has_offers_mail(&s, 0));
         assert!(!has_offers_mail(&s, 1));
         assert_eq!(
@@ -4590,49 +4603,100 @@ mod tests {
             [1, 0, 0, 0],
             "the office opens manager 0's inbox"
         );
-        assert_eq!(rt.offer_notices[0].told, [1, 6]);
-        assert_eq!(rt.offer_notices[1].told, [0, 0]);
 
-        let (original, original_rt, original_rng) = run(false);
+        let (original, original_rng) = run(false);
         assert!(inbox(&original, 0).is_empty() && inbox(&original, 1).is_empty());
         assert_eq!(original.far_56e2, [0; 4]);
-        assert_eq!(original_rt.offer_notices, Runtime::default().offer_notices);
         assert_eq!(rng, original_rng);
         assert_eq!(s.saved_manager, original.saved_manager);
     }
 
-    /// MOD2026 (PRD R39): a manager who leaves his slots free gets a mail with the first new
-    /// offers and after that only when they are clearly better than every offer before, not
-    /// every second week.
+    /// MOD2026 (PRD R45): over three seasons every kind of mail comes, none of a kind that is
+    /// switched off, and the game is the same with and without them.
     #[test]
-    fn free_slots_left_empty_do_not_bring_a_mail_every_second_week() {
-        let mut s = finance_counter_state(0);
-        let mut rt = Runtime {
-            mod2026: true,
-            ..Runtime::default()
-        };
-        let mut rng = Rng::new(1);
-        let mut ui = Headless::new(&s);
-        let mut mails = Vec::new();
-        while s.day_counter < 126 {
-            s.far_56e2[0] = 0;
-            let best = rt.offer_notices[0].best_seen;
-            day_advance(&mut s, &mut rt, &mut rng, &mut ui).unwrap();
-            if s.far_56e2[0] != 0 {
-                assert!(has_offers_mail(&s, 0));
-                assert_eq!(s.day_counter % 14, 0, "only when the offers are drawn anew");
-                let now = rt.offer_notices[0].best_seen;
-                assert!(
-                    mails.is_empty() || now[0] > best[0] || now[1] > best[1],
-                    "day {}: {best:?} -> {now:?}",
-                    s.day_counter
-                );
-                mails.push(s.day_counter);
+    fn the_mails_about_news_come_and_change_nothing() {
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::mod_mail::{News, NewsSwitches, TRANSFERS_HEAD};
+        use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
+        let run = |switches: NewsSwitches| {
+            let mana = tests::synthetic_mana();
+            let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
+            let mut rt = Runtime::default();
+            let mut rng = Rng::default();
+            let mut draws = CupDraws(|_| false);
+            let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+            new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+            rt.news_switches = switches;
+            let mut ui = Headless::new(&GameState::zeroed());
+            ui.start_year = s.start_year;
+            ui.more_seasons = 2;
+            let mut rng = Rng::new(0x2026);
+            let end = season_main_loop(&mut s, &mut rt, &mut rng, &mut ui, false);
+            assert_eq!(end, Err(Done));
+            // The inboxes and what points into them.
+            s.messages.clear();
+            s.message_counts = [0; 4];
+            s.far_56e2 = [0; 4];
+            s.team_slots = [[0; 10]; 3];
+            s.message_pointers = [[0; 10]; 3];
+            for r in s.squads.iter_mut().flatten() {
+                r.message_ptr = u32::from(r.message_ptr != 0);
             }
-        }
-        assert_eq!(mails.first(), Some(&14), "{mails:?}");
-        // Nine rounds of offers.
-        assert!(mails.len() < 4, "{mails:?}");
+            let count = |what: &[u8]| {
+                let mails = ui.mails.iter();
+                mails
+                    .filter(|(_, text)| text.windows(what.len()).any(|w| w == what))
+                    .count()
+            };
+            let counts = [
+                count(sponsors::NEW_OFFERS_HEAD),
+                count(TRANSFERS_HEAD),
+                count(b"00. "),
+            ];
+            (s, rng, counts)
+        };
+        with_layout(&MOD2026, || {
+            let (state, rng, counts) = run(NewsSwitches::default());
+            assert!(counts.iter().all(|&n| n != 0), "{counts:?}");
+            for (k, news) in News::ALL.into_iter().enumerate() {
+                let mut switches = NewsSwitches::default();
+                switches.set(news, false);
+                let (other, other_rng, other_counts) = run(switches);
+                let mut want = counts;
+                want[k] = 0;
+                assert_eq!(other_counts, want);
+                assert!(other == state && other_rng == rng);
+            }
+        });
+    }
+
+    /// MOD2026 (PRD R45): while a slot is free every new round of offers brings a mail, unless
+    /// the manager has switched it off; the game's random numbers are the same either way.
+    #[test]
+    fn free_slots_bring_a_mail_with_every_new_offers() {
+        let run = |on: bool| {
+            let mut s = finance_counter_state(0);
+            let mut rt = Runtime {
+                mod2026: true,
+                ..Runtime::default()
+            };
+            rt.news_switches.set(mod_mail::News::Offers, on);
+            let mut rng = Rng::new(1);
+            let mut ui = Headless::new(&s);
+            let mut mails = Vec::new();
+            while s.day_counter < 126 {
+                s.far_56e2[0] = 0;
+                day_advance(&mut s, &mut rt, &mut rng, &mut ui).unwrap();
+                if s.far_56e2[0] != 0 {
+                    assert!(has_offers_mail(&s, 0));
+                    mails.push(s.day_counter);
+                }
+            }
+            (mails, rng)
+        };
+        let (mails, rng) = run(true);
+        assert_eq!(mails, (1..=9).map(|k| 14 * k).collect::<Vec<_>>());
+        assert_eq!(run(false), (Vec::new(), rng));
     }
 
     #[test]

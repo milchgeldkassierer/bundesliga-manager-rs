@@ -10,10 +10,16 @@
 //! follow the rounds, and the block ends with their number as a 32-bit little-endian
 //! value, so that it is found from the file's end too. A game writes version 3 and reads
 //! all three.
+//!
+//! Before that block a save carries one of its own with the settings of the mails about news
+//! ([`NewsSwitches`], PRD R45): [`NEWS_MAGIC`] and a byte. A program from before it finds its
+//! block from the file's end as ever and does not see this one; a save without it has every
+//! mail switched on.
 
 use crate::archive::Archive;
 use crate::cup_history::{CupHistory, HISTORY_LEN};
 use crate::euro_league::{DayResults, RESULTS_LEN};
+use crate::mod_mail::NewsSwitches;
 
 /// The first bytes of the block.
 const MAGIC: &[u8; 8] = b"BMPMOD26";
@@ -24,6 +30,9 @@ const VERSION_ARCHIVE: u8 = 3;
 const HEAD_LEN: usize = MAGIC.len() + 1;
 /// Bytes of the archive's length at the end of a block of version 3.
 const TAIL_LEN: usize = 4;
+/// The first bytes of the block with the settings of the mails.
+const NEWS_MAGIC: &[u8; 8] = b"BMPNEWS1";
+const NEWS_LEN: usize = NEWS_MAGIC.len() + 1;
 
 /// What a mod save carries after the original format.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -32,11 +41,19 @@ pub struct Kept {
     pub history: CupHistory,
     /// `None` in a save from before the archive (versions 1 and 2).
     pub archive: Option<Archive>,
+    pub news: NewsSwitches,
 }
 
-/// The block a mod save ends with.
-pub fn trailer(results: &DayResults, history: &CupHistory, archive: &Archive) -> Vec<u8> {
-    let mut out = MAGIC.to_vec();
+/// The blocks a mod save ends with.
+pub fn trailer(
+    results: &DayResults,
+    history: &CupHistory,
+    archive: &Archive,
+    news: NewsSwitches,
+) -> Vec<u8> {
+    let mut out = NEWS_MAGIC.to_vec();
+    out.push(news.byte());
+    out.extend_from_slice(MAGIC);
     out.push(VERSION_ARCHIVE);
     out.extend_from_slice(results.bytes());
     out.extend_from_slice(&history.bytes());
@@ -69,6 +86,14 @@ fn archive_block(bytes: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
     Some((results, history, &rest[..len]))
 }
 
+/// The settings of the mails in the block `bytes` ends with; every mail without one.
+fn news_block(bytes: &[u8]) -> NewsSwitches {
+    match bytes.last_chunk::<NEWS_LEN>() {
+        Some([magic @ .., news]) if magic == NEWS_MAGIC => NewsSwitches::from_byte(*news),
+        _ => NewsSwitches::default(),
+    }
+}
+
 /// What the save file `bytes` carries after the original format: the kept results, the
 /// rounds and the archive. A save of version 1 has no rounds, one of version 1 or 2 no
 /// archive, and a block whose archive cannot be read keeps its results and rounds; `None`
@@ -76,7 +101,9 @@ fn archive_block(bytes: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
 /// version of it.
 pub fn from_save(bytes: &[u8]) -> Option<Kept> {
     if let Some((results, history, archive)) = archive_block(bytes) {
+        let len = HEAD_LEN + results.len() + history.len() + archive.len() + TAIL_LEN;
         return Some(Kept {
+            news: news_block(&bytes[..bytes.len() - len]),
             results: DayResults::from_bytes(results),
             history: CupHistory::from_bytes(history),
             archive: Archive::from_bytes(archive),
@@ -87,7 +114,7 @@ pub fn from_save(bytes: &[u8]) -> Option<Kept> {
         return Some(Kept {
             results: DayResults::from_bytes(results),
             history: CupHistory::from_bytes(history),
-            archive: None,
+            ..Kept::default()
         });
     }
     let results = block(bytes, VERSION_RESULTS, RESULTS_LEN)?;
@@ -125,17 +152,34 @@ mod tests {
         let archive = archive();
         assert_ne!(archive, Archive::default());
         let mut file = save.clone();
-        file.extend(trailer(&results, &history, &archive));
+        let mut news = NewsSwitches::default();
+        news.set(crate::mod_mail::News::Records, false);
+        file.extend(trailer(&results, &history, &archive, news));
         assert_eq!(
             file.len(),
-            save.len() + HEAD_LEN + RESULTS_LEN + HISTORY_LEN + archive.bytes().len() + TAIL_LEN
+            save.len()
+                + NEWS_LEN
+                + HEAD_LEN
+                + RESULTS_LEN
+                + HISTORY_LEN
+                + archive.bytes().len()
+                + TAIL_LEN
         );
         let kept = Kept {
             results: results.clone(),
             history: history.clone(),
             archive: Some(archive.clone()),
+            news,
         };
-        assert_eq!(from_save(&file), Some(kept));
+        assert_eq!(from_save(&file), Some(kept.clone()));
+        // A save from before the settings of the mails has them all on.
+        let mut without = save.clone();
+        without.extend_from_slice(&file[save.len() + NEWS_LEN..]);
+        let all_on = Kept {
+            news: NewsSwitches::default(),
+            ..kept
+        };
+        assert_eq!(from_save(&without), Some(all_on));
 
         // A save of version 2 has the results and the rounds, one of version 1 the results
         // only; neither has an archive.
@@ -147,7 +191,7 @@ mod tests {
         let kept = Kept {
             results: results.clone(),
             history: history.clone(),
-            archive: None,
+            ..Kept::default()
         };
         assert_eq!(from_save(&old), Some(kept));
         let mut older = save.clone();
@@ -161,7 +205,7 @@ mod tests {
         assert_eq!(from_save(&older), Some(kept));
 
         // An unknown version is no block, nor is a block whose length does not fit.
-        let version = save.len() + MAGIC.len();
+        let version = save.len() + NEWS_LEN + MAGIC.len();
         let mut unknown = file.clone();
         unknown[version] += 1;
         assert_eq!(from_save(&unknown), None);
@@ -183,7 +227,7 @@ mod tests {
         let kept = Kept {
             results,
             history,
-            archive: None,
+            ..Kept::default()
         };
         assert_eq!(from_save(&broken), Some(kept));
     }

@@ -16,12 +16,9 @@
 //! draws. Only haggling draws one more number from the session's generator; the mail about
 //! new offers draws its date from a copy of the game's generator.
 
-use crate::finance::message_queue_add;
 use crate::league_layout::layout;
 use crate::mod2026::currency;
-use crate::news::{NO_FREE_SLOT, team_slot_free_index};
-use crate::rng::{NumberFormat, Rng, format_long_thousands, ldiv, lmul};
-use crate::runtime::Runtime;
+use crate::rng::{NumberFormat, format_long_thousands, ldiv, lmul};
 use crate::state::{GameState, OFFERS_PER_KIND};
 use crate::stats::stadium_attraction;
 
@@ -374,103 +371,31 @@ fn offer_amount(state: &GameState, m: usize, kind: usize, i: usize) -> i32 {
         .map_or(0, |b| i32::from_le_bytes(b.try_into().expect("4 bytes")))
 }
 
-/// MOD2026 (PRD R39): a manager's free advertising slots and the offers on the table for
+/// MOD2026 (PRD R39, R45): a manager's free advertising slots and the offers on the table for
 /// them, per offer kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct OpenOffers {
-    /// The free slots of the kind (the shirt: 0 or 1, the boards: 0..=6).
+    /// The free slots of the kind (the shirt: 0 or 1, the boards: 0..=6). Also those whose
+    /// contract the manager may cancel after a promotion ([`release_contracts`]).
     pub free: [u8; OFFER_KINDS],
-    /// The highest offer of the kind that pays more than a free slot of it pays now (a slot
-    /// whose contract ended keeps paying a tenth); 0 without a free slot or such an offer.
+    /// The highest offer of the kind; 0 without a free slot or an offer. Whether it pays more
+    /// than the old partner does not matter: the manager can haggle.
     pub best: [i32; OFFER_KINDS],
 }
 
-/// MOD2026 (PRD R39): manager `m`'s free slots and the best offers for them.
+/// MOD2026 (PRD R39, R45): manager `m`'s free slots and the best offers for them.
 pub fn open_offers(state: &GameState, m: usize) -> OpenOffers {
     let mut open = OpenOffers::default();
     for (kind, slots) in [&Slot::ALL[..1], &Slot::ALL[1..]].into_iter().enumerate() {
         let free = slots.iter().filter(|s| s.months_left(state, m) == 0);
-        open.free[kind] = free.clone().count() as u8;
-        let Some(pays) = free.map(|s| s.amount(state, m)).min() else {
-            continue;
-        };
-        let best = (0..OFFERS_PER_KIND)
-            .map(|i| offer_amount(state, m, kind, i))
-            .max()
-            .unwrap_or(0);
-        if best > pays.max(0) {
-            open.best[kind] = best;
+        open.free[kind] = free.count() as u8;
+        if open.free[kind] != 0 {
+            open.best[kind] = (0..OFFERS_PER_KIND)
+                .map(|i| offer_amount(state, m, kind, i))
+                .fold(0, i32::max);
         }
     }
     open
-}
-
-/// MOD2026 (PRD R39): what a manager already knows about the offers for his free slots, so
-/// that the mail about new offers ([`new_offers_mail`]) comes when there is news and not
-/// with every new round of offers. Not saved: after loading a game it starts empty, and the
-/// next round of offers for a free slot is news once more.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct OfferNotice {
-    /// Per offer kind: the free slots the manager has had a mail about.
-    pub told: [u8; OFFER_KINDS],
-    /// Per offer kind: the best offer ([`OpenOffers::best`]) the manager has had on the
-    /// table since a slot of the kind is free.
-    pub best_seen: [i32; OFFER_KINDS],
-}
-
-/// MOD2026 (PRD R39): new offers for a slot the manager leaves free are news when the best
-/// of them is more than this many percent above every offer he has let pass.
-pub const BETTER_OFFER_PERCENT: i32 = 10;
-
-impl OfferNotice {
-    /// The offers were drawn anew: `before` and `after` are the manager's [`open_offers`]
-    /// around the draw. Returns whether the new offers are news for the manager, and takes
-    /// note of them. A kind with a free slot and an offer for it is news
-    ///
-    /// * the first time (more slots of it are free than the manager had a mail about; also
-    ///   after [`OfferNotice::partner_walked_away`]),
-    /// * when no offer was left on the table before (all signed, gone or without interest),
-    ///   so that the manager could not have filled the slot,
-    /// * or when the new best offer is more than [`BETTER_OFFER_PERCENT`] percent above every
-    ///   offer the manager has let pass.
-    ///
-    /// A manager who leaves a slot empty on purpose therefore gets one mail and then only
-    /// hears of clearly better offers.
-    pub fn offers_redrawn(&mut self, before: &OpenOffers, after: &OpenOffers) -> bool {
-        let mut news = false;
-        for k in 0..OFFER_KINDS {
-            self.told[k] = self.told[k].min(after.free[k]);
-            if after.free[k] == 0 {
-                self.best_seen[k] = 0;
-                continue;
-            }
-            let seen = self.best_seen[k].max(before.best[k]);
-            let better = i64::from(after.best[k]) * 100
-                > i64::from(seen) * i64::from(100 + BETTER_OFFER_PERCENT);
-            if after.best[k] > 0 && (after.free[k] > self.told[k] || before.best[k] == 0 || better)
-            {
-                news = true;
-            }
-            self.best_seen[k] = seen.max(after.best[k]);
-        }
-        if news {
-            // The mail lists every kind with an offer.
-            for k in 0..OFFER_KINDS {
-                if after.best[k] > 0 {
-                    self.told[k] = after.free[k];
-                }
-            }
-        }
-        news
-    }
-
-    /// A partner walked away in the haggle for an offer of `kind` (0 shirt, 1 boards): the
-    /// manager wants a contract, so the next offers for the kind are news.
-    pub fn partner_walked_away(&mut self, kind: usize) {
-        if let Some(told) = self.told.get_mut(kind) {
-            *told = 0;
-        }
-    }
 }
 
 /// MOD2026 (PRD R39): the first line of the mail about new offers.
@@ -502,58 +427,6 @@ pub fn new_offers_mail_lines(open: &OpenOffers) -> [Vec<u8>; 3] {
         lines[next] = [&count[..], label, &amount(open.best[1])].concat();
     }
     lines
-}
-
-/// The rows of [`GameState::team_slots`] the mail about new offers may take a slot of: the
-/// row of the finished stadium constructions first.
-const NEW_OFFERS_MAIL_ROWS: [u8; 3] = [1, 2, 0];
-
-/// MOD2026 (PRD R39): after the current manager's offers were drawn anew (`before`: his
-/// [`open_offers`] before the draw), a mail tells him when he has free slots and the new
-/// offers for them are news ([`OfferNotice::offers_redrawn`]). The mail goes to his inbox
-/// like the original's mail about a finished stadium construction ([`message_queue_add`]:
-/// the office opens the inbox at his next turn, and the mail is deleted after three
-/// half-weeks). Returns whether it was posted.
-///
-/// Nothing else changes: the date of the mail is drawn from a copy of `rng`, the number
-/// format is the mail's own and [`GameState::saved_manager`] is restored, so the game goes
-/// on exactly as without the mail. Without a free message slot there is no mail and no
-/// note is taken.
-pub fn new_offers_mail(
-    state: &mut GameState,
-    rt: &mut Runtime,
-    rng: &Rng,
-    before: &OpenOffers,
-) -> bool {
-    let Some(m) = state.current_index() else {
-        return false;
-    };
-    let Some(mut noted) = rt.offer_notices.get(m).copied() else {
-        return false;
-    };
-    let after = open_offers(state, m);
-    if !noted.offers_redrawn(before, &after) {
-        rt.offer_notices[m] = noted;
-        return false;
-    }
-    let Some(row) = NEW_OFFERS_MAIL_ROWS
-        .into_iter()
-        .find(|&row| team_slot_free_index(state, row) != NO_FREE_SLOT)
-    else {
-        return false;
-    };
-    let lines = new_offers_mail_lines(&after);
-    let saved = state.saved_manager;
-    let mut date_rng = *rng;
-    let mut fmt = NumberFormat {
-        pad_width: 1,
-        ..Default::default()
-    };
-    let lines = [&lines[0][..], &lines[1][..], &lines[2][..]];
-    message_queue_add(state, &mut date_rng, &mut fmt, lines, row, 0);
-    state.saved_manager = saved;
-    rt.offer_notices[m] = noted;
-    true
 }
 
 #[cfg(test)]
@@ -732,13 +605,6 @@ mod tests {
         s.far_002e[o..o + 4].copy_from_slice(&amount.to_le_bytes());
     }
 
-    /// Binds every slot of manager `m` for a year.
-    fn bind_all(s: &mut GameState, m: usize) {
-        for slot in Slot::ALL {
-            slot.set_months_left(s, m, 12);
-        }
-    }
-
     #[test]
     fn open_offers_are_the_free_slots_and_the_best_offer_for_them() {
         let mut s = state();
@@ -770,65 +636,21 @@ mod tests {
                 best: [0, 30_000],
             }
         );
-        // A free slot whose old partner still pays more than the offers is no place for them;
-        // the cheapest free slot counts.
-        for i in 1..5 {
-            Slot::Board(i).set_amount(&mut s, 1, 40_000);
+        // Contracts the manager may cancel after a promotion are open too, also when the old
+        // partner still pays more than the offers.
+        for slot in Slot::ALL {
+            slot.set_amount(&mut s, 1, 400_000);
+            slot.set_months_left(&mut s, 1, 12);
         }
-        assert_eq!(open_offers(&s, 1).best, [0, 0]);
-        Slot::Board(2).set_amount(&mut s, 1, 4000);
-        assert_eq!(open_offers(&s, 1).best, [0, 30_000]);
-    }
-
-    #[test]
-    fn new_offers_are_news_once_and_then_only_when_better() {
-        let open = |free: [u8; 2], best: [i32; 2]| OpenOffers { free, best };
-        let mut n = OfferNotice::default();
-        // Nothing free: never news.
-        assert!(!n.offers_redrawn(&open([0, 0], [0, 0]), &open([0, 0], [0, 0])));
-        // A free shirt without an offer for it: nothing to tell.
-        assert!(!n.offers_redrawn(&open([1, 0], [0, 0]), &open([1, 0], [0, 0])));
-        // The first offers for the free shirt, although others were on the table before.
-        assert!(n.offers_redrawn(&open([1, 0], [80_000, 0]), &open([1, 0], [70_000, 0])));
-        assert_eq!(n.told, [1, 0]);
-        // Left empty on purpose: weaker offers and offers up to 10 percent above the best
-        // one so far (80 000) are no news ...
-        assert!(!n.offers_redrawn(&open([1, 0], [70_000, 0]), &open([1, 0], [75_000, 0])));
-        assert!(!n.offers_redrawn(&open([1, 0], [75_000, 0]), &open([1, 0], [80_000, 0])));
-        assert!(!n.offers_redrawn(&open([1, 0], [80_000, 0]), &open([1, 0], [88_000, 0])));
-        // ... a clearly better one is: more than 10 percent above 88 000.
-        assert!(n.offers_redrawn(&open([1, 0], [88_000, 0]), &open([1, 0], [96_801, 0])));
-        // A board becomes free as well: its offers are news, the mail lists both kinds.
-        assert!(n.offers_redrawn(
-            &open([1, 1], [96_801, 20_000]),
-            &open([1, 1], [60_000, 18_000])
-        ));
-        assert_eq!(n.told, [1, 1]);
-        assert!(!n.offers_redrawn(
-            &open([1, 1], [60_000, 18_000]),
-            &open([1, 1], [60_000, 19_000])
-        ));
-        // A second board becomes free.
-        assert!(n.offers_redrawn(
-            &open([1, 2], [60_000, 19_000]),
-            &open([1, 2], [60_000, 19_000])
-        ));
-        // Every board offer is signed or gone: the manager could not fill the other board,
-        // so any new offer is news.
-        assert!(n.offers_redrawn(&open([1, 1], [60_000, 0]), &open([1, 1], [60_000, 17_000])));
-        // The partner walked away in the haggle for the shirt: the next offers are news.
-        n.partner_walked_away(0);
-        assert!(n.offers_redrawn(
-            &open([1, 1], [50_000, 17_000]),
-            &open([1, 1], [55_000, 16_000])
-        ));
-        // The shirt is signed: what was seen is forgotten, and a later vacancy starts anew.
-        assert!(!n.offers_redrawn(&open([0, 1], [0, 16_000]), &open([0, 1], [0, 16_000])));
-        assert_eq!((n.told, n.best_seen[0]), ([0, 1], 0));
-        assert!(n.offers_redrawn(
-            &open([1, 1], [40_000, 16_000]),
-            &open([1, 1], [30_000, 16_000])
-        ));
+        assert_eq!(open_offers(&s, 1), OpenOffers::default());
+        assert!(release_contracts(&mut s, 1));
+        assert_eq!(
+            open_offers(&s, 1),
+            OpenOffers {
+                free: [1, 6],
+                best: [120_000, 30_000],
+            }
+        );
     }
 
     #[test]
@@ -855,90 +677,5 @@ mod tests {
             lines([1, 6], [0, 20_000])[1..],
             [euro(b"6 Banden frei: bis 20.000"), Vec::new()]
         );
-    }
-
-    /// Two managers on 14 August 2026, the second one's turn.
-    fn mail_state() -> Box<GameState> {
-        let mut s = state();
-        s.manager_count = 2;
-        s.current_manager = 1;
-        s.saved_manager = 0;
-        (s.day_of_month, s.month, s.year) = (14, 7, 2026);
-        s
-    }
-
-    #[test]
-    fn the_mail_goes_to_the_current_manager_and_changes_nothing_else() {
-        let mut s = mail_state();
-        bind_all(&mut s, 0);
-        set_offer(&mut s, 0, 0, 0, 99_000);
-        Slot::Board(4).set_months_left(&mut s, 1, 12);
-        let before = open_offers(&s, 1);
-        set_offer(&mut s, 1, 0, 2, 85_000);
-        set_offer(&mut s, 1, 1, 6, 21_000);
-        let mut rt = Runtime::default();
-        let rng = Rng::new(7);
-        let old = s.clone();
-        assert!(new_offers_mail(&mut s, &mut rt, &rng, &before));
-        // One mail in manager 1's inbox, flagged as new, kept in a message slot of row 1.
-        assert!(s.messages[0].is_empty());
-        assert_eq!(s.message_counts, [0, 1, 0, 0]);
-        assert_eq!(s.far_56e2, [0, 1, 0, 0]);
-        let mail = &s.messages[1][0];
-        let text = mail.bytes.strip_suffix(&[0]).unwrap();
-        let lines: Vec<&[u8]> = text.split(|&c| c == b'^').collect();
-        assert!(lines[0].ends_with(b". August 2026"), "{lines:?}");
-        assert_eq!(lines[1], NEW_OFFERS_HEAD);
-        assert_eq!(lines[2], euro(b"Trikot frei: bis 85.000"));
-        // The third line ends with the template's blank.
-        assert_eq!(
-            lines[3],
-            [euro(b"5 Banden frei: bis 21.000"), b" ".to_vec()].concat()
-        );
-        assert_eq!(s.team_slots[1][0], 3);
-        assert_eq!(s.message_pointers[1][0], mail.old_pointer);
-        assert_eq!(rt.offer_notices[1].told, [1, 5]);
-        assert_eq!(rt.offer_notices[0], OfferNotice::default());
-        // Nothing else moved.
-        let mut want = old;
-        want.messages = s.messages.clone();
-        want.message_counts = s.message_counts;
-        want.far_56e2 = s.far_56e2;
-        want.team_slots = s.team_slots;
-        want.message_pointers = s.message_pointers;
-        assert!(*s == *want);
-        // The same offers again are no news.
-        let before = open_offers(&s, 1);
-        assert!(!new_offers_mail(&mut s, &mut rt, &rng, &before));
-        assert_eq!(s.message_counts, [0, 1, 0, 0]);
-    }
-
-    #[test]
-    fn no_mail_without_a_free_slot_or_a_message_slot() {
-        // Every slot runs a contract.
-        let mut s = mail_state();
-        bind_all(&mut s, 1);
-        let before = open_offers(&s, 1);
-        set_offer(&mut s, 1, 0, 2, 85_000);
-        set_offer(&mut s, 1, 1, 6, 21_000);
-        let mut rt = Runtime::default();
-        let old = s.clone();
-        assert!(!new_offers_mail(&mut s, &mut rt, &Rng::new(7), &before));
-        assert!(*s == *old);
-        // Free slots, but every message slot is taken: no mail now, and the offers are still
-        // news when a slot is free again.
-        let mut s = mail_state();
-        let before = open_offers(&s, 1);
-        set_offer(&mut s, 1, 0, 2, 85_000);
-        s.team_slots = [[2; 10]; 3];
-        let old = s.clone();
-        assert!(!new_offers_mail(&mut s, &mut rt, &Rng::new(7), &before));
-        assert!(*s == *old);
-        assert_eq!(rt.offer_notices[1], OfferNotice::default());
-        s.team_slots[2][9] = 0;
-        let before = open_offers(&s, 1);
-        assert!(new_offers_mail(&mut s, &mut rt, &Rng::new(7), &before));
-        assert_eq!(s.team_slots[2][9], 3);
-        assert_eq!(s.message_counts[1], 1);
     }
 }

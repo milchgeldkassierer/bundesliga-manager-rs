@@ -258,15 +258,67 @@ mod tests {
         }
     }
 
+    /// MOD2026 (PRD R45): so do the lines of the mails about the transfer list and the full
+    /// hundreds, with every name of the mod's and the original's players (skipped without
+    /// `BMP_DATA`).
+    #[test]
+    fn the_mails_about_players_fit_the_panel() {
+        use crate::game::{FLOW, centered_fits, euro_gfx};
+        use bmp_formats::mana::ManaDat;
+        use bmp_game::archive::{Feat, Milestone};
+        use bmp_game::mod_mail::milestone_lines;
+        let Some(g) = euro_gfx() else {
+            eprintln!("skipped: no BMP_DATA");
+            return;
+        };
+        let fits = |line: &[u8]| {
+            let shown = String::from_utf8_lossy(line).into_owned();
+            assert!(
+                centered_fits(&g, FLOW, line, (0x3a, 0xf5), 0x3c..=0xef),
+                "{shown}"
+            );
+        };
+        fits(bmp_game::mod_mail::TRANSFERS_HEAD);
+        fits(b"3 TOR, 3 ABW, 3 MIT, 3 ANG");
+        let mut names: Vec<Vec<u8>> = (0..=u8::MAX)
+            .flat_map(|club| (0..40).map_while(move |n| bmp_game::mod2026::squad_name(club, n)))
+            .map(<[u8]>::to_vec)
+            .collect();
+        assert!(names.len() > 1000);
+        let mana = bmp_formats::data_dir().map(|dir| std::fs::read(dir.join("MANA.DAT")).unwrap());
+        let mana = ManaDat::parse(&mana.unwrap()).unwrap();
+        for club in &mana.clubs {
+            names.extend((0..40).map_while(|n| club.player_name_bytes(n).map(<[u8]>::to_vec)));
+        }
+        for name in &names {
+            fits(&[b"Bester: ", &name[..], b" (88)"].concat());
+        }
+        for feat in [
+            Feat::Games,
+            Feat::Goals,
+            Feat::Assists,
+            Feat::Yellow,
+            Feat::Red,
+        ] {
+            let milestone = Milestone {
+                player: 1,
+                feat,
+                count: 800,
+            };
+            for line in milestone_lines(&names[0], &milestone) {
+                fits(&line);
+            }
+        }
+    }
+
     /// MOD2026 (PRD R39): the office opens the inbox with the mail about new advertising
     /// offers while its screen is still off; the viewer switches the screen on and waits
     /// for the exit button. Needs `BMP_DATA`.
     #[test]
     fn the_inbox_with_the_offers_mail_is_shown_on_a_screen_that_is_on() {
         use crate::host::parse_script;
-        use bmp_game::rng::Rng;
-        use bmp_game::runtime::Runtime;
-        use bmp_game::sponsors::{NEW_OFFERS_HEAD, OpenOffers, new_offers_mail};
+        use bmp_game::mod_mail::{NewsSwitches, new_offers};
+        use bmp_game::sponsors::NEW_OFFERS_HEAD;
         let Some(data) = bmp_formats::data_dir() else {
             return;
         };
@@ -280,16 +332,7 @@ mod tests {
         // Manager 0's first shirt offer and first board offer; every slot is free.
         state.far_002e[..4].copy_from_slice(&85_000i32.to_le_bytes());
         state.far_002e[40..44].copy_from_slice(&21_000i32.to_le_bytes());
-        let mut rt = Runtime {
-            mod2026: true,
-            ..Runtime::default()
-        };
-        assert!(new_offers_mail(
-            &mut state,
-            &mut rt,
-            &Rng::new(1),
-            &OpenOffers::default()
-        ));
+        assert!(new_offers(&mut state, NewsSwitches::default()));
         assert_eq!(state.far_56e2[0], 1, "the office opens the inbox");
         let lines = message_lines(&state.messages[0][0].bytes);
         assert_eq!(lines[1], NEW_OFFERS_HEAD);

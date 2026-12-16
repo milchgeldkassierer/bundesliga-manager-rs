@@ -17,6 +17,7 @@ pub mod league_stats;
 pub mod match_stats;
 pub mod matchsim;
 pub mod mod2026;
+pub mod mod_mail;
 pub mod mod_save;
 pub mod newgame;
 pub mod news;

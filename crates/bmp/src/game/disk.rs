@@ -10,6 +10,7 @@ use bmp_formats::savegame::{
     highscore_file_name,
 };
 use bmp_game::highscore::highscore_build_entry;
+use bmp_game::mod_mail::{News, NewsSwitches};
 use bmp_game::newgame::game_end_year;
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
 use bmp_game::state::GameState;
@@ -130,12 +131,17 @@ pub fn savegame_write_man(
 
 /// MOD2026 (PRD R27, R33, R37): what a save of `session`'s game carries after the original
 /// format: the results of the European cups' league match days, the knock-out rounds
-/// played and the archive of the seasons in a mod game, nothing otherwise. The original's
-/// loader reads nothing after the save's tail.
+/// played, the archive of the seasons and the settings of the mails (R45) in a mod game,
+/// nothing otherwise. The original's loader reads nothing after the save's tail.
 pub(crate) fn mod_trailer(session: &Session) -> Vec<u8> {
     if session.rt.mod2026 {
         let rt = &session.rt;
-        bmp_game::mod_save::trailer(&rt.euro_results, &rt.cup_history, &rt.archive)
+        bmp_game::mod_save::trailer(
+            &rt.euro_results,
+            &rt.cup_history,
+            &rt.archive,
+            rt.news_switches,
+        )
     } else {
         Vec::new()
     }
@@ -280,6 +286,47 @@ const LEAGUE_COLUMNS: [(&[u8], i16); 3] = [(b"1.Liga", 0x7d), (b"2.Liga", 0xb8),
 /// `UI[428]`.
 const SPEED: &[u8] = b"Spielgeschwindigkeit";
 
+/// MOD2026 (PRD R45): the panel with the switches of the mails about news, below the
+/// original's one: x, y, width, height.
+const NEWS_PANEL: [i16; 4] = [0xd, 0xc1, 0xf4, 0x29];
+/// Its head line, drawn like the version line.
+const NEWS_HEAD: &[u8] = b"POST BEI NEUIGKEITEN:";
+/// The labels of the mails ([`News::ALL`]) and the columns they are centred in.
+const NEWS_LABELS: [(&[u8], i16, i16); 3] = [
+    (b"Sponsoren", 0x10, 0x5e),
+    (b"Transferliste", 0x5f, 0xaf),
+    (b"Rekorde", 0xb0, 0xfe),
+];
+const NEWS_LABEL_Y: i16 = 0xd4;
+const NEWS_TOGGLE_X: [i16; 3] = [30, 110, 190];
+const NEWS_TOGGLE_Y: i16 = 0xd8;
+
+/// MOD2026 (PRD R45): the panel with the switches of the mails about news.
+fn draw_news_panel(host: &mut Host, pic: crate::gfx::BitmapId, switches: NewsSwitches) {
+    let [x, y, w, h] = NEWS_PANEL;
+    host.ui
+        .draw_button(&mut host.g, &mut host.rp, x, y, w, h, false, 8);
+    host.set_font(2);
+    ui_draw_text_at(&mut host.g, &mut host.rp, NEWS_HEAD, 0x10, 0xc9, 3);
+    host.set_font(1);
+    for (text, x0, x1) in NEWS_LABELS {
+        let (g, rp) = (&mut host.g, &mut host.rp);
+        ui_draw_text_centered_shadow(g, rp, text, x0, x1, NEWS_LABEL_Y, 0x1d, 0);
+    }
+    for (news, x) in News::ALL.into_iter().zip(NEWS_TOGGLE_X) {
+        settings_draw_toggle(host, pic, x, NEWS_TOGGLE_Y, i16::from(switches.on(news)));
+    }
+}
+
+/// The side of the toggle at `(x, y)` a click at `(mx, my)` hits: on (the left half), off, or
+/// none.
+fn toggle_hit(x: i16, y: i16, mx: i16, my: i16) -> Option<bool> {
+    // The y compares are unsigned in the original.
+    let hit =
+        x <= mx && (y as u16) <= my as u16 && mx < x + 0x31 && (my as u16) < (y + 0x12) as u16;
+    hit.then_some(mx < x + 0x1a)
+}
+
 /// Draws option toggle "AN"/"AUS" at `(x, y)`: two 24x17 cuts of the toggle
 /// picture, the lit half on the side of the state.
 ///
@@ -410,6 +457,9 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
     host.g
         .blit_bitmap(pic, 0, 0, screen, 0xbe, 0x9b, 0x64, 0x13);
     settings_draw_speed_slider(host, state.match_options as i16);
+    if session.rt.mod2026 {
+        draw_news_panel(host, pic, session.rt.news_switches);
+    }
     host.screen_fade(1)?;
     let mut hit: i16 = 0;
     loop {
@@ -430,15 +480,19 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
             hit = Ui::hit_test_buttons(&rects, 2, mx, my, None);
             for i in 0..15 {
                 let (x, y) = (TOGGLE_X[i], TOGGLE_Y[i]);
-                // The y compares are unsigned in the original.
-                if x <= mx
-                    && (y as u16) <= my as u16
-                    && mx < x + 0x31
-                    && (my as u16) < (y + 0x12) as u16
-                {
-                    state.options[i] = u8::from(mx < x + 0x1a);
+                if let Some(on) = toggle_hit(x, y, mx, my) {
+                    state.options[i] = u8::from(on);
                     host.sync_options(state);
-                    settings_draw_toggle(host, pic, x, y, i16::from(state.options[i]));
+                    settings_draw_toggle(host, pic, x, y, i16::from(on));
+                }
+            }
+            // MOD2026 (PRD R45): the switches of the mails about news.
+            if session.rt.mod2026 {
+                for (news, x) in News::ALL.into_iter().zip(NEWS_TOGGLE_X) {
+                    if let Some(on) = toggle_hit(x, NEWS_TOGGLE_Y, mx, my) {
+                        session.rt.news_switches.set(news, on);
+                        settings_draw_toggle(host, pic, x, NEWS_TOGGLE_Y, i16::from(on));
+                    }
                 }
             }
             if 0xbe < mx && mx < 0x122 && 0x97 < my && my < 0xab {
@@ -734,6 +788,35 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// MOD2026 (PRD R45): the settings' switches of the mails about news take a click in a mod
+    /// game only; the original's screen has nothing there. Needs `BMP_DATA`.
+    #[test]
+    fn the_settings_switch_the_mails_about_news() {
+        let (Some(data), Some(bytes)) = (bmp_formats::data_dir(), shipped(SHIPPED_SAVES[0].0))
+        else {
+            return;
+        };
+        let run = |mod2026: bool| {
+            // "AUS" of every mail, then "AN" of the last one, then the exit icon.
+            let script = "wait 2000\nclick 60 224\nwait 200\nclick 145 224\nwait 200\n\
+                          click 225 224\nwait 200\nclick 200 224\nwait 200\n\
+                          click 290 214\nwait 2000\n";
+            let script = crate::host::parse_script(script).unwrap();
+            let shots = std::env::temp_dir();
+            let mut host = Host::with_script(&data, script, &shots, false).unwrap();
+            let mut session = Session::new(Rng::new(7));
+            session.copy_protection_ok = true;
+            session.rt.mod2026 = mod2026;
+            let mut state = GameState::from_savegame(&SaveGame::parse(&bytes).unwrap()).unwrap();
+            let options = state.options;
+            screen_settings(&mut host, &mut session, &mut state).unwrap();
+            assert_eq!(state.options, options);
+            News::ALL.map(|news| session.rt.news_switches.on(news))
+        };
+        assert_eq!(run(true), [false, false, true]);
+        assert_eq!(run(false), [true; 3]);
+    }
+
     /// MOD2026 (PRD R27): the block after a save's last byte leaves the save itself as it
     /// is, and the kept results are read back from it.
     #[test]
@@ -754,7 +837,14 @@ mod tests {
         // The archive of a game whose players it has seen: the block's variable part.
         let mut archive = Archive::default();
         archive.after_matches(&state);
-        let trailer = mod_save::trailer(&DayResults::default(), &CupHistory::default(), &archive);
+        let mut news = NewsSwitches::default();
+        news.set(News::Transfers, false);
+        let trailer = mod_save::trailer(
+            &DayResults::default(),
+            &CupHistory::default(),
+            &archive,
+            news,
+        );
         let protection_ok = state.ds_05fa[0] != 0;
         let mut saves = SaveSession::default();
         savegame_write_man(
@@ -775,6 +865,7 @@ mod tests {
             (kept.results, kept.history),
             (DayResults::default(), CupHistory::default())
         );
+        assert_eq!(kept.news, news);
         assert!(kept.archive.as_ref() == Some(&archive) && archive != Archive::default());
         assert_eq!(mod_save::from_save(&bytes), None);
         // The original's game writes no block.

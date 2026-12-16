@@ -112,6 +112,25 @@ wait 120000
 move 160 120
 wait 500
 shot a07-office-play-offs
+# The settings: no mails about news (PRD R45), which would open the inbox at a turn's start.
+move 284 172
+wait 100
+click 284 172
+wait 1500
+move 160 132
+wait 100
+click 160 132
+wait 1500
+click 60 224
+wait 200
+click 145 224
+wait 200
+click 225 224
+wait 200
+move 293 213
+wait 100
+click 293 213
+wait 1500
 # The first legs of both play-offs, then the return legs.
 move 280 75
 wait 100

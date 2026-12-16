@@ -1084,31 +1084,22 @@ whether new offers had come in.
 - **When offers are new:** the game draws every manager's ten shirt offers and ten board
   offers anew every second week of the season and at the season end (as the original does;
   the mod adds no second offer system). That draw is the moment "new offers" come in.
-- **The mail:** when a manager has a free slot at that moment and there is an offer for it
-  that pays more than the slot pays now (a slot whose contract ended keeps paying a tenth),
+- **The mail:** when a manager has a free slot at that moment and there is an offer for it,
   a mail goes to his inbox, like the original's mail about a finished stadium construction:
   the office opens the inbox at his next turn, and the mail is deleted after three
   half-weeks. It names what is free and the best offer per month:
   "Es gibt neue Werbeangebote: / Trikot frei: bis 124.388 € / 6 Banden frei: bis 30.123 €".
   Only kinds with a free slot and an offer are listed.
-- **No nagging:** the new offers of a kind (shirt, boards) are worth a mail
-  - the first time a slot of the kind is free when offers come in, and again when one more
-    slot of the kind has become free;
-  - when no offer of the kind was left on the table before the draw (all signed, without
-    interest or gone), so that the manager could not have filled the slot;
-  - after a partner walked away in the haggle (R29), with the next offers;
-  - otherwise only when the best new offer is more than 10 % above every offer the manager
-    has let pass for the slot.
-  A manager who leaves a slot free on purpose gets one mail and then hears of clearly better
-  offers only: in a simulated season without any contract (24 rounds of offers) that is the
-  first mail and about two more (3.0 mails on average in the 3. Liga, 2.6 in the
-  Bundesliga).
+- **Free or to be cancelled (owner request 2026-12-16):** a contract the manager may cancel
+  after a promotion (R40) counts as free. Whether the best offer pays more than the old
+  partner does not matter, "da man ja verhandeln kann". Until then a mail only came for an
+  offer that paid more, and after the first one only for clearly better offers; now every
+  new round of offers brings one while something is free, and who does not want it switches
+  it off (R45).
 - **Per manager:** every human manager gets his own mail in his own inbox; computer clubs
   have no advertising contracts.
 - **Nothing else changes:** the mail informs. It takes no number from the game's random
-  numbers (its date is drawn from a copy of the generator), changes no money and no offer,
-  and the save format is unchanged. What a manager has been told is not saved: after
-  loading a game the next offers for a free slot are worth a mail once more.
+  numbers, bears the date of the day and changes no money and no offer.
 - The original's game is unchanged.
 
 ### R37 Archive of the seasons and all-time lists of the players (mod data only, owner request 2026-12-11)
@@ -1172,8 +1163,7 @@ bleiben solange erhalten."); R8 had replaced that by contracts that stay bound.
 - The 20 % raise of R8 stays: it is what a contract pays until it is replaced.
 - A released contract is no running contract any more: it gets no extension offer, no
   success bonus and no relegation cut. A new contract for the slot is an ordinary one.
-- The mail about new offers (R39) tells the manager when an offer pays more than a free
-  slot does.
+- The mail about new offers (R39) comes for a released slot as for any free one.
 - The original's game is unchanged.
 
 ### R41 Cards and injuries hit the players fairly (mod data only, owner request 2026-12-12)
@@ -1291,6 +1281,37 @@ card, an injury and a substitution take the lineup position away, and the newspa
 - **Room:** the list has three lines above the goals; with a fourth one it begins a line higher.
 - The random numbers, the headline and the body text's choice are unchanged; the original's
   newspaper too.
+
+### R45 Mails about news, switched in the settings (mod data only, owner request 2026-12-16)
+
+Owner request: switches in the settings for news about new sponsors, new players on the
+transfer list and "so Rekorde, Spieler xy macht 100 Spiele für den Verein, 100 Tore, Vorlagen,
+und auch negative Rekorde 100 gelbe Karten, 100 rote, und das alle 100".
+
+- **The settings screen** has a second panel "POST BEI NEUIGKEITEN" below the original's, with
+  a switch each for "Sponsoren", "Transferliste" and "Rekorde". All are on until switched off.
+  Like the other settings they belong to the game and are saved with it; a save from before
+  has them all on.
+- **Sponsoren:** the mail of R39.
+- **Transferliste:** the game changes the clubs' part of the transfer list at random, with one
+  human manager at every fifth office turn on average. When players come onto it who were not
+  there before, every human manager gets a mail: "Neu auf der Transferliste: / 3 ABW, 2 ANG /
+  Bester: MASCA (61)", the best by the mean of the three strengths the list shows. A player
+  another human manager puts on the list is not reported, nor is a change before the first
+  match day of a new game.
+- **Rekorde:** a player's 100th, 200th, 300th ... game, goal, assist, yellow card and red card
+  for the club: "KOVACEVIC / schießt sein 100. Tor / für den Verein." The numbers are those of
+  the all-time lists (R37): games and goals in league and cups, cards in the league, over all
+  seasons at a manager's club. A yellow-red card is neither a yellow nor a red one there. In a
+  game with several human managers a player who moved from one to the other takes his numbers
+  along, as in the lists. The mail goes to the manager whose player he is, on the day of the
+  match.
+- **Nothing else changes:** the mails only inform; the game's random numbers and every result
+  are the same with and without them. When all of the game's thirty message slots are taken,
+  a mail is left out.
+- **The save:** the switches are a block of nine bytes before that of the archive. A program
+  from before this change still reads the save with its archive; it ignores the switches.
+- The original's settings screen, game and save are unchanged.
 
 ### R7 Verification
 

@@ -122,6 +122,51 @@ impl Career {
     }
 }
 
+/// MOD2026 (PRD R45): what a player has reached a full hundred of for a manager's club.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Feat {
+    /// League and cup games.
+    Games,
+    /// League and cup goals.
+    Goals,
+    Assists,
+    Yellow,
+    Red,
+}
+
+impl Feat {
+    const ALL: [Feat; 5] = [
+        Feat::Games,
+        Feat::Goals,
+        Feat::Assists,
+        Feat::Yellow,
+        Feat::Red,
+    ];
+
+    /// The number of `career` the feat counts, as in the all-time lists.
+    fn count(self, career: &Career) -> u32 {
+        match self {
+            Feat::Games => career.games(),
+            Feat::Goals => career.goals(),
+            Feat::Assists => career.assists(),
+            Feat::Yellow => u32::from(career.totals[YELLOW]),
+            Feat::Red => u32::from(career.totals[RED]),
+        }
+    }
+}
+
+/// A feat comes with every further of these.
+pub const FEAT_STEP: u32 = 100;
+
+/// MOD2026 (PRD R45): the player of pool record `player` reached `count`, a multiple of
+/// [`FEAT_STEP`], of `feat` on this match day.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Milestone {
+    pub player: u8,
+    pub feat: Feat,
+    pub count: u32,
+}
+
 /// The order of an all-time list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AllTime {
@@ -465,8 +510,14 @@ impl Archive {
     /// known one who changed clubs gets a transfer (with `paid`: the pool record, the fee
     /// and whether it is a loan, for that record), and with `count` the changes of his
     /// counters since the last look go into his career, where he played for a manager at
-    /// both looks.
-    fn look(&mut self, state: &GameState, count: bool, paid: Option<(u8, i32, bool)>) {
+    /// both looks. Returns the full hundreds the careers reached with that.
+    fn look(
+        &mut self,
+        state: &GameState,
+        count: bool,
+        paid: Option<(u8, i32, bool)>,
+    ) -> Vec<Milestone> {
+        let mut reached = Vec::new();
         let year = state.start_year;
         for p in 1..PLAYER_COUNT {
             let player = &state.players[p];
@@ -520,12 +571,23 @@ impl Archive {
             }
             let career = &mut self.careers[usize::from(slot.career)];
             if count && slot.managed && managed {
+                let before = Feat::ALL.map(|feat| feat.count(career));
                 for (total, (&new, &old)) in
                     career.totals.iter_mut().zip(now.iter().zip(&slot.seen))
                 {
                     // A yellow card that became a yellow-red one counts down.
                     let change = i32::from(new) - i32::from(old);
                     *total = (i32::from(*total) + change).clamp(0, 0xffff) as u16;
+                }
+                for (feat, before) in Feat::ALL.into_iter().zip(before) {
+                    let hundreds = feat.count(career) / FEAT_STEP;
+                    if hundreds > before / FEAT_STEP {
+                        reached.push(Milestone {
+                            player: p as u8,
+                            feat,
+                            count: hundreds * FEAT_STEP,
+                        });
+                    }
                 }
             }
             career.last_year = year;
@@ -541,6 +603,7 @@ impl Archive {
                 managed,
             };
         }
+        reached
     }
 
     /// The look before a match day (and after a season's end): counters the game cleared
@@ -552,8 +615,9 @@ impl Archive {
 
     /// The look after a match day: what it counted goes into the careers. Also the first
     /// look at a game whose save has no archive: the running season counts from its start.
-    pub fn after_matches(&mut self, state: &GameState) {
-        self.look(state, true, None);
+    /// Returns the full hundreds the managers' players reached on the day.
+    pub fn after_matches(&mut self, state: &GameState) -> Vec<Milestone> {
+        self.look(state, true, None)
     }
 
     /// Pool record `player` changed clubs for `fee` in a manager's purchase or sale (`loan`:

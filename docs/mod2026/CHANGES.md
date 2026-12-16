@@ -1436,30 +1436,14 @@ original's fields.
   0, the amounts stay, and the report shows the original's "Werbepartner" dialog); until then
   the mod kept them bound. The free slots are not cut again. A relegation, a refused licence or a fresh start
   cuts them by 25 % ("Ihre Werbepartner k]rzen um 25 Prozent.").
-- **Mail about new offers** (PRD R39, owner request 2026-12-11;
-  `season::advertising_offers_renew`, `sponsors::new_offers_mail`, `OfferNotice`,
-  `Runtime::offer_notices`, reset in `load_game.rs`): the offers are
+- **Mail about new offers** (PRD R39, R45; `season::advertising_offers_renew`,
+  `mod_mail::new_offers`, `sponsors::open_offers`, `new_offers_mail_lines`): the offers are
   drawn anew every second week (`season::day_advance`, day counter divisible by 14) and at the
-  season end, as in the original. Right after that draw a manager with a free slot and an offer
-  for it that pays more than the slot pays now (`sponsors::open_offers`) gets a mail:
-  "Es gibt neue Werbeangebote:", "Trikot frei: bis <amount> €", "<n> Bande[n] frei: bis
-  <amount> €" (the best offer per month; only kinds with a free slot and an offer). It is
-  posted with the original's `message_queue_add` (template 2, a message slot of row 1, else
-  2 or 0), so the office opens the inbox at the manager's next turn and the mail is deleted
-  after three half-weeks; the mail viewer switches the screen on itself. The new offers of
-  a kind are worth a mail the first time a slot of the kind is free (and when one more has
-  become free), when no offer of the kind was left on the table before the draw, after a
-  partner walked away in the haggle (`OfferNotice::partner_walked_away`, set by
-  `contract.rs` `haggle_dialogs`), and otherwise only when the best new offer is more than
-  10 % (`BETTER_OFFER_PERCENT`) above every offer the manager has let pass; a manager who
-  leaves a slot free on purpose is not told every second week (2000 simulated seasons of 24
-  rounds of offers without any contract: 3.0 mails a season in the 3. Liga, 2.6 in the
-  Bundesliga, the first one included). The mail's date is drawn from a copy of the game's generator, its number
-  format is its own and `saved_manager` is restored: the game's random numbers and every
-  other value stay as without the mail. What a manager has been told lives in `Runtime`
-  only (the save format is unchanged; loading a game clears it, so the next offers for a
-  free slot are worth a mail once more). The mail's date is the original's: up to three
-  days before the last day processed, so a mail read on 12 August may be dated 8 August.
+  season end, as in the original. Right after that draw a manager with a free slot, also one
+  released by a promotion, and an offer for it gets a mail: "Es gibt neue Werbeangebote:",
+  "Trikot frei: bis <amount> €", "<n> Bande[n] frei: bis <amount> €" (the best offer per month;
+  only kinds with a free slot and an offer). Until 2026-12-16 the offer had to pay more than
+  the slot paid, and later offers had to be more than 10 % better (`OfferNotice`, gone).
 - **Calibration** (owner: the sponsor money must stay in balance with the salaries and the
   costs; the absolute prices stay): expected monthly income from the best shirt offer and the
   best six board offers of one offer round, level 2, simulated against v1.0.0 (2000 rounds
@@ -1511,6 +1495,29 @@ PRD R43, owner request 2026-12-15. A mod game draws its own stadium instead of `
 - `crates/bmp/src/host.rs`: the entries fade with the mod's other colours (`MOD_COLOURS`);
   `Host::own_picture` makes a bitmap of an embedded picture and its 2x version.
 - The original game calls none of this.
+
+## Mails about news and their switches
+
+PRD R45, owner request 2026-12-16. `bmp-game/src/mod_mail.rs` (new).
+
+- `NewsSwitches` in `Runtime::news_switches`, a bit for each `News` (`Offers`, `Transfers`,
+  `Records`) switched off. `disk.rs` `screen_settings` draws the panel (`draw_news_panel`) and
+  takes the clicks in a mod game only.
+- `new_offers` (above); `new_on_transfer_list`: `season_main_loop` compares the clubs' players
+  on the list (`club_listed`) around `office_turn_start`, the only place that refills it;
+  `milestones`: `Archive::after_matches` returns the full hundreds (`archive::Milestone`) a
+  match day brought, counted from the careers' totals before and after it.
+- `finance::message_queue_add_today` posts a mail like the original's `message_queue_add`
+  (template 2, kept for three half-weeks), but dated today (`news::message_post_dated`), so it
+  needs no random number. It takes a slot of row 0, which the original never uses, then of
+  rows 1 and 2; without a free one there is no mail.
+- `mod_save`: the switches are the block `BMPNEWS1` and a byte before the block with the
+  archive, whose version and place from the file's end stay as they were.
+- Tests: `mod_mail::tests`, `season::tests::the_mails_about_news_come_and_change_nothing` (three
+  seasons with every mail and without each kind end in the same state and random numbers),
+  `disk::tests::the_settings_switch_the_mails_about_news`,
+  `messages::tests::the_mails_about_players_fit_the_panel` (every name of the mod's squads and
+  of MANA.DAT).
 
 ## Newspaper: everybody who played
 
