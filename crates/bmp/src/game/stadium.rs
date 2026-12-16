@@ -31,9 +31,6 @@ const ROW_HELP: [&[u8]; 10] = [
     b"EINTRITTSPREIS [NDERN",
     b"",
 ];
-/// MOD2026: the help texts of the stadium picture by day and by night.
-const SHOW_NIGHT: &[u8] = b"STADION BEI NACHT ZEIGEN";
-const SHOW_DAY: &[u8] = b"STADION BEI TAG ZEIGEN";
 /// `DS:283c`: condition / comfort levels 0..6.
 const QUALITY_NAMES: [&[u8]; STADIUM_QUALITY_LEVELS] = [
     b"",
@@ -203,11 +200,10 @@ fn stadium_draw_picture(host: &mut Host, m: &Manager, x: i16, y: i16) {
 }
 
 /// MOD2026 (PRD R43): draws the mod's stadium picture into the frame at `(x, y)`: the
-/// manager's stadium with the seats in his club's colours, by night if `night` and it has
-/// floodlights.
-fn stadium_draw_view(host: &mut Host, state: &GameState, x: i16, y: i16, night: bool) {
+/// manager's stadium with the seats in his club's colours, by night if it has floodlights.
+fn stadium_draw_view(host: &mut Host, state: &GameState, x: i16, y: i16) {
     let m = &state.managers[current(state)];
-    let view = StadiumView::of(m, night);
+    let view = StadiumView::of(m);
     panel(host, x, y, 0x8b, 0x52, 7);
     // The embedded sheets are checked by the tests of `stadium_view`.
     let (Ok((low, high)), Ok(colours)) =
@@ -388,8 +384,6 @@ pub enum StatusText<'a> {
     CampLegend(usize),
     /// `15..=22`: a training camp's name and, unless 0, its weekly price.
     CampPrice(&'a [u8], i32),
-    /// MOD2026: what a click on the stadium picture shows.
-    Picture(&'static [u8]),
     /// `-1`: only restore the strip.
     None,
 }
@@ -423,7 +417,6 @@ pub fn status_line_show(host: &mut Host, session: &mut Session, text: StatusText
             (t, false)
         }
         StatusText::Prompt(p) => (p.to_vec(), true),
-        StatusText::Picture(t) => (t.to_vec(), false),
         StatusText::CampLegend(i) => (CAMP_LEGEND[i.min(4)].to_vec(), false),
         StatusText::CampPrice(name, price) => {
             let t = if price != 0 {
@@ -804,12 +797,9 @@ fn choose_level(
 pub fn screen_stadium(host: &mut Host, session: &mut Session, state: &mut GameState) -> Run<()> {
     // copy_protection_penalty: the protection is treated as passed (DS:05ac != 0).
     let m = state.managers[current(state)].clone();
-    // MOD2026 (PRD R43): the mod's own picture; a click on it changes between day and night.
-    let day_and_night = host.mod2026 && m.stadium[3][0] > 0;
-    let mut night = false;
-    let mut over_picture = false;
+    // MOD2026 (PRD R43): the mod's own picture.
     if host.mod2026 {
-        stadium_draw_view(host, state, 6, 0xf, night);
+        stadium_draw_view(host, state, 6, 0xf);
     } else {
         stadium_draw_picture(host, &m, 6, 0xf);
     }
@@ -851,24 +841,6 @@ pub fn screen_stadium(host: &mut Host, session: &mut Session, state: &mut GameSt
             status_line_show(host, session, StatusText::None);
             hover = -1;
             host.set_font(2);
-        }
-        if day_and_night {
-            let over = (7..0x91).contains(&mx) && (0x10..0x61).contains(&my);
-            let click = over && host.button == LEFT_DOWN;
-            if click {
-                night = !night;
-                stadium_draw_view(host, state, 6, 0xf, night);
-            }
-            if click || over != over_picture {
-                let text = match (over, night) {
-                    (false, _) => StatusText::None,
-                    (true, false) => StatusText::Picture(SHOW_NIGHT),
-                    (true, true) => StatusText::Picture(SHOW_DAY),
-                };
-                status_line_show(host, session, text);
-                host.set_font(2);
-                over_picture = over;
-            }
         }
         if si == 1 || session.auto_play {
             break;

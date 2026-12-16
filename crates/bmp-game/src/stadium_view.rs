@@ -62,19 +62,11 @@ macro_rules! sheets {
 /// A sheet and its 2x version.
 type Sheet = (&'static [u8], &'static [u8]);
 
-/// The sheets by day and by night: the stadium, its stalls, its floodlights, its score boards.
-const DAY: [Sheet; 4] = sheets!(
-    "day-base.png",
-    "day-stall.png",
-    "day-light.png",
-    "day-board.png"
-);
-const NIGHT: [Sheet; 4] = sheets!(
-    "night-base.png",
-    "night-stall.png",
-    "night-light.png",
-    "night-board.png"
-);
+/// The sheets by day and by night: the stadium, its stalls, its score boards.
+const DAY: [Sheet; 3] = sheets!("day-base.png", "day-stall.png", "day-board.png");
+const NIGHT: [Sheet; 3] = sheets!("night-base.png", "night-stall.png", "night-board.png");
+/// The floodlights: a stadium with them is shown by night.
+const LIGHT: [Sheet; 1] = sheets!("night-light.png");
 /// The blocks of seats per size and roof: the share of standing places (1..=255 of 255) from
 /// which on a block is a standing terrace.
 const BLOCKS: [Sheet; 1] = sheets!("blocks.png");
@@ -95,19 +87,16 @@ pub struct StadiumView {
     /// 0..=3: the stage of the floodlights and of the score board.
     pub lights: u8,
     pub board: u8,
-    /// Only a stadium with floodlights is shown by night.
-    pub night: bool,
 }
 
 impl StadiumView {
-    /// The view of the stadium of `m`, by night if `night` and the stadium has floodlights.
-    pub fn of(m: &Manager, night: bool) -> Self {
+    /// The view of the stadium of `m`.
+    pub fn of(m: &Manager) -> Self {
         let places = m.stadium[0][0].saturating_add(m.stadium[1][0]);
         let standing = i64::from(m.stadium[1][0].max(0)) * 255 / i64::from(places.max(1));
         let covered = m.stadium[2][0];
         let grade = |v: i32| ((v - 1) / 2).clamp(0, 2) as u8;
         let stage = |v: i32| v.clamp(0, i32::from(LEVELS)) as u8;
-        let lights = stage(m.stadium[3][0]);
         Self {
             size: [14_000, 34_000, 54_000]
                 .iter()
@@ -123,19 +112,19 @@ impl StadiumView {
             standing: standing.min(255) as u8,
             look: grade(m.stadium[5][0]),
             comfort: grade(m.stadium[6][0]),
-            lights,
+            lights: stage(m.stadium[3][0]),
             board: stage(m.stadium[4][0]),
-            night: night && lights > 0,
         }
     }
 
-    fn sheets(&self) -> &'static [Sheet; 4] {
-        if self.night { &NIGHT } else { &DAY }
+    /// By night with floodlights, else by day.
+    fn sheets(&self) -> &'static [Sheet; 3] {
+        if self.lights > 0 { &NIGHT } else { &DAY }
     }
 
     /// The picture and its 2x version, in the palette entries from [`COLOUR_FIRST`] on.
     pub fn pictures(&self) -> Result<(VgaImage, VgaImage), String> {
-        let [base, stall, light, board] = self.sheets();
+        let [base, stall, board] = self.sheets();
         let cell = ROOFS * self.size + self.roof;
         let draw = |pick: fn(&Sheet) -> &'static [u8], scale: usize| {
             let mut image = VgaImage {
@@ -157,7 +146,7 @@ impl StadiumView {
             }
             lay(&mut image, pick(stall), cell, level(self.comfort + 1))?;
             if self.lights > 0 {
-                lay(&mut image, pick(light), cell, level(self.lights))?;
+                lay(&mut image, pick(&LIGHT[0]), cell, level(self.lights))?;
             }
             if self.board > 0 {
                 lay(&mut image, pick(board), cell, level(self.board))?;
@@ -254,20 +243,25 @@ mod tests {
 
     #[test]
     fn the_view_follows_the_stadium() {
-        let v = StadiumView::of(&manager([0, 14_000, 0, 0, 0, 1, 2]), true);
+        let v = StadiumView::of(&manager([0, 14_000, 0, 0, 0, 1, 2]));
         assert_eq!((v.size, v.roof, v.look, v.comfort), (0, 0, 0, 0));
         assert_eq!((v.lights, v.board, v.standing), (0, 0, 255));
-        assert!(!v.night, "no night without floodlights");
-        let v = StadiumView::of(&manager([7001, 7000, 3500, 1, 2, 4, 3]), true);
+        let v = StadiumView::of(&manager([7001, 7000, 3500, 1, 2, 4, 3]));
         assert_eq!((v.size, v.roof, v.look, v.comfort), (1, 1, 1, 1));
         assert_eq!((v.lights, v.board, v.standing), (1, 2, 127));
-        assert!(v.night);
-        let v = StadiumView::of(&manager([54_000, 0, 40_500, 3, 3, 6, 6]), false);
+        let v = StadiumView::of(&manager([54_000, 0, 40_500, 3, 3, 6, 6]));
         assert_eq!((v.size, v.roof, v.look, v.comfort), (2, 2, 2, 2));
         assert_eq!((v.lights, v.board, v.standing), (3, 3, 0));
-        assert!(!v.night);
-        let v = StadiumView::of(&manager([130_000, 0, 0, 0, 0, 0, 0]), false);
+        let v = StadiumView::of(&manager([130_000, 0, 0, 0, 0, 0, 0]));
         assert_eq!((v.size, v.look, v.comfort), (3, 0, 0));
+    }
+
+    /// Owner decision 2026-12-16: by night with floodlights, by day without, nothing to switch.
+    #[test]
+    fn floodlights_make_it_night() {
+        let lit = |lights| StadiumView::of(&manager([20_000, 0, 0, lights, 0, 6, 6])).sheets();
+        assert!(lit(0) == &DAY);
+        assert!((1..=3).all(|n| lit(n) == &NIGHT));
     }
 
     /// Every stage has a picture that fills its frame, in both sizes, in the entries of the
@@ -282,14 +276,16 @@ mod tests {
                 standing: 0,
                 look: n / 2 % 3,
                 comfort: 0,
-                lights: 0,
+                lights: n % 2,
                 board: 0,
-                night: n % 2 == 1,
             };
             let views = (1..=LEVELS).flat_map(|stage| {
                 [
+                    // With a board and stalls that the other views do not have together.
                     StadiumView {
                         lights: stage,
+                        board: 3,
+                        comfort: 2,
                         ..view
                     },
                     StadiumView {
@@ -322,7 +318,7 @@ mod tests {
     fn the_terraces_cover_the_share_of_the_standing_places() {
         for n in 0..12 {
             for standing in [0, 64, 128, 191, 255] {
-                let mut view = StadiumView::of(&manager([1, 0, 0, 0, 0, 6, 6]), false);
+                let mut view = StadiumView::of(&manager([1, 0, 0, 0, 0, 6, 6]));
                 (view.size, view.roof, view.standing) = (n / 3, n % 3, standing);
                 let (_, high) = view.pictures().unwrap();
                 let stands = high.pixels.iter().filter(|&&p| p >= SEATS).count();
@@ -339,7 +335,7 @@ mod tests {
     #[test]
     fn the_seats_take_the_calmed_colours_of_the_club() {
         let full = FIXED_COLOURS + SHADES - 1;
-        let mut view = StadiumView::of(&manager([20_000, 0, 0, 0, 0, 6, 6]), false);
+        let mut view = StadiumView::of(&manager([20_000, 0, 0, 0, 0, 6, 6]));
         let yellow = [255, 227, 0];
         let colours = view.colours(Some([yellow, [0, 0, 0]])).unwrap();
         let [r, g, b] = colours[full];

@@ -14,11 +14,11 @@ written as <name>.png at four times the size of the 2x display's picture:
   <time>-board-<size>-<roof>-<look>-<level> the score board alone, transparent elsewhere
   <time>-stall-<size>-<roof>-<look>-<level> the stalls round the stadium, transparent elsewhere;
                                             the level is the comfort
-time day or night, size 0..3 (up to 14 000, 34 000, 54 000 places, more), roof 0..2 (none, a
+time day or night (by night alone with floodlights: the program shows a stadium that has them by night), size 0..3 (up to 14 000, 34 000, 54 000 places, more), roof 0..2 (none, a
 part, all stands), look 0..2 (run-down, used, new), level 1..3. The score
-board is in the far right corner: below the front edge of the roof where there is one, else on
-posts, turned by 45 degrees towards the pitch; the smallest ground always has it on posts. The roof of the largest
-stadium carries the floodlights too. A filter is a prefix of layer names.
+board stands on the right stand, which has no roof until all stands have one; then it hangs
+below the front edge of the roof. The floodlights stand in the four corners; the roof of the
+largest stadium carries them once it covers all stands. A filter is a prefix of layer names.
 tools/stadium-convert.py turns the layers into the sheets the program embeds.
 """
 
@@ -35,12 +35,14 @@ PITCH_X, PITCH_Y = 52.5, 34.0
 # Metres the picture is wide, per size: the camera steps back a little as the ground grows.
 VIEW = [204, 228, 286, 332]
 # How far the stadium is moved up in the picture, per size, in pixels of the 2x picture: the
-# head of the far right floodlight just leaves the picture in the two smaller ones.
-RAISED = [18, 14, 7, 7]
+# head of the far right floodlight just fits into it.
+RAISED = [10, 10, 7, 7]
 # Metres of paving round the stadium, per size.
 MARGIN = [5, 9, 14, 16]
-# The turn of a score board in the corner.
+# The turn of a score board in the corner, and of one on the right stand: it faces the pitch,
+# turned a little towards the camera.
 CORNER = math.radians(45)
+SIDE = math.radians(65)
 # The albedo of the seats in the base layers: tools/stadium-convert.py divides by it.
 SEAT_GREY = 0.5
 AZIMUTH, ELEVATION = math.radians(24), math.radians(43)
@@ -570,7 +572,7 @@ def stalls(size, reach, comfort, mats):
     rx, ry = reach
     margin = MARGIN[size]
     if size < 2:
-        x, y = [(57, -46), (70, -48)][size]
+        x, y = [(44, -47), (56, -63)][size]
         kiosk(x, y, 0.15, mats, True)
         if comfort == 1:
             toilets([66, 80][size], [-24, -30][size], math.pi / 2, 2 + size, mats)
@@ -644,8 +646,8 @@ def lit_facade(m):
 
 
 def build(size, roofs, look, night):
-    """The whole stadium; returns where the light masts stand (far pair, near pair) and
-    where the score board is: x, y, upper (hanging) or lower edge, turn, hanging."""
+    """The whole stadium; returns where the light masts stand (x and y of the far right one,
+    the others mirror it) and where the score board is: x, y, upper (hanging) or lower edge, turn, hanging."""
     grey = [(0.40, 0.39, 0.36), (0.45, 0.45, 0.44), (0.62, 0.63, 0.64)][look]
     mats = {
         "concrete": weathered("concrete", grey, DIRT, look),
@@ -694,12 +696,14 @@ def build(size, roofs, look, night):
             roof(near, 2.0, 7.7, 9.0, mats, "roof-near", 1.2)
             for s in "ew":
                 roof(side_path(s, 52), 0.8, 5.0, 6.5, mats, f"roof-{s}", 1.2)
-        # The club house.
-        box("house", (-62, 48, 2.6), (14, 10, 5.2), mats["front"])
-        box("house-roof", (-62, 48, 5.5), (15.5, 11.5, 0.6), mats["roof"])
-        box("house-glass", (-62, 42.9, 2.4), (11, 0.3, 2.2), mats["window"])
+        # The club house, between the far stand and the mast.
+        box("house", (-50.5, 48, 2.6), (14, 10, 5.2), mats["front"])
+        box("house-roof", (-50.5, 48, 5.5), (15.5, 11.5, 0.6), mats["roof"])
+        box("house-glass", (-50.5, 42.9, 2.4), (11, 0.3, 2.2), mats["window"])
         reach = (66, 55)
-        masts = ((70, 38), (65, -30))
+        hang = (28, PITCH_Y + 7 + 0.6, h + 6.8, 0)
+        masts = (64, 47)
+        on_stand = (63, 8, 5)
     elif size == 1:
         far, near = side_path("n", 108), side_path("s", 104)
         o, h = stand(far, [(0, 1.5, 18, 10.5, first)], mats, "far")
@@ -714,7 +718,8 @@ def build(size, roofs, look, night):
                 roof(side_path(s, 70), 4, 15.2, 14, mats, f"roof-{s}", 2.0)
         reach = (76, 62)
         hang = (40, PITCH_Y + 7 + 3.1, h + 7.3, 0)
-        masts = ((72, 54), (79, -30))
+        masts = (68, 50)
+        on_stand = (72, 12, 11)
     else:
         bowl = ring_path()
         if size == 2:
@@ -736,18 +741,14 @@ def build(size, roofs, look, night):
         # The far right corner of the roof's front edge.
         out_by = 14 + (inner - 1.2)
         hang = (PITCH_X + 7 - 14 + out_by * 0.707, PITCH_Y + 7 - 14 + out_by * 0.707, h + 8.2, -CORNER)
-        masts = ((reach[0] + 3, 0.36 * reach[1]), (reach[0] + 4, -0.42 * reach[1]))
+        # Outside the bowl's round corners.
+        out_by = (14 + o + 6) * 0.707
+        masts = (PITCH_X - 7 + out_by, PITCH_Y - 7 + out_by)
+        on_stand = (PITCH_X + 7 + o - 1, [-8, -12][size - 2], h + 1)
     surroundings(size, reach, mats)
-    if size == 0:
-        board = (56, PITCH_Y + 10, 2.5, -CORNER, False)
-    elif roofs:
-        board = (*hang, True)
-    elif size == 1:
-        board = (63, PITCH_Y + 14, 5, -CORNER, False)
-    else:
-        out_by = 14 + o + 1.5
-        board = (PITCH_X - 7 + out_by * 0.707, PITCH_Y - 7 + out_by * 0.707, h + 1, -CORNER, False)
-    rim = (ring_path()[0], inner - 1.2, h + 9.6) if size == 3 and roofs else None
+    # On the stand that has no roof yet; below the roof when all stands have one.
+    board = (*hang, True) if roofs == 2 else (*on_stand, -SIDE, False)
+    rim = (ring_path()[0], inner - 1.2, h + 9.6) if size == 3 and roofs == 2 else None
     return masts, rim, board, mats, h, reach
 
 
@@ -755,7 +756,7 @@ LAMP = (1.0, 0.98, 0.9)
 
 
 def lights(level, masts, rim, mats, size):
-    """The floodlights: four masts with LED heads, or rows of lamps on the roof's edge."""
+    """The floodlights: four masts in the corners with LED heads, or rows of lamps on the roof's edge."""
     lamp = plain("lamp", LAMP, 0.4, emit=5.0)
     frame = mats["white"]
     if rim:
@@ -772,14 +773,14 @@ def lights(level, masts, rim, mats, size):
                 c, s = math.cos(rot), math.sin(rot)
                 box("lamp", (at[0] + c * u - n[0] * 0.6, at[1] + s * u - n[1] * 0.6, z), (2.9, 0.3, 3.8), lamp, rot)
         return
-    top = [17, 22, 34, 46][size]
+    top = [15, 22, 34, 46][size]
     cols, rows = [(3, 2), (4, 3), (5, 4)][level - 1]
     for sx in (-1, 1):
-        for mx, y in masts:
-            x = sx * mx
+        for sy in (-1, 1):
+            x, y = sx * masts[0], sy * masts[1]
             beam("mast", (x, y, 0), (x, y, top), 0.75, frame, 8)
             # The head is turned by 45 degrees towards the pitch.
-            rot = math.atan2(sx, -math.copysign(1, y))
+            rot = math.atan2(sx, -sy)
             pitch_x = 2.5
             w, h = cols * pitch_x + 0.8, rows * pitch_x + 0.8
             c, s = math.cos(rot), math.sin(rot)
@@ -943,7 +944,7 @@ def render(scene, name):
 def stadium(time, size, roofs, look):
     key = f"{size}-{roofs}-{look}"
     night = time == "night"
-    overlays = [f"{time}-{k}-{key}-{n}" for k in ("light", "board", "stall") for n in (1, 2, 3)]
+    overlays = [f"{time}-{k}-{key}-{n}" for k in ("light", "board", "stall") if night or k != "light" for n in (1, 2, 3)]
     base, seat = f"{time}-base-{key}", f"{time}-seat-{key}"
     if not any(wanted(n) for n in [base, seat, *overlays]):
         return

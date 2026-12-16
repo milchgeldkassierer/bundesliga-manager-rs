@@ -1402,7 +1402,7 @@ original's fields.
 - **Haggling** (`contract.rs` `haggle_dialogs`, PRD R29): the accept button on a free slot
   asks, under the manager's name, "ANGEBOT: <amount> € / UNTERSCHREIBEN ODER / MEHR VERLANGEN ?"
   with "MEHR !" and "OK". "MEHR !" draws `random_range(0, 99)` from the session's generator
-  (`sponsors::haggle_round`): below 10 in the first round, 25 in the second and 45 in the
+  (`sponsors::haggle_round`): below 30 in the first round, 50 in the second and 70 in the
   third the offer is set to 0 ("Das war zuviel ! / Der Partner ist weg."); else the offer
   stands 4 % of the first amount higher and the question comes again ("NA GUT: <amount> € /
   DER PARTNER WIRD / LANGSAM UNRUHIG...", then "MEINETWEGEN: <amount> € / DER PARTNER SCHAUT /
@@ -1480,9 +1480,9 @@ original's fields.
 
   The mean of the scenarios is +2.7 %; an average club earns about 4 % less, success up to
   about 19 % more. Not in the table: the original's promotion release (contracts paid in full
-  for ever) is gone, the relegation cut, the extension raise and haggling (an expected raise
-  of 3.6 %, 5.4 % or 4.5 % for one, two or three rounds, with the risk of losing the offer in
-  10, 33 or 63 of 100 cases; PRD R29).
+  for ever) is gone, the relegation cut, the extension raise and haggling (+4 %,
+  +8 % or +12 % for one, two or three rounds, with the risk of losing the offer in 30, 65 or
+  90 of 100 cases since 2026-12-16; PRD R29).
 
 ## Program version in the settings
 
@@ -1504,8 +1504,8 @@ PRD R43, owner request 2026-12-15. A mod game draws its own stadium instead of `
   terraces; `colours` gives the palette entries 188..251: 40 fixed colours and eight shades
   each of the club's two colours (`scene_kits::club_colours`) and of the terraces.
 - `crates/bmp/src/game/stadium.rs`: `stadium_draw_view` draws it in place of
-  `stadium_draw_picture` when `Host::mod2026` is set; `screen_stadium` changes between day and
-  night on a click on the picture and shows the help text for it.
+  `stadium_draw_picture` when `Host::mod2026` is set; a stadium with floodlights is drawn by
+  night, one without by day (`StadiumView::sheets`).
 - `crates/bmp/src/host.rs`: the entries fade with the mod's other colours (`MOD_COLOURS`);
   `Host::own_picture` makes a bitmap of an embedded picture and its 2x version.
 - The original game calls none of this.

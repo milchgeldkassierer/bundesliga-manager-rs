@@ -4,7 +4,7 @@
 Usage: tools/stadium-convert.py <layer-dir> <out-dir>
 
 Writes <time>-<kind>.png (cells of 138x81) and hires/<time>-<kind>.png (276x162) for the times
-day and night and the kinds base, light, board and stall. Row of a cell: 3 * size + roof; column: the
+day and night and the kinds base, board and stall, by night light too. Row of a cell: 3 * size + roof; column: the
 look, in the other sheets 3 * look + level - 1. The pixels are palette entries of the
 game from COLOUR_FIRST on: FIXED colours chosen from the layers of that time, then RAMP shades
 each of the club's first colour, its second one and of a standing terrace (in the sheet's
@@ -181,7 +181,7 @@ def main():
     rng = np.random.default_rng(1)
     with Pool() as pool:
         for time in ("day", "night"):
-            paths = [p for p in sorted(source.glob(f"{time}-*.png")) if "-seat-" not in p.stem]
+            paths = [p for p in sorted(source.glob(f"{time}-*.png")) if "-seat-" not in p.stem and "day-light-" not in p.stem]
             layers = pool.map(load, paths)
             samples = {"rest": [], "pitch": [], "board": []}
             for path, ((rgb, solid, club), _) in zip(paths, layers):
@@ -214,7 +214,7 @@ def main():
                 ])
                 sheets = {
                     kind: np.zeros((h * SIZES * ROOFS, w * LOOKS * (1 if kind == "base" else LEVELS)), np.uint8)
-                    for kind in ("base", "light", "board", "stall")
+                    for kind in ("base", "board", "stall", *["light"] * (time == "night"))
                 }
                 for path, pixels in zip(paths, cells):
                     kind, row, column = cell(path.stem)

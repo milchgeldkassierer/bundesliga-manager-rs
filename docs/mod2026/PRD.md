@@ -904,11 +904,13 @@ up to three rounds, and every round raises the risk that the sponsor walks away.
 - **Rounds:** the accept button on an offer for a free slot opens the question with the
   amount that stands. "OK" signs it. "MEHR !" asks for more: the partner gives in by 4 % of
   the first offer, or walks away (the offer is gone until the next offers, as before). The
-  chance of walking away is 10 %, 25 % and 45 % in the three rounds; after the third the
-  partner says its last word and the contract is signed at +12 %.
-- **Balance** (R8): asking once keeps the offer in 90 of 100 cases at +4 %, twice in 67 at
-  +8 %, three times in 37 at +12 %: an expected raise of 3.6 %, 5.4 % and 4.5 %, against
-  5.75 % of the single draw it replaces, which lost the offer in 25 of 100 cases.
+  chance of walking away is 30 %, 50 % and 70 % in the three rounds (owner decision
+  2026-12-16; before 10 %, 25 % and 45 %, with which the first two rounds hardly ever
+  failed); after the third the partner says its last word and the contract is signed at
+  +12 %.
+- **Balance** (R8): asking once keeps the offer in 70 of 100 cases at +4 %, twice in 35 at
+  +8 %, three times in 10 to 11 at +12 %. Haggling is a gamble now: it pays only for a
+  manager with another good offer on the table.
 - **Texts and font:** the question's three lines are drawn in the game's small font, which
   the original uses for capitals only; lower-case letters look broken in it. The mod's
   questions (this one and the extension offer of R8) are therefore written in capitals, in
@@ -1257,16 +1259,19 @@ owner approved the stages before they went into the game.
 - **Comfort** (in the same pairs): wooden benches, a beer wagon and portable toilets; seats in
   pale colours and some stalls; seats in the club's colours and all stalls. The largest
   stadiums have eight and ten of them, the smallest ground one and the wagon.
-- **Floodlights:** three stages of four masts, their heads turned by 45 degrees to the pitch; the largest stadium has them along the edge of
-  its roof as soon as it has one.
-- **Score board:** one, in the far right corner: an old board, one with LED digits, a video
-  wall. The smallest ground has it on posts, turned by 45 degrees towards the pitch; larger
-  ones below the roof, without a roof on posts too.
+- **Floodlights:** three stages of four masts in the four corners of the stadium, their heads
+  turned by 45 degrees to the pitch; the largest stadium has them along the edge of its roof
+  once all its stands are covered.
+- **Score board:** one: an old board, one with LED digits, a video wall. It stands on a stand
+  without a roof (the right one, behind the goal) as long as there is one, and hangs below the
+  roof only when all stands are covered.
 - **Club colours:** the seats have the colours of the club's home kit (R36), the shirt and the
   shirt's second colour or the shorts, less saturated and darker. A club without a kit has
   blue seats.
-- **Day and night:** the screen opens by day. With floodlights a click on the picture changes
-  between day and night; the help line says so while the pointer is over the picture.
+- **Day and night:** a stadium without floodlights is shown by day, one with them by night
+  (owner decision 2026-12-16; before, a click on the picture changed between the two).
+- **Owner corrections 2026-12-16:** the masts stood beside the halves of the pitch, not in the
+  corners, and the board hung below the main stand's roof while other stands had none.
 - **Palette:** the pictures use the entries 188 to 251, which no picture of the game uses.
 - The original's screen, the building rules, the prices and the saves are unchanged. The 2x
   versions of the original's stadium pictures (R30) are no longer shown in a mod game.
