@@ -1261,11 +1261,18 @@ PRD R38. `crates/bmp-game/src/scene_gen.rs`, `crates/bmp/src/game/goal_scene.rs`
   random numbers are the same as before.
 - Ten kinds (`scene_gen::Kind`): solo run, through pass, cross, corner, free kick, long shot,
   cut-back, lob, rebound, keeper's mistake; each as a goal or as a miss (saved, wide, over,
-  post). A keeper's mistake is always a goal and rare (8 of 100 made goals).
+  post). A keeper's mistake is always a goal.
 - `ScreenSeason::goal_scene` asks `scene_gen::for_chance` for every chance of a mod game:
-  `MADE_PERCENT` (50) of 100 get a made scene. The seed comes from the game day, the two
-  clubs and a counter of the session (`Session::scene_count`), mixed by a hash; the made
-  scene's generator is a xorshift of its own.
+  `MADE_PERCENT` (90; 50 until 2026-12-16) of 100 get a made scene. The seed comes from the
+  game day, the two clubs and a counter of the session (`Session::scene_count`), mixed by a
+  hash; the made scene's generator is a xorshift of its own.
+- `kind_of` draws among all kinds evenly (a keeper's mistake only for a goal), without the
+  kinds of the last three made scenes (`Session::recent_kinds`, not saved).
+- The shares, counted in headless automatic play over about four seasons (1047 chances with
+  50, 1089 with 90): made scenes 46.2 and 85.3 of 100, plain files 49.1 and 10.0, penalty
+  files 4.5 and 4.5, joke files 0.2 and 0.2. The game draws a penalty scene for 1 of 16 goals
+  and 1 of 26 misses; nothing else drops a made scene. The files the game draws are the same
+  with both values.
 - `tore_scene_play` draws the scene file as always, so the game's random numbers are spent
   as before; a made scene then takes the place of a plain file. A penalty (`E`) or joke (`J`)
   draw drops the made scene. A replay shows the same made scene again.
@@ -1273,7 +1280,8 @@ PRD R38. `crates/bmp-game/src/scene_gen.rs`, `crates/bmp/src/game/goal_scene.rs`
 - Tests: `scene_gen::tests` (every kind and end: a whole scene the file reader takes, the
   same seed makes the same scene, a goal rests in the net and a miss does not, nobody
   jumps, the camera is as calm as in the shipped scenes and shows the ball and the goal, the
-  kinds are drawn evenly, half of the chances are made).
+  kinds come evenly and none again at once, nine of ten chances are made). The long wait of
+  `tests/mod2026/playthrough_endless.port.txt` depends on the length of the scenes.
 
 ## Archive of the seasons and all-time lists of the players
 

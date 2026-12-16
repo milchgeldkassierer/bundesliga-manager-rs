@@ -1209,21 +1209,32 @@ pub fn scene(kind: Kind, goal: bool, seed: u32) -> Scene {
     scene_of(&play)
 }
 
-/// The kind of a made scene for a chance, drawn from `seed`.
-pub fn kind_of(goal: bool, seed: u32) -> Kind {
+/// The kinds of the last made scenes: none of them comes again at once.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct RecentKinds([Option<Kind>; 3]);
+
+impl RecentKinds {
+    fn note(&mut self, kind: Kind) {
+        self.0.rotate_right(1);
+        self.0[0] = Some(kind);
+    }
+}
+
+/// The kind of a made scene for a chance, drawn from `seed`: every kind that is not among
+/// the `recent` ones is as likely as the others. A keeper's mistake is only a goal.
+pub fn kind_of(goal: bool, seed: u32, recent: &RecentKinds) -> Kind {
     let mut dice = Dice::seeded(seed.rotate_left(13));
-    // A keeper's mistake is rare, and only a goal.
-    let n = if goal && dice.chance(8) {
-        KINDS.len() - 1
-    } else {
-        dice.below(KINDS.len() as u32 - 1) as usize
-    };
-    KINDS[n]
+    let kinds: Vec<Kind> = KINDS
+        .into_iter()
+        .filter(|&k| (goal || k != Kind::KeeperError) && !recent.0.contains(&Some(k)))
+        .collect();
+    kinds[dice.below(kinds.len() as u32) as usize]
 }
 
 /// Of 100 chances of a mod game, so many are shown as a made scene; the others as a scene
-/// of the original's files.
-pub const MADE_PERCENT: u32 = 50;
+/// of the original's files. The penalty and joke scenes the game draws (about 5 of 100) take
+/// the place of both.
+pub const MADE_PERCENT: u32 = 90;
 
 /// The seed of the `count`th chance a session shows, on game day `day` between `teams`.
 pub fn seed_of(day: i32, teams: [u8; 2], count: u32) -> u32 {
@@ -1234,11 +1245,15 @@ pub fn seed_of(day: i32, teams: [u8; 2], count: u32) -> u32 {
         .wrapping_add(count)
 }
 
-/// The made scene for a chance, or `None` where the chance is shown from a file.
-pub fn for_chance(goal: bool, seed: u32) -> Option<Scene> {
+/// The made scene for a chance, or `None` where the chance is shown from a file. Its kind is
+/// none of the `recent` ones and is noted there.
+pub fn for_chance(goal: bool, seed: u32, recent: &mut RecentKinds) -> Option<Scene> {
     let mut dice = Dice::seeded(seed.rotate_left(7));
-    dice.chance(MADE_PERCENT)
-        .then(|| scene(kind_of(goal, seed), goal, seed))
+    dice.chance(MADE_PERCENT).then(|| {
+        let kind = kind_of(goal, seed, recent);
+        recent.note(kind);
+        scene(kind, goal, seed)
+    })
 }
 
 #[cfg(test)]
@@ -1484,14 +1499,15 @@ mod tests {
         }
     }
 
-    /// About half of the chances are made scenes, and the chances of a match differ.
+    /// Nine of ten chances are made scenes, and the chances of a match differ.
     #[test]
-    fn half_of_the_chances_are_made() {
-        let made: Vec<Option<Scene>> = (1..=400)
-            .map(|count| for_chance(count % 3 == 0, seed_of(120, [7, 31], count)))
+    fn most_of_the_chances_are_made() {
+        let mut recent = RecentKinds::default();
+        let made: Vec<Option<Scene>> = (1..=1000)
+            .map(|count| for_chance(count % 3 == 0, seed_of(120, [7, 31], count), &mut recent))
             .collect();
         let count = made.iter().flatten().count();
-        assert!((150..250).contains(&count), "{count}");
+        assert!((870..930).contains(&count), "{count}");
         let mut scenes: Vec<&Scene> = made.iter().flatten().collect();
         scenes.dedup();
         assert_eq!(
@@ -1501,18 +1517,31 @@ mod tests {
         );
     }
 
+    /// Every kind comes as often as the others, a keeper's mistake only as a goal, and no
+    /// kind comes again within the next three made scenes.
     #[test]
-    fn the_kinds_are_drawn_evenly_and_a_keepers_mistake_is_a_goal() {
-        let mut seen = [0u32; 10];
-        for seed in 0..5000u32 {
-            let kind = kind_of(false, seed.wrapping_mul(2_654_435_761));
-            assert_ne!(kind, Kind::KeeperError);
-            seen[KINDS.iter().position(|&k| k == kind).unwrap()] += 1;
+    fn the_kinds_come_evenly_and_none_comes_again_at_once() {
+        for goal in [true, false] {
+            let mut recent = RecentKinds::default();
+            let mut drawn = Vec::new();
+            for count in 1..=9000 {
+                let kind = kind_of(goal, seed_of(120, [7, 31], count), &recent);
+                recent.note(kind);
+                drawn.push(kind);
+            }
+            for kinds in drawn.windows(4) {
+                assert!(!kinds[1..].contains(&kinds[0]), "{kinds:?}");
+            }
+            let seen = KINDS.map(|k| drawn.iter().filter(|&&d| d == k).count());
+            if goal {
+                assert!(seen.iter().all(|n| (800..1000).contains(n)), "{seen:?}");
+            } else {
+                assert!(
+                    seen[..9].iter().all(|n| (900..1100).contains(n)),
+                    "{seen:?}"
+                );
+                assert_eq!(seen[9], 0, "a keeper's mistake is a goal");
+            }
         }
-        assert!(seen[..9].iter().all(|&n| n > 350), "{seen:?}");
-        let errors = (0..5000u32)
-            .filter(|&s| kind_of(true, s.wrapping_mul(2_654_435_761)) == Kind::KeeperError)
-            .count();
-        assert!((200..700).contains(&errors), "{errors}");
     }
 }

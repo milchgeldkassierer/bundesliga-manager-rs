@@ -1059,9 +1059,11 @@ right jersey colours, taken from Wikipedia: "the crest does not always tell".
 The original ships 42 scenes of a goal and 42 of a miss; a season shows each of them many
 times. The owner asked for more variety.
 
-- A mod game shows half of its chances as a scene the port puts together itself; the others
-  are the original's scenes as before. Penalties and the rare joke scenes always come from
-  their files.
+- A mod game shows nine of ten chances as a scene the port puts together itself (owner order
+  2026-12-16; half of them at first); the others are the original's scenes as before.
+  Penalties (about 5 of 100 chances) and the rare joke scenes always come from their files,
+  so about 85 of 100 scenes shown are made ones.
+- The ways to the shot come evenly, and none comes again within the next three made scenes.
 - A made scene has a way to the shot (a run with the ball, a through pass, a cross with a
   header, a corner, a free kick over a wall, a long shot, a pass back from the goal line, a
   lob over the keeper, a rebound, a keeper's mistake) and an end (a goal, or a save, a shot

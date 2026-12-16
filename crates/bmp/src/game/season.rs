@@ -321,13 +321,13 @@ impl SeasonUi for ScreenSeason<'_> {
         } else {
             None
         };
-        // MOD2026 (PRD R38): a part of the chances is shown as a scene the port makes, drawn
+        // MOD2026 (PRD R38): most of the chances are shown as a scene the port makes, drawn
         // from numbers of its own (the game's random numbers stay as they are).
         let made = if self.host.mod2026 {
             self.session.scene_count = self.session.scene_count.wrapping_add(1);
             let seed =
                 bmp_game::scene_gen::seed_of(state.day_counter, teams, self.session.scene_count);
-            bmp_game::scene_gen::for_chance(goal, seed)
+            bmp_game::scene_gen::for_chance(goal, seed, &mut self.session.recent_kinds)
         } else {
             None
         };

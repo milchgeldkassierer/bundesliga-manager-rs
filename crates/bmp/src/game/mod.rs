@@ -84,6 +84,8 @@ pub struct Session {
     /// MOD2026 (PRD R38): the chances this session has shown as a scene; part of the seed
     /// of the next made scene.
     pub scene_count: u32,
+    /// MOD2026 (PRD R38): the kinds of the last made scenes, so that none comes again at once.
+    pub recent_kinds: bmp_game::scene_gen::RecentKinds,
 }
 
 impl Session {
@@ -102,6 +104,7 @@ impl Session {
             goal_scene_author: Vec::new(),
             autosave_day: None,
             scene_count: 0,
+            recent_kinds: bmp_game::scene_gen::RecentKinds::default(),
         }
     }
 }
