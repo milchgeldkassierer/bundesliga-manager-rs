@@ -56,6 +56,8 @@ const BODY_LAST_Y: u8 = 0x94;
 const SIDEBAR_WIDTH: i16 = 0x127;
 /// Line height of the text layout.
 const LINE_HEIGHT: i16 = 7;
+/// Lines of the sidebar's player list above its goals.
+const PLAYER_LINES: usize = 3;
 /// Word-end slots of the text layout (DS:a504).
 const MAX_LINE_WORDS: usize = 50;
 /// Spectator counts above this are reset to 0 by the sidebar.
@@ -226,9 +228,33 @@ fn squad_name_1based(state: &GameState, m: u8, slot1: i8) -> &[u8] {
     )
 }
 
-/// Grades every listed player of manager `m` who played (lineup position
-/// 1..=11) from 1 (best) to 6, and turns a pending suspension into a
-/// one-match suspension. No random numbers.
+/// Whether the newspaper counts squad record `i` of manager `m` among the players of the
+/// match: his lineup position is still 1..=11.
+///
+/// MOD2026 (PRD R44): or he was on the pitch ([`Runtime::players_used`]). The original leaves
+/// out who was sent off, injured or substituted, because he has lost his lineup position.
+fn played(state: &GameState, rt: &Runtime, m: usize, i: usize) -> bool {
+    (1..FIRST_SUBSTITUTE).contains(&state.squads[m][i].lineup_position)
+        || (rt.mod2026 && rt.players_used[m] >> i & 1 != 0)
+}
+
+/// MOD2026 (PRD R44): adds the players now on the pitch to [`Runtime::players_used`] of every
+/// manager who plays. The match engine calls it in every minute before the minute's events.
+pub(crate) fn mark_players_used(state: &GameState, rt: &mut Runtime) {
+    for m in 0..usize::from(state.manager_count).min(MANAGER_SLOTS) {
+        if rt.manager_plays_now[m] == 0 {
+            continue;
+        }
+        for i in 0..usize::from(squad_count_listed(state, m)) {
+            if (1..FIRST_SUBSTITUTE).contains(&state.squads[m][i].lineup_position) {
+                rt.players_used[m] |= 1 << i;
+            }
+        }
+    }
+}
+
+/// Grades every listed player of manager `m` who [`played`] from 1 (best) to 6, and turns a
+/// pending suspension into a one-match suspension. No random numbers.
 ///
 /// Origin: BMMAIN.EXE 3e3a:23aa (match_rate_players_and_newspaper, loop body)
 fn rate_players(state: &mut GameState, rt: &mut Runtime, m: usize) {
@@ -239,7 +265,7 @@ fn rate_players(state: &mut GameState, rt: &mut Runtime, m: usize) {
             p.suspended = 1;
             p.status |= 1;
         }
-        if p.lineup_position >= FIRST_SUBSTITUTE || p.lineup_position == 0 {
+        if !played(state, rt, m, i) {
             continue;
         }
         let a = player_role_mismatch(state, m as u8, i as u8);
@@ -941,7 +967,7 @@ fn layout_sidebar(
     flow.word(&label, w, 6);
     for i in 0..usize::from(squad_count_listed(state, mi)) {
         let p = &state.squads[mi][i];
-        if p.lineup_position == 0 || p.lineup_position >= FIRST_SUBSTITUTE {
+        if !played(state, rt, mi, i) {
             continue;
         }
         let mut s = state.players[usize::from(p.player_id)].name().to_vec();
@@ -951,6 +977,14 @@ fn layout_sidebar(
         flow.word(&s, w, 0x0e);
     }
     flow.flush(w, 6);
+    // MOD2026 (PRD R44): the space below the list holds three lines; a longer list begins
+    // higher, in the gap below the body and the photo.
+    if rt.mod2026 {
+        let extra = flow.lines.len().saturating_sub(PLAYER_LINES) as i16;
+        for line in &mut flow.lines {
+            line.y -= extra * LINE_HEIGHT;
+        }
+    }
 
     flow.start(0x0d, 0xd1);
     flow.word(SIDEBAR_GOALS, w, 6);
@@ -2160,6 +2194,73 @@ mod tests {
         assert_eq!(lines[2].0, b"GELBE KARTEN:  KEINE");
         assert_eq!(lines[3].0, b"ROTE KARTEN  :  KEINE");
         assert_eq!(rt.news_records[0].spectators, 5);
+    }
+
+    /// PRD R44: who was on the pitch is graded and listed in a mod game, although a red card,
+    /// an injury or a substitution took his lineup position; the original leaves him out.
+    #[test]
+    fn mod_newspaper_lists_everybody_who_played() {
+        use crate::league_layout::{MOD2026, with_layout};
+        let paper = || {
+            let (mut s, mut rt) = home_win();
+            rt.manager_plays_now = [1, 0, 0, 0];
+            // Players 1 to 3 start; number 4 sits on the bench all the time.
+            s.squads[0][3].player_id = 4;
+            s.squads[0][3].lineup_position = FIRST_SUBSTITUTE;
+            mark_players_used(&s, &mut rt);
+            // Player 2 is sent off and player 3 goes to the bench.
+            s.squads[0][1].lineup_position = 0;
+            s.squads[0][2].lineup_position = FIRST_SUBSTITUTE + 1;
+            set_grades(&mut rt, 0, &[0; 4]);
+            let mut rng = Rng::new(9);
+            let papers =
+                match_rate_players_and_newspaper(&mut s, &mut rt, &mut rng, 0, &env(&narrow));
+            let list = papers[0].sidebar[0].text.clone();
+            (
+                String::from_utf8(list).unwrap(),
+                grades(&rt, 0, 4)
+                    .iter()
+                    .map(|&g| g != 0)
+                    .collect::<Vec<_>>(),
+                rng,
+            )
+        };
+        let (list, graded, rng) = paper();
+        assert!(list.contains("P1") && !list.contains("P3"), "{list}");
+        let (mod_list, mod_graded, mod_rng) = with_layout(&MOD2026, paper);
+        for name in ["P1 (", "P2 (", "P3 ("] {
+            assert!(mod_list.contains(name), "{mod_list}");
+        }
+        assert!(!mod_list.contains("P4"), "{mod_list}");
+        assert!(graded[0] && !graded[2], "{graded:?}");
+        assert_eq!(mod_graded, [true, true, true, false]);
+        assert_eq!(rng, mod_rng);
+    }
+
+    /// PRD R44: a list of more than three lines begins higher and ends where it did.
+    #[test]
+    fn mod_player_list_grows_upwards() {
+        use crate::league_layout::{MOD2026, with_layout};
+        let rows = || {
+            let mut s = match_state().0;
+            for i in 0..14 {
+                let id = i as u8 + 1;
+                set_name(&mut s.players[usize::from(id)].name, b"SCHLOTTERBECK");
+                s.squads[0][i].player_id = id;
+                s.squads[0][i].lineup_position = if i < 11 { id } else { 0 };
+            }
+            let mut rt = Runtime::default();
+            rt.players_used[0] = (1 << 14) - 1;
+            let mut flow = TextFlow::new(&narrow);
+            layout_sidebar(&s, &mut rt, 0, NumberFormat::default(), &mut flow);
+            flow.lines.iter().map(|l| l.y).collect::<Vec<_>>()
+        };
+        assert_eq!(rows()[..3], [0xbb, 0xbb + 7, 0xbb + 14]);
+        let mod_rows = with_layout(&MOD2026, rows);
+        let players = mod_rows.len() - 3;
+        assert!(players > PLAYER_LINES, "{mod_rows:?}");
+        assert_eq!(mod_rows[players - 1], 0xbb + 14);
+        assert_eq!(mod_rows[players..], [0xd1, 0xe6, 0xed]);
     }
 
     #[test]

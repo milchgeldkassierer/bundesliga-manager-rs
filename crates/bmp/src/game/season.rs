@@ -604,6 +604,14 @@ impl SeasonUi for ScreenSeason<'_> {
             self.keep(r);
         }
     }
+
+    fn goal_elsewhere(&mut self, state: &GameState, teams: [u8; 2], goals: [i16; 2], minute: u8) {
+        self.sync_format();
+        if !self.quitting() {
+            let r = super::live_match::goal_elsewhere(self, state, teams, goals, minute);
+            self.keep(r);
+        }
+    }
 }
 
 /// `season_main_loop(resume)`: runs the season loop with the screens until the game ends or

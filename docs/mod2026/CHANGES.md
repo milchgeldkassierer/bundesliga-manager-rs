@@ -1509,3 +1509,18 @@ PRD R43, owner request 2026-12-15. A mod game draws its own stadium instead of `
 - `crates/bmp/src/host.rs`: the entries fade with the mod's other colours (`MOD_COLOURS`);
   `Host::own_picture` makes a bitmap of an embedded picture and its 2x version.
 - The original game calls none of this.
+
+## Newspaper: everybody who played
+
+PRD R44, tester request 2026-12-16. `news::mark_players_used` notes the players on the pitch in
+`Runtime::players_used` (cleared at kick-off, not saved), called by `match_live_period` in every
+minute of a mod game; `news::played` is the rule of `rate_players` and `layout_sidebar`. Tests:
+`news::tests::mod_newspaper_lists_everybody_who_played`, `mod_player_list_grows_upwards`.
+Measured with the mod's and the original's names: the 14 longest names of a squad need at most
+four lines.
+
+The same tester found that "ANZEIGEN" in a club's info window did nothing. That was a gap of the
+port, not a change of the mod: the goal in another match is now shown in both editions
+(`MatchHooks::goal_elsewhere`, `live_match::goal_elsewhere`; BMMAIN.EXE 1f9d:0c3b). In a mod game
+the two pairings of a European league match day outside the cup rows (R20) are played before the
+live match and are not reported.

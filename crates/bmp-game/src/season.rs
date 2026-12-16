@@ -1125,6 +1125,8 @@ fn match_aftermath(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng, m: us
         OpponentMatch::default()
     };
     rt.substitutions_left[m] = [1, 2];
+    // MOD2026 (PRD R44): nobody has played yet.
+    rt.players_used[m] = 0;
     rt.booked_players[m] = [NO_BOOKING; 6];
     rt.live_match_shown = 1;
 }
@@ -1597,6 +1599,16 @@ pub trait SeasonUi {
     /// card or injury.
     fn opponent_event(&mut self, _state: &GameState, _rt: &Runtime, _event: &OpponentEvent) {}
 
+    /// Display: [`MatchHooks::goal_elsewhere`].
+    fn goal_elsewhere(
+        &mut self,
+        _state: &GameState,
+        _teams: [u8; 2],
+        _goals: [i16; 2],
+        _minute: u8,
+    ) {
+    }
+
     /// [`MatchHooks::pause_requested`]: the settings key or the pause click.
     fn pause_requested(
         &mut self,
@@ -1828,6 +1840,10 @@ impl<U: SeasonUi + ?Sized> MatchHooks for SeasonHooks<'_, U> {
 
     fn opponent_event(&mut self, state: &GameState, rt: &Runtime, event: &OpponentEvent) {
         self.0.opponent_event(state, rt, event);
+    }
+
+    fn goal_elsewhere(&mut self, state: &GameState, teams: [u8; 2], goals: [i16; 2], minute: u8) {
+        self.0.goal_elsewhere(state, teams, goals, minute);
     }
 
     fn period_end(

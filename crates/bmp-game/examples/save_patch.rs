@@ -15,6 +15,9 @@
 //!   played as the return leg of a goalless first leg, a human manager of either club at
 //!   that stage.
 //! * `weak <team>`: club `team` gets the lowest form and strengths (1), so it hardly wins.
+//! * `mark-all`: every club is marked with "ANZEIGEN", as a click in its info window does
+//!   (3a41:0e72), so every goal of another match is reported during a match shown live.
+//! * `option <n> <v>`: game option `n` gets the value `v` (13 = the newspaper).
 //! * `slider <v>`: manager 0's tactic slider (0..=34, the base of the match aggression).
 //! * `id <n>`: the save id becomes `n`; the game refuses to load a save whose id it loaded or
 //!   wrote before in the session (`savegame_read_man` 322b:120c), so fixtures of one source
@@ -169,6 +172,11 @@ fn apply(s: &mut GameState, ops: &[String]) -> Result<(), String> {
                 c.base_strength = [1; 3];
                 c.strength_1e = [1; 3];
             }
+            "option" => {
+                let n: usize = arg(&mut it)?;
+                *s.options.get_mut(n).ok_or("option out of range")? = arg(&mut it)?;
+            }
+            "mark-all" => s.clubs.iter_mut().for_each(|c| c.crest |= 0x80),
             "slider" => s.managers[0].value_131 = arg(&mut it)?,
             "id" => s.save_id = arg(&mut it)?,
             "second-legs" => {
@@ -289,7 +297,8 @@ mod tests {
         apply(
             &mut s,
             &ops(&[
-                "week", "1", "120", "id", "1001", "slider", "34", "weak", "63",
+                "week", "1", "120", "id", "1001", "slider", "34", "weak", "63", "mark-all",
+                "option", "13", "1",
             ]),
         )
         .unwrap();
@@ -297,6 +306,8 @@ mod tests {
         assert_eq!(s.save_id, 1001);
         assert_eq!(s.managers[0].value_131, 34);
         assert_eq!(s.clubs[63].strength, [1; 3]);
+        assert!(s.clubs.iter().all(|c| c.crest == 0x80));
+        assert_eq!(s.options[13], 1);
         assert!(apply(&mut s, &ops(&["bogus"])).is_err());
         assert!(apply(&mut s, &ops(&["cup-final", "4", "1", "2"])).is_err());
     }

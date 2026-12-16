@@ -587,6 +587,20 @@ pub trait MatchHooks {
     /// ([`crate::opponent::minute_events`]), after it was applied. Not part of the original.
     fn opponent_event(&mut self, _state: &GameState, _rt: &Runtime, _event: &OpponentEvent) {}
 
+    /// Display: a goal in a match that is not shown live, of which one club is marked with
+    /// "ANZEIGEN" in its info window ([`GoalFollowUp::Flash`]): `teams` are the home and the
+    /// away club, `goals` the score after the goal. Only called while a match is shown live.
+    ///
+    /// Origin: BMMAIN.EXE 1f9d:0c3b (match_goal_chance, the flash at its end)
+    fn goal_elsewhere(
+        &mut self,
+        _state: &GameState,
+        _teams: [u8; 2],
+        _goals: [i16; 2],
+        _minute: u8,
+    ) {
+    }
+
     /// Display: a period ended. On a league day it is called for every played `tier` right
     /// after that tier's results (after minute 90 its table update and computer scorers),
     /// where the option-selected fixture screen of the tier follows; then once with `None`
@@ -1047,7 +1061,7 @@ fn league_slots(rt: &Runtime, tier: u8) -> StepBy<Range<u8>> {
 }
 
 /// One scheduled chance of `side` in `minute`; a chance in a match shown live goes on to the
-/// ticker. The "goal elsewhere" flash of [`GoalFollowUp::Flash`] is display only.
+/// ticker, a goal of a club marked with "ANZEIGEN" in another match to its flash.
 #[allow(clippy::too_many_arguments)]
 fn play_chance<H: MatchHooks + ?Sized>(
     state: &mut GameState,
@@ -1062,21 +1076,28 @@ fn play_chance<H: MatchHooks + ?Sized>(
     minute: u8,
 ) {
     let chance = match_goal_chance(state, rt, rng, comp, slot, home, away, side, minute.into());
-    if let GoalFollowUp::Live { kind, .. } = chance.follow_up {
-        let event = TickerEvent {
-            kind: u8::from(chance.goal),
-            comp,
-            slot,
-            home,
-            away,
-            arg6: side,
-            player_or_minute: minute,
-            manager_or_kind: kind,
-            side,
-            arg10: 0,
-        };
-        hooks.match_ticker_events(state, rt, rng, event);
-        // UI: 2a58:009d and 1310:322c redraw the score panel.
+    match chance.follow_up {
+        GoalFollowUp::Live { kind, .. } => {
+            let event = TickerEvent {
+                kind: u8::from(chance.goal),
+                comp,
+                slot,
+                home,
+                away,
+                arg6: side,
+                player_or_minute: minute,
+                manager_or_kind: kind,
+                side,
+                arg10: 0,
+            };
+            hooks.match_ticker_events(state, rt, rng, event);
+            // UI: 2a58:009d and 1310:322c redraw the score panel.
+        }
+        GoalFollowUp::Flash {
+            home_goals,
+            away_goals,
+        } => hooks.goal_elsewhere(state, [home, away], [home_goals, away_goals], minute),
+        GoalFollowUp::None => {}
     }
 }
 
@@ -1212,6 +1233,10 @@ pub fn match_live_period<H: MatchHooks + ?Sized>(
         // A pause skips the whole minute (match.md §7 item 4, confirmed by `live_substitution`).
         if hooks.pause_requested(state, rt, rng, minute) {
             continue;
+        }
+        // MOD2026 (PRD R44): the newspaper grades everybody who was on the pitch.
+        if rt.mod2026 {
+            crate::news::mark_players_used(state, rt);
         }
         // The goal-scene author box of a right click (FAR:4bd8, 1310:252a..256e) is display
         // only; the UI shows it from its pause_requested poll.
@@ -1910,6 +1935,12 @@ mod tests {
         },
         /// A scored shoot-out kick with the result cells after it counted.
         ShootoutGoal([u8; 2]),
+        /// A goal of a marked club in a match not shown live.
+        Elsewhere {
+            teams: [u8; 2],
+            goals: [i16; 2],
+            minute: u8,
+        },
     }
 
     /// Hooks for computer-only match days: every logic hook only records its call and returns
@@ -1974,6 +2005,14 @@ mod tests {
             e: TickerEvent,
         ) {
             self.calls.push(Call::Ticker(e));
+        }
+
+        fn goal_elsewhere(&mut self, _: &GameState, teams: [u8; 2], goals: [i16; 2], minute: u8) {
+            self.calls.push(Call::Elsewhere {
+                teams,
+                goals,
+                minute,
+            });
         }
 
         fn penalty_shootout_start(&mut self, s: &mut GameState, _: &mut Runtime, c: u8, p: u8) {
@@ -2112,6 +2151,40 @@ mod tests {
         assert!(!rt.mod2026);
         minutes(&mut s, &mut rt);
         assert_eq!(rt.opponent_match[0], OpponentMatch::kick_off(true));
+    }
+
+    /// A goal of a club marked with "ANZEIGEN" reaches the screen from a match that is not
+    /// shown live, with the score after it; without the mark it does not.
+    #[test]
+    fn goals_of_marked_clubs_elsewhere_are_reported() {
+        let play = |mark: u8| {
+            let mut s = GameState::zeroed();
+            s.competition_rounds[0] = 1;
+            s.clubs[usize::from(HOME)].strength = [90; 3];
+            s.clubs[usize::from(AWAY)].crest = mark;
+            let mut rt = Runtime {
+                live_match_shown: 1,
+                ..Runtime::default()
+            };
+            let mut hooks = Recorder::default();
+            let mut rng = Rng::new(1);
+            for minute in 1..=20 {
+                play_chance(
+                    &mut s, &mut rt, &mut rng, &mut hooks, 0, 0, HOME, AWAY, 0, minute,
+                );
+            }
+            (s.league_results[0][0][0], hooks.calls)
+        };
+        let (goals, calls) = play(0x80);
+        assert!(goals > 1);
+        assert_eq!(calls.len(), usize::from(goals));
+        for (i, call) in calls.iter().enumerate() {
+            let Call::Elsewhere { teams, goals, .. } = call else {
+                panic!("{call:?}");
+            };
+            assert_eq!((*teams, *goals), ([HOME, AWAY], [i as i16 + 1, 0]));
+        }
+        assert_eq!(play(0), (goals, vec![]));
     }
 
     #[test]

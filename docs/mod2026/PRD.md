@@ -1271,6 +1271,18 @@ owner approved the stages before they went into the game.
 - The original's screen, the building rules, the prices and the saves are unchanged. The 2x
   versions of the original's stadium pictures (R30) are no longer shown in a mod game.
 
+### R44 The newspaper grades everybody who played (mod data only, tester request 2026-12-16)
+
+A tester's request: "suspended and injured players are removed from the player rating list".
+The original grades and lists only the players who are on the pitch at the final whistle: a red
+card, an injury and a substitution take the lineup position away, and the newspaper reads that.
+
+- **Who is listed:** everybody who was on the pitch, with a grade by the original's formula:
+  also who was sent off, injured or substituted, and who came on. Not the unused bench.
+- **Room:** the list has three lines above the goals; with a fourth one it begins a line higher.
+- The random numbers, the headline and the body text's choice are unchanged; the original's
+  newspaper too.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

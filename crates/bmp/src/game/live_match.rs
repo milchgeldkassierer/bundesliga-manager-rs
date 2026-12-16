@@ -1313,6 +1313,44 @@ fn event_redraw(
     Ok(())
 }
 
+/// The line of a goal in another match: `"<home> - <away>   <goals>:<goals>"`.
+fn goal_elsewhere_text(
+    state: &GameState,
+    teams: [u8; 2],
+    goals: [i16; 2],
+    fmt: NumberFormat,
+) -> Vec<u8> {
+    let [home, away] = teams.map(|t| state.clubs[usize::from(t)].name());
+    let [home_goals, away_goals] = goals.map(|g| format_long_thousands(i32::from(g), fmt));
+    [home, b" - ", away, b"   ", &home_goals, b":", &away_goals].concat()
+}
+
+/// A goal in another match of a club marked with "ANZEIGEN" in its info window: the score in
+/// the strip of the time bar for 70 ticks, then the time bar again.
+///
+/// Origin: BMMAIN.EXE 1f9d:0c3b (match_goal_chance, the flash at its end)
+pub fn goal_elsewhere(
+    ui: &mut ScreenSeason<'_>,
+    state: &GameState,
+    teams: [u8; 2],
+    goals: [i16; 2],
+    minute: u8,
+) -> Run<()> {
+    let host = &mut *ui.host;
+    let fmt = NumberFormat {
+        pad_width: 1,
+        ..host.number_format()
+    };
+    let text = goal_elsewhere_text(state, teams, goals, fmt);
+    host.set_font(1);
+    fill(host, 0, 0xe7, 0x13f, 0xef, 0);
+    centered(host, &text, 0, 0x140, 0xed, 0x1d, 0xff);
+    host.delay_ticks(70)?;
+    fill(host, 0, 0xe7, 0x13f, 0xef, 0);
+    match_draw_time_bar(host, &ui.live, minute);
+    Ok(())
+}
+
 /// MOD2026: the text of a computer club's card or injury (PRD R14): the event and the
 /// player's `name`.
 fn opponent_event_text(kind: OpponentEventKind, name: &[u8]) -> Vec<u8> {
@@ -1704,6 +1742,21 @@ mod tests {
     }
 
     /// MOD2026: the text of a computer club's event names the player.
+    #[test]
+    fn goal_elsewhere_line_names_the_match_and_its_score() {
+        let mut s = GameState::zeroed();
+        s.clubs[4].name[..8].copy_from_slice(b"DORTMUND");
+        s.clubs[70].name[..5].copy_from_slice(b"PARIS");
+        let fmt = NumberFormat {
+            pad_width: 1,
+            ..NumberFormat::default()
+        };
+        assert_eq!(
+            goal_elsewhere_text(&s, [4, 70], [1, 0], fmt),
+            b"DORTMUND - PARIS   1:0"
+        );
+    }
+
     #[test]
     fn the_event_text_of_a_computer_club_names_the_player() {
         use OpponentEventKind::*;
