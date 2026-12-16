@@ -345,13 +345,13 @@ pub const HAGGLE_ROUNDS: usize = 3;
 const HAGGLE_STEP: i32 = 4;
 
 /// The chance in percent that the advertiser walks away in each round.
-const HAGGLE_WALK_AWAY: [i16; HAGGLE_ROUNDS] = [10, 25, 45];
+const HAGGLE_WALK_AWAY: [i16; HAGGLE_ROUNDS] = [30, 50, 70];
 
 /// The advertiser's answer to "more money" in `round` (0..[`HAGGLE_ROUNDS`]), from one draw in
 /// [`HAGGLE_RANGE`]: the offer rises by [`HAGGLE_STEP`] percent of the first offer (4, 8 and
-/// 12 percent after the three rounds), or the advertiser walks away, with a chance of 10, 25
-/// and 45 percent. Asking once keeps the offer in 90 of 100 cases, twice in 67, three times
-/// in 37.
+/// 12 percent after the three rounds), or the advertiser walks away, with a chance of 30, 50
+/// and 70 percent. Asking once keeps the offer in 70 of 100 cases, twice in 35, three times
+/// in 10 to 11.
 pub fn haggle_round(round: usize, draw: i16) -> Haggle {
     let round = round.min(HAGGLE_ROUNDS - 1);
     if draw < HAGGLE_WALK_AWAY[round] {
@@ -704,12 +704,12 @@ mod tests {
 
     #[test]
     fn haggling_odds() {
-        assert_eq!(haggle_round(0, 9), Haggle::WalkAway);
-        assert_eq!(haggle_round(0, 10), Haggle::Raise(4));
-        assert_eq!(haggle_round(1, 24), Haggle::WalkAway);
-        assert_eq!(haggle_round(1, 25), Haggle::Raise(8));
-        assert_eq!(haggle_round(2, 44), Haggle::WalkAway);
-        assert_eq!(haggle_round(2, 45), Haggle::Raise(12));
+        assert_eq!(haggle_round(0, 29), Haggle::WalkAway);
+        assert_eq!(haggle_round(0, 30), Haggle::Raise(4));
+        assert_eq!(haggle_round(1, 49), Haggle::WalkAway);
+        assert_eq!(haggle_round(1, 50), Haggle::Raise(8));
+        assert_eq!(haggle_round(2, 69), Haggle::WalkAway);
+        assert_eq!(haggle_round(2, 70), Haggle::Raise(12));
         assert_eq!(haggle_round(2, 99), Haggle::Raise(12));
         // Every round is riskier than the one before and pays the same step.
         let (lo, hi) = HAGGLE_RANGE;
@@ -718,7 +718,7 @@ mod tests {
                 .filter(|&d| haggle_round(round, d) != Haggle::WalkAway)
                 .count()
         };
-        assert_eq!([kept(0), kept(1), kept(2)], [90, 75, 55]);
+        assert_eq!([kept(0), kept(1), kept(2)], [70, 50, 30]);
     }
 
     /// `text` with the euro sign after it.
