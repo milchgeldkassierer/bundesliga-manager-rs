@@ -127,7 +127,7 @@ Der Spielcode liegt vollständig in [crates/bmp/src/hd/pixel2](crates/bmp/src/hd
 
 ## Ergebnis der Abnahme unter Linux
 
-Geprüft am 17.12.2026 mit dem Stand 1.3.0 auf Linux x86_64 (SDL2 unter X11, virtueller Bildschirm). Offen bleiben Windows und ein Dauerbetrieb am echten Bildschirm.
+Geprüft am 17.12.2026 mit dem Stand 1.3.0 auf Linux x86_64 (SDL2 unter X11, virtueller Bildschirm). Windows wurde am selben Tag unter Wine geprüft. Offen bleiben ein echtes Windows und ein Dauerbetrieb am echten Bildschirm.
 
 | Prüfung | Ergebnis |
 | --- | --- |
@@ -140,4 +140,5 @@ Geprüft am 17.12.2026 mit dem Stand 1.3.0 auf Linux x86_64 (SDL2 unter X11, vir
 | Vollständiger, beschädigter und fehlender HD-Ordner | HD, Meldung mit Classic, Classic |
 | Tab bei der Namenseingabe, Ansicht nach Neustart | Eingabe bleibt erhalten, Wahl gemerkt |
 | Prozessorlast im Menü | in beiden Ansichten etwa 2 % eines Kerns |
-| Windows-Build mit `windows-portable` | nicht geprüft |
+| Windows-Build (mingw, SDL 2.30.11) unter Wine | 66 Skripte mit identischen Bildern und Spieldaten wie unter Linux, Fenster, Tab, HD-Ordner und Umlaut im Pfad geprüft |
+| Windows-Build mit `windows-portable` unter Wine | Direktstart mit und ohne Ordner `data` geprüft |
