@@ -1898,6 +1898,12 @@ files are unchanged.
    Every save the original or the port writes on the original data still loads (test
    `a_mod_save_is_refused_in_an_original_run`; `real_saves_play_to_the_next_season` checks the
    layout of every real save before and after its season change).
+5. `screen_opponent_info` puts a string from the never written far pointer table `FAR:2f2c`
+   before the kind of a streak (§2.10): the null pointer shows as a stray `ß` under DOSBox
+   ("3 SPIELE IN FOLGE ßNICHT GEWONNEN"). The port leaves it out (owner request 2026-12-17;
+   `crates/bmp/src/game/tables.rs`, test `a_streak_has_no_stray_letter_before_its_kind`).
+   Expected difference in these lines of the frames `cups` c03 and c10, `season_end` r1,
+   `season_two` r1, `tables` r11 and r15.
 
 ## Appendix A. Screen call traces
 

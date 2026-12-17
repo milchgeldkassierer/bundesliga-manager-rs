@@ -97,9 +97,6 @@ const INFO_HISTORY_NONE: &[u8] = b" NOCH KEINE";
 const INFO_HISTORY_AWAY: &[u8] = b" -- A: ";
 const INFO_ETERNAL: &[u8] = b"PUNKTE IN DER EWIGEN TABELLE: ";
 const INFO_ETERNAL_NONE: &[u8] = b"NOCH KEINEN EINZIGEN...";
-/// What a NULL far pointer reads as a string under DOSBox (the first bytes of
-/// the interrupt vector table at 0000:0000 up to the first NUL).
-const NULL_POINTER_TEXT: &[u8] = b"~";
 /// `LBL[26..28]`: where a streak happened (total, home, away); used only by the
 /// English game option (`DS:224e != DS:2252`), after the category.
 const SERIES_PLACE: [&[u8]; 3] = [b" ", b"ZUHAUSE ", b"AUSW[RTS "];
@@ -1197,6 +1194,20 @@ pub fn screen_team_fixtures(
     }
 }
 
+/// A line about a running streak, like "3 SPIELE IN FOLGE NICHT GEWONNEN".
+fn series_line(fmt: bmp_game::rng::NumberFormat, n: u8, kind: &[u8], column: usize) -> Vec<u8> {
+    let mut buf = num(fmt, i32::from(n));
+    cat(&mut buf, INFO_IN_A_ROW);
+    // DEVIATION: the original puts a place from the far pointer table FAR:2f2c before the
+    // kind, but never writes the table. The null pointer reads the interrupt vector table at
+    // 0000:0000, which shows as a stray `ß` under DOSBox. The heading names the place.
+    cat(&mut buf, kind);
+    if GAME_OPTION_A != GAME_OPTION_B {
+        cat(&mut buf, SERIES_PLACE[column]);
+    }
+    buf
+}
+
 /// The text lines of the opponent info of a German club.
 ///
 /// Origin: BMMAIN.EXE 3a41:000e (screen_opponent_info, 3a41:0271..0e04)
@@ -1260,18 +1271,7 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
         if lines >= 4 || n <= 1 {
             continue;
         }
-        let mut buf = num(fmt, i32::from(n));
-        cat(&mut buf, INFO_IN_A_ROW);
-        if GAME_OPTION_A == GAME_OPTION_B {
-            // The place comes from the far pointer table FAR:2f2c, which is never
-            // written: the null pointer reads the interrupt vector table at
-            // 0000:0000, a one-glyph string under DOSBox.
-            cat(&mut buf, NULL_POINTER_TEXT);
-            cat(&mut buf, kind);
-        } else {
-            cat(&mut buf, kind);
-            cat(&mut buf, SERIES_PLACE[column]);
-        }
+        let buf = series_line(fmt, n, kind, column);
         text_at(host, &buf, x0 + 3, y, 1);
         y += 8;
         lines += 1;
@@ -1348,6 +1348,19 @@ mod tests {
     use super::*;
     use bmp_game::league_layout::{MOD2026, ORIGINAL, set_layout};
     use bmp_game::state::GameState;
+
+    #[test]
+    fn a_streak_has_no_stray_letter_before_its_kind() {
+        let fmt = bmp_game::rng::NumberFormat {
+            pad_width: 0,
+            no_separators: false,
+            comma_separator: false,
+        };
+        assert_eq!(
+            series_line(fmt, 3, SERIES_KIND[3], 2),
+            b"3 SPIELE IN FOLGE NICHT GEWONNEN"
+        );
+    }
 
     #[test]
     fn third_tier_is_the_3_liga_in_a_mod_game() {
