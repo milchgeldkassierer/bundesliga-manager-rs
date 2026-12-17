@@ -325,10 +325,11 @@ pub fn office_draw_date_panel(host: &mut Host, state: &GameState) {
         );
     }
     ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, &day, 0xf3, 0x130, 0x4f, 6, 8);
-    let date = (state.day_of_month.clamp(1,31)-1) as usize;
-    host.g.hd_region(host.rp.bitmap, [244, 64, 58, 18], |dx, dy| {
-        crate::hd::Cell::asset(54, date % 4 * 58 + dx as usize, date / 4 * 18 + dy as usize)
-    });
+    let date = (state.day_of_month.clamp(1, 31) - 1) as usize;
+    host.g
+        .hd_region(host.rp.bitmap, [244, 64, 58, 18], |dx, dy| {
+            crate::hd::Cell::asset(54, date % 4 * 58 + dx as usize, date / 4 * 18 + dy as usize)
+        });
     host.set_font(1);
 }
 

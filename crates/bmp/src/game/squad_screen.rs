@@ -771,7 +771,9 @@ fn squad_draw_tactic_slider(host: &mut Host, pic37: BitmapId, v: i16) {
     let (g, rp) = (&mut host.g, &mut host.rp);
     ui_draw_line(g, rp, 0x113, 0x19, 0x113 + v, 0x19, 0x1d);
     ui_draw_line(g, rp, 0x113, 0x1a, 0x113 + v, 0x1a, 0x1d);
-    g.hd_region(screen, [267, 5, 50, 31], |x, y| crate::hd::Cell::meter(x, y, v, false));
+    g.hd_region(screen, [267, 5, 50, 31], |x, y| {
+        crate::hd::Cell::meter(x, y, v, false)
+    });
 }
 
 /// Switches the automatic lineup off after a manual change (with a message).
@@ -809,7 +811,11 @@ fn board_draw_player_badge(host: &mut Host, state: &GameState, sc: &mut Screen, 
     ui_draw_text_at(&mut host.g, &mut sc.pic6_rp, &t, x, 0x81, 0xb);
     if (1..=11).contains(&slot) {
         host.g.hd_region(sc.pic6, [0, 121, 13, 13], |dx, dy| {
-            crate::hd::Cell::asset(41, (slot as usize - 1) * 13 + dx as usize, 135 + dy as usize)
+            crate::hd::Cell::asset(
+                41,
+                (slot as usize - 1) * 13 + dx as usize,
+                135 + dy as usize,
+            )
         });
     }
     let screen = host.screen();

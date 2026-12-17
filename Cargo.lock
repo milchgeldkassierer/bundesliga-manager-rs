@@ -40,7 +40,7 @@ checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
 
 [[package]]
 name = "bmp"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "bmp-formats",
  "bmp-game",
@@ -55,11 +55,11 @@ dependencies = [
 
 [[package]]
 name = "bmp-formats"
-version = "1.2.0"
+version = "1.3.0"
 
 [[package]]
 name = "bmp-game"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "bmp-formats",
  "png",
@@ -68,7 +68,7 @@ dependencies = [
 
 [[package]]
 name = "bmp-sound"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "bmp-formats",
 ]

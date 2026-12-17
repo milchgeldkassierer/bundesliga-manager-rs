@@ -40,7 +40,13 @@ pub(super) fn photo(cache: &mut Option<Photo>, cell: Cell, scale: u32) -> &Pixma
         if let Some(photo) = bmp_game::news_photos::own_photo(id) {
             let (sw, sh) = (u32::from(photo.width), u32::from(photo.height));
             let mut src = Pixmap::new(sw, sh).unwrap();
-            for (p, &index) in src.data_mut().chunks_exact_mut(4).zip(&photo.pixels) {
+            for (p, &index) in src
+                .data_mut()
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&photo.pixels)
+            {
                 let grey = (index.reverse_bits() >> 4) * 17;
                 p.copy_from_slice(&[grey, grey, grey, 255]);
             }
@@ -62,7 +68,7 @@ pub(super) fn photo(cache: &mut Option<Photo>, cell: Cell, scale: u32) -> &Pixma
         let y = motif as u32 / 2 % 2 * sh + margin;
         let mut image = Pixmap::new(w, h).unwrap();
         paint(&mut image, &source, [x, y, cw, ch], [0, 0, w, h]);
-        for p in image.data_mut().chunks_exact_mut(4) {
+        for p in image.data_mut().as_chunks_mut::<4>().0 {
             let grey = ((77 * u32::from(p[0]) + 150 * u32::from(p[1]) + 29 * u32::from(p[2]) + 128)
                 >> 8) as u8;
             p[..3].fill(grey);

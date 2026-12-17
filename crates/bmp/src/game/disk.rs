@@ -355,7 +355,7 @@ fn settings_draw_speed_slider(host: &mut Host, pos: i16) {
     ui_fill_rect(g, rp, p + 1, 0xa2, p + 4, 0xa6, 0x12);
     g.hd_region(rp.bitmap, [202, 161, 76, 8], |dx, dy| {
         let col = dx - pos.clamp(0, 70);
-        let sx = if (0..6).contains(&col) {76 + col} else {dx};
+        let sx = if (0..6).contains(&col) { 76 + col } else { dx };
         crate::hd::Cell::asset(53, sx as usize, dy as usize)
     });
 }

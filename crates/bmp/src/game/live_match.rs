@@ -1698,10 +1698,7 @@ mod tests {
                 let start = (y * 320 + 116) * S * 3;
                 rgb.extend_from_slice(&hd[start..start + 88 * S * 3]);
             }
-            assert_eq!(
-                frame.art[84 * 320 + 116],
-                crate::hd::sprite(id, 88, 88)[0]
-            );
+            assert_eq!(frame.art[84 * 320 + 116], crate::hd::sprite(id, 88, 88)[0]);
             assert!(rgb.iter().any(|&v| v > 200));
             let path = std::path::Path::new(&dir).join(format!("Pokal-{id}.png"));
             let mut png = png::Encoder::new(std::fs::File::create(path).unwrap(), 528, 528);

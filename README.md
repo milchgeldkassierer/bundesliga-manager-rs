@@ -3,12 +3,6 @@
 > **Disclaimer.** This project is not affiliated with Software 2000, the DFL, the DFB or
 > any football club. No original game data is included; you need your own copy of the game.
 
-**HD Edition · v1.2.0** · [Classic vs. HD screenshots](docs/hd/README.md) · [Windows build and setup](HD.md) · [Merge notes](uebergabe.md) (German)
-
-Press **Tab** to switch views in Mod 2026. During an HD match scene, press **N** to switch just the pitch and players between Classic and Pixel-HD 2.0. **M** toggles interpolation in Pixel-HD 2.0 (on by default). The optional HD assets are in this branch. You still need your own game data.
-
-**HD platform status** · The HD Edition was tested on Windows x64. Its Linux build and runtime are untested. The Linux test results below refer to the upstream port.
-
 A faithful port of the DOS classic **Bundesliga Manager Professional** (Software 2000, first
 released in 1991) to Linux, written in Rust. The port follows version 2.0 of the game (1992),
 which offers the 1992/93 season as a second start. It is not a remake "inspired by" the original: every screen, every rule
@@ -54,7 +48,7 @@ play. A click on a tile starts it:
 | Statistics | As in the original | Additional league statistics, assists and cards, and an archive of every season played with all-time lists of your own players |
 | Newspaper | Fixed sentences, 30 photos | Reports that tell the match, 190 more photos chosen by the result |
 | Stadium | Twelve drawn pictures | Pictures of its own for every stage, in the club's colours, by day and by night |
-| Display | 320x240 | The same screens; crests, portraits and sponsor logos are sharper, and a local tool makes the training camp pictures sharper too; goal scenes in the clubs' own kits |
+| Display | 320x240 | The same screens, or the HD view (Tab); crests, portraits and sponsor logos are sharper, and a local tool makes the training camp pictures sharper too; goal scenes in the clubs' own kits |
 | Save games | Those of the DOS version, in both directions | Its own, plus an automatic save every game day; the two games refuse each other's saves |
 
 | | |
@@ -70,6 +64,25 @@ play. A click on a tile starts it:
 
 The mod's pictures are taken from its window: the screens are the original's, doubled, and
 only the crests, portraits, sponsor logos and the stadium picture are finer than that.
+
+### The HD view of Mod 2026
+
+Mod 2026 can also be played in **HD**, drawn by [Weyoune](https://github.com/Weyoune): new
+menus, fonts, portraits and stadium pictures, and goal scenes with smooth movement. The
+original look is the default. **Tab** switches between the two at any moment, also in the
+middle of a match, and the game remembers the last choice; the strip below the two tiles of
+the start screen chooses it as well. Only the title picture is always in HD.
+
+| ![The office in the original look and in HD](docs/screenshots/hd-office.webp) |
+|:--:|
+| ![A goal scene in the original look and in HD](docs/screenshots/hd-match.webp) |
+| ![The line-up in the original look and in HD](docs/screenshots/hd-lineup.webp) |
+
+During a goal scene in HD, **N** shows the pitch in the original look and **M** turns the
+smooth movement off and on. Both views show the same game: rules, random numbers and saves do
+not differ. HD needs the folder `HD` of this repository beside the program; a program started
+from `target/` finds it by itself. Without the folder, or with `--lowres`, the original look
+stays. [More comparisons and notes](docs/hd/README.md) (German).
 
 `bmp run --game original` or `bmp run --game mod2026` skips the question, and `--mod-data
 <dir>` names another directory for the mod's data. The mod only changes what its data
@@ -221,7 +234,7 @@ cd bundesliga-manager-rs
 
 The default branch `main` holds everything: one program plays the original game and Mod
 2026. The tag `v1.0.0` is the 1:1 port before the mod, `v1.1.0` the first release with the
-mod, `v1.2.0` the current one; the branch `mod_2026` is kept at the state of `main` for older links.
+mod, `v1.3.0` the current one; the branch `mod_2026` is kept at the state of `main` for older links.
 
 ### Building
 
@@ -231,7 +244,8 @@ cargo build --release -p bmp
 
 The first build downloads the dependencies from crates.io and takes a few minutes. The
 program ends up as `target/release/bmp` (`target\release\bmp.exe` on Windows); it is
-self-contained apart from SDL2 and can be copied anywhere. `./target/release/bmp --help` lists every command and option.
+self-contained apart from SDL2 and, for the HD view, the folder `HD`, and can be copied
+anywhere together with it. `./target/release/bmp --help` lists every command and option.
 
 ### The original game data
 

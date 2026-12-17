@@ -202,10 +202,10 @@ impl Motion {
                 ball: parse_ball(f),
                 ..Default::default()
             };
-            if let Some(last) = moments.last() {
-                if let Some(d) = shift(u.ball, last.ball) {
-                    u.ball.spin = last.ball.spin + length(d) / 4.3 * if d.0 < 0 { -1. } else { 1. };
-                }
+            if let Some(last) = moments.last()
+                && let Some(d) = shift(u.ball, last.ball)
+            {
+                u.ball.spin = last.ball.spin + length(d) / 4.3 * if d.0 < 0 { -1. } else { 1. };
             }
             u.next = track(c, i, moments.last());
             for (k, o) in f.objects.iter().enumerate() {

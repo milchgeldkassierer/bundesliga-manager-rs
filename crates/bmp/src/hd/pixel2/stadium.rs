@@ -148,10 +148,10 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
                     [43, 36, 43]
                 },
             );
-            if seed % 8 == 0 {
+            if seed.is_multiple_of(8) {
                 d.rect(x - 2, y - 2, 5, 1, mix(WHITE, DARK, t + 20))
             }
-            if seed % 17 == 0 {
+            if seed.is_multiple_of(17) {
                 d.line((x - 2, y), (x - 4, y - 6), c);
                 d.line((x + 2, y), (x + 4, y - 6), c);
                 d.rect(x - 5, y - 8, 11, 2, mix(kits[club], WHITE, 34));
@@ -235,7 +235,7 @@ pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f
     for i in 0..128 {
         let q = hash(i + 627);
         let x = (q % 1279) as i32;
-        let y = if i % 3 == 0 {
+        let y = if i.is_multiple_of(3) {
             35
         } else {
             86 + (q / 39 % 35) as i32
@@ -249,7 +249,7 @@ pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f
         let kit = kits[if x < 640 { 0 } else { 3 }];
         let dye = mix(kit, [91, 94, 123], 28);
         let wave = (beat + i as i32).rem_euclid(5);
-        if i % 7 == 0 {
+        if i.is_multiple_of(7) {
             d.line((x - 2, y + 5), (x, y - 15), [186, 174, 151]);
             for j in 0..18 {
                 let v = y - 15 + ([0, 1, 2, 1, 0][((wave + j / 3) % 5) as usize]);
@@ -259,7 +259,7 @@ pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f
                     d.rect(x + j, v, 1, 3, mix(dye, DARK, 20))
                 }
             }
-        } else if roar || i % 4 == 0 {
+        } else if roar || i.is_multiple_of(4) {
             let u = y - 5 - wave - if roar { 5 } else { 0 };
             d.line((x - 2, y), (x - 5, u), dye);
             d.line((x + 2, y), (x + 5, u), dye);
@@ -307,7 +307,7 @@ pub(super) fn pitch(kits: &[Col; 12]) -> sk::Pixmap {
             if depth < 12 {
                 c = mix(c, [20, 53, 52], (12 - depth) * 4)
             }
-            if v % 161 == 0 {
+            if v.is_multiple_of(161) {
                 c = mix(c, WHITE, 11);
             }
             d.put(x, y, c)

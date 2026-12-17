@@ -1,7 +1,13 @@
 //! The installed HD pack is optional. Pin its validated compressed bytes for
 //! the session so an update on disk cannot invalidate a later lazy decode.
 use resvg::tiny_skia::{ColorU8, Pixmap};
-use std::{collections::HashMap, fs, io::Cursor, path::Path, sync::OnceLock};
+use std::{
+    collections::HashMap,
+    fs,
+    io::Cursor,
+    path::{Path, PathBuf},
+    sync::OnceLock,
+};
 
 const INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/hd-index"));
 type Pack = HashMap<&'static str, Vec<u8>>;
@@ -30,17 +36,26 @@ fn load(root: &Path) -> Result<Pack, String> {
     Ok(files)
 }
 
+/// The `HD` folder of the program `exe`: the one beside it, or for a program built in the
+/// source tree (`target/...`) the tree's own.
+fn folder(exe: &Path) -> Option<PathBuf> {
+    let beside = exe.with_file_name("HD");
+    if beside.exists() {
+        return Some(beside);
+    }
+    exe.ancestors()
+        .find(|dir| dir.join("crates/bmp/hd-files.txt").is_file())
+        .map(|dir| dir.join("HD"))
+}
+
 fn pack() -> &'static Result<Pack, String> {
     PACK.get_or_init(|| {
         #[cfg(test)]
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../HD");
         #[cfg(not(test))]
-        let root = std::env::current_exe()
-            .map_err(|e| e.to_string())?
-            .with_file_name("HD");
-        if !root.exists() {
+        let Some(root) = folder(&std::env::current_exe().map_err(|e| e.to_string())?) else {
             return Ok(Pack::new());
-        }
+        };
         load(&root)
     })
 }
@@ -51,11 +66,18 @@ pub fn available(window: bool) -> bool {
         Ok(files) => !files.is_empty(),
         Err(e) => {
             NOTICE.call_once(|| {
-                let message = format!("{e}\nDas Spiel läuft in Classic. Bitte den vollständigen HD-Ordner neben bmp.exe wiederherstellen und neu starten.");
+                let message = format!(
+                    "{e}\nDas Spiel läuft in der ursprünglichen Darstellung.\nBitte den \
+                     vollständigen HD-Ordner neben dem Programm wiederherstellen und neu starten."
+                );
                 eprintln!("{message}");
                 if window {
                     let _ = sdl2::messagebox::show_simple_message_box(
-                        sdl2::messagebox::MessageBoxFlag::WARNING, "BMP – HD Edition", &message, None);
+                        sdl2::messagebox::MessageBoxFlag::WARNING,
+                        "Bundesliga Manager Professional",
+                        &message,
+                        None,
+                    );
                 }
             });
             false
@@ -78,7 +100,7 @@ pub fn image(name: &str) -> Pixmap {
     let mut image = Pixmap::new(w, h).unwrap();
     if decoder.has_alpha() {
         decoder.read_image(image.data_mut()).expect("RGBA WebP");
-        for p in image.data_mut().chunks_exact_mut(4) {
+        for p in image.data_mut().as_chunks_mut::<4>().0 {
             let c = ColorU8::from_rgba(p[0], p[1], p[2], p[3]).premultiply();
             p.copy_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
         }
@@ -96,6 +118,23 @@ pub fn image(name: &str) -> Pixmap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_folder_is_beside_the_program_or_the_source_tree() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = root.canonicalize().unwrap();
+        let built = root.join("target/debug/bmp");
+        assert_eq!(folder(&built), Some(root.join("HD")));
+        assert_eq!(folder(&root.join("bmp")), Some(root.join("HD")));
+
+        let dir = std::env::temp_dir().join(format!("bmp-hd-folder-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        assert_eq!(folder(&dir.join("bmp")), None);
+        fs::create_dir(dir.join("HD")).unwrap();
+        assert_eq!(folder(&dir.join("bmp")), Some(dir.join("HD")));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
     #[test]
     fn resources_match_masters() {
         let masters = std::env::var_os("BMP_SOURCE_PNG");
@@ -111,7 +150,11 @@ mod tests {
                 let Some(dir) = &masters else { continue };
                 let original = Path::new(dir).join(key).with_extension("png");
                 let old = Pixmap::decode_png(&fs::read(original).unwrap()).unwrap();
-                assert_eq!((decoded.width(),decoded.height()), (old.width(),old.height()), "{key}");
+                assert_eq!(
+                    (decoded.width(), decoded.height()),
+                    (old.width(), old.height()),
+                    "{key}"
+                );
                 let lossy = key.starts_with("press-")
                     || key.starts_with("stands-")
                     || matches!(
@@ -126,8 +169,10 @@ mod tests {
                     let mut error = 0u64;
                     for (a, b) in decoded
                         .data()
-                        .chunks_exact(4)
-                        .zip(old.data().chunks_exact(4))
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .zip(old.data().as_chunks::<4>().0)
                     {
                         assert_eq!(a[3], b[3], "{key}");
                         for c in 0..3 {

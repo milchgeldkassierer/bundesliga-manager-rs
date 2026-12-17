@@ -1404,6 +1404,28 @@ bekommen keine Zuschauereinnahmen, sondern nur die Prämien im Finale".
 - **Unchanged:** the rounds before, the relegation play-offs, the save format, and the
   original edition. A save that waits for a final plays it by these rules.
 
+### R49 HD view (mod data only, owner request 2026-12-17)
+
+The HD view is the work of Weyoune (public branch `HD`). Owner request: integrate it, "Ich will
+den Original look als default haben, nur der ladescreen soll immer hd sein, umgeschalten wird ja
+dann per tab", and "im switcher soll man Original oder HD auswählen können und dort muss auch
+der hinweis rein, das man mit tab umschalten kann".
+
+- **Two views of one game:** the original look and HD show the same state. Tab switches at any
+  moment and changes neither the rules, the random numbers nor the save format.
+- **Default:** the original look. The last choice is remembered beside the mod's data
+  (`Ansicht.ini`).
+- **Title picture:** always in HD, also in the original look.
+- **Choice screen (R25):** a strip below the two tiles chooses the look of Mod 2026, "ORIGINAL"
+  or "HD", and says that Tab switches it in the game. It shows the remembered choice.
+- **Goal scenes in HD:** N shows the pitch in the original look, M turns the frames in between
+  off and on. Both last until the program ends.
+- **Files:** the pictures lie in the folder `HD` beside the program (or of the source tree it was
+  built in) and are checked when the game starts. Without them, or with one damaged, the game runs
+  in the original look and the strip says that HD cannot be used.
+- **Not in HD:** the original edition, `--lowres`, the team editor, and the logo intro in the
+  original look.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

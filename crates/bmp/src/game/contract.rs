@@ -359,8 +359,10 @@ fn contract_draw_tab(host: &mut Host, tab: i16, color: u8) {
         (start + 6, 16, 43, 37)
     };
     for [left, top, width, height] in [
-        [x, y, w, 2], [x, y + h - 2, w, 2],
-        [x, y + 2, 2, h - 4], [x + w - 2, y + 2, 2, h - 4],
+        [x, y, w, 2],
+        [x, y + h - 2, w, 2],
+        [x, y + 2, 2, h - 4],
+        [x + w - 2, y + 2, 2, h - 4],
     ] {
         g.hd_region(rp.bitmap, [left, top, width, height], |dx, dy| {
             crate::hd::Cell::asset(active, (left + dx) as usize, (top + dy) as usize)

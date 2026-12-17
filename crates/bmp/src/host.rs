@@ -511,7 +511,7 @@ impl Host {
                             && self.hd.update_scene(elapsed * TICKS_PER_SECOND);
                         if motion || !same || win.needs_frame() {
                             if self.g.to_display(display_frame) {
-                                if self.hd.modern {
+                                if self.hd.shows(display_frame) {
                                     win.present_hd(display_frame, &mut self.hd)
                                         .map_err(|_| Quit)?;
                                 } else {
@@ -602,7 +602,9 @@ impl Host {
                         .mouse_event_handler(if right { 0x10 } else { 4 }, 0, 0)
                 }
                 ScriptStep::Tab => self.hd.toggle(),
-                ScriptStep::Motion if self.hd.playback.is_some() => self.hd.smooth = !self.hd.smooth,
+                ScriptStep::Motion if self.hd.playback.is_some() => {
+                    self.hd.smooth = !self.hd.smooth
+                }
                 ScriptStep::Motion => self.keys.push_back(b'm'),
                 ScriptStep::SceneStyle if self.hd.scene_visible() => {
                     self.hd.classic_scene = !self.hd.classic_scene;
@@ -611,20 +613,24 @@ impl Host {
                 ScriptStep::Keys(k) => self.keys.extend(k),
                 ScriptStep::Shot(name) => {
                     if let Some(intro) = &mut self.intro {
-                        if self.hd.modern && let Some(s) = self.hd.capture {
+                        if self.hd.modern
+                            && let Some(s) = self.hd.capture
+                        {
                             crate::video::write_rgb_png(
                                 &shots.join(format!("{name}-hd.png")),
                                 320 * s as u32,
                                 200 * s as u32,
                                 intro.render(&self.vga, s),
-                            ).map_err(|_| Quit)?;
+                            )
+                            .map_err(|_| Quit)?;
                         }
                     } else {
                         self.g.to_vga(&mut self.vga);
                         if self.hd.capture.is_some() {
                             let mut frame = DisplayFrame::new();
                             if self.g.to_display(&mut frame) {
-                                self.hd.update_scene(*now_ms as f64 / 1000.0 * TICKS_PER_SECOND);
+                                self.hd
+                                    .update_scene(*now_ms as f64 / 1000.0 * TICKS_PER_SECOND);
                                 self.hd.save(&frame, shots, &name).map_err(|_| Quit)?;
                             }
                         }
@@ -1087,7 +1093,9 @@ impl Host {
             let (x, y) = (i % 320, i / 320);
             let off = (base + y * 80 + x / 4) as u16;
             self.g.vram_write(x & 3, off, px);
-            if let Some(id) = sheet && !self.g.art.is_empty() {
+            if let Some(id) = sheet
+                && !self.g.art.is_empty()
+            {
                 self.g.art[crate::hd::index(x, off)] = crate::hd::Cell::asset(id, x, y);
             }
         }
@@ -1294,20 +1302,40 @@ mod tests {
         let _ = std::fs::remove_file(&setting);
         {
             let mut host = Host::with_window(&mod_data, 1, false, false, false).unwrap();
-            assert!(host.hd.modern);
+            // The original look comes first, but the title screen is in HD; Tab chooses HD.
+            assert!(host.hd.available && !host.hd.modern);
+            let present = |host: &mut Host| {
+                std::thread::sleep(Duration::from_millis(18));
+                host.pump().unwrap();
+                let Backend::Window { win, .. } = &host.backend else {
+                    unreachable!()
+                };
+                *win.presented.last().unwrap()
+            };
+            assert_eq!(present(&mut host), (640, 480));
+            host.load_screen_picture(47).unwrap();
+            let title = present(&mut host);
+            assert!(title.0 > 640 && title.0 % 320 == 0, "{title:?}");
+            let rp = host.rp;
+            host.g.rastport_clear(&rp, 0);
+            assert_eq!(present(&mut host), (640, 480));
+            assert!(!setting.exists());
+            host.hd.toggle();
             let events = sdl2::init().unwrap().event().unwrap();
             host.keys.push_back(b'a');
             host.hd.show_midfield(None);
             for expected in [true, false] {
                 for repeat in [false, true] {
-                    events.push_event(Event::KeyDown {
-                        timestamp: 0,
-                        window_id: 0,
-                        keycode: Some(Keycode::N),
-                        scancode: None,
-                        keymod: sdl2::keyboard::Mod::NOMOD,
-                        repeat,
-                    }).unwrap();
+                    events
+                        .push_event(Event::KeyDown {
+                            timestamp: 0,
+                            window_id: 0,
+                            keycode: Some(Keycode::N),
+                            scancode: None,
+                            keymod: sdl2::keyboard::Mod::NOMOD,
+                            repeat,
+                        })
+                        .unwrap();
                 }
                 host.pump().unwrap();
                 assert_eq!(host.hd.classic_scene, expected);

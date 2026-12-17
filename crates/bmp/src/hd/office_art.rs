@@ -61,8 +61,10 @@ pub(super) fn paint(
         sprite = smaller;
     }
     let (sw, sh) = (sprite.width(), sprite.height());
-    let mut paint = sk::PixmapPaint::default();
-    paint.quality = sk::FilterQuality::Bicubic;
+    let paint = sk::PixmapPaint {
+        quality: sk::FilterQuality::Bicubic,
+        ..Default::default()
+    };
     target.draw_pixmap(
         0,
         0,
@@ -95,7 +97,13 @@ pub(super) fn title(scale: usize) -> sk::Pixmap {
     // lettering, bevels and cast shadows in front of the centre circle.
     let width = sheet.width() as usize;
     let scale = s as f32;
-    for (i, p) in sheet.data_mut().chunks_exact_mut(4).enumerate() {
+    for (i, p) in sheet
+        .data_mut()
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .enumerate()
+    {
         let x = (i % width) as f32 + 0.5 - 170. * scale;
         let y = (i / width) as f32 + 0.5 - 21. * scale;
         if y < -15. * scale || y > 19. * scale || x.abs() > 27. * scale {
@@ -121,23 +129,36 @@ pub(super) fn stone_frame(frame: &mut sk::Pixmap, id: usize, scale: usize) {
     let stride = frame.width() as usize;
     let tw = tile.width() as usize;
     let th = tile.height() as usize;
-    for (i, p) in frame.data_mut().chunks_exact_mut(4).enumerate() {
+    for (i, p) in frame
+        .data_mut()
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .enumerate()
+    {
         let (x, y) = (i % stride, i / stride);
         let (u, v) = (x / scale, y / scale);
         let plain = match id {
-            23 => !(5..235).contains(&u) || !(1..67).contains(&v)
-                || (16..55).contains(&u) && (18..58).contains(&v)
-                || (187..225).contains(&u) && (19..57).contains(&v)
-                || (67..173).contains(&u) && (7..22).contains(&v)
-                || (61..179).contains(&u) && (48..62).contains(&v)
-                || (61..181).contains(&u) && (24..45).contains(&v),
-            34 => v >= 65
-                || ((5..11).contains(&u) || (299..305).contains(&u)) && (10..44).contains(&v)
-                || (12..299).contains(&u) && (6..48).contains(&v)
-                || (77..234).contains(&u) && (48..62).contains(&v),
-            35 => (10..48).contains(&u) && (9..47).contains(&v)
-                || (9..48).contains(&u) && (65..105).contains(&v)
-                || (7..51).contains(&u) && (115..129).contains(&v),
+            23 => {
+                !(5..235).contains(&u)
+                    || !(1..67).contains(&v)
+                    || (16..55).contains(&u) && (18..58).contains(&v)
+                    || (187..225).contains(&u) && (19..57).contains(&v)
+                    || (67..173).contains(&u) && (7..22).contains(&v)
+                    || (61..179).contains(&u) && (48..62).contains(&v)
+                    || (61..181).contains(&u) && (24..45).contains(&v)
+            }
+            34 => {
+                v >= 65
+                    || ((5..11).contains(&u) || (299..305).contains(&u)) && (10..44).contains(&v)
+                    || (12..299).contains(&u) && (6..48).contains(&v)
+                    || (77..234).contains(&u) && (48..62).contains(&v)
+            }
+            35 => {
+                (10..48).contains(&u) && (9..47).contains(&v)
+                    || (9..48).contains(&u) && (65..105).contains(&v)
+                    || (7..51).contains(&u) && (115..129).contains(&v)
+            }
             _ => (8..42).contains(&u) && (8..33).contains(&v),
         };
         if plain {
@@ -321,7 +342,13 @@ pub(super) fn angry_manager(icons: &sk::Pixmap, sheet: &mut sk::Pixmap, s: u32) 
         .clone_rect(sk::IntRect::from_xywh((165 * s) as i32, 0, 32 * s, 23 * s).unwrap())
         .unwrap();
     // A soft face mask keeps the suit, hands, teeth and eyes in their original colours.
-    for (i, p) in tile.data_mut().chunks_exact_mut(4).enumerate() {
+    for (i, p) in tile
+        .data_mut()
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .enumerate()
+    {
         let x = (i % (32 * s) as usize) as f32 / s as f32;
         let y = (i / (32 * s) as usize) as f32 / s as f32;
         let d = ((x - 16.) / 5.6).hypot((y - 11.2) / 6.7);

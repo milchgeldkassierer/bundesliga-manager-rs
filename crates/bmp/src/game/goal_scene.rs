@@ -211,7 +211,10 @@ pub fn tore_scene_play(
         };
         if host.mod2026 && host.hd.available {
             host.hd.playback = Some(crate::hd::pixel2::Playback::new(
-                &scene, goal, pics.colours, &keepers,
+                &scene,
+                goal,
+                pics.colours,
+                &keepers,
             ));
         }
         let result = tore_play_frames(host, pics, &scene, i16::from(screen_y), replay, &keepers);
@@ -372,8 +375,16 @@ fn tore_play_frames(
             if let Some(player) = &mut host.hd.playback {
                 // Frame zero is held by the original timer. Interpolate only
                 // during the final normal frame interval of that hold.
-                let hold = if i == 0 { tore::FIRST_FRAME_HOLD_TICKS } else { 0 };
-                player.set_frame(usize::from(i), host.g.bios_ticks.wrapping_add(u32::from(hold)), ticks);
+                let hold = if i == 0 {
+                    tore::FIRST_FRAME_HOLD_TICKS
+                } else {
+                    0
+                };
+                player.set_frame(
+                    usize::from(i),
+                    host.g.bios_ticks.wrapping_add(u32::from(hold)),
+                    ticks,
+                );
                 crate::hd::scene_region(&mut host.g, screen, screen_y);
             }
         }

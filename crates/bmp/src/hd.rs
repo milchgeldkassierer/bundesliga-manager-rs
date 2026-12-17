@@ -347,9 +347,11 @@ pub fn layout(chars: &[(u16, u8)]) -> Vec<Column> {
     while !rest.is_empty() {
         // Leading/trailing spaces and multi-space table stops keep their old offsets.
         let mut n = 1;
-        if rest[0].0 % 96 != 0 {
+        if !rest[0].0.is_multiple_of(96) {
             while n < rest.len() {
-                if rest[n].0 % 96 == 0 && (n + 1 == rest.len() || rest[n + 1].0 % 96 == 0) {
+                if rest[n].0.is_multiple_of(96)
+                    && (n + 1 == rest.len() || rest[n + 1].0.is_multiple_of(96))
+                {
                     break;
                 }
                 n += 1;
@@ -387,19 +389,21 @@ pub fn letters(cols: &[Column], fg: u8, bg: u8, bits: &[u8], heading_shadow: boo
         .enumerate()
         .map(|(i, bit)| {
             let col = cols[i % cols.len()];
-            let ink =
-                if col.id % 96 != 0 || col.phase as usize + col.step as usize > ONE || *bit != 0 {
-                    Ink {
-                        id: col.id + 1,
-                        phase: col.phase,
-                        step: col.step,
-                        next: col.next,
-                        y: (i / cols.len()) as u8,
-                        colour: fg,
-                    }
-                } else {
-                    Ink::default()
-                };
+            let ink = if !col.id.is_multiple_of(96)
+                || col.phase as usize + col.step as usize > ONE
+                || *bit != 0
+            {
+                Ink {
+                    id: col.id + 1,
+                    phase: col.phase,
+                    step: col.step,
+                    next: col.next,
+                    y: (i / cols.len()) as u8,
+                    colour: fg,
+                }
+            } else {
+                Ink::default()
+            };
             Cell {
                 sheet: 255,
                 ink,
@@ -453,7 +457,13 @@ fn slate() -> &'static sk::Pixmap {
         let (dx, dy) = (w / 24, h / 24);
         let (tw, th) = (w - dx, h - dy);
         let mut tile = sk::Pixmap::new(tw as u32, th as u32).unwrap();
-        for (i, pixel) in tile.data_mut().chunks_exact_mut(4).enumerate() {
+        for (i, pixel) in tile
+            .data_mut()
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .enumerate()
+        {
             let (x, y) = (i % tw, i / tw);
             let mix = |a: usize, b: usize, t: usize, n: usize| (a * t + b * (n - t) + n / 2) / n;
             for (c, out) in pixel.iter_mut().enumerate() {
@@ -480,17 +490,19 @@ fn marble(image: &mut sk::Pixmap) {
     let tile = slate();
     let w = image.width() as f32;
     let h = image.height() as f32;
-    let mut paint = sk::Paint::default();
-    paint.shader = sk::Pattern::new(
-        tile.as_ref(),
-        sk::SpreadMode::Repeat,
-        sk::FilterQuality::Bicubic,
-        0.83,
-        sk::Transform::from_scale(
-            w / (2. * tile.width() as f32),
-            h / (2. * tile.height() as f32),
+    let paint = sk::Paint {
+        shader: sk::Pattern::new(
+            tile.as_ref(),
+            sk::SpreadMode::Repeat,
+            sk::FilterQuality::Bicubic,
+            0.83,
+            sk::Transform::from_scale(
+                w / (2. * tile.width() as f32),
+                h / (2. * tile.height() as f32),
+            ),
         ),
-    );
+        ..Default::default()
+    };
     image.fill_rect(
         sk::Rect::from_xywh(0., 0., w, h).unwrap(),
         &paint,
@@ -598,6 +610,25 @@ impl Atlas {
     }
 }
 
+/// The file beside the mod data directory `data` that remembers the view.
+pub fn settings_file(data: &Path) -> PathBuf {
+    data.with_file_name("Ansicht.ini")
+}
+
+/// The view `file` remembers (`true` = HD); `None` before the first choice.
+pub fn remembered(file: &Path) -> Option<bool> {
+    let text = std::fs::read_to_string(file).ok()?;
+    Some(text.trim() == "Modern")
+}
+
+/// Remembers the view in `file`.
+pub fn remember(file: &Path, modern: bool) {
+    let name = if modern { "Modern" } else { "Classic" };
+    if let Err(e) = std::fs::write(file, name) {
+        eprintln!("{}: {e}", file.display());
+    }
+}
+
 pub struct View {
     pub(crate) available: bool,
     pub(crate) playback: Option<pixel2::Playback>,
@@ -618,14 +649,12 @@ impl View {
             .ok()
             .and_then(|v| v.parse::<usize>().ok())
             .map(|v| v.clamp(3, 12));
-        let settings = enabled.then(|| data.with_file_name("Ansicht.ini"));
+        let settings = enabled.then(|| settings_file(data));
         let available = (capture.is_some() || enabled) && crate::assets::available(enabled);
         let modern = capture.is_some()
-            || (enabled
-                && settings
-                    .as_ref()
-                    .and_then(|path| std::fs::read_to_string(path).ok())
-                    .is_none_or(|s| s.trim() != "Classic"));
+            || settings
+                .as_deref()
+                .is_some_and(|path| remembered(path) == Some(true));
         Self {
             available,
             playback: None,
@@ -663,16 +692,24 @@ impl View {
         false
     }
 
+    /// Whether `frame` is shown in HD: in the HD view every frame, in the original look only
+    /// the title screen the game starts with.
+    pub fn shows(&self, frame: &DisplayFrame) -> bool {
+        self.modern
+            || (self.available
+                && frame.art[..WIDTH * frame.height / 2]
+                    .iter()
+                    .any(|cell| cell.sheet == TITLE_SCREEN))
+    }
+
+    /// Switches between the original look and HD and remembers the choice.
     pub fn toggle(&mut self) {
         if !self.available {
             return;
         }
         self.modern = !self.modern;
         if let Some(path) = &self.settings {
-            let name = if self.modern { "Modern" } else { "Classic" };
-            if let Err(e) = std::fs::write(path, name) {
-                eprintln!("{}: {e}", path.display());
-            }
+            remember(path, self.modern);
         }
     }
 
@@ -681,7 +718,7 @@ impl View {
         let dest = dir.join(format!("{name}-hd.png"));
         let w = WIDTH * s;
         let h = frame.height * s / 2;
-        if self.modern {
+        if self.shows(frame) {
             return write_rgb_png(&dest, w as u32, h as u32, self.render(frame, s));
         }
         let mut rgb = Vec::with_capacity(w * h * 3);
@@ -817,7 +854,7 @@ impl View {
             for dy in 0..s {
                 let start = (y * s + dy) * stride + x * s * 3;
                 let row = &mut self.rgb[start..start + 3 * s];
-                for (dx, pixel) in row.chunks_exact_mut(3).enumerate() {
+                for (dx, pixel) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                     let mut rgb = if let Some(sheet) = sheet {
                         let j = (cell.y as usize * s + dy) * sheet.width() as usize
                             + cell.x as usize * s

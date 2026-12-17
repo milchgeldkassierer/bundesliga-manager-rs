@@ -1,12 +1,16 @@
-# HD Edition für Windows x64
+# HD-Ansicht
 
-Grundlage ist bundesliga-manager-rs v1.2.0, Commit `98bc1dfa40ee96eef48133ade3fd74608d88e115`. Die Variante ergänzt eine optionale HD-Darstellung für Mod 2026. Die Spielmechanik und das Format der Spielstände bleiben gleich.
+Seit Version 1.3.0 gehört die HD-Ansicht von Weyoune zum Hauptprogramm (Linux und Windows). Sie ergänzt eine optionale HD-Darstellung für Mod 2026. Die Spielmechanik und das Format der Spielstände bleiben gleich.
 
 [Classic und HD vergleichen](docs/hd/README.md)
 
+## Ansicht wählen
+
+Standard ist die ursprüngliche Darstellung (Classic). **Tab** wechselt jederzeit zu HD und zurück. Auch der Auswahlbildschirm beim Start bietet „Original“ und „HD“ für Mod 2026 an. Die letzte Wahl steht in `Ansicht.ini` neben dem Datenordner. Nur das Titelbild erscheint immer in HD.
+
 ## Pixel-HD 2.0
 
-Aktiviere „Torszenen“ in den Spieleinstellungen. Beim Start verwendet die HD-Ansicht Pixel-HD 2.0 mit Zwischenbildern.
+Aktiviere „Torszenen“ in den Spieleinstellungen. Bei jedem Programmstart verwendet die HD-Ansicht Pixel-HD 2.0 mit Zwischenbildern.
 
 - **N** wechselt während einer HD-Spielszene nur das Spielfeld zwischen Classic und Pixel-HD 2.0. Die Auswahl gilt auch für Wiederholungen und weitere Spiele bis zum nächsten Programmstart.
 - **M** schaltet die Zwischenbilder von Pixel-HD 2.0 um. Classic behält die ursprüngliche Bildfolge.
@@ -28,7 +32,7 @@ Der Befehl nutzt Cargo.lock, das Profil `portable` mit Thin LTO und das Feature 
 
 Der Ordner `HD` im Repository enthält alle verwendeten WebP-, SVG- und Schriftdateien. `crates/bmp/hd-files.txt` listet die Pfade mit eindeutigen Dateinamen auf. Das Buildskript übernimmt nur Pfade, Größen und CRC32-Prüfsummen in die EXE. Nach Änderungen an den Bildern die EXE und das Paket zusammen neu bauen. Neue Dateinamen auch in die Liste aufnehmen. Die Bildquellen und Lizenzhinweise stehen in `windows-x64/Lizenzen`.
 
-Der Loader prüft den HD-Ordner relativ zur EXE, unabhängig von Arbeitsverzeichnis und `--data`. Fehlt er, bleibt Classic aktiv. Bei einer fehlenden oder beschädigten Einzeldatei erscheint eine Meldung mit Dateinamen. In beiden Fällen bleibt die gespeicherte Ansicht unverändert. Tab wechselt bei vollständigem Paket auch im Intro. Das Programm hält die geprüften komprimierten Daten für die Sitzung bereit und rastert die benötigten Menügrafiken pro Skalierung. Die Zeitung dekodiert nur den Bogen zum aktuellen Foto.
+Der Loader prüft den HD-Ordner neben dem Programm, unabhängig von Arbeitsverzeichnis und `--data`. Ein im Quellbaum gebautes Programm (`target/…`) nimmt ohne eigenen Ordner den des Quellbaums. Fehlt er, bleibt Classic aktiv. Bei einer fehlenden oder beschädigten Einzeldatei erscheint eine Meldung mit Dateinamen. In beiden Fällen bleibt die gespeicherte Ansicht unverändert. Tab wechselt bei vollständigem Paket auch im Intro. Das Programm hält die geprüften komprimierten Daten für die Sitzung bereit und rastert die benötigten Menügrafiken pro Skalierung. Die Zeitung dekodiert nur den Bogen zum aktuellen Foto.
 
 Die 17 Motive press-0 bis press-7, stands-0 bis stands-3, camps, camp-player, slate, goal und title-screen wurden mit WebP-Qualität 90 aus den PNG-Mastern konvertiert. Die übrigen 18 WebP-Dateien sind verlustfrei. Die Auflösungen und die Koordinaten der Bildausschnitte bleiben erhalten. Die Original-PNGs werden zum Bauen nicht benötigt. Bei gesetztem `BMP_SOURCE_PNG` vergleicht der Test `resources_match_masters` die dekodierten Bilder mit den gleichnamigen PNGs in diesem Ordner. Ohne diese Variable prüft er das auslieferbare Paket.
 

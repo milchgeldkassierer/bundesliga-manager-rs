@@ -119,9 +119,16 @@ impl Renderer {
     }
     fn background(&self, cam: Pt, time: f32, cheer: Option<f32>) -> sk::Pixmap {
         let mut img = sk::Pixmap::new(728, 384).unwrap();
-        for (i, row) in img.data_mut().chunks_exact_mut(728 * 4).enumerate() {
+        for (i, row) in img
+            .data_mut()
+            .as_chunks_mut::<{ 728 * 4 }>()
+            .0
+            .iter_mut()
+            .enumerate()
+        {
             let start = ((cam.1 as usize + i) * 1280 + cam.0 as usize) * 4;
-            row.copy_from_slice(&self.pitch.data()[start..start + row.len()]);
+            let end = start + row.len();
+            row.copy_from_slice(&self.pitch.data()[start..end]);
         }
         stadium::crowd(&mut Canvas::new(&mut img, cam), &self.kits, time, cheer);
         img

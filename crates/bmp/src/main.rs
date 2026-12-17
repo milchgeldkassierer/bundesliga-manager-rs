@@ -1,4 +1,7 @@
-#![cfg_attr(all(windows, feature = "windows-portable"), windows_subsystem = "windows")]
+#![cfg_attr(
+    all(windows, feature = "windows-portable"),
+    windows_subsystem = "windows"
+)]
 
 mod assets;
 mod audio;
@@ -6,8 +9,8 @@ mod compare;
 mod display;
 mod game;
 mod gfx;
-mod host;
 mod hd;
+mod host;
 mod intro;
 mod moddata;
 mod scene_tool;
@@ -260,10 +263,21 @@ fn run_game(args: &Args) -> Result<(), String> {
     }
     let ask = !is_mod && game.is_none() && (steps.is_none() || select);
     let mut edition = game;
+    // MOD2026 (PRD R49): the look chosen on the same screen.
+    let mut look = None;
     if ask {
+        let remembered = match &mod_data {
+            Some(dir) => Some(dir.clone()),
+            None => moddata::default_dir(&dir).ok(),
+        }
+        .is_some_and(|dir| hd::remembered(&hd::settings_file(&dir)) == Some(true));
         let mut host = open(&dir, steps.take(), false)?;
-        match game::edition::choose(&mut host)? {
-            Ok(chosen) => edition = Some(chosen),
+        let available = !lowres && assets::available(script.is_none());
+        match game::edition::choose(&mut host, remembered, available)? {
+            Ok(chosen) => {
+                edition = Some(chosen.edition);
+                look = (available && chosen.hd != remembered).then_some(chosen.hd);
+            }
             Err(host::Quit) => return Ok(()),
         }
         steps = host.take_script();
@@ -278,6 +292,9 @@ fn run_game(args: &Args) -> Result<(), String> {
             for old in kept {
                 eprintln!("a changed file was replaced, its copy is {}", old.display());
             }
+        }
+        if let Some(modern) = look {
+            hd::remember(&hd::settings_file(&mod_dir), modern);
         }
         mod_dir
     } else {
@@ -427,7 +444,10 @@ fn run_portable() -> Result<(), String> {
         .ok_or("Der Spielordner konnte nicht ermittelt werden.")?
         .join("data");
     if !bmp_game::mod2026::is_active(&data) {
-        return Err(format!("Die Daten für Mod 2026 fehlen in {}.", data.display()));
+        return Err(format!(
+            "Die Daten für Mod 2026 fehlen in {}.",
+            data.display()
+        ));
     }
     run_game(&Args {
         data: Some(data),

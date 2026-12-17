@@ -1292,7 +1292,9 @@ impl Gfx {
             }
         } else {
             // Each pixel with its display block (MOD2026), `None` for a doubled one.
-            let arrow = transparent && src == self.pointer.image && sw == 11
+            let arrow = transparent
+                && src == self.pointer.image
+                && sw == 11
                 && matches!(&self.bitmap(src).storage, Storage::Mem(bytes) if bytes.as_slice() == DEFAULT_POINTER);
             let mut buf: Vec<(u8, Option<Block>, crate::hd::Cell)> =
                 Vec::with_capacity(w as usize * h as usize);
@@ -1337,7 +1339,10 @@ impl Gfx {
                                 // where the classic bitmap has opaque or transparent steps.
                                 if arrow {
                                     let pos = ((sy + r) * sw + sx + c) as usize;
-                                    return under.with_cursor(pos, self.display_block(x as usize & 3, off).unwrap());
+                                    return under.with_cursor(
+                                        pos,
+                                        self.display_block(x as usize & 3, off).unwrap(),
+                                    );
                                 }
                                 cell.over(*under, self.vram_read(x as usize, off), v, transparent)
                             });

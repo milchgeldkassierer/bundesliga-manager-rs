@@ -1,10 +1,10 @@
-# Classic und HD im Vergleich · Mod 2026 v1.2.0
+# Classic und HD im Vergleich · Mod 2026
 
-Mit **Tab** wechselst du im Spiel die gesamte Darstellung. Die elf Vergleiche zeigen jeweils denselben Moment. Im [Live-Spiel](#live-spiel) kannst du zusätzlich die Classic-Szene mit HD-Oberfläche und Pixel-HD 2.0 ohne Zwischenbilder ansehen. Klicke auf eine Aufnahme für die volle Auflösung.
+Das Spiel startet in der ursprünglichen Darstellung (Classic). Mit **Tab** wechselst du die gesamte Ansicht. Die elf Vergleiche zeigen jeweils denselben Moment. Im [Live-Spiel](#live-spiel) kannst du zusätzlich die Classic-Szene mit HD-Oberfläche und Pixel-HD 2.0 ohne Zwischenbilder ansehen. Klicke auf eine Aufnahme für die volle Auflösung.
 
 **Interaktiver Vergleich** · Öffne [index.html](index.html) nach dem Herunterladen lokal im Browser. Lass den Ordner `images` daneben liegen. Ziehe die Trennlinie mit der Maus oder verschiebe sie mit den Pfeiltasten am Regler.
 
-[Windows-Build](../../HD.md) · [Übergabe zum Merge](../../uebergabe.md) · [Projekt](../../README.md)
+[Technik und Windows-Build](../../HD.md) · [Übergabe und Abnahme](../../uebergabe.md) · [Projekt](../../README.md)
 
 [Managerbüro](#managerbüro) · [Neues Spiel](#neues-spiel) · [Aufstellung](#aufstellung) · [Training](#training) · [Transfermarkt](#transfermarkt) · [Stadion](#stadion) · [Live-Spiel](#live-spiel) · [Sportnachrichten](#sportnachrichten) · [Tabelle](#tabelle) · [Ewige Bilanz](#ewige-bilanz) · [Einstellungen](#einstellungen)
 

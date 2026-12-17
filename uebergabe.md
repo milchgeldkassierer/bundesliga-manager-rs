@@ -1,5 +1,7 @@
 # Übergabe für den Merge von HD nach main
 
+> **Erledigt am 17.12.2026.** Der Branch `HD` (Stand `fcf755d`) ist als Version 1.3.0 übernommen. Abweichend von dieser Übergabe startet das Spiel in Classic, nur das Titelbild ist immer HD, und der Auswahlbildschirm bietet beide Ansichten an ([PRD R49](docs/mod2026/PRD.md)). Der Text unten beschreibt den Stand der Übergabe. Das Ergebnis der Abnahme unter Linux steht [am Ende](#ergebnis-der-abnahme-unter-linux).
+
 **Stand v1.2.0** · [Build und Tests](HD.md) · [Elf Bildvergleiche](docs/hd/README.md) · [Windows-Paket](tools/Build-HD.ps1)
 
 Der Branch `HD` ergänzt Mod 2026 um eine optionale Darstellung. Beide Ansichten laufen in derselben Spielinstanz. Spielregeln, Eingabekoordinaten und Speicherformat sollen beim Merge unverändert bleiben.
@@ -122,3 +124,20 @@ Der Spielcode liegt vollständig in [crates/bmp/src/hd/pixel2](crates/bmp/src/hd
 - [ ] Zeitungsbericht bei Heim- und Auswärtsspiel prüfen. Je ein altes und ein neues Fotomotiv vergleichen. In der Stadionvorschau die zwölf Grundbilder mit den Ausbaustufen kontrollieren und zusätzlich im Spiel zwischen Classic und HD umschalten.
 - [ ] Einen älteren Spielstand laden, speichern und bis zum Saisonwechsel spielen. Bei identischen Eingaben und Seeds die Spielstände beider Ansichten vergleichen. Bei zeitgesteuerten Skripten das tatsächliche Spieldatum im Bild prüfen.
 - [ ] `git diff --check` ausführen und die Dateiliste auf lokale Daten prüfen. Bei sichtbaren Änderungen [GitHub-Vergleich](docs/hd/README.md) und [lokalen Schieberegler](docs/hd/index.html) gemeinsam aktualisieren.
+
+## Ergebnis der Abnahme unter Linux
+
+Geprüft am 17.12.2026 mit dem Stand 1.3.0 auf Linux x86_64 (SDL2 unter X11, virtueller Bildschirm). Offen bleiben Windows und ein Dauerbetrieb am echten Bildschirm.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Build und alle Tests (`tools/check.sh`) | bestanden |
+| Bildvergleich mit dem Original (`tools/visual-check.sh`) | unverändert |
+| 23 Skripte aus `tests/hd` mit `BMP_HD_SHOTS` | ohne Fehler durchgelaufen |
+| Bildpaare von `Spieltag.txt` (N, M, Tab) | alle wie oben beschrieben |
+| Saison bis zum Saisonwechsel, Classic gegen HD | Datenordner mit Spielständen identisch |
+| Älterer Spielstand (2041) in HD | geladen, Büro und Stadion geprüft |
+| Vollständiger, beschädigter und fehlender HD-Ordner | HD, Meldung mit Classic, Classic |
+| Tab bei der Namenseingabe, Ansicht nach Neustart | Eingabe bleibt erhalten, Wahl gemerkt |
+| Prozessorlast im Menü | in beiden Ansichten etwa 2 % eines Kerns |
+| Windows-Build mit `windows-portable` | nicht geprüft |

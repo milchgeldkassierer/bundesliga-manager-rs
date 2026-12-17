@@ -21,11 +21,19 @@ pub enum Edition {
     Mod2026,
 }
 
+/// What the player chose on the screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Choice {
+    pub edition: Edition,
+    /// Whether Mod 2026 starts in the HD view instead of the original look (PRD R49).
+    pub hd: bool,
+}
+
 /// Left edge of the two tiles, their top, width and height (the face of a panel).
 const TILE_X: [i16; 2] = [5, 0xa3];
 const TILE_Y: i16 = 0x2c;
 const TILE_W: i16 = 0x96;
-const TILE_H: i16 = 0xb6;
+const TILE_H: i16 = 0xa6;
 /// Crests of a tile: their left edges inside the tile and their top.
 const CREST_X: [i16; 3] = [0xc, 0x38, 0x64];
 const CREST_Y: i16 = 0x24;
@@ -34,6 +42,21 @@ const CREST: i16 = 0x26;
 /// First row of a tile's list and the row height (font 2).
 const LIST_Y: i16 = 0x5a;
 const LIST_ROW: i16 = 8;
+
+/// The strip below the tiles with Mod 2026's look (PRD R49): its panel, the baseline of its
+/// texts, where they start, and the left edge and width of the buttons "ORIGINAL" and "HD".
+const LOOK_Y: i16 = 0xd4;
+const LOOK_H: i16 = 0xe;
+const LOOK_W: i16 = TILE_X[1] + TILE_W - TILE_X[0];
+const LOOK_TEXT_Y: i16 = LOOK_Y + 9;
+const LOOK_LABEL_X: i16 = 0xc;
+const LOOK_HINT_X: i16 = 0xcb;
+const LOOK_BUTTONS: [(i16, i16); 2] = [(0x68, 0x38), (0xa3, 0x20)];
+const LOOK_LABEL: &[u8] = b"GRAFIK IN MOD 2026:";
+const LOOK_NAMES: [&[u8]; 2] = [b"ORIGINAL", b"HD"];
+const LOOK_HINT: &[u8] = b"TAB WECHSELT IM SPIEL";
+/// In place of the hint when the HD view cannot be used (no `HD` folder beside the program, or `--lowres`).
+const LOOK_NO_HD: &[u8] = b"HD NICHT VERF\x9aGBAR";
 
 /// The picture of the title banner, as the start menu shows it, and its height.
 const BANNER: u16 = 4;
@@ -80,12 +103,10 @@ const TILES: [Tile; 2] = [
             b"EURO, SPONSOREN FEILSCHEN",
             b"DFB-POKAL MIT 64 VEREINEN",
             b"CHAMPIONS, EUROPA UND",
-            b" CONFERENCE LEAGUE MIT",
-            b" LIGAPHASE UND LOST\x99PFEN",
+            b" CONFERENCE LEAGUE",
             b"F\x9aNFJAHRESWERTUNG",
             b"LIGA-STATISTIKEN, VORLAGEN",
-            b" UND KARTEN",
-            b"SCH\x8eRFERE WAPPEN UND BILDER",
+            b"SCH\x8eRFERE BILDER, HD-ANSICHT",
         ],
     },
 ];
@@ -103,6 +124,30 @@ fn tile_at(mx: i16, my: i16) -> Option<usize> {
     TILE_X
         .iter()
         .position(|&x| (x..x + TILE_W).contains(&mx) && (TILE_Y..TILE_Y + TILE_H).contains(&my))
+}
+
+/// The look button at pointer position `(mx, my)`: 0 = original, 1 = HD.
+fn look_at(mx: i16, my: i16) -> Option<usize> {
+    LOOK_BUTTONS.iter().position(|&(x, w)| {
+        (x..x + w).contains(&mx) && (LOOK_Y + 2..LOOK_Y + LOOK_H - 2).contains(&my)
+    })
+}
+
+/// Draws the two look buttons: the chosen one is lit, and "HD" is dark when it cannot be used.
+fn draw_look(host: &mut Host, hd: bool, available: bool) {
+    host.set_font(2);
+    for (k, &(x, w)) in LOOK_BUTTONS.iter().enumerate() {
+        let chosen = (k == 1) == hd;
+        let (face, text) = match (chosen, k == 1 && !available) {
+            (true, _) => (0xb, 8),
+            (false, false) => (8, 1),
+            (false, true) => (8, 4),
+        };
+        let (right, bottom) = (x + w - 1, LOOK_Y + LOOK_H - 3);
+        fill(host, x, LOOK_Y + 2, right, bottom, 0xb);
+        fill(host, x + 1, LOOK_Y + 3, right - 1, bottom - 1, face);
+        centered(host, LOOK_NAMES[k], x, x + w, LOOK_TEXT_Y, text, 0xff);
+    }
 }
 
 /// Draws the embedded crest `png` at `(x, y)`.
@@ -163,11 +208,13 @@ fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
     Ok(())
 }
 
-/// Shows the two tiles and waits for a click on one of them.
+/// Shows the two tiles and the look of Mod 2026 and waits for a click on a tile. `hd` is the
+/// look chosen so far, `available` whether the HD view can be used.
 ///
 /// The host must be one of the original's data directory; nothing of the game has to be
 /// loaded yet.
-pub fn choose(host: &mut Host) -> Result<Run<Edition>, String> {
+pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>, String> {
+    let mut hd = hd && available;
     host.load_palette_slots()?;
     load_main_pictures(host)?;
     if office_show_cached_background(host).is_err() {
@@ -188,6 +235,12 @@ pub fn choose(host: &mut Host) -> Result<Run<Edition>, String> {
     for t in 0..TILES.len() {
         draw_tile(host, t)?;
     }
+    panel(host, TILE_X[0], LOOK_Y, LOOK_W, LOOK_H, false);
+    host.set_font(2);
+    text_at(host, LOOK_LABEL, LOOK_LABEL_X, LOOK_TEXT_Y, 1);
+    let hint = if available { LOOK_HINT } else { LOOK_NO_HD };
+    text_at(host, hint, LOOK_HINT_X, LOOK_TEXT_Y, 0xb);
+    draw_look(host, hd, available);
     host.set_font(2);
     centered(host, HINT, 0, 0x140, HINT_Y, 1, 0);
     let version = PROGRAM_VERSION.as_bytes();
@@ -196,7 +249,7 @@ pub fn choose(host: &mut Host) -> Result<Run<Edition>, String> {
     text_at(host, version, x, HINT_Y, 1);
     // A new host hides the pointer; the game shows it with its title picture.
     host.g.mouse_pointer_show();
-    let run = |host: &mut Host| -> Run<Edition> {
+    let mut run = |host: &mut Host| -> Run<Choice> {
         host.screen_fade(1)?;
         let mut hover = None;
         loop {
@@ -212,15 +265,26 @@ pub fn choose(host: &mut Host) -> Result<Run<Edition>, String> {
                 hover = over;
             }
             if ev == LEFT_DOWN
+                && let Some(k) = look_at(mx, my)
+                && (k == 0 || available)
+                && hd != (k == 1)
+            {
+                hd = k == 1;
+                host.g.mouse_pointer_hide(0);
+                draw_look(host, hd, available);
+                host.g.mouse_pointer_show();
+            }
+            if ev == LEFT_DOWN
                 && let Some(t) = over
             {
                 host.input_wait_release()?;
                 host.screen_fade(0)?;
-                return Ok(if t == 0 {
+                let edition = if t == 0 {
                     Edition::Original
                 } else {
                     Edition::Mod2026
-                });
+                };
+                return Ok(Choice { edition, hd });
             }
         }
     };
@@ -242,6 +306,18 @@ mod tests {
         assert_eq!(tile_at(TILE_X[0] + TILE_W, TILE_Y + 10), None);
         assert_eq!(tile_at(TILE_X[1] + 10, TILE_Y - 1), None);
         assert_eq!(tile_at(TILE_X[1] + 10, TILE_Y + TILE_H), None);
+    }
+
+    #[test]
+    fn look_buttons_lie_in_the_strip_between_label_and_hint() {
+        for (k, &(x, w)) in LOOK_BUTTONS.iter().enumerate() {
+            assert_eq!(look_at(x, LOOK_Y + 5), Some(k));
+            assert_eq!(look_at(x + w - 1, LOOK_Y + 5), Some(k));
+            assert_eq!(look_at(x + w, LOOK_Y + 5), None);
+            assert_eq!(look_at(x, LOOK_Y), None);
+            assert_eq!(tile_at(x, LOOK_Y + 5), None);
+            assert!(x > LOOK_LABEL_X && x + w < LOOK_HINT_X);
+        }
     }
 
     /// The lists fit the tiles: at most 31 characters of the small font per line, and the

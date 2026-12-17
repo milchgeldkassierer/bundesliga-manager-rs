@@ -358,7 +358,10 @@ fn training_draw_cost_bar(host: &mut Host, bmp: BitmapId, n: i16) {
     centered(host, &t, 0xd3, 0x105, 0xdf, 0x1d, 0xff);
     if !host.g.art.is_empty() {
         use crate::hd::{Cell, layout, letters};
-        let chars = t.iter().map(|&c| (96 + u16::from(c - 32), 6)).collect::<Vec<_>>();
+        let chars = t
+            .iter()
+            .map(|&c| (96 + u16::from(c - 32), 6))
+            .collect::<Vec<_>>();
         let columns = layout(&chars);
         let width = columns.len();
         let text = letters(&columns, 0x1d, 0, &vec![0; width * 8], false);

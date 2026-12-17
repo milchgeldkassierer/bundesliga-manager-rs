@@ -114,7 +114,7 @@ fn sponsors(logo: &mut Image, s: u32) {
         ),
     ] {
         let mut mark = crate::assets::image(bytes);
-        for p in mark.data_mut().chunks_exact_mut(4) {
+        for p in mark.data_mut().as_chunks_mut::<4>().0 {
             let paper =
                 (*p[..3].iter().min().unwrap() as u32).saturating_sub(180) * 255 / (white - 180);
             let paper = paper.min(255);
@@ -218,7 +218,7 @@ fn trophies(sheets: &mut [Option<Image>], s: u32) {
     let cups = &{
         let mut img = crate::assets::image("trophies.webp");
         // Colour key the navy backing before downsampling, including handle openings.
-        for p in img.data_mut().chunks_exact_mut(4) {
+        for p in img.data_mut().as_chunks_mut::<4>().0 {
             let blue = p[2] as i32 - p[0] as i32;
             let key = ((blue - 17) * 255 / 29).clamp(0, 255) as u8;
             for (c, b) in p.iter_mut().zip([5, 22, 56, 255]) {
@@ -320,13 +320,7 @@ fn scoreboard(sheets: &mut [Option<Image>], s: u32) {
     {
         let y = 80.5 + 7. * i as f32;
         let w = 117. - 2. * count as f32 - 62.;
-        label(
-            &mut img,
-            text,
-            [61. + w / 2., y, w, 6.],
-            WHITE,
-            s,
-        );
+        label(&mut img, text, [61. + w / 2., y, w, 6.], WHITE, s);
         for j in 0..count {
             dots.push_circle(115.5 - 2. * j as f32, y + 2., 0.53);
         }
@@ -535,7 +529,11 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
                 let keys = ["0", "1", "2", "3", "4", "5", "AN", "AUS"];
                 for (column, key) in keys.into_iter().enumerate() {
                     let cx = 12. + column as f32 * 24.;
-                    let w = if column < 6 { 6. } else { 4.65 * key.len() as f32 };
+                    let w = if column < 6 {
+                        6.
+                    } else {
+                        4.65 * key.len() as f32
+                    };
                     label(&mut img, key, [cx, 8.5, w, 7.], WHITE, s);
                     label(&mut img, key, [cx, 25.5, w, 7.], 0x101b36, s);
                 }

@@ -195,12 +195,15 @@ impl Window {
         let width = WIDTH * scale;
         let pixels = &vga.pixels[..WIDTH * vga.height()];
         if let Some((old_width, old, _)) = &self.shown
-            && *old_width == width && old == pixels
+            && *old_width == width
+            && old == pixels
         {
             return Ok(());
         }
         self.present_rgb(width, vga.height() * scale, intro.render(vga, scale))?;
-        let shown = self.shown.get_or_insert_with(|| (width, Vec::new(), vga.dac));
+        let shown = self
+            .shown
+            .get_or_insert_with(|| (width, Vec::new(), vga.dac));
         shown.0 = width;
         shown.1.clear();
         shown.1.extend_from_slice(pixels);

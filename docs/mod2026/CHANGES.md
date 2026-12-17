@@ -1608,3 +1608,27 @@ club the gate of a final at home.
   first club wins 50 % of the finals, 80 % with the original's odds), `mod_final_pays_prize_money`,
   `mod_european_final_has_no_draw_question`, `season::tests::mod_european_final_pays_no_gate`,
   `mod_final_has_no_hooligans_at_home`.
+
+## HD view
+
+PRD R49, owner request 2026-12-17; the view itself is by Weyoune. The structure of the code is
+described in `uebergabe.md`, the pictures and how they were made in `HD.md` (both German).
+
+- `crates/bmp/src/hd.rs` and `hd/`, `intro/hd.rs`, `assets.rs`: beside the VGA pixels `Gfx` keeps
+  an `hd::Cell` per pixel that names the picture or text it came from; `hd::View` draws the window
+  from these cells. The screens in `game/` only add which cells their pictures are.
+- **Default:** `View::new` starts in HD only if `Ansicht.ini` says `Modern`; the branch `HD`
+  started in HD until the player chose otherwise.
+- **Title picture:** `View::shows` is true in the original look as well while the shown page holds
+  cells of the title picture (`TITLE_SCREEN`).
+- **Choice screen:** `game::edition::choose` takes the remembered look and whether HD can be used
+  and returns the chosen look; `run_game` writes a changed one to `Ansicht.ini` once the mod's
+  data directory exists. The tiles are 16 pixels shorter, and the mod's list two lines.
+- **Folder:** `assets::folder` takes the `HD` beside the program, else the one of the source tree
+  above it (the directory that holds `crates/bmp/hd-files.txt`).
+- The program's own behaviour without a window is unchanged: scripts run in the original look
+  unless `BMP_HD_SHOTS` is set.
+- Tests: `host::tests::window_host_presents_the_display_layer_with_mod_data_only` (default, title,
+  Tab), `assets::tests::the_folder_is_beside_the_program_or_the_source_tree`,
+  `game::edition::tests::look_buttons_lie_in_the_strip_between_label_and_hint`, and the tests of
+  `hd/`. A whole season played in both views gives identical save files.

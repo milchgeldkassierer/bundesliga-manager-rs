@@ -866,12 +866,16 @@ pub(crate) mod tests {
 
     #[test]
     fn chart_preview_save() {
-        let Some(file) = std::env::var_os("BMP_CHART_FIXTURE") else { return };
+        let Some(file) = std::env::var_os("BMP_CHART_FIXTURE") else {
+            return;
+        };
         let dir = bmp_formats::data_dir().unwrap();
         let mana = ManaDat::parse(&std::fs::read(dir.join("MANA.DAT")).unwrap()).unwrap();
         let mut s = mod_state(&mana);
         let m = &mut s.managers[0];
-        let places = [15, 11, 12, 8, 5, 6, 9, 8, 6, 4, 3, 5, 4, 2, 1, 3, 4, 2, 2, 1, 0, 3, 2, 1];
+        let places = [
+            15, 11, 12, 8, 5, 6, 9, 8, 6, 4, 3, 5, 4, 2, 1, 3, 4, 2, 2, 1, 0, 3, 2, 1,
+        ];
         m.position_history[..places.len()].copy_from_slice(&places);
         s.team_tables[m.team as usize].played = [12, 12, 0, 0];
         s.day_counter = 145;

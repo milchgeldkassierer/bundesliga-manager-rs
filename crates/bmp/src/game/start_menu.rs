@@ -464,24 +464,28 @@ fn manager_field(host: &mut Host, left: i16, name: &[u8], cursor: bool) {
     if host.g.art.is_empty() {
         return;
     }
-    let chars = name.iter().map(|&c| {
-        let w = host.g.rastport_text_width(&host.rp, &[c]) as u8;
-        (96 + u16::from(bmp_formats::font::map_char(c)), w)
-    }).collect::<Vec<_>>();
+    let chars = name
+        .iter()
+        .map(|&c| {
+            let w = host.g.rastport_text_width(&host.rp, &[c]) as u8;
+            (96 + u16::from(bmp_formats::font::map_char(c)), w)
+        })
+        .collect::<Vec<_>>();
     let cols = layout(&chars);
     let width = cols.len();
     let text = letters(&cols, 19, 0, &vec![0; width * 8], false);
-    host.g.hd_region(host.rp.bitmap, [left - 1, 220, 44, 14], |dx, dy| {
-        let bg = Cell::asset(35, (dx + 7) as usize, (dy + 115) as usize);
-        let x = dx - 1;
-        if (3..11).contains(&dy) && (0..width as i16).contains(&x) {
-            text[(dy - 3) as usize * width + x as usize].over(bg, 0, 0, true)
-        } else if cursor && x == width as i16 + 1 && (3..10).contains(&dy) {
-            Cell::panel(2, 2, 5, 5, 19)
-        } else {
-            bg
-        }
-    });
+    host.g
+        .hd_region(host.rp.bitmap, [left - 1, 220, 44, 14], |dx, dy| {
+            let bg = Cell::asset(35, (dx + 7) as usize, (dy + 115) as usize);
+            let x = dx - 1;
+            if (3..11).contains(&dy) && (0..width as i16).contains(&x) {
+                text[(dy - 3) as usize * width + x as usize].over(bg, 0, 0, true)
+            } else if cursor && x == width as i16 + 1 && (3..10).contains(&dy) {
+                Cell::panel(2, 2, 5, 5, 19)
+            } else {
+                bg
+            }
+        });
 }
 
 /// Single-line text input as used for the manager names and the two fields of the
@@ -581,7 +585,12 @@ fn draw_level_box(host: &mut Host, k: i16, selected: bool) {
 
 // The two rows of levels.svg hold keys 0..5, AN and AUS in both states.
 fn hd_option(host: &mut Host, x: i16, y: i16, key: i16, selected: bool) {
-    hd_crop(host, 44, [key * 24, 17 * i16::from(selected)], [x, y, 24, 17]);
+    hd_crop(
+        host,
+        44,
+        [key * 24, 17 * i16::from(selected)],
+        [x, y, 24, 17],
+    );
 }
 
 /// Draws the on/off toggle pair of `PIC\33.VGA`.
