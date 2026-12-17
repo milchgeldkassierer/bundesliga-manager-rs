@@ -46,7 +46,9 @@ play. A click on a tile starts it:
 | DFB-Pokal | As in the original | 64 clubs in the first round |
 | European cups | Three cups, knock-out rounds from the start | Champions, Europa and Conference League: league phase with 36 clubs, play-offs, knock-out rounds, and a five-year ranking of the countries |
 | Statistics | As in the original | Additional league statistics, assists and cards, and an archive of every season played with all-time lists of your own players |
-| Display | 320x240 | The same screens; crests, portraits and sponsor logos are sharper, and a local tool makes the stadium and training camp pictures sharper too; goal scenes in the clubs' own kits |
+| Newspaper | Fixed sentences, 30 photos | Reports that tell the match, 190 more photos chosen by the result |
+| Stadium | Twelve drawn pictures | Pictures of its own for every stage, in the club's colours, by day and by night |
+| Display | 320x240 | The same screens; crests, portraits and sponsor logos are sharper, and a local tool makes the training camp pictures sharper too; goal scenes in the clubs' own kits |
 | Save games | Those of the DOS version, in both directions | Its own, plus an automatic save every game day; the two games refuse each other's saves |
 
 | | |
@@ -58,7 +60,7 @@ play. A click on a tile starts it:
 | ![Mod 2026: Champions League table](docs/screenshots/mod2026-champions-league-table.png) | ![Mod 2026: five-year ranking](docs/screenshots/mod2026-five-year-ranking.png) |
 | *Table of the league phase* | *Five-year ranking of the countries* |
 | ![Mod 2026: sponsor negotiation](docs/screenshots/mod2026-sponsor-negotiation.png) | ![Mod 2026: stadium](docs/screenshots/mod2026-stadium.png) |
-| *Haggling with a sponsor, round by round* | *Stadium screen with the picture made by `tools/upscale-pictures.py`* |
+| *Haggling with a sponsor, round by round* | *The stadium by night, with covered stands and a video wall* |
 
 The mod's pictures are taken from its window: the screens are the original's, doubled, and
 only the crests, portraits, sponsor logos and the stadium picture are finer than that.
@@ -115,8 +117,8 @@ All screenshots are rendered by the port.
 ## Installation and running
 
 **Ready-made downloads:** every [release](../../releases) has a prebuilt program for Linux
-x86-64 and, since 1.1.1, for Windows x86-64 (with `SDL2.dll` and two start files, one for the
-game and one for the team editor). The release notes say how to run them. The Windows
+x86-64 and, since 1.1.1, for Windows x86-64 (with `SDL2.dll` and start files for the
+game and the team editor). The release notes say how to run them. The Windows
 download is tested under Wine, not yet on a real Windows machine.
 
 To build it yourself: the program is built from source with Rust and needs the SDL2 library.
@@ -213,7 +215,7 @@ cd bundesliga-manager-rs
 
 The default branch `main` holds everything: one program plays the original game and Mod
 2026. The tag `v1.0.0` is the 1:1 port before the mod, `v1.1.0` the first release with the
-mod; the branch `mod_2026` is kept at the state of `main` for older links.
+mod, `v1.2.0` the current one; the branch `mod_2026` is kept at the state of `main` for older links.
 
 ### Building
 
@@ -342,7 +344,7 @@ In a window the mod data are shown in the 2x display (640x480, shown at 1.5 time
 shows the original 320x240 frame instead; `--hires-fonts` draws the text with the smoothed 2x
 fonts instead of the original fonts doubled.
 
-The stadium and training camp pictures can be shown finer in the 2x display. They are the
+The training camp pictures can be shown finer in the 2x display. They are the
 original game's artwork, so their 2x versions are not part of this repository; a tool makes
 them on your machine from your own data, with a free neural scaler that runs locally (setup
 and details at the top of the file):
@@ -365,6 +367,9 @@ directory of the choice at the start is rewritten by itself.
 This repository contains no code, sounds or data files of the original game; the port loads
 them from your own copy at runtime. The screenshots in `docs/screenshots/` show the original
 artwork as rendered by the port. Mod 2026 names real clubs, players and competitions and
-shows club crests for illustration only; they belong to their owners. Bundesliga Manager Professional is © 1991–1992 Software 2000; all
+shows club crests for illustration only; they belong to their owners. Its newspaper photos are
+freely licensed pictures of Wikimedia Commons;
+[`docs/mod2026/photos/SOURCES.md`](docs/mod2026/photos/SOURCES.md) names the author and the
+licence of each. Bundesliga Manager Professional is © 1991–1992 Software 2000; all
 trademarks belong to their owners. The port's own code is released under the
 [MIT licence](LICENSE).
