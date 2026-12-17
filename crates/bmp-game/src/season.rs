@@ -3284,6 +3284,13 @@ mod tests {
 
     /// Records what the loop shows; every office turn is answered with `Ok` until `stop_at`
     /// turns, and with `Err(Done)` from the first turn of a later season on.
+    type ClubEnd = (
+        usize,
+        Option<crate::match_report::Outcome>,
+        usize,
+        Option<usize>,
+    );
+
     struct Headless {
         start_year: u16,
         turns: u32,
@@ -3330,6 +3337,12 @@ mod tests {
         /// The league goals, league games and assists of the managers' players at every
         /// season end, before they are cleared.
         final_counters: Vec<[u32; 3]>,
+        /// MOD2026 (PRD R51): what the last match day of the leagues has brought every club,
+        /// by its identity ([`crate::reputation::club_identity`]) and its league.
+        outcomes: Vec<(u8, usize, Option<crate::match_report::Outcome>)>,
+        /// The same once the season's end is done, with the club's league and European cup row
+        /// after it.
+        ended: Vec<ClubEnd>,
     }
 
     #[derive(Debug, PartialEq, Eq)]
@@ -3371,6 +3384,8 @@ mod tests {
                 more_seasons: 0,
                 final_rows: Vec::new(),
                 final_counters: Vec::new(),
+                outcomes: Vec::new(),
+                ended: Vec::new(),
             }
         }
     }
@@ -3528,7 +3543,21 @@ mod tests {
         ) {
             self.substitutions.push((m, cup_mode));
         }
-        fn season_end(&mut self, _: &GameState, event: SeasonEndEvent<'_>) {
+        fn season_end(&mut self, state: &GameState, event: SeasonEndEvent<'_>) {
+            let licence_lost = state.active_managers().iter().any(|m| m.value_140 & 4 != 0);
+            for (identity, before, outcome) in std::mem::take(&mut self.outcomes) {
+                if licence_lost {
+                    // The licence is taken after the last match day and moves the tables.
+                    continue;
+                }
+                let club = (0..64)
+                    .find(|&c| crate::reputation::club_identity(state, c) == identity)
+                    .unwrap();
+                let after = (0..3).find(|&t| layout().team_ids(t).contains(&club));
+                let cell = state.competition_slots.iter().position(|&c| c == club);
+                self.ended
+                    .push((before, outcome, after.unwrap_or(3), cell.map(|c| c / 6)));
+            }
             self.season_end.push(format!("{event:?}"));
         }
         fn contract_negotiation(
@@ -3548,7 +3577,20 @@ mod tests {
                 headline_width: &narrow,
             }
         }
-        fn show_newspapers(&mut self, _: &GameState, _: Vec<Newspaper>) {}
+        fn show_newspapers(&mut self, state: &GameState, papers: Vec<Newspaper>) {
+            let l = layout();
+            if papers.is_empty() || state.competition_rounds != l.round_count {
+                return;
+            }
+            self.outcomes = (0..3)
+                .flat_map(|t| l.team_ids(t).map(move |club| (t, club)))
+                .map(|(t, club)| {
+                    // The history tells only who was saved.
+                    let outcome = crate::match_report::of_club(state, club, &[0; 38]);
+                    (crate::reputation::club_identity(state, club), t, outcome)
+                })
+                .collect();
+        }
     }
 
     /// Two managers of clubs 3 and 20, without players.
@@ -4710,6 +4752,53 @@ mod tests {
                 assert_eq!(other_counts, want);
                 assert!(other == state && other_rng == rng);
             }
+        });
+    }
+
+    /// MOD2026 (PRD R51): what the newspapers of the last match day say is what the season's
+    /// end then does: promotion, relegation and the European cups.
+    #[test]
+    fn the_last_newspaper_tells_what_the_season_end_does() {
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::match_report::Outcome::*;
+        use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
+        with_layout(&MOD2026, || {
+            let mut seen = std::collections::BTreeMap::new();
+            for seed in 0..3 {
+                let mana = tests::synthetic_mana();
+                let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
+                let mut rt = Runtime::default();
+                let mut rng = Rng::default();
+                let mut draws = CupDraws(|_| false);
+                let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
+                new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
+                let mut ui = Headless::new(&GameState::zeroed());
+                ui.start_year = s.start_year;
+                ui.more_seasons = 3;
+                let end = season_main_loop(&mut s, &mut rt, &mut Rng::new(seed), &mut ui, false);
+                assert_eq!(end, Err(Done));
+                assert!(ui.ended.len() >= 2 * 56, "{}", ui.ended.len());
+                for (before, outcome, after, euro) in ui.ended {
+                    *seen.entry(format!("{outcome:?}")).or_insert(0) += 1;
+                    let (leagues, cups): (&[usize], &[Option<usize>]) = match outcome {
+                        Some(Champion | ChampionsLeague) => (&[before], &[Some(0)]),
+                        Some(ConferenceLeague) => (&[before], &[Some(1)]),
+                        Some(EuropaLeague) => (&[before], &[Some(2)]),
+                        Some(LowerChampion | Promoted) => (&[before - 1], &[euro]),
+                        // A manager's club that leaves the third tier starts again in it.
+                        Some(Relegated) if before == 2 => (&[2, 3], &[euro]),
+                        Some(Relegated) => (&[before + 1], &[euro]),
+                        Some(PlayoffUp) => (&[before - 1, before], &[euro]),
+                        Some(PlayoffDown) => (&[before, before + 1], &[euro]),
+                        Some(Saved) | None => (&[before], &[None]),
+                    };
+                    assert!(
+                        leagues.contains(&after) && cups.contains(&euro),
+                        "{outcome:?}: tier {before} to {after}, cup {euro:?}"
+                    );
+                }
+            }
+            assert_eq!(seen.len(), 10, "{seen:?}");
         });
     }
 

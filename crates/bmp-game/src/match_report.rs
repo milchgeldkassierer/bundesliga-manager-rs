@@ -11,10 +11,15 @@
 //! [`MatchLog`] holds what the original's match record does not: who started, the minute of a
 //! sending-off and of an injury, and the opponent's scorers. Nothing of it is saved.
 //!
+//! On a league's last match day the report leads with what the season has brought the club
+//! ([`Outcome`], PRD R51), if it is a title, a promotion, a European cup, a play-off or the
+//! relegation.
+//!
 //! The texts are in [`texts`], in normal spelling; the page shows capitals ([`capitals`]) like
 //! the original's. A report draws them with its own random generator, so the
 //! game's random numbers stay those of the original's newspaper.
 
+mod outcome;
 mod texts;
 
 use bmp_formats::font::encode_cp437;
@@ -24,6 +29,9 @@ use crate::news::OPPONENT;
 use crate::rng::{NumberFormat, Rng, format_long_thousands};
 use crate::runtime::Runtime;
 use crate::state::{GERMAN_CLUBS, GameState, MANAGER_SLOTS, NewsRecord};
+pub use outcome::Outcome;
+#[cfg(test)]
+pub(crate) use outcome::of_club;
 use texts::Pool;
 
 /// From this minute on the last goal of a match is a late one.
@@ -137,6 +145,8 @@ struct Facts<'a> {
     place: Option<(u8, u8)>,
     /// What the manager's club and the opponent are besides their names.
     hosts: [&'static str; 2],
+    /// What the league's last match day has decided for the manager's club.
+    outcome: Option<Outcome>,
 }
 
 /// The values of the placeholders of one text.
@@ -242,6 +252,7 @@ impl<'a> Facts<'a> {
             } else {
                 ["Gäste", hosts]
             },
+            outcome: outcome::of_last_match_day(state, m),
         }
     }
 
@@ -361,6 +372,29 @@ impl<'a> Facts<'a> {
             .and_then(|i| yellow.get(i))
         {
             v.push(("y", capitals(y)));
+        }
+        if self.outcome.is_some() {
+            v.extend(self.season_values());
+        }
+        v
+    }
+
+    /// What the texts about the end of the season can name.
+    fn season_values(&self) -> Values {
+        const LEAGUES: [&str; 4] = ["Bundesliga", "2. Liga", "3. Liga", "Regionalliga"];
+        let club = usize::from(self.record.club_a);
+        let tier = (0..3).find(|&t| layout().team_ids(t).contains(&self.record.club_a));
+        let (Some(tier), Some(table)) = (tier, self.state.team_tables.get(club)) else {
+            return Vec::new();
+        };
+        let mut v = vec![
+            ("liga", capitals(LEAGUES[tier])),
+            ("unten", capitals(LEAGUES[tier + 1])),
+            ("pkt", self.number(table.points[0] + table.points[1])),
+            ("tag", self.number(layout().round_count[tier])),
+        ];
+        if tier > 0 {
+            v.push(("oben", capitals(LEAGUES[tier - 1])));
         }
         v
     }
@@ -582,6 +616,10 @@ impl Writer<'_, '_> {
             -3.. => Pool::LossClear,
             _ => Pool::LossBig,
         };
+        if let Some(outcome) = f.outcome {
+            let [_, season, _, _] = outcome.pools();
+            self.add(0, 120, season, &Vec::new());
+        }
         self.add(0, 100, pool, &Vec::new());
         match opponent_place(f) {
             Some(Place::Top) => self.add_extra(1, 50, Pool::OpponentTop, &Vec::new()),
@@ -814,6 +852,13 @@ impl Writer<'_, '_> {
             -3.. => Pool::QuoteLoss,
             _ => Pool::QuoteDebacle,
         };
+        if let Some(outcome) = f.outcome {
+            // The season's end leaves nothing to say about the match and its place in the table.
+            let [_, _, quote, fans] = outcome.pools();
+            self.add(1030, 110, quote, &none);
+            self.add(1040, 95, fans, &none);
+            return;
+        }
         self.add_extra(1030, 60, quote, &none);
         let by_result = |win, draw, loss| match diff {
             1.. => win,
@@ -871,6 +916,7 @@ impl Writer<'_, '_> {
             _ => Pool::HeadLossBig,
         };
         let opponent = opponent_place(f);
+        let season = f.outcome.map(|o| o.pools()[0]);
         let stories = [
             (true, 3, base),
             (diff > 0 && behind, 5, Pool::HeadWinComeback),
@@ -954,6 +1000,9 @@ impl Writer<'_, '_> {
         };
         let mut left: Vec<(i16, Pool)> =
             stories.iter().filter(|s| s.0).map(|s| (s.1, s.2)).collect();
+        if let Some(pool) = season {
+            left = vec![(1, pool)];
+        }
         while !left.is_empty() {
             let total: i16 = left.iter().map(|s| s.0).sum();
             let mut k = self.rng.random_range(1, total);
@@ -1003,6 +1052,8 @@ pub struct Report {
     pub headline: [Vec<u8>; 2],
     /// The body text.
     pub body: Vec<u8>,
+    /// What the last match day of the season decided.
+    pub outcome: Option<Outcome>,
 }
 
 /// Writes the report of manager `m`'s match. `dominance` is the original's match analysis
@@ -1065,8 +1116,13 @@ pub fn write(
         }
     }
     let body = body(&chosen);
+    let outcome = facts.outcome;
     rt.report_texts = used;
-    Report { headline, body }
+    Report {
+        headline,
+        body,
+        outcome,
+    }
 }
 
 /// The computer clubs of the managers' matches in league tier `tier` and the goals of their
@@ -1257,7 +1313,7 @@ mod tests {
     #[test]
     fn the_texts_are_well_formed() {
         const NAMES: &str = "a b gb spiel heim we We wed weg they They theyd theyg f hf hr e r \
-            hz ch s v x m mm later list when k unter ueber t n p y";
+            hz ch s v x m mm later list when k unter ueber t n p y liga oben unten pkt tag";
         let names: Vec<&str> = NAMES.split_whitespace().collect();
         for pool in Pool::ALL {
             for text in pool.texts() {
@@ -1399,6 +1455,58 @@ mod tests {
         }
         let first: HashSet<&&str> = drawn[..n].iter().collect();
         assert_eq!(first.len(), n);
+    }
+
+    /// PRD R51: on the last match day the headline and the first sentence tell what the season
+    /// has brought, whatever the result, and the headlines differ from season to season.
+    #[test]
+    fn the_last_match_day_leads_with_the_season() {
+        with_layout(&MOD2026, || {
+            let of_place = |place: usize| {
+                let (mut s, rt) = match_state(true);
+                for (i, club) in layout().team_ids(0).enumerate() {
+                    s.league_teams[0][i] = club;
+                }
+                s.league_teams[0].swap(1, place);
+                s.competition_rounds[0] = 34;
+                s.team_tables[1].table_position = place as u8;
+                s.team_tables[1].points = [40, 31, 0, 0];
+                (s, rt)
+            };
+            for (place, words) in [
+                (
+                    0,
+                    &["MEISTER", "TITEL", "SCHALE", "GANZ DEUTSCHLAND", "NUMMER 1"][..],
+                ),
+                (3, &["CHAMPIONS LEAGUE", "KÖNIGSKLASSE", "EUROPAS"][..]),
+                (5, &["EUROP"][..]),
+                (6, &["EUROP", "CONFERENCE LEAGUE"][..]),
+                (15, &["RELEGATION"][..]),
+                (17, &["STEIGT AB", "ABSTIEG", "ABGESTIEGEN"][..]),
+            ] {
+                let mut headlines = HashSet::new();
+                let (s, mut rt) = of_place(place);
+                for (k, events) in [vec![own(4, 40)], vec![theirs(12)], vec![]]
+                    .iter()
+                    .cycle()
+                    .take(30)
+                    .enumerate()
+                {
+                    rt.news_records[0].n_goals = 0;
+                    (rt.news_records[0].goals_own, rt.news_records[0].goals_opp) = (0, 0);
+                    play(&mut rt, events);
+                    let (headline, body) = report(&s, &mut rt, k as u16, 0);
+                    assert!(words.iter().any(|w| headline.contains(w)), "{headline}");
+                    assert!(body.contains("TRAINER"), "{body}");
+                    assert!(
+                        body.contains("SAISON") || body.contains("34") || body.contains("SG HIER")
+                    );
+                    assert!(!body.contains("TABELLENFÜHRER NACH"), "{body}");
+                    headlines.insert(headline);
+                }
+                assert!(headlines.len() >= 6, "{place}: {headlines:?}");
+            }
+        });
     }
 
     #[test]

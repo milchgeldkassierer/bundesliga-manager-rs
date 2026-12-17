@@ -53,10 +53,13 @@ fn numbers(mood: Mood) -> Vec<u16> {
 }
 
 /// The photo for a match that ended with the goal difference `diff` for the manager's club;
-/// `used` are the photos shown lately.
-pub fn choose(rng: &mut Rng, used: &mut Vec<u16>, diff: i16) -> u16 {
+/// `used` are the photos shown lately. `season` tells whether the season has ended in joy
+/// (`Some(true)`) or grief for the club, which the photo then shows.
+pub fn choose(rng: &mut Rng, used: &mut Vec<u16>, diff: i16, season: Option<bool>) -> u16 {
     let percent = rng.random_range(0, 99);
-    let mood = if diff > 0 && percent < JOY_PERCENT {
+    let mood = if let Some(joy) = season {
+        if joy { Mood::Joy } else { Mood::Grief }
+    } else if diff > 0 && percent < JOY_PERCENT {
         Mood::Joy
     } else if diff < 0 && percent < GRIEF_PERCENT {
         Mood::Grief
@@ -161,7 +164,7 @@ mod tests {
             let mut used = Vec::new();
             let mut shown = [const { Vec::new() }; 3];
             for _ in 0..2000 {
-                let photo = choose(&mut rng, &mut used, diff);
+                let photo = choose(&mut rng, &mut used, diff, None);
                 shown[moods.iter().position(|m| m.contains(&photo)).unwrap()].push(photo);
             }
             for ((shown, mood), percent) in shown.iter().zip(&moods).zip(percent) {

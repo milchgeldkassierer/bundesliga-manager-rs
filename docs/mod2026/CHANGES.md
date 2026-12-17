@@ -1648,6 +1648,23 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   `game::edition::tests::look_buttons_lie_in_the_strip_between_label_and_hint`, and the tests of
   `hd/`. A whole season played in both views gives identical save files.
 
+## The newspaper at the end of the season
+
+PRD R51, owner request 2026-12-17. `match_report/outcome.rs` (new) with its texts in
+`match_report/texts.rs` (pools `End…`, `QuoteEnd…`, `FansEnd…`, `HeadEnd…`).
+
+- `outcome::of_last_match_day` reads the final table once `competition_rounds` is at the
+  league's last round and no match of it is still to be made up for. The European cup comes from
+  `cups::euro_cup_qualifiers_build` on a copy of the state, after `euro_coeff::season_rollover`
+  as at the season's end; all cup finals are played before the last match day.
+- `match_report::write` takes the headline from the outcome's pool, puts its sentence first and
+  replaces the manager's comment, the crowd and the table. `news_photos::choose` takes the mood.
+- Tests: `match_report::outcome::tests`, `match_report::tests::the_last_match_day_leads_with_the_season`,
+  `season::tests::the_last_newspaper_tells_what_the_season_end_does` (for all 56 clubs the
+  outcome is what the season's end then does: promotion, relegation, European cups). Looked at
+  with the mod's data for every outcome; with the longest club names at least five headlines of
+  each kind fit.
+
 ## Switch for the charge on a high balance
 
 PRD R50, owner request 2026-12-17. The charge is the original's

@@ -1115,17 +1115,19 @@ pub fn newspaper_generate(
     };
     // MOD2026 (PRD R46): the mod tells the course of the match instead.
     if rt.mod2026 {
-        mod_match_report(state, rt, rng, m, env, analysis.dominance, &mut paper);
+        let outcome = mod_match_report(state, rt, rng, m, env, analysis.dominance, &mut paper);
         // MOD2026 (PRD R47): a photo by the result, drawn without the game's random numbers.
         let mut own_rng = Rng::from_state(rng.state() ^ 0x2545_f491);
         let diff = i16::from(record.goals_own) - i16::from(record.goals_opp);
-        paper.photo = crate::news_photos::choose(&mut own_rng, &mut rt.news_photos, diff);
+        // PRD R51: after a title or a relegation the result does not matter.
+        let joy = outcome.and_then(crate::match_report::Outcome::joy);
+        paper.photo = crate::news_photos::choose(&mut own_rng, &mut rt.news_photos, diff, joy);
     }
     Some(paper)
 }
 
 /// MOD2026 (PRD R46): puts the match report ([`crate::match_report`]) on the page: the headline
-/// and as much text as fits above the sidebar.
+/// and as much text as fits above the sidebar. Returns what the season has brought the club.
 fn mod_match_report(
     state: &GameState,
     rt: &mut Runtime,
@@ -1134,7 +1136,7 @@ fn mod_match_report(
     env: &NewsEnv<'_>,
     dominance: i32,
     paper: &mut Newspaper,
-) {
+) -> Option<crate::match_report::Outcome> {
     let lines = |text: &[u8]| {
         let mut flow = TextFlow::new(env.text_width);
         flow.start(0x0d, 0x3c);
@@ -1159,6 +1161,7 @@ fn mod_match_report(
     );
     paper.body = lines(&report.body);
     paper.headline = report.headline;
+    report.outcome
 }
 
 /// After a match day: for every human manager whose club played, makes that

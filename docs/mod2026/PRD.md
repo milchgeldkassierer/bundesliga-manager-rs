@@ -1463,6 +1463,28 @@ Owner request: "mache den negativzins ab 2mille in den Settings abschaltbar, def
   needed attendance on the statistics screen. Interest on debts and credits is unchanged.
 - The original edition has no switch and always the charge.
 
+### R51 The newspaper at the end of the season (mod data only, owner request 2026-12-17)
+
+Owner request: "wenn man am 34. spieltag meister wird, oder in den Europacup einzieht oder
+absteigt, kann nicht die standard Zeitung kommen, sonder da muss richtig eine Schlagzeile her,
+auch mit verschiedenen versionen".
+
+- **When:** the newspaper of the league's last match day (the 34th, in the 3. Liga the 38th),
+  whatever the match's result, if the final table has brought the club one of these:
+  Deutscher Meister; first of a lower league; promotion; Champions, Europa or Conference League
+  (also as the DFB-Pokal's winner); a relegation play-off, upwards or downwards; relegation;
+  the escape from a relegation place on this very day. The most important one counts.
+  Otherwise the newspaper is the usual one (R46).
+- **What:** a headline of its own, an opening sentence with what was reached or lost, the
+  manager's comment and the fans. The course of the match follows as usual. The photo shows
+  cheering players, or dejected ones after a relegation.
+- **Versions:** 5 to 14 headlines and 3 to 6 sentences for each of these; a text only comes back
+  when the others have been used.
+- **The places** are those the season's end gives (R19, R21): Germany's places follow the
+  five-year ranking with the season just played.
+- The licence is taken only after the last match day, so the newspaper does not know of it.
+- Nothing is saved, and the game's random numbers stay the same.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
