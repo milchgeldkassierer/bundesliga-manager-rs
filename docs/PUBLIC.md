@@ -20,8 +20,8 @@ public-name <12345+public-name@users.noreply.github.com> Old Name <old@example.o
 public-name <12345+public-name@users.noreply.github.com> <other-old@example.org>
 ```
 
-The script reads this repository only: it fetches the branches `main` and `mod_2026` and every
-tag into the new directory `<out-dir>` (which must not exist), and the copy gets no remote. In
+The script reads this repository only: it fetches the branch `main` and every tag into the new
+directory `<out-dir>` (which must not exist), and the copy gets no remote. In
 the copy it then
 
 1. rewrites the whole history with git filter-repo:
@@ -32,7 +32,7 @@ the copy it then
      messages (`Co-Authored-By`, `Signed-off-by` and free text) and in file contents, in any
      case, with or without accents and with each umlaut written either way (`ü` / `ue`), whichever
      way the mailmap writes it;
-2. checks that `README.md` on both branches carries the disclaimer under its title (not
+2. checks that `README.md` carries the disclaimer under its title (not
    affiliated with Software 2000, the DFL, the DFB or any football club; no original game data
    included; you need your own copy of the game), word for word as in the script, and stops
    otherwise. The disclaimer is part of the README in this repository; the script adds no
@@ -56,7 +56,7 @@ list) and make a new copy. Warnings do not stop the script. Whenever the script 
 `<out-dir>` may hold an unfinished or unverified copy: never push it, delete it before the next
 run.
 
-The copy keeps the screenshots of `docs/screenshots/`, which the README of both branches embeds,
+The copy keeps the screenshots of `docs/screenshots/`, which the README embeds,
 and the golden frames of `tests/mod2026/golden/`, which
 `crates/bmp/tests/mod2026_playthrough.rs` compares with. Both are port renderings showing the
 original game's artwork; the owner decided on 2026-10-26 to publish them for illustration (#270).
@@ -70,7 +70,7 @@ and the two tests do not build.
 1. Create a new, empty repository on GitHub (no README, licence or `.gitignore`, so the first
    push does not conflict).
 2. In the copy: `git remote add origin <url>`, then
-   `git push origin main mod_2026 --tags`.
+   `git push origin main --tags`.
 3. Set the default branch on GitHub (`main`: the port and, since 2026-12-11, Mod 2026).
 
 Only the git history moves over. Issues, pull requests, releases, wiki pages and other GitHub
@@ -85,8 +85,12 @@ and the script adds no commit of its own, so two copies of the same source have 
 tips and tags, and a copy made after new commits extends the history published before.
 
 1. Make a fresh copy: `tools/prepare-public.sh <new-out-dir>` (it must end with `0 findings`).
-2. In the copy: `git remote add origin <url>`, then `git push origin main mod_2026 --tags`,
+2. In the copy: `git remote add origin <url>`, then `git push origin main --tags`,
    **without** `--force`.
+
+Until version 1.2.0 the public repository also had the branch `mod_2026`, kept at the state of
+`main`. It is no longer made or updated (owner decision 2026-12-17); delete it there with the next
+release.
 
 A rejected push (non-fast-forward, or a tag that already exists with another hash) means the
 rewritten history changed: typically the mailmap, `tools/public-exclude.txt` or the replacement

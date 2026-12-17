@@ -234,7 +234,7 @@ cd bundesliga-manager-rs
 
 The default branch `main` holds everything: one program plays the original game and Mod
 2026. The tag `v1.0.0` is the 1:1 port before the mod, `v1.1.0` the first release with the
-mod, `v1.3.0` the current one; the branch `mod_2026` is kept at the state of `main` for older links.
+mod, `v1.3.0` the current one.
 
 ### Building
 

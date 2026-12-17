@@ -60,9 +60,12 @@ Signed-off-by: $old_name <$old_email>
 Co-Authored-By: Helper <noreply@anthropic.com>" docs mods
 GIT_AUTHOR_NAME=$old_name GIT_AUTHOR_EMAIL=$old_email GIT_COMMITTER_NAME=$old_name GIT_COMMITTER_EMAIL=$old_email \
   git -C "$src" tag -a v1.0.0 -m "Release by $old_name"
-git -C "$src" checkout --quiet -b mod_2026
 echo 'more' >> "$src/docs/screenshots/title.png"
 commit_as "$old_name" "$old_email" "Mod work for $old_email" docs
+# A branch of the source that is not published.
+git -C "$src" checkout --quiet -b side
+echo 'side' > "$src/SIDE.txt"
+commit_as "$old_name" "$old_email" 'Side work' SIDE.txt
 git -C "$src" checkout --quiet main
 
 state() { git -C "$src" status --porcelain; git -C "$src" for-each-ref; git -C "$src" remote -v; }
@@ -91,18 +94,16 @@ if grep -qE '^docs/mod2026/research' <<<"$paths"; then
   fail "an excluded path survived"
 fi
 grep -qx 'docs/screenshots/title.png' <<<"$paths" || fail "the screenshots were dropped"
-[ "$(git -C "$out" show mod_2026:docs/screenshots/title.png)" = "$(printf 'png\nmore')" ] \
-  || fail "the screenshot change on mod_2026 was lost"
+[ "$(git -C "$out" show main:docs/screenshots/title.png)" = "$(printf 'png\nmore')" ] \
+  || fail "the screenshot change was lost"
 grep -qx 'mods/OWN.DAT' <<<"$paths" || fail "the allow-listed mod file was dropped"
 [ "$(git -C "$out" for-each-ref --format='%(refname)' | tr '\n' ' ')" = \
-  "refs/heads/main refs/heads/mod_2026 refs/tags/v1.0.0 " ] || fail "unexpected refs in the copy"
+  "refs/heads/main refs/tags/v1.0.0 " ] || fail "unexpected refs in the copy"
 [ -z "$(git -C "$out" remote)" ] || fail "the copy has a remote"
-for branch in main mod_2026; do
-  [ "$(git -C "$out" rev-parse "$branch")" = "$(git -C "$src" rev-parse "$branch")" ] \
-    && fail "$branch was not rewritten"
-  [ "$(git -C "$out" rev-list --count "$branch")" = "$(git -C "$src" rev-list --count "$branch")" ] \
-    || fail "the copy added or dropped commits on $branch"
-done
+[ "$(git -C "$out" rev-parse main)" = "$(git -C "$src" rev-parse main)" ] \
+  && fail "main was not rewritten"
+[ "$(git -C "$out" rev-list --count main)" = "$(git -C "$src" rev-list --count main)" ] \
+  || fail "the copy added or dropped commits on main"
 grep -q '0 findings' <<<"$report" || fail "no clean summary: $report"
 
 if "$src/tools/prepare-public.sh" "$out" >/dev/null 2>&1; then fail "an existing out-dir was accepted"; fi
@@ -114,32 +115,23 @@ tips() { git -C "$1" for-each-ref --format='%(refname) %(objectname)'; }
 [ "$(tips "$work/again")" = "$(tips "$out")" ] || fail "two copies of the same source differ"
 echo 'later' > "$src/LATER.txt"
 commit_as "$old_name" "$old_email" 'A later change' LATER.txt
-git -C "$src" checkout --quiet mod_2026
-GIT_AUTHOR_NAME=$old_name GIT_AUTHOR_EMAIL=$old_email \
-  GIT_COMMITTER_NAME=$old_name GIT_COMMITTER_EMAIL=$old_email git -C "$src" merge --quiet --no-edit main
-git -C "$src" checkout --quiet main
 "$src/tools/prepare-public.sh" "$work/later" >/dev/null 2>&1 || fail "the copy after a new commit failed"
-for branch in main mod_2026; do
-  git -C "$work/later" fetch --quiet "$out" "$branch:refs/earlier/$branch"
-  [ "$(git -C "$work/later" rev-parse "refs/earlier/$branch")" != "$(git -C "$work/later" rev-parse "$branch")" ] \
-    || fail "$branch did not move after a new source commit"
-  git -C "$work/later" merge-base --is-ancestor "refs/earlier/$branch" "$branch" \
-    || fail "the earlier $branch tip is no ancestor of the later one"
-done
+git -C "$work/later" fetch --quiet "$out" main:refs/earlier/main
+[ "$(git -C "$work/later" rev-parse refs/earlier/main)" != "$(git -C "$work/later" rev-parse main)" ] \
+  || fail "main did not move after a new source commit"
+git -C "$work/later" merge-base --is-ancestor refs/earlier/main main \
+  || fail "the earlier main tip is no ancestor of the later one"
 
-# The disclaimer is checked, not added: a branch whose README lacks it fails the copy.
-git -C "$src" checkout --quiet mod_2026
+# The disclaimer is checked, not added: a README without it fails the copy.
 printf '# Test project\n\nSome text.\n' > "$src/README.md"
 commit_as "$public_name" "$public_email" 'Drop the disclaimer' README.md
 if report=$("$src/tools/prepare-public.sh" "$work/nodisclaimer" 2>&1); then
   fail "a README without the disclaimer was accepted"
 fi
-grep -q 'README.md on mod_2026 lacks the disclaimer' <<<"$report" \
+grep -q 'README.md on main lacks the disclaimer' <<<"$report" \
   || fail "the missing disclaimer was not reported: $report"
 git -C "$src" reset --quiet --hard HEAD~1
-git -C "$src" checkout --quiet main
 
-git -C "$src" checkout --quiet mod_2026
 echo 'original' > "$src/mods/GAME.DAT"
 commit_as 'Stranger' 'stranger@example.net' 'Add a game file' mods
 if report=$("$src/tools/prepare-public.sh" "$work/bad" 2>&1); then
@@ -172,8 +164,8 @@ for expected in \
   'FINDING: original-data file in the history: mods/COPY.DAT' \
   'FINDING: original-data file in the history: mods/OLD.VGA' \
   "FINDING: unmapped identity in commit $trailer_commit: Other Person <other@example.net>" \
-  'warning: local path in mod_2026:PATHS.txt:1:' \
-  'warning: e-mail address in mod_2026:PATHS.txt:2:'; do
+  'warning: local path in main:PATHS.txt:1:' \
+  'warning: e-mail address in main:PATHS.txt:2:'; do
   grep -qF "$expected" <<<"$report" || fail "the verification did not report: $expected"
 done
 grep -qE "^FINDING: old identity string #[0-9]+ of the mailmap in blob $mixed_blob" <<<"$report" \

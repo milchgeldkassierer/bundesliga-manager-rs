@@ -1,7 +1,7 @@
 # Mod 2026: Bundesliga Manager Professional with the 2026/27 season
 
-Branch: `mod_2026`, started from tag `v1.0.0` (the complete 1:1 port). All work for this mod
-targets `mod_2026`. Nothing is merged into `main`.
+Branch: `mod_2026`, started from tag `v1.0.0` (the complete 1:1 port). Merged
+into `main` on 2026-12-11; the branch was dropped on 2026-12-17.
 
 ## Goal
 

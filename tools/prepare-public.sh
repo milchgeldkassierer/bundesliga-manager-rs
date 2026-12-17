@@ -3,13 +3,12 @@
 #
 # Usage: tools/prepare-public.sh <out-dir>
 #
-# The copy holds the branches main and mod_2026 and the tags, with the whole history rewritten
+# The copy holds the branch main and the tags, with the whole history rewritten
 # by git filter-repo: the paths of tools/public-exclude.txt are dropped, and every identity is
 # mapped through $HOME/.config/bmp-public-mailmap (authors, committers, taggers, and the same
 # names and e-mails in commit and tag messages and file contents). The rewrite adds no commit, so
 # copies of the same source are identical and a later copy extends an earlier one. The copy is
-# then verified: the README of each branch must carry the disclaimer, and any finding exits
-# non-zero.
+# then verified: its README must carry the disclaimer, and any finding exits non-zero.
 # This repository is only read: nothing here is written, fetched into or pushed, and the copy
 # has no remote.
 set -euo pipefail
@@ -28,7 +27,7 @@ source_repo=$(git -C "$tools_dir" rev-parse --show-toplevel)
 exclude_list="$tools_dir/public-exclude.txt"
 allow_list="$tools_dir/public-allow.txt"
 mailmap="$HOME/.config/bmp-public-mailmap"
-branches=(main mod_2026)
+branches=(main)
 
 git filter-repo --version >/dev/null 2>&1 \
   || die "git filter-repo is not installed; install it with 'pip install --user git-filter-repo' or your distribution's git-filter-repo package"
@@ -61,7 +60,7 @@ git -C "$out" filter-repo --force --quiet \
   --replace-text "$tmp/replacements" \
   --replace-refs delete-no-add
 
-# The disclaimer lives in README.md on both branches (#271); the copy only checks that it is there.
+# The disclaimer lives in README.md (#271); the copy only checks that it is there.
 disclaimer='> **Disclaimer.** This project is not affiliated with Software 2000, the DFL, the DFB or
 > any football club. No original game data is included; you need your own copy of the game.'
 git -C "$out" checkout --quiet --force main
