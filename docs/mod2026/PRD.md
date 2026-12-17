@@ -1438,6 +1438,9 @@ der hinweis rein, das man mit tab umschalten kann".
   (owner request 2026-12-17: closer to the original, then "dann setze B um"). A text keeps the
   width it has in the original, so columns stay; inside it every letter takes the room it needs
   and all digits take the same.
+- **Turf in HD goal scenes** (owner request 2026-12-17: "der rasen wirkt wie aus dem labor"):
+  natural greens with lush and dry patches, blades, mown bands with soft edges, worn places in
+  the goal mouths and at the spots, chalk lines the grass shows through.
 - **Goal scenes in HD:** N shows the pitch in the original look, M turns the frames in between
   off and on. Both last until the program ends.
 - **Files:** the pictures lie in the folder `HD` beside the program (or of the source tree it was

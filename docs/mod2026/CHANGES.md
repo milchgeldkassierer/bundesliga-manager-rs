@@ -1635,8 +1635,12 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
 - **Typeface:** `hd/typeface.rs` outlines `HD/fonts/Tektur.ttf`. `share` is a letter's part of
   its line; `hd::layout` (game text) and `typeface::line` (captions painted into pictures) use
   it. `WIDEST` keeps single letters from being drawn out.
+- **Turf:** `hd/pixel2/stadium.rs` `turf` paints the grass once for the whole program;
+  `wear` says where it is worn, `chalk` blends the lines into it.
 - **Folder:** `assets::folder` takes the `HD` beside the program, else the one of the source tree
-  above it (the directory that holds `crates/bmp/hd-files.txt`).
+  above it (the directory that holds `crates/bmp/hd-files.txt`). Without it, or with a damaged
+  file, `typeface::share` counts all letters the same, since text is laid out for HD in the
+  original look too.
 - The program's own behaviour without a window is unchanged: scripts run in the original look
   unless `BMP_HD_SHOTS` is set.
 - Tests: `host::tests::window_host_presents_the_display_layer_with_mod_data_only` (default, title,

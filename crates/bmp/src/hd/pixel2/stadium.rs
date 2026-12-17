@@ -269,49 +269,140 @@ pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f
     }
 }
 
+/// Smooth noise around 0 (about -1..1) with one bump per unit.
+fn noise(x: f32, y: f32) -> f32 {
+    let (fx, fy) = (x.floor(), y.floor());
+    let ease = |v: f32| v * v * (3. - 2. * v);
+    let (u, v) = (ease(x - fx), ease(y - fy));
+    let at = |i: i32, j: i32| {
+        let n = (fx as i32 + i).wrapping_mul(7919) ^ (fy as i32 + j).wrapping_mul(104_729);
+        (hash(n as u32) & 0xffff) as f32 / 32767.5 - 1.
+    };
+    let row = |j| at(0, j) * (1. - u) + at(1, j) * u;
+    row(0) * (1. - v) + row(1) * v
+}
+
+/// How worn the turf is, 0..1: the goal mouths, the penalty spots, the kick-off spot and the
+/// lanes of the linesmen.
+fn wear(x: f32, y: f32) -> f32 {
+    // Both halves are mirrored at the halfway line.
+    let x = if x > 638. { 1276. - x } else { x };
+    let spot = |cx: f32, cy: f32, along: f32, across: f32, slope: f32| {
+        let (dx, dy) = (x - cx, y - cy);
+        // The goal line leans; `slope` is its rise per pixel.
+        let (u, v) = (dx / along, (dy + slope * dx) / across);
+        (-(u * u + v * v)).exp()
+    };
+    let mouth = spot(84., 279., 46., 13., 0.53);
+    let six = spot(128., 276., 40., 26., 0.5) * 0.45;
+    let penalty = spot(176., 281., 17., 7., 0.) * 0.75;
+    let middle = spot(638., 292., 34., 13., 0.) * 0.6;
+    let lane = (-((y - 188.) / 5.).powi(2)).exp() * 0.4;
+    (mouth + six + penalty + middle + lane).min(1.)
+}
+
+/// The grass alone, the same for every match: mown bands, lush and dry patches, blades and
+/// worn places. Patches and bands follow the perspective, blades stand upright.
+fn turf() -> &'static [Col] {
+    static TURF: std::sync::OnceLock<Vec<Col>> = std::sync::OnceLock::new();
+    TURF.get_or_init(|| {
+        const LUSH: Col = [42, 90, 43];
+        const DRY: Col = [124, 139, 66];
+        const SOIL: Col = [126, 103, 66];
+        let mut out = Vec::with_capacity(1280 * 268);
+        for y in 180i32..448 {
+            let depth = (y - 180) as f32 / 267.;
+            let band = 72. + 47. * depth;
+            let near = band / 119.;
+            for x in 0..1280i32 {
+                // Place on the ground, in pixels of the front edge.
+                let gx = (x - 638) as f32 / near;
+                let gy = (y - 180) as f32 * 2.3 / near;
+                let broad =
+                    noise(gx / 170. + 9., gy / 150.) * 0.6 + noise(gx / 61., gy / 70. + 5.) * 0.4;
+                let clump =
+                    noise(gx / 15., gy / 17. + 40.) * 0.6 + noise(gx / 6., gy / 8. + 90.) * 0.4;
+
+                // Mown bands: the grass lies towards or away from the viewer. The edge wavers
+                // with the mower and the tufts and fades over a hand's breadth.
+                let edge = gx / 119. + 0.5 + (noise(gy / 90., 3.) * 2.5 + clump * 3.5) / 119.;
+                let side = (edge * std::f32::consts::PI).sin() * 9.;
+                let light = side.clamp(-1., 1.)
+                    * if edge.floor() as i32 % 7 == 0 {
+                        0.8
+                    } else {
+                        1.
+                    };
+                let mut c = mix([60, 108, 49], [82, 130, 57], (50. + 50. * light) as i32);
+                c = mix(c, LUSH, (broad.max(0.) * 46.) as i32);
+                c = mix(
+                    c,
+                    DRY,
+                    ((-broad).max(0.) * 36. + (clump - 0.35).max(0.) * 22.) as i32,
+                );
+
+                // Blades: short upright strokes, finer and fainter in the distance.
+                let long = 2 + (depth * 2.6) as i32;
+                let shift = (hash(x as u32 * 31 + 7) % 8) as i32;
+                let v = hash((x * 5003 + (y + shift) / long * 77) as u32);
+                let blade = (v % 17) as f32 - 8.;
+                let grain = (hash((x + y * 1291) as u32) % 7) as f32 - 3.;
+                let mut tone = blade * (0.75 + 0.75 * depth) + grain * 0.8 + clump * 6.;
+                if v.is_multiple_of(29) {
+                    tone += 11. + 7. * depth;
+                } else if v.is_multiple_of(23) {
+                    tone -= 13. + 8. * depth;
+                }
+
+                // Worn places show dry grass first and soil where most studs have been.
+                let worn = wear(x as f32, y as f32);
+                if worn > 0.03 {
+                    let w = (worn + clump * 0.3 * worn.sqrt() + blade * 0.012).clamp(0., 1.);
+                    c = mix(c, DRY, (w * 70.) as i32);
+                    c = mix(c, SOIL, ((w - 0.38).max(0.) * 105.) as i32);
+                }
+                // Single stud marks and divots.
+                let divot = noise(gx / 3.2 + 300., gy / 4.5);
+                if divot > 0.83 - worn * 0.25 && noise(gx / 48., gy / 48. + 700.) > 0.1 {
+                    c = mix(c, [84, 78, 46], 38);
+                }
+                for k in &mut c {
+                    *k = (f32::from(*k) + tone).clamp(0., 255.) as u8;
+                }
+                // The boards and the stand keep the light off the far edge.
+                let far = y - 180;
+                if far < 16 {
+                    c = mix(c, [24, 44, 34], (16 - far) * 7 / 2)
+                }
+                out.push(c);
+            }
+        }
+        out
+    })
+}
+
+/// Line marking: chalk sits on the blades, so grass shows through and its edges fray.
 fn chalk(d: &mut Canvas, a: Pt, b: Pt) {
-    for s in 0..3 {
-        let off = if (b.0 - a.0).abs() > (b.1 - a.1).abs() {
-            (0, s)
-        } else {
-            (s, 0)
-        };
-        d.line(
-            add(a, off),
-            add(b, off),
-            if s == 2 { [156, 195, 145] } else { LINE },
-        );
+    let n = (b.0 - a.0).abs().max((b.1 - a.1).abs()).max(1);
+    let flat = (b.0 - a.0).abs() > (b.1 - a.1).abs();
+    for i in 0..=n {
+        let p = lerp(a, b, i as f32 / n as f32);
+        for s in 0..3 {
+            let (x, y) = add(p, if flat { (0, s) } else { (s, 0) });
+            let v = (hash((x * 3 + y * 4099) as u32) % 23) as i32;
+            let thin = (noise(x as f32 / 19., y as f32 / 11. + 60.) * 9.) as i32;
+            let cover =
+                if s == 1 { 96 } else { 76 } - v + thin - (wear(x as f32, y as f32) * 26.) as i32;
+            d.blend(x, y, LINE, cover.clamp(12, 96));
+        }
     }
 }
 pub(super) fn pitch(kits: &[Col; 12]) -> sk::Pixmap {
     let mut img = sk::Pixmap::new(1280, 448).unwrap();
     let mut d = Canvas::new(&mut img, (0, 0));
     terraces(&mut d, kits);
-    for y in 180i32..448 {
-        let depth = y - 180;
-        let width = 72 + depth * 47 / 267;
-        for x in 0..1280 {
-            let stripe = (x - 638 + width / 2).div_euclid(width).rem_euclid(2);
-            let c = if stripe == 0 {
-                [56, 133, 78]
-            } else {
-                [49, 123, 73]
-            };
-            let mut c = mix(c, [122, 177, 71], (depth / 17) * 2);
-            let v = hash((x / 2 + y * 641) as u32);
-            let patch = hash((x / 5 + y / 4 * 270) as u32);
-            let change = (v % 7) as i32 - 3 + (patch % 5) as i32 - 2;
-            for k in &mut c {
-                *k = (*k as i32 + change) as u8
-            }
-            if depth < 12 {
-                c = mix(c, [20, 53, 52], (12 - depth) * 4)
-            }
-            if v.is_multiple_of(161) {
-                c = mix(c, WHITE, 11);
-            }
-            d.put(x, y, c)
-        }
+    for (i, &c) in turf().iter().enumerate() {
+        d.put(i as i32 % 1280, 180 + i as i32 / 1280, c)
     }
     for i in [false, true] {
         let m = |x, y| (if i { 1276 - x } else { x }, y);
@@ -460,5 +551,30 @@ pub(super) fn net(d: &mut Canvas, right: bool, front: bool, impact: Option<(f32,
         bar(q, s, false);
         bar(p, q, false);
         bar(b, e, true);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turf_is_green_and_worn_before_the_goals() {
+        let average = |x0: i32, y0: i32| {
+            let mut sum = [0i32; 3];
+            for (x, y) in (0..400).map(|i| (x0 + i % 20, y0 + i / 20)) {
+                let c = turf()[((y - 180) * 1280 + x) as usize];
+                sum = std::array::from_fn(|k| sum[k] + i32::from(c[k]));
+            }
+            sum.map(|v| v / 400)
+        };
+        for (x, y) in [(300, 400), (500, 240), (800, 350), (1000, 420)] {
+            let [r, g, b] = average(x, y);
+            assert!(g > r + 20 && g > b + 20, "{x},{y}: {r} {g} {b}");
+        }
+        for x in [74, 1276 - 94] {
+            let [r, g, _] = average(x, 269);
+            assert!(r + 10 > g, "{x}: {r} {g}");
+        }
     }
 }

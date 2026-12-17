@@ -56,6 +56,15 @@ impl<'a> Canvas<'a> {
             self.buf[at..at + 4].copy_from_slice(&[c[0], c[1], c[2], 255])
         }
     }
+    /// Covers `percent` of a pixel with `c`.
+    fn blend(&mut self, x: i32, y: i32, c: Col, percent: i32) {
+        let (i, j) = (x - self.origin.0, y - self.origin.1);
+        if i >= 0 && i < self.w && j >= 0 && j < self.h {
+            let at = ((j * self.w + i) * 4) as usize;
+            let under = [self.buf[at], self.buf[at + 1], self.buf[at + 2]];
+            self.put(x, y, mix(under, c, percent))
+        }
+    }
     fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: Col) {
         for j in y.max(self.origin.1)..(y + h).min(self.origin.1 + self.h) {
             for i in x.max(self.origin.0)..(x + w).min(self.origin.0 + self.w) {
