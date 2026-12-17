@@ -77,6 +77,43 @@ fn play(original: &Path, script: &str) -> Run {
     run
 }
 
+/// A program without the folder `HD` beside it, or with a damaged one, plays in the original
+/// look (PRD R49). `BMP_HD_SHOTS` switches the display layer on as in a window.
+#[test]
+fn a_missing_or_damaged_hd_folder_leaves_the_original_look() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = Run {
+        data: temp_dir("no-hd-data"),
+        shots: temp_dir("no-hd-shots"),
+    };
+    bmp_game::mod2026::build(&original, &run.data).unwrap();
+    let program = run.shots.join("bmp");
+    std::fs::create_dir_all(&run.shots).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_bmp"), &program).unwrap();
+    for damaged in [false, true] {
+        if damaged {
+            std::fs::create_dir(run.shots.join("HD")).unwrap();
+        }
+        let output = Command::new(&program)
+            .env("BMP_HD_SHOTS", "3")
+            .arg("--data")
+            .arg(&run.data)
+            .args(["run", "--nosound", "--script"])
+            .arg(repo_file("tests/hd/Team.txt"))
+            .arg("--shots")
+            .arg(&run.shots)
+            .args(["--time", SEEDS[0], "--time2", SEEDS[1]])
+            .output()
+            .unwrap();
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(0), "{errors}");
+        assert_eq!(errors.contains("HD/"), damaged, "{errors}");
+    }
+}
+
 /// Runs the script `tests/mod2026/<script>.port.txt` headless on the original's data
 /// `original` with the choice between the games (`bmp run --select`, PRD R25) when `select`
 /// is set; `Run::data` is the mod data directory the choice may build, which does not exist

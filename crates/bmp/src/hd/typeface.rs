@@ -137,8 +137,12 @@ fn letter(face: &Face, i: usize) -> Letter {
     }
 }
 
-/// A letter's share of its line; only the ratio to the others counts.
+/// A letter's share of its line; only the ratio to the others counts. Text is laid out for HD
+/// in the original look too, so without the HD folder all letters count the same.
 pub(super) fn share(i: usize) -> usize {
+    if !crate::assets::loaded() {
+        return 1000;
+    }
     letters()[i].share
 }
 

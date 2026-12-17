@@ -60,6 +60,11 @@ fn pack() -> &'static Result<Pack, String> {
     })
 }
 
+/// Whether the pack is there and whole, without a message.
+pub fn loaded() -> bool {
+    pack().as_ref().is_ok_and(|files| !files.is_empty())
+}
+
 pub fn available(window: bool) -> bool {
     static NOTICE: std::sync::Once = std::sync::Once::new();
     match pack() {
