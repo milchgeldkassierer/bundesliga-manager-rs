@@ -1426,6 +1426,9 @@ der hinweis rein, das man mit tab umschalten kann".
   itself is shown in the chosen look, and Tab works on it too (owner requests 2026-12-17: "wenn
   man im switcher auf hd schaltet, so sollte der switcher auch HD sein", "dort soll tab auch
   funktionieren").
+- **Inbox in HD:** the messages stand in light text with a golden date on the dark blue of the
+  other panels (owner request 2026-12-17: "kannst du im hd mode die news noch besser leserlich
+  machen vom kontrast aus"). The original look keeps its colours.
 - **Goal scenes in HD:** N shows the pitch in the original look, M turns the frames in between
   off and on. Both last until the program ends.
 - **Files:** the pictures lie in the folder `HD` beside the program (or of the source tree it was

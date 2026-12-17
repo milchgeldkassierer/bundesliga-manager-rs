@@ -224,6 +224,8 @@ pub(crate) const BOARD_SIZES: [(u32, u32); 3] = [(18, 8), (25, 11), (32, 14)];
 
 mod press;
 
+/// Width and height of a panel of the inbox (`game::messages`).
+pub(crate) const MESSAGE_PANEL: (u16, u8) = (0xba, 0x28);
 const WINNER_BASE: u8 = 57;
 const KRON: u8 = WINNER_BASE + 5;
 const CURSOR: usize = KRON as usize + 1;
@@ -811,6 +813,8 @@ impl View {
                 }
             };
             let tint = |rgb: [u8; 3]| rgb.map(|v| ((v as u32 * light + 127) / 255) as u8);
+            // The text and the date line of the inbox's messages get colours of their own.
+            let message = cell.sheet == 4 && (cell.width, cell.height) == MESSAGE_PANEL;
             let layer = |ink: Ink| {
                 (ink.id != 0).then(|| {
                     let dark = matches!(cell.background, 0 | 8) && matches!(cell.sheet, 0 | 1 | 4);
@@ -822,6 +826,8 @@ impl View {
                         4 if dark => tint([152, 183, 229]),
                         11 if dark => tint([255, 221, 146]),
                         1 if cell.background == 8 || cell.sheet == 4 => tint([224, 234, 255]),
+                        0x18 if message => tint([224, 234, 255]),
+                        0x19 if message => tint([255, 207, 96]),
                         4 if cell.background == 6 => tint([188, 204, 238]),
                         19 if matches!(cell.background, 6 | 8 | 0) => tint([255, 193, 78]),
                         c if dark && c != 0 && c != 255 => {

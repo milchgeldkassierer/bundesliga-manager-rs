@@ -1628,6 +1628,8 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   `Host::offer_hd` switches the display layer and the HD view on for this screen although it runs
   on the original's data, so the screen follows Tab and the buttons; the mod's crests show their
   2x versions there.
+- **Inbox:** `messages::hd_panels` puts an `hd::Cell::panel` on each of the three message panels;
+  `View` gives the colours 0x18 and 0x19 on a panel of that size (`MESSAGE_PANEL`) light values.
 - **Folder:** `assets::folder` takes the `HD` beside the program, else the one of the source tree
   above it (the directory that holds `crates/bmp/hd-files.txt`).
 - The program's own behaviour without a window is unchanged: scripts run in the original look

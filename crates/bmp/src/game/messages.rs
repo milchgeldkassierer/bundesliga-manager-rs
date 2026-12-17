@@ -22,6 +22,16 @@ const PAGE_ROWS: u8 = 3;
 /// The index value "exit" of the paging loop.
 const EXIT: i16 = 0xff;
 
+/// The HD view shows the three message panels in the dark blue of its other panels, so that the
+/// text stands out from the ground. The VGA picture keeps the original's colours.
+fn hd_panels(host: &mut Host) {
+    let (w, h) = crate::hd::MESSAGE_PANEL;
+    for k in 0..3i16 {
+        let (bitmap, y) = (host.rp.bitmap, 0x71 + 41 * k);
+        host.g.hd_panel(bitmap, 0x3a, y, w as i16, h.into(), 8);
+    }
+}
+
 fn fill(host: &mut Host, x0: i16, y0: i16, x1: i16, y1: i16, color: u8) {
     ui_fill_rect(&mut host.g, &mut host.rp, x0, y0, x1, y1, color);
 }
@@ -131,6 +141,7 @@ pub(super) fn screen_messages(
         ui_draw_line(g, rp, 0x3b, l(0x98 + d), 0xf3, l(0x98 + d), 7);
         ui_draw_line(g, rp, 0xf3, l(0x72 + d), 0xf3, l(0x98 + d), 7);
     }
+    hd_panels(host);
     blit(host, pic, 0, 0, 0xf5, 0x71, 0x12, 0x7a);
     host.set_font(1);
     host.screen_fade(1)?;
@@ -202,6 +213,7 @@ pub(super) fn screen_messages(
                 for k in 0..3i16 {
                     fill(host, 0x3b, 0x72 + 41 * k, 0xf0, 0x97 + 41 * k, 4);
                 }
+                hd_panels(host);
             }
             y = FIRST_LINE_Y;
             row = 0;
