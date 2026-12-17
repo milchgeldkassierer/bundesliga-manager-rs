@@ -80,9 +80,9 @@ the start screen chooses it as well. Only the title picture is always in HD.
 
 During a goal scene in HD, **N** shows the pitch in the original look and **M** turns the
 smooth movement off and on. Both views show the same game: rules, random numbers and saves do
-not differ. HD needs the folder `HD` of this repository beside the program; a program started
-from `target/` finds it by itself. Without the folder, or with `--lowres`, the original look
-stays. [More comparisons and notes](docs/hd/README.md) (German).
+not differ. HD needs the folder `HD` beside the program: the downloads contain it, and a program
+started from `target/` finds the one of this repository by itself. Without the folder, or with
+`--lowres`, the original look stays. [More comparisons and notes](docs/hd/README.md) (German).
 
 `bmp run --game original` or `bmp run --game mod2026` skips the question, and `--mod-data
 <dir>` names another directory for the mod's data. The mod only changes what its data

@@ -92,7 +92,7 @@ Meisterschale und Pokale neben der ewigen Tabelle.
 
 ## Einstellungen
 
-Spielgeschwindigkeit und Benachrichtigungen für Sponsoren, Transferliste und Rekorde in Version 1.2.0.
+Spielgeschwindigkeit, Benachrichtigungen für Sponsoren, Transfers und Rekorde und der Schalter für den Negativzins in Version 1.3.0.
 
 | Classic | HD |
 | --- | --- |
