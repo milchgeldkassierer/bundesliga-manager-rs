@@ -926,6 +926,8 @@ fn forfeits(state: &GameState, m: usize) -> bool {
 /// than the second), the card limits, bookings and the newspaper record start, and a home
 /// manager's fans may turn into hooligans.
 ///
+/// MOD2026 (PRD R48): a European final has 76 000 spectators and pays no gate money.
+///
 /// Not kept: FAR:3052 (managers per live match).
 ///
 /// Origin: BMMAIN.EXE 2a58:20b2 (match_gate_receipts_and_aftermath)
@@ -946,13 +948,17 @@ pub fn match_gate_receipts_and_aftermath(
     let mut fixed = false;
     let mut att: i32 = 0;
     let mut last: u8 = 0xff;
+    // MOD2026 (PRD R48): a European final has the full house of a neutral ground and no gate
+    // money; the prize money comes with the result.
+    let euro_final = cup_mask > 1 && cups::mod_neutral_final(state, rt, comp);
+    let fixed_gate = if euro_final { 0 } else { FIXED_GATE_MONEY };
     for m in 0..state.active_managers().len() {
         let mi = m as u8;
         let league = state.managers[m].league;
         if !(cup_mask != 0 || (league_mask >> league) & 1 != 0 || league_mask == 0) {
             continue;
         }
-        if cup_mask == 1 && state.event_state[0] > 4 {
+        if (cup_mask == 1 && state.event_state[0] > 4) || euro_final {
             att = FIXED_ATTENDANCE;
             fixed = true;
         }
@@ -1004,7 +1010,7 @@ pub fn match_gate_receipts_and_aftermath(
             last = mi;
             let r = &mut state.managers[m];
             let gate = if fixed {
-                FIXED_GATE_MONEY
+                fixed_gate
             } else {
                 ldiv(lmul(i32::from(r.value_10a), att), gate_div)
             };
@@ -1047,14 +1053,7 @@ pub fn match_gate_receipts_and_aftermath(
             }
             if fixed {
                 let r = &mut state.managers[m];
-                r.balance = r.balance.wrapping_add(FIXED_GATE_MONEY);
-            }
-            // MOD2026 (PRD R19): the single final of a European cup pays the away club the
-            // gate of the home leg it would have had.
-            if cup_mask > 1 && cups::mod_single_final(state, rt) {
-                let own = match_attendance_estimate(state, rt, rng, mi, away, home, 3, false, 0);
-                let r = &mut state.managers[m];
-                r.balance = r.balance.wrapping_add(lmul(i32::from(r.value_10a), own));
+                r.balance = r.balance.wrapping_add(fixed_gate);
             }
             last = mi;
         }
@@ -1068,7 +1067,8 @@ pub fn match_gate_receipts_and_aftermath(
                 rt.live_matches.push(LiveMatch { row: comp, slot });
             }
             if a == mi + 1 || b & 0x7f == mi + 1 {
-                news_record_start(state, rt, rng, m, home, away, att, gate_div);
+                let neutral = cup_mask != 0 && cups::mod_neutral_final(state, rt, comp);
+                news_record_start(state, rt, rng, m, home, away, att, gate_div, neutral);
             }
         }
     }
@@ -1142,6 +1142,9 @@ fn match_aftermath(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng, m: us
 /// Manager `m`'s newspaper record at kick-off; a home manager's fans may turn into hooligans
 /// for the next week.
 ///
+/// MOD2026 (PRD R48): after a final on neutral ground (`neutral`) they leave the own stadium
+/// alone, and both finalists' records hold the crowd.
+///
 /// Origin: BMMAIN.EXE 2a58:20b2 (match_gate_receipts_and_aftermath, 2a58:2530..29ae last part)
 #[allow(clippy::too_many_arguments)]
 fn news_record_start(
@@ -1153,6 +1156,7 @@ fn news_record_start(
     away: u8,
     att: i32,
     gate_div: i32,
+    neutral: bool,
 ) {
     let rec = &mut rt.news_records[m];
     *rec = NewsRecord::zeroed();
@@ -1166,12 +1170,12 @@ fn news_record_start(
         let mut h = (r.stadium[1][0].wrapping_sub(r.stadium[0][0]) as i16) / 1000;
         clamp_int(&mut h, 0, 30);
         h = 30 - h;
-        if rng.random_range(0, h * 4 + 15) == 0 {
+        if rng.random_range(0, h * 4 + 15) == 0 && !neutral {
             r.value_13e |= 1;
         }
         (home, away)
     } else {
-        if gate_div == 2 {
+        if gate_div == 2 || neutral {
             rec.spectators = att.wrapping_add(200_000);
         }
         (away, home)
@@ -5109,30 +5113,51 @@ mod tests {
         }
     }
 
-    /// MOD2026: the away club of a European cup's single final gets the gate of a final at
-    /// home (PRD R19); the original's away club, an earlier round's and the play-off's do not.
+    /// MOD2026 (PRD R48): a European final pays no gate money to either club and has the
+    /// crowd of the DFB-Pokal final; an earlier round and the play-off pay the home club only.
     #[test]
-    fn mod_single_final_pays_the_away_club_its_home_gate() {
-        let away_gate = |mod2026: bool, round: u8, relegation_mode: u8| {
+    fn mod_european_final_pays_no_gate() {
+        let play = |home: u8, away: u8, round: u8, relegation_mode: u8| {
             let (mut s, mut rt) = gate_state();
-            rt.mod2026 = mod2026;
+            rt.mod2026 = true;
             rt.relegation_mode = relegation_mode;
             s.event_state[1] = round;
             s.clubs[70].strength = [90, 90, 90];
             s.clubs[70].base_strength = [90, 90, 90];
-            let mut probe = Rng::new(8);
-            let att = match_attendance_estimate(&s, &rt, &mut probe, 0, 3, 70, 3, false, 0);
-            let price = i32::from(s.managers[0].value_10a);
-            assert!(att > 1000 && price > 0, "{att} {price}");
             let mut rng = Rng::new(8);
-            assert_eq!(gate(&mut s, &mut rt, &mut rng, 70, 3, 2, 1), (0, vec![]));
-            (s.managers[0].balance, price * att)
+            assert_eq!(
+                gate(&mut s, &mut rt, &mut rng, home, away, 2, 1),
+                (0, vec![])
+            );
+            assert_eq!(s.squads[0][0].appearances, [0, 0, 1]);
+            let crowd = rt.news_records[0].spectators % 200_000;
+            (s.managers[0].balance, crowd)
         };
-        let (balance, gate) = away_gate(true, 5, 0);
-        assert_eq!(balance, gate);
-        assert_eq!(away_gate(false, 5, 0).0, 0);
-        assert_eq!(away_gate(true, 4, 0).0, 0);
-        assert_eq!(away_gate(true, 5, 1).0, 0);
+        assert_eq!(play(3, 70, 5, 0), (0, FIXED_ATTENDANCE));
+        assert_eq!(play(70, 3, 5, 0), (0, FIXED_ATTENDANCE));
+        for (round, relegation_mode) in [(4, 0), (5, 1)] {
+            let (balance, crowd) = play(3, 70, round, relegation_mode);
+            assert!(balance > 0 && crowd != FIXED_ATTENDANCE);
+            assert_eq!(play(70, 3, round, relegation_mode), (0, 0));
+        }
+    }
+
+    /// MOD2026 (PRD R48): after a final on neutral ground no hooligans damage the stadium of
+    /// the club drawn first.
+    #[test]
+    fn mod_final_has_no_hooligans_at_home() {
+        let damaged = |mod2026: bool| {
+            (0..400).any(|seed| {
+                let (mut s, mut rt) = gate_state();
+                rt.mod2026 = mod2026;
+                s.event_state[0] = 5;
+                gate(&mut s, &mut rt, &mut Rng::new(seed), 3, 9, 1, 0);
+                assert_eq!(s.managers[0].balance, 532_000);
+                s.managers[0].value_13e & 1 != 0
+            })
+        };
+        assert!(damaged(false));
+        assert!(!damaged(true));
     }
 
     #[test]

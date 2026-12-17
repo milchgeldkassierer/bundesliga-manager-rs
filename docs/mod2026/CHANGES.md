@@ -690,10 +690,7 @@ tie by away goals and plays its finals over two legs (`cups::euro_cup_qualifiers
   then runs the original's return-leg code: extra time, penalties, winner, holder byte and
   title screen. `league_layout::MOD_EURO_FREE_WEEK` (77) has no European day in the mod's
   calendar, so the finals are played in week 81.
-- **Gate:** `season::match_gate_receipts_and_aftermath` books for the away manager of a
-  single final (`cups::mod_single_final`) the gate of a final at home
-  (`match_attendance_estimate` with the manager's club as home club). It draws random
-  numbers the original does not draw.
+- **Gate:** replaced by the prize money of R48 (see "Finals on neutral ground").
 - **Screen:** the cup list shows no first-leg result for the single final
   (`cup_screens`).
 - **Saves:** `cups::mod_single_final_fixup` runs when a mod game is loaded
@@ -705,7 +702,7 @@ tie by away goals and plays its finals over two legs (`cups::euro_cup_qualifiers
   `mod_ties_have_no_away_goals_rule`, `mod_final_is_one_match`,
   `mod_fixup_frees_the_first_final_day`,
   `season::tests::mod_season_plays_single_european_finals` (a new game's rows and draws, nine
-  European days, three decided finals), `mod_single_final_pays_the_away_club_its_home_gate`,
+  European days, three decided finals),
   `mod2026::tests::the_cup_final_of_2026_names_its_clubs`, and the scripted run
   `tests/mod2026/euro_2026.port.txt` (`mod2026_playthrough.rs`, goldens `d01`..`d03`).
   `save_patch single-final` builds a save at a final for a check by hand.
@@ -1587,3 +1584,27 @@ PRD R47, owner requests 2026-12-16 and 2026-12-17. `docs/mod2026/photos/` holds 
   the same; in a mod game `choose` then replaces it with a generator of its own.
   `Runtime::news_photos` keeps the photos shown lately (not saved).
 - `newspaper_show` takes a photo of the mod from the program instead of the data directory.
+
+## Finals on neutral ground
+
+PRD R48, owner request 2026-12-17. The original plays the DFB-Pokal's final with the home
+side's odds for the club drawn first (`ai::match_simulate_quick_result`, `match_goal_chance`)
+and pays both clubs 532 000; the mod's single European finals (R19) did the same and paid each
+club the gate of a final at home.
+
+- `cups::mod_neutral_final` tells whether a cup row of a mod game is at its final (not in the
+  relegation play-offs, which borrow row 1).
+- **Odds:** in such a match a draw of `random_range(0, 1)` decides which club gets the home
+  side's odds, once for each planned period and once for each chance, so both clubs have the
+  same distribution. The penalty shoot-out had no home side already.
+- **Money:** `season::match_gate_receipts_and_aftermath` books nothing at a European final and
+  gives it the 76 000 spectators of the DFB-Pokal's; `cup_round_complete` pays
+  `cups::MOD_FINAL_PRIZES` to the managers of the winner and the loser.
+- **Draw:** `cup_draw_screen_open` treats a European final like the DFB-Pokal's: no question,
+  no board, only the pairing.
+- **Hooligans:** `news_record_start` keeps its draw but does not set the flag after a final.
+- **Random numbers:** a mod game's draws differ from before from the first final on.
+- Tests: `cups::tests::mod_finals_are_on_neutral_ground` (8 000 match days of equal clubs: the
+  first club wins 50 % of the finals, 80 % with the original's odds), `mod_final_pays_prize_money`,
+  `mod_european_final_has_no_draw_question`, `season::tests::mod_european_final_pays_no_gate`,
+  `mod_final_has_no_hooligans_at_home`.

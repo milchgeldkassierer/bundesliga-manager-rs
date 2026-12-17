@@ -276,13 +276,16 @@ impl<F: FnMut(u8) -> bool> CupDrawUi for F {
 /// off (DS:0608 for the DFB-Pokal, DS:0609 for the European cups), always for the DFB-Pokal
 /// final draw, otherwise as the players answer `ask(cup)`.
 ///
+/// MOD2026 (PRD R48): the European finals have nothing to draw either, so their pairing is
+/// shown like the DFB-Pokal final's.
+///
 /// Origin: BMMAIN.EXE 27c2:0006 (cup_draw_screen_open), without the screen
 pub fn cup_draw_screen_open(state: &GameState, cup: u8, ui: &mut dyn CupDrawUi) -> bool {
     if state.options[SHOW_DRAW_OPTION + usize::from(cup != 0)] == 0 {
         return false;
     }
     let teams = round_pairings(state.event_state[usize::from(cup)]);
-    if cup == 0 && teams < 4 {
+    if (cup == 0 || is_mod2026()) && teams < 4 {
         return true;
     }
     ui.ask(cup)
@@ -824,9 +827,28 @@ pub fn mod_single_final_fixup(state: &mut GameState) {
     }
 }
 
-/// MOD2026 (PRD R19): whether the European cups of a mod game are at their single final.
-pub fn mod_single_final(state: &GameState, rt: &Runtime) -> bool {
-    rt.mod2026 && rt.relegation_mode == 0 && state.event_state[1] == FINAL_ROUND
+/// MOD2026 (PRD R48): whether cup row `cup` of a mod game is at its final, which is played on
+/// neutral ground (the relegation play-offs borrow cup row 1 and are none).
+pub fn mod_neutral_final(state: &GameState, rt: &Runtime, cup: u8) -> bool {
+    rt.mod2026 && rt.relegation_mode == 0 && state.event_state[usize::from(cup)] == FINAL_ROUND
+}
+
+/// MOD2026 (PRD R48): the prize money in euros of the winner and the loser of a European
+/// final, by cup row - 1: Champions League, Conference League, Europa League.
+pub const MOD_FINAL_PRIZES: [[i32; 2]; 3] =
+    [[900_000, 500_000], [500_000, 300_000], [700_000, 400_000]];
+
+/// Pays the prize money of cup row `cup`'s decided final to the managers among its clubs.
+fn mod_pay_final_prizes(state: &mut GameState, cup: u8, winner: u8, loser: u8) {
+    let managers = state.active_managers().len();
+    let prizes = MOD_FINAL_PRIZES[usize::from(cup) - 1];
+    for m in &mut state.managers[..managers] {
+        for (club, prize) in [winner, loser].into_iter().zip(prizes) {
+            if m.team == club {
+                m.balance = m.balance.wrapping_add(prize);
+            }
+        }
+    }
 }
 
 /// Marks the ties of the cups in `mask` (1 = DFB-Pokal, 2 = relegation, 0x0e = European
@@ -1061,6 +1083,10 @@ pub fn cup_round_complete(
                     } else {
                         0
                     };
+                    // MOD2026 (PRD R48): the finalists get prize money instead of a gate.
+                    if rt.mod2026 {
+                        mod_pay_final_prizes(state, cup, winner, slots(state, cup)[1]);
+                    }
                     let r = state.manager_index_of_team(winner, 0xff);
                     if r != 0 {
                         ui.title_winner(state, r - 1, cup + 1);
@@ -1713,6 +1739,147 @@ mod tests {
             // The pairing and the result stay for the lists.
             assert_eq!(slots(&s, 1)[..2], finalists[0]);
             assert_eq!(goals(&s, 1)[..2], [1, 2]);
+        });
+    }
+
+    /// MOD2026 (PRD R48): the finalists' managers get the prize money of their cup and result;
+    /// nobody gets any in an earlier round, and the original has none.
+    #[test]
+    fn mod_final_pays_prize_money() {
+        use crate::league_layout::{MOD2026, ORIGINAL, with_layout};
+        // Managers of clubs 2 and 3 meet in slots 0 and 1 of `cup`; the result is 2:1.
+        let play = |cup: u8, round: u8, relegation_mode: u8| {
+            let mut s = GameState::zeroed();
+            s.manager_count = 3;
+            for (m, team) in [(0, 2), (1, 3), (2, 4)] {
+                s.managers[m].team = team;
+                s.managers[m].balance = 1_000;
+            }
+            s.event_state[1..4].fill(round);
+            s.euro_second_leg_pending = [1; 3];
+            for other in 1..4u8 {
+                for (i, slot) in slots_mut(&mut s, other)[..4].iter_mut().enumerate() {
+                    *slot = 70 + 10 * other + i as u8;
+                }
+                goals_mut(&mut s, other)[..4].copy_from_slice(&[2, 1, 2, 1]);
+            }
+            slots_mut(&mut s, cup)[..2].copy_from_slice(&[2, 3]);
+            let mut away_wins = s.clone();
+            goals_mut(&mut away_wins, cup)[..2].copy_from_slice(&[1, 2]);
+            let rt = Runtime {
+                relegation_mode,
+                ..Runtime::default()
+            };
+            [s, away_wins].map(|mut s| {
+                cup_round_complete(&mut s, &rt, &mut Rng::new(5), 0x0d, &mut never_asked);
+                std::array::from_fn::<i32, 3, _>(|m| s.managers[m].balance - 1_000)
+            })
+        };
+        with_layout(&MOD2026, || {
+            // Cup rows 1..3: Champions League, Conference League, Europa League.
+            for (cup, win, lose) in [
+                (1, 900_000, 500_000),
+                (2, 500_000, 300_000),
+                (3, 700_000, 400_000),
+            ] {
+                assert_eq!(play(cup, 5, 0), [[win, lose, 0], [lose, win, 0]]);
+                assert_eq!(play(cup, 4, 0), [[0; 3]; 2]);
+            }
+            // The relegation play-offs borrow cup row 1.
+            assert_eq!(play(1, 5, 1), [[0; 3]; 2]);
+        });
+        with_layout(&ORIGINAL, || assert_eq!(play(1, 5, 0), [[0; 3]; 2]));
+    }
+
+    /// MOD2026 (PRD R48): the first of two equal clubs wins half of the finals; with the
+    /// original's odds (`mod2026` off, under the mod's rules of a final) it has the home
+    /// advantage.
+    #[test]
+    fn mod_finals_are_on_neutral_ground() {
+        use crate::league_layout::{MOD2026, with_layout};
+        use crate::matchsim::matchday_play;
+        const DAYS: u32 = 8_000;
+        // The share of finals the first club won, in thousandths.
+        let first_wins = |cup_mask: u8, mod2026: bool| {
+            let mut rng = Rng::new(7);
+            let mut rt = Runtime {
+                mod2026,
+                ..Runtime::default()
+            };
+            let cups = (0..4u8).filter(|cup| cup_mask >> cup & 1 != 0);
+            let mut start = GameState::zeroed();
+            start.manager_count = 1;
+            start.managers[0].team = 1;
+            start.event_state[..4].fill(5);
+            start.euro_second_leg_pending = [1; 3];
+            for cup in 0..4u8 {
+                for (i, slot) in slots_mut(&mut start, cup)[..2].iter_mut().enumerate() {
+                    *slot = 70 + 10 * cup + i as u8;
+                }
+            }
+            for c in &mut start.clubs {
+                c.strength = [60; 3];
+                c.base_strength = [50; 3];
+                c.strength_1e = [50; 3];
+                c.morale = 44;
+            }
+            let (mut wins, mut finals) = (0, 0);
+            for _ in 0..DAYS {
+                let mut s = start.clone();
+                matchday_play(
+                    &mut s,
+                    &mut rt,
+                    &mut rng,
+                    &mut CupHooks::default(),
+                    0,
+                    cup_mask,
+                );
+                for cup in cups.clone() {
+                    let [mut first, second] = [goals(&s, cup)[0], goals(&s, cup)[1]];
+                    while first > 9 {
+                        first -= 10;
+                    }
+                    assert_ne!(first, second);
+                    wins += u32::from(first > second);
+                    finals += 1;
+                }
+            }
+            wins * 1000 / finals
+        };
+        for cup_mask in [0x01, 0x0e] {
+            let share = with_layout(&MOD2026, || first_wins(cup_mask, true));
+            assert!((485..=515).contains(&share), "{cup_mask:#x}: {share}");
+            let share = with_layout(&MOD2026, || first_wins(cup_mask, false));
+            assert!(share > 530, "{cup_mask:#x}: {share}");
+        }
+    }
+
+    /// MOD2026 (PRD R48): no European final asks for a draw; its pairing is shown like the
+    /// DFB-Pokal final's. The original asks.
+    #[test]
+    fn mod_european_final_has_no_draw_question() {
+        use crate::league_layout::{MOD2026, ORIGINAL, with_layout};
+        let mut s = GameState::zeroed();
+        s.options[SHOW_DRAW_OPTION..][..2].fill(1);
+        for cup in 1..4u8 {
+            s.event_state[usize::from(cup)] = 4;
+            with_layout(&MOD2026, || {
+                assert!(cup_draw_screen_open(&s, cup, &mut never_asked));
+            });
+            with_layout(&ORIGINAL, || {
+                assert!(!cup_draw_screen_open(&s, cup, &mut |_| false));
+            });
+            // The semi-finals are still drawn.
+            s.event_state[usize::from(cup)] = 3;
+            with_layout(&MOD2026, || {
+                assert!(!cup_draw_screen_open(&s, cup, &mut |_| false));
+            });
+        }
+        // The setting still switches the screens off.
+        s.event_state[1] = 4;
+        s.options[SHOW_DRAW_OPTION + 1] = 0;
+        with_layout(&MOD2026, || {
+            assert!(!cup_draw_screen_open(&s, 1, &mut never_asked));
         });
     }
 

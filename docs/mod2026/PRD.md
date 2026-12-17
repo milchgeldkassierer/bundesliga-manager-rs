@@ -619,7 +619,8 @@ step, the rules that fit the original's knock-out format.
   original's return leg (9 May); the day of the first leg (25 April) is free. A level final
   goes to extra time and penalties. The club drawn first is the home side, as in the
   DFB-Pokal's final of the original; the other finalist's manager books the gate of a final
-  in the own stadium, so both finalists earn what the two legs gave them.
+  in the own stadium, so both finalists earn what the two legs gave them. (Replaced by R48:
+  neutral ground and prize money.)
 - **Unchanged:** five rounds of 32 clubs, two legs up to the semi-finals, the draws, the
   money, the prestige of the cups.
 - **Save format:** unchanged. A save from before R19 gets the free day when it is loaded,
@@ -1378,6 +1379,31 @@ and draws one at random.
 - The pictures are in the program; the mod data, the saves, the game's random numbers and the
   original's newspaper are unchanged.
 
+### R48 Finals on neutral ground with prize money (mod data only, owner request 2026-12-17)
+
+Owner request: "bau die Endspiele auf neutralem Platz mit den Prämien ein", and "die teams
+bekommen keine Zuschauereinnahmen, sondern nur die Prämien im Finale".
+
+- **Neutral ground:** the finals of the DFB-Pokal and of the three European cups give neither
+  club a home advantage. Until now the club drawn first had the home side's odds: of two
+  equally strong clubs it won about 80 of 100 finals, now 50. The order of the names stays.
+- **No draw for two clubs:** the question whether to watch the draw no longer comes before the
+  European finals; their pairing is shown, as before the DFB-Pokal's final.
+- **Prize money instead of a gate** in the European finals, paid with the result:
+
+  | Cup | Winner | Loser |
+  |---|---|---|
+  | Champions League | 900,000 € | 500,000 € |
+  | Europa League | 700,000 € | 400,000 € |
+  | Conference League | 500,000 € | 300,000 € |
+
+  A final at home brought a Bundesliga club about 685,000 €, the Champions League's average is
+  700,000 €. The DFB-Pokal's final keeps the original's fixed 532,000 € for both clubs.
+- **Crowd:** 76,000 at every final, like the original's DFB-Pokal final.
+- **Hooligans** of a finalist no longer damage its own stadium after a final.
+- **Unchanged:** the rounds before, the relegation play-offs, the save format, and the
+  original edition. A save that waits for a final plays it by these rules.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →
@@ -1389,5 +1415,5 @@ and draws one at random.
 ## Out of scope for now
 
 - Modern rule changes other than R1, R1b, R1c, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17,
-  R18, R19, R20 and R21, unless the owner asks for them.
+  R18, R19, R20, R21 and R48, unless the owner asks for them.
 - The English edition (#118).

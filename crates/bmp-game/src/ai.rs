@@ -324,6 +324,12 @@ fn league_result_index(state: &GameState, comp: u8, slot: u8) -> Option<usize> {
     )
 }
 
+/// MOD2026 (PRD R48): whether competition `comp` (cup row + 10) plays a final on neutral
+/// ground.
+fn neutral_ground(state: &GameState, rt: &Runtime, comp: u8) -> bool {
+    comp >= 10 && crate::cups::mod_neutral_final(state, rt, comp - 10)
+}
+
 /// Upper bound of the goal draws of a quick result for strength difference `d >= 0`.
 fn quick_goal_max(d: i16) -> i16 {
     if d > 19 {
@@ -342,6 +348,8 @@ fn quick_goal_max(d: i16) -> i16 {
 /// [`Runtime::quick_sim_result`]). A skipped fixture returns `None`. The result cells
 /// themselves are left to the caller. The original also adds the goals to a statistics
 /// counter (FAR:5788) that nothing in the game reads.
+///
+/// MOD2026 (PRD R48): a final on neutral ground draws which club gets the home side's odds.
 ///
 /// Origin: BMMAIN.EXE 1f9d:08e9 (match_simulate_quick_result)
 #[allow(clippy::too_many_arguments)]
@@ -377,6 +385,8 @@ pub fn match_simulate_quick_result(
     // MOD2026: a computer club that lost players in a manager's match is weaker (PRD R14).
     let sh = crate::opponent::match_strength(state, rt, home, away, sh);
     let sa = crate::opponent::match_strength(state, rt, away, home, sa);
+    let swapped = neutral_ground(state, rt, comp) && rng.random_range(0, 1) != 0;
+    let (sh, sa) = if swapped { (sa, sh) } else { (sh, sa) };
     let d = (sa / -3).wrapping_add(sh / 3);
     if d > 0 {
         let max = quick_goal_max(d);
@@ -433,6 +443,9 @@ pub fn match_simulate_quick_result(
         if sh > 20 {
             gh = 8;
         }
+    }
+    if swapped {
+        (gh, ga) = (ga, gh);
     }
     let span = t1.wrapping_sub(t0);
     gh = span.wrapping_mul(gh) / 45;
@@ -506,6 +519,9 @@ pub struct GoalChance {
 /// `random_range(0, 1)` (away) decides whether the chance happens, followed by one or two
 /// draws for the goal.
 ///
+/// MOD2026 (PRD R48): in a final on neutral ground `random_range(0, 1)` first draws whose of the
+/// two odds the chance has, for either side.
+///
 /// Origin: BMMAIN.EXE 1f9d:0c3b (match_goal_chance)
 #[allow(clippy::too_many_arguments)]
 pub fn match_goal_chance(
@@ -574,12 +590,22 @@ pub fn match_goal_chance(
     // TODO(re): ai.md §6.6 — what result scores 9 and 10..=18 encode (extra time or
     // penalties) belongs to the match area.
     if score < 9 || (10..19).contains(&score) {
-        let advantage = if side == 0 {
-            (rng.random_range(0, 4) > 1).then_some(home_advantage)
+        let adv = if side == 0 {
+            home_advantage
         } else {
-            (rng.random_range(0, 1) != 0).then_some(away_advantage)
+            away_advantage
         };
-        if let Some(adv) = advantage {
+        let home_odds = if neutral_ground(state, rt, comp) {
+            rng.random_range(0, 1) == 0
+        } else {
+            side == 0
+        };
+        let happens = if home_odds {
+            rng.random_range(0, 4) > 1
+        } else {
+            rng.random_range(0, 1) != 0
+        };
+        if happens {
             goal = if adv > 0 {
                 rng.random_range(0, (adv >> 2) + 2) != 0
             } else {
