@@ -1,6 +1,6 @@
 //! MOD2026 (PRD R39, R45): the mails about news a manager gets in his inbox: new advertising
 //! offers, new players on the transfer list and the full hundreds his players reach. The
-//! settings screen switches each kind on and off ([`NewsSwitches`]). Not part of the
+//! settings screen switches each kind on and off ([`ModSwitches`]). Not part of the
 //! original.
 //!
 //! The mails only inform. They go to the inbox like the original's mail about a finished
@@ -34,14 +34,18 @@ impl News {
     }
 }
 
-/// Which mails come. All of them, unless switched off; like the game's other settings they
-/// are those of the game, not of one manager.
+/// Bit of [`ModSwitches`] for the charge on a high balance, beside those of [`News`].
+const WEALTH_CHARGE_OFF: u8 = 1 << 3;
+
+/// The mod's own switches of the settings screen: which mails come, and whether a balance above
+/// 2 million costs the monthly charge (PRD R50). Everything is on unless switched off; like the
+/// game's other settings they are those of the game, not of one manager.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct NewsSwitches {
+pub struct ModSwitches {
     off: u8,
 }
 
-impl NewsSwitches {
+impl ModSwitches {
     pub fn on(self, news: News) -> bool {
         self.off & news.bit() == 0
     }
@@ -54,7 +58,21 @@ impl NewsSwitches {
         }
     }
 
-    /// The byte of a save: a bit for each mail switched off.
+    /// Whether a manager of the upper two leagues pays the original's monthly charge on a
+    /// balance above 2 million ([`crate::finance::finance_monthly_expenses`]).
+    pub fn wealth_charge(self) -> bool {
+        self.off & WEALTH_CHARGE_OFF == 0
+    }
+
+    pub fn set_wealth_charge(&mut self, on: bool) {
+        if on {
+            self.off &= !WEALTH_CHARGE_OFF;
+        } else {
+            self.off |= WEALTH_CHARGE_OFF;
+        }
+    }
+
+    /// The byte of a save: a bit for everything switched off.
     pub(crate) fn byte(self) -> u8 {
         self.off
     }
@@ -85,7 +103,7 @@ fn number(v: u32) -> Vec<u8> {
 /// The current manager's advertising offers were drawn anew: a mail names his free slots,
 /// also those he may cancel after a promotion, and the best offers for them. None without a
 /// free slot or an offer for it.
-pub fn new_offers(state: &mut GameState, switches: NewsSwitches) -> bool {
+pub fn new_offers(state: &mut GameState, switches: ModSwitches) -> bool {
     let Some(m) = state.current_index().filter(|&m| m < MANAGER_SLOTS) else {
         return false;
     };
@@ -114,7 +132,7 @@ pub const TRANSFERS_HEAD: &[u8] = b"Neu auf der Transferliste:";
 /// The transfer list may have changed since the clubs had the players `before` on it
 /// ([`club_listed`]): a mail to every manager counts the new ones by position and names the
 /// strongest, by the mean of his three skills. None when there is no new player.
-pub fn new_on_transfer_list(state: &mut GameState, switches: NewsSwitches, before: &[u8]) {
+pub fn new_on_transfer_list(state: &mut GameState, switches: ModSwitches, before: &[u8]) {
     if !switches.on(News::Transfers) {
         return;
     }
@@ -160,7 +178,7 @@ fn new_on_transfer_list_lines(state: &GameState, before: &[u8]) -> Option<[Vec<u
 
 /// The full hundreds reached on a match day ([`crate::archive::Archive::after_matches`]): a
 /// mail for each to the manager whose player it is.
-pub fn milestones(state: &mut GameState, switches: NewsSwitches, reached: &[Milestone]) {
+pub fn milestones(state: &mut GameState, switches: ModSwitches, reached: &[Milestone]) {
     if !switches.on(News::Records) {
         return;
     }
@@ -219,8 +237,8 @@ mod tests {
         s
     }
 
-    fn off(news: News) -> NewsSwitches {
-        let mut switches = NewsSwitches::default();
+    fn off(news: News) -> ModSwitches {
+        let mut switches = ModSwitches::default();
         switches.set(news, false);
         switches
     }
@@ -251,13 +269,13 @@ mod tests {
 
     #[test]
     fn the_switches_are_on_until_switched_off() {
-        let mut switches = NewsSwitches::default();
+        let mut switches = ModSwitches::default();
         assert!(News::ALL.into_iter().all(|n| switches.on(n)));
         switches.set(News::Transfers, false);
         assert_eq!(News::ALL.map(|n| switches.on(n)), [true, false, true]);
-        assert_eq!(NewsSwitches::from_byte(switches.byte()), switches);
+        assert_eq!(ModSwitches::from_byte(switches.byte()), switches);
         switches.set(News::Transfers, true);
-        assert_eq!(switches, NewsSwitches::default());
+        assert_eq!(switches, ModSwitches::default());
     }
 
     /// The mail goes to the current manager, dated today, and moves nothing but the inbox.
@@ -269,7 +287,7 @@ mod tests {
         let old = s.clone();
         assert!(!new_offers(&mut s, off(News::Offers)));
         assert!(*s == *old);
-        assert!(new_offers(&mut s, NewsSwitches::default()));
+        assert!(new_offers(&mut s, ModSwitches::default()));
         assert!(inbox(&s, 0).is_empty());
         let mail = &inbox(&s, 1)[0];
         assert_eq!(mail[0], "14. August 2026");
@@ -286,20 +304,20 @@ mod tests {
         want.message_pointers = s.message_pointers;
         assert!(*s == *want);
         // The next draw is worth a mail again.
-        assert!(new_offers(&mut s, NewsSwitches::default()));
+        assert!(new_offers(&mut s, ModSwitches::default()));
         assert_eq!(inbox(&s, 1).len(), 2);
 
         // Nothing without a free slot, an offer or a message slot.
         let mut bound = old.clone();
         bound.far_0000[2] = 12;
-        assert!(!new_offers(&mut bound, NewsSwitches::default()));
+        assert!(!new_offers(&mut bound, ModSwitches::default()));
         let mut none = old.clone();
         none.far_002e.fill(0);
-        assert!(!new_offers(&mut none, NewsSwitches::default()));
+        assert!(!new_offers(&mut none, ModSwitches::default()));
         let mut full = old.clone();
         full.team_slots = [[2; 10]; 3];
         let before = full.clone();
-        assert!(!new_offers(&mut full, NewsSwitches::default()));
+        assert!(!new_offers(&mut full, ModSwitches::default()));
         assert!(*full == *before);
     }
 
@@ -310,7 +328,7 @@ mod tests {
         use crate::news::message_delete;
         let mut s = state();
         s.far_002e[88..92].copy_from_slice(&85_000i32.to_le_bytes());
-        let all = NewsSwitches::default();
+        let all = ModSwitches::default();
         assert!(new_offers(&mut s, all) && new_offers(&mut s, all));
         assert_eq!(s.far_56e2[1], 2);
         // The manager reads them; one more comes.
@@ -347,9 +365,9 @@ mod tests {
 
         let old = s.clone();
         new_on_transfer_list(&mut s, off(News::Transfers), &[]);
-        new_on_transfer_list(&mut s, NewsSwitches::default(), &[10, 80, 100, 99]);
+        new_on_transfer_list(&mut s, ModSwitches::default(), &[10, 80, 100, 99]);
         assert!(*s == *old);
-        new_on_transfer_list(&mut s, NewsSwitches::default(), &[10, 99]);
+        new_on_transfer_list(&mut s, ModSwitches::default(), &[10, 99]);
         for m in 0..2 {
             assert_eq!(
                 inbox(&s, m)[0][1..],
@@ -401,7 +419,7 @@ mod tests {
         let old = s.clone();
         milestones(&mut s, off(News::Records), &reached);
         assert!(*s == *old);
-        milestones(&mut s, NewsSwitches::default(), &reached);
+        milestones(&mut s, ModSwitches::default(), &reached);
         assert_eq!(
             inbox(&s, 0),
             [[

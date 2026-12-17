@@ -166,9 +166,9 @@ pub struct Runtime {
     /// MOD2026 (PRD R33): the knock-out rounds of the season's cups that are over, for the
     /// cup lists' pages. Not part of the original's save; a mod save carries them after it.
     pub cup_history: crate::cup_history::CupHistory,
-    /// MOD2026 (PRD R45): the mails about news the managers want, switched on the settings
-    /// screen. Not part of the original's save; a mod save carries them after it.
-    pub news_switches: crate::mod_mail::NewsSwitches,
+    /// MOD2026 (PRD R45, R50): the mails about news the managers want and the charge on a high
+    /// balance, switched on the settings screen. Not part of the original's save; a mod save carries them after it.
+    pub switches: crate::mod_mail::ModSwitches,
     /// MOD2026 (PRD R37): the archive of the seasons played and the players' all-time
     /// totals. Not part of the original's save; a mod save carries it after it.
     pub archive: crate::archive::Archive,
@@ -231,7 +231,7 @@ impl Default for Runtime {
             euro_extra: Default::default(),
             euro_results: Default::default(),
             cup_history: Default::default(),
-            news_switches: crate::mod_mail::NewsSwitches::default(),
+            switches: crate::mod_mail::ModSwitches::default(),
             archive: Default::default(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,

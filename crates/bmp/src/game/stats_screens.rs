@@ -310,12 +310,12 @@ pub fn streak_text(
 /// (`state.md` §1.1).
 ///
 /// Origin: BMMAIN.EXE 24a4:2b15 (finance_weekly_balance_per_round)
-pub fn finance_needed_attendance(state: &mut GameState) -> i32 {
+pub fn finance_needed_attendance(state: &mut GameState, wealth_charge: bool) -> i32 {
     let m = current(state);
     let tier = usize::from(state.managers[m].league);
     // DS:225e[tier] - 1 as a signed byte (the table continues with DS:2261).
     let games = i32::from((*layout().team_count.get(tier).unwrap_or(&34) as i8).wrapping_sub(1));
-    let expenses = finance_monthly_expenses(state).wrapping_mul(12);
+    let expenses = finance_monthly_expenses(state, wealth_charge).wrapping_mul(12);
     let income = finance_monthly_income(state).wrapping_mul(12);
     let d = expenses.wrapping_sub(income);
     let r = d / games / i32::from(state.managers[m].value_10a);
@@ -383,7 +383,7 @@ fn attendance_finance_text(
     debt: i32,
     fmt: NumberFormat,
     prev: &[u8],
-    mod2026: bool,
+    (mod2026, wealth_charge): (bool, bool),
 ) -> (Vec<u8>, i32) {
     let m = current(state);
     let games = i32::from(state.managers[m].values_13a[0]);
@@ -406,7 +406,7 @@ fn attendance_finance_text(
         20 => (num(fmt, records[0]), 0),
         21 if games == 0 => (NONE_YET_M.to_vec(), 0),
         21 => (num(fmt, records[0] / games), 0),
-        22 => (num(fmt, finance_needed_attendance(state)), 0),
+        22 => (num(fmt, finance_needed_attendance(state, wealth_charge)), 0),
         23 if records[1] == 0 => (NONE_YET_M.to_vec(), records[1]),
         24 if records[2] == NO_LOWEST_ATTENDANCE => (NONE_YET_F.to_vec(), records[2]),
         23 | 24 => {
@@ -439,7 +439,7 @@ fn monthly_finance_text(
     state: &mut GameState,
     i: usize,
     fmt: NumberFormat,
-    mod2026: bool,
+    (mod2026, wealth_charge): (bool, bool),
 ) -> Vec<u8> {
     let mut buf = CURRENCY_PREFIX.to_vec();
     match i {
@@ -449,7 +449,7 @@ fn monthly_finance_text(
             cat(&mut buf, &num(fmt, v / GAME_OPTION_A));
         }
         0x1e => {
-            let v = finance_monthly_expenses(state).wrapping_mul(GAME_OPTION_B);
+            let v = finance_monthly_expenses(state, wealth_charge).wrapping_mul(GAME_OPTION_B);
             cat(&mut buf, &num(fmt, v / GAME_OPTION_B));
         }
         _ => {}
@@ -464,6 +464,8 @@ fn monthly_finance_text(
 /// Origin: BMMAIN.EXE 362f:0af7 (screen_statistics)
 pub fn screen_statistics(host: &mut Host, session: &mut Session, state: &mut GameState) -> Run<()> {
     copy_protection(host, session)?;
+    // MOD2026 (PRD R50): the charge on a high balance can be off.
+    let wealth_charge = session.rt.switches.wealth_charge();
     // All four buttons write their rect to the same slot: the exit icon wins.
     panel(host, 5, 8, 0xc3, 0xb4, false);
     panel(host, 0xcd, 8, 0x6c, 0xb4, false);
@@ -524,8 +526,14 @@ pub fn screen_statistics(host: &mut Host, session: &mut Session, state: &mut Gam
             }
         } else if i < 0x1c {
             host.number_no_separators = false;
-            let (text, v) =
-                attendance_finance_text(state, i, debt, host.number_format(), &buf, host.mod2026);
+            let (text, v) = attendance_finance_text(
+                state,
+                i,
+                debt,
+                host.number_format(),
+                &buf,
+                (host.mod2026, wealth_charge),
+            );
             buf = text;
             if (i == 23 || i == 24) && v != NO_LOWEST_ATTENDANCE && v != 0 {
                 let s = num(host.number_format(), v);
@@ -536,7 +544,12 @@ pub fn screen_statistics(host: &mut Host, session: &mut Session, state: &mut Gam
         } else {
             host.number_pad = 7;
             host.number_no_separators = false;
-            buf = monthly_finance_text(state, i, host.number_format(), host.mod2026);
+            buf = monthly_finance_text(
+                state,
+                i,
+                host.number_format(),
+                (host.mod2026, wealth_charge),
+            );
             text_at(host, &buf, x, y, 2);
             host.number_pad = 1;
             x -= 0x8c;
@@ -1029,7 +1042,7 @@ mod tests {
         let mut s = Box::new(GameState::zeroed());
         s.managers[0].balance = 1_234_567;
         let texts = |s: &mut GameState, mod2026| {
-            [26, 27].map(|i| attendance_finance_text(s, i, -50_000, fmt(), b"", mod2026).0)
+            [26, 27].map(|i| attendance_finance_text(s, i, -50_000, fmt(), b"", (mod2026, true)).0)
         };
         let [balance, debts] = texts(&mut s, false);
         assert_eq!(
@@ -1049,7 +1062,7 @@ mod tests {
     fn monthly_finances_show_the_currency() {
         let mut s = Box::new(GameState::zeroed());
         let texts = |s: &mut GameState, mod2026| {
-            [0x1d, 0x1e].map(|i| monthly_finance_text(s, i, fmt(), mod2026))
+            [0x1d, 0x1e].map(|i| monthly_finance_text(s, i, fmt(), (mod2026, true)))
         };
         let [income, expenses] = texts(&mut s, false);
         assert_eq!(
@@ -1062,6 +1075,19 @@ mod tests {
             (&b"25 \xd5"[..], &b"675.625 \xd5"[..])
         );
         assert_mod_texts_narrower(&[(m_income, income), (m_expenses, expenses)]);
+    }
+
+    /// MOD2026 (PRD R50): the monthly expenses without the charge on a high balance when the
+    /// settings switch it off.
+    #[test]
+    fn monthly_expenses_follow_the_switch_of_the_wealth_charge() {
+        let mut s = Box::new(GameState::zeroed());
+        let mut expenses = |balance, charge| {
+            s.managers[0].balance = balance;
+            monthly_finance_text(&mut s, 0x1e, fmt(), (true, charge))
+        };
+        assert_eq!(expenses(2_500_000, true), b"725.625 \xd5");
+        assert_eq!(expenses(2_500_000, false), b"675.625 \xd5");
     }
 
     #[test]

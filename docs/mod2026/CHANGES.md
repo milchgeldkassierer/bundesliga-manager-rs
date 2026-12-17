@@ -1516,8 +1516,8 @@ PRD R43, owner request 2026-12-15. A mod game draws its own stadium instead of `
 
 PRD R45, owner request 2026-12-16. `bmp-game/src/mod_mail.rs` (new).
 
-- `NewsSwitches` in `Runtime::news_switches`, a bit for each `News` (`Offers`, `Transfers`,
-  `Records`) switched off. `disk.rs` `screen_settings` draws the panel (`draw_news_panel`) and
+- `ModSwitches` in `Runtime::switches`, a bit for each `News` (`Offers`, `Transfers`,
+  `Records`) switched off. `disk.rs` `screen_settings` draws the panel (`draw_mod_panels`) and
   takes the clicks in a mod game only.
 - `new_offers` (above); `new_on_transfer_list`: `season_main_loop` compares the clubs' players
   on the list (`club_listed`) around `office_turn_start`, the only place that refills it;
@@ -1535,7 +1535,7 @@ PRD R45, owner request 2026-12-16. `bmp-game/src/mod_mail.rs` (new).
   archive, whose version and place from the file's end stay as they were.
 - Tests: `mod_mail::tests`, `season::tests::the_mails_about_news_come_and_change_nothing` (three
   seasons with every mail and without each kind end in the same state and random numbers),
-  `disk::tests::the_settings_switch_the_mails_about_news`,
+  `disk::tests::the_settings_switch_the_mails_and_the_charge`,
   `messages::tests::the_mails_about_players_fit_the_panel` (every name of the mod's squads and
   of MANA.DAT).
 
@@ -1635,3 +1635,20 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   Tab), `assets::tests::the_folder_is_beside_the_program_or_the_source_tree`,
   `game::edition::tests::look_buttons_lie_in_the_strip_between_label_and_hint`, and the tests of
   `hd/`. A whole season played in both views gives identical save files.
+
+## Switch for the charge on a high balance
+
+PRD R50, owner request 2026-12-17. The charge is the original's
+(`finance::finance_monthly_expenses`).
+
+- `ModSwitches::wealth_charge` is a fourth bit beside those of the mails, in the same byte of the
+  save's block `BMPNEWS1`: the save format is unchanged, and a save from before has it on.
+- `finance_monthly_expenses` and `finance_daily_processing` take `wealth_charge`; the season loop
+  and the statistics screen (`finance_needed_attendance`, `monthly_finance_text`) hand the switch
+  over. The original edition never changes it from on.
+- `disk::draw_mod_panels` draws the two panels; the one of the mails is narrower than before and
+  its label "Transferliste" is now "Transfers".
+- Tests: `finance::tests::monthly_expenses_wealth_charge`,
+  `the_month_end_books_the_wealth_charge_only_when_switched_on`,
+  `disk::tests::the_settings_switch_the_mails_and_the_charge`,
+  `stats_screens::tests::monthly_expenses_follow_the_switch_of_the_wealth_charge`.

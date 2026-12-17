@@ -341,7 +341,7 @@ mod tests {
     #[test]
     fn the_inbox_with_the_offers_mail_is_shown_on_a_screen_that_is_on() {
         use crate::host::parse_script;
-        use bmp_game::mod_mail::{NewsSwitches, new_offers};
+        use bmp_game::mod_mail::{ModSwitches, new_offers};
         use bmp_game::sponsors::NEW_OFFERS_HEAD;
         let Some(data) = bmp_formats::data_dir() else {
             return;
@@ -356,7 +356,7 @@ mod tests {
         // Manager 0's first shirt offer and first board offer; every slot is free.
         state.far_002e[..4].copy_from_slice(&85_000i32.to_le_bytes());
         state.far_002e[40..44].copy_from_slice(&21_000i32.to_le_bytes());
-        assert!(new_offers(&mut state, NewsSwitches::default()));
+        assert!(new_offers(&mut state, ModSwitches::default()));
         assert_eq!(state.far_56e2[0], 1, "the office opens the inbox");
         let lines = message_lines(&state.messages[0][0].bytes);
         assert_eq!(lines[1], NEW_OFFERS_HEAD);

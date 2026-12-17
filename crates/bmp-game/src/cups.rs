@@ -836,7 +836,7 @@ pub fn mod_neutral_final(state: &GameState, rt: &Runtime, cup: u8) -> bool {
 /// MOD2026 (PRD R48): the prize money in euros of the winner and the loser of a European
 /// final, by cup row - 1: Champions League, Conference League, Europa League.
 pub const MOD_FINAL_PRIZES: [[i32; 2]; 3] =
-    [[900_000, 500_000], [500_000, 300_000], [700_000, 400_000]];
+    [[900_000, 600_000], [500_000, 300_000], [700_000, 500_000]];
 
 /// Pays the prize money of cup row `cup`'s decided final to the managers among its clubs.
 fn mod_pay_final_prizes(state: &mut GameState, cup: u8, winner: u8, loser: u8) {
@@ -1778,9 +1778,9 @@ mod tests {
         with_layout(&MOD2026, || {
             // Cup rows 1..3: Champions League, Conference League, Europa League.
             for (cup, win, lose) in [
-                (1, 900_000, 500_000),
+                (1, 900_000, 600_000),
                 (2, 500_000, 300_000),
-                (3, 700_000, 400_000),
+                (3, 700_000, 500_000),
             ] {
                 assert_eq!(play(cup, 5, 0), [[win, lose, 0], [lose, win, 0]]);
                 assert_eq!(play(cup, 4, 0), [[0; 3]; 2]);

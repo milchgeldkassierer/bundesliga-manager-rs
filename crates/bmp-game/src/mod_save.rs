@@ -11,15 +11,15 @@
 //! value, so that it is found from the file's end too. A game writes version 3 and reads
 //! all three.
 //!
-//! Before that block a save carries one of its own with the settings of the mails about news
-//! ([`NewsSwitches`], PRD R45): [`NEWS_MAGIC`] and a byte. A program from before it finds its
-//! block from the file's end as ever and does not see this one; a save without it has every
-//! mail switched on.
+//! Before that block a save carries one of its own with the mod's switches of the settings
+//! screen ([`ModSwitches`], PRD R45 and R50): [`NEWS_MAGIC`] and a byte. A program from before
+//! it finds its block from the file's end as ever and does not see this one; a save without it
+//! has everything switched on. A program that only knows the bits of the mails keeps the others.
 
 use crate::archive::Archive;
 use crate::cup_history::{CupHistory, HISTORY_LEN};
 use crate::euro_league::{DayResults, RESULTS_LEN};
-use crate::mod_mail::NewsSwitches;
+use crate::mod_mail::ModSwitches;
 
 /// The first bytes of the block.
 const MAGIC: &[u8; 8] = b"BMPMOD26";
@@ -41,7 +41,7 @@ pub struct Kept {
     pub history: CupHistory,
     /// `None` in a save from before the archive (versions 1 and 2).
     pub archive: Option<Archive>,
-    pub news: NewsSwitches,
+    pub news: ModSwitches,
 }
 
 /// The blocks a mod save ends with.
@@ -49,7 +49,7 @@ pub fn trailer(
     results: &DayResults,
     history: &CupHistory,
     archive: &Archive,
-    news: NewsSwitches,
+    news: ModSwitches,
 ) -> Vec<u8> {
     let mut out = NEWS_MAGIC.to_vec();
     out.push(news.byte());
@@ -87,10 +87,10 @@ fn archive_block(bytes: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
 }
 
 /// The settings of the mails in the block `bytes` ends with; every mail without one.
-fn news_block(bytes: &[u8]) -> NewsSwitches {
+fn news_block(bytes: &[u8]) -> ModSwitches {
     match bytes.last_chunk::<NEWS_LEN>() {
-        Some([magic @ .., news]) if magic == NEWS_MAGIC => NewsSwitches::from_byte(*news),
-        _ => NewsSwitches::default(),
+        Some([magic @ .., news]) if magic == NEWS_MAGIC => ModSwitches::from_byte(*news),
+        _ => ModSwitches::default(),
     }
 }
 
@@ -152,8 +152,9 @@ mod tests {
         let archive = archive();
         assert_ne!(archive, Archive::default());
         let mut file = save.clone();
-        let mut news = NewsSwitches::default();
+        let mut news = ModSwitches::default();
         news.set(crate::mod_mail::News::Records, false);
+        news.set_wealth_charge(false);
         file.extend(trailer(&results, &history, &archive, news));
         assert_eq!(
             file.len(),
@@ -176,7 +177,7 @@ mod tests {
         let mut without = save.clone();
         without.extend_from_slice(&file[save.len() + NEWS_LEN..]);
         let all_on = Kept {
-            news: NewsSwitches::default(),
+            news: ModSwitches::default(),
             ..kept
         };
         assert_eq!(from_save(&without), Some(all_on));

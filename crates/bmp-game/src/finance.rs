@@ -345,7 +345,7 @@ fn count_down<T: Copy + PartialEq + From<u8> + std::ops::Sub<Output = T>>(value:
 ///
 /// MOD2026 (`mod2026`): a contract that runs out at the month end does not drop to a tenth but
 /// is offered for extension ([`FinanceEvent::SponsorRenewal`]), and the advertising expenses
-/// add fans ([`sponsors::fan_gain`]).
+/// add fans ([`sponsors::fan_gain`]). `wealth_charge`: see [`finance_monthly_expenses`].
 ///
 /// Origin: BMMAIN.EXE 212a:0a6d (finance_daily_processing)
 pub fn finance_daily_processing(
@@ -353,6 +353,7 @@ pub fn finance_daily_processing(
     rng: &mut Rng,
     fmt: &mut NumberFormat,
     mod2026: bool,
+    wealth_charge: bool,
 ) -> Vec<FinanceEvent> {
     let m = current_index(state);
     let mut events = stadium_construction_daily(state, rng, fmt);
@@ -373,7 +374,7 @@ pub fn finance_daily_processing(
     manager.camp_cooldown = manager.camp_cooldown.saturating_sub(1);
 
     if i32::from(days_in_month(state.month)) == state.day_of_month {
-        month_end(state, rng, m, mod2026, &mut events);
+        month_end(state, rng, m, (mod2026, wealth_charge), &mut events);
     }
     pay_loans(state, m, &mut events);
     events
@@ -384,7 +385,7 @@ fn month_end(
     state: &mut GameState,
     rng: &mut Rng,
     m: usize,
-    mod2026: bool,
+    (mod2026, wealth_charge): (bool, bool),
     events: &mut Vec<FinanceEvent>,
 ) {
     if lrem(state.month, 4) == 0 {
@@ -422,7 +423,7 @@ fn month_end(
     let income = finance_monthly_income(state);
     let manager = &mut state.managers[m];
     manager.balance = manager.balance.wrapping_add(income);
-    let expenses = finance_monthly_expenses(state);
+    let expenses = finance_monthly_expenses(state, wealth_charge);
     let manager = &mut state.managers[m];
     manager.balance = manager.balance.wrapping_sub(expenses);
     state.month_balance_sum[m] = 0;
@@ -540,12 +541,15 @@ pub fn finance_monthly_income(state: &mut GameState) -> i32 {
 /// negative average balance and a wealth charge above 2 Mio. DM (not in the
 /// amateur league). Clamped to 0.
 ///
+/// MOD2026 (PRD R50): the settings can switch the wealth charge off (`wealth_charge` false); the
+/// original always has it.
+///
 /// # Panics
 /// When the balance sum is negative and the day of month is 0 (R6003).
 ///
 /// Origin: BMMAIN.EXE 24a4:2822 (finance_monthly_expenses; Ghidra
 /// finance_weekly_expenses)
-pub fn finance_monthly_expenses(state: &GameState) -> i32 {
+pub fn finance_monthly_expenses(state: &GameState, wealth_charge: bool) -> i32 {
     let m = current_index(state);
     let manager = &state.managers[m];
     let mut expenses: i32 = 150_000;
@@ -578,7 +582,7 @@ pub fn finance_monthly_expenses(state: &GameState) -> i32 {
     if balance_sum < 0 {
         expenses = expenses.wrapping_add(ldiv(ldiv(balance_sum, state.day_of_month), -10));
     }
-    if manager.league != 2 && manager.balance > 2_000_000 {
+    if wealth_charge && manager.league != 2 && manager.balance > 2_000_000 {
         let mut charge = lmul(ldiv(manager.balance - 2_000_000, 500_000), 30_000) + 20_000;
         if manager.balance >= 4_000_000 {
             charge = ldiv(lmul(charge, 3), 2);
@@ -1253,10 +1257,10 @@ mod tests {
         let stadium = 487_500;
         let training = (35 * 10_000) >> 4;
         let want = 150_000 + 20_007 + 1000 + stadium + 1234 + training + 5000 + 700 + 1000;
-        assert_eq!(finance_monthly_expenses(&s), want);
+        assert_eq!(finance_monthly_expenses(&s, true), want);
 
         s.manager_contracts[0][8] = -10_000_000;
-        assert_eq!(finance_monthly_expenses(&s), 0);
+        assert_eq!(finance_monthly_expenses(&s, true), 0);
     }
 
     #[test]
@@ -1264,9 +1268,9 @@ mod tests {
         let charge = |balance: i32, league: u8| {
             let mut s = state_on(31, 0, 1966);
             s.managers[0].league = league;
-            let base = finance_monthly_expenses(&s);
+            let base = finance_monthly_expenses(&s, true);
             s.managers[0].balance = balance;
-            finance_monthly_expenses(&s) - base
+            finance_monthly_expenses(&s, true) - base
         };
         assert_eq!(charge(2_000_000, 0), 0);
         assert_eq!(charge(2_000_001, 0), 20_000);
@@ -1275,6 +1279,12 @@ mod tests {
         assert_eq!(charge(3_999_999, 0), 110_000);
         assert_eq!(charge(4_000_000, 0), 210_000);
         assert_eq!(charge(9_000_000, 2), 0);
+        // MOD2026 (PRD R50): switched off in the settings.
+        let mut s = state_on(31, 0, 1966);
+        s.managers[0].league = 0;
+        let base = finance_monthly_expenses(&s, false);
+        s.managers[0].balance = 9_000_000;
+        assert_eq!(finance_monthly_expenses(&s, false), base);
     }
 
     #[test]
@@ -1292,7 +1302,7 @@ mod tests {
         want.random_range(0, 60);
 
         let events =
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
         assert!(events.is_empty());
         assert_eq!(rng, want);
         assert_eq!(s.ds_0620, [a, -b, 0, 4, -4, 1, -1, 69]);
@@ -1324,7 +1334,7 @@ mod tests {
         let mut walked = s.clone();
         interest_rates_update(&mut walked, &mut want);
 
-        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
+        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
         assert_eq!(rng, want);
         assert_eq!(s.base_interest_rate, walked.base_interest_rate);
         assert_eq!(s.interest_rates, walked.interest_rates);
@@ -1361,8 +1371,8 @@ mod tests {
         want.manager_contracts[0][2] = 600;
         let income = finance_monthly_income(&mut want);
         want.managers[0].balance += income;
-        let expenses = finance_monthly_expenses(&want);
-        assert!(expenses > finance_monthly_expenses(&month_end_state()) + 20_000);
+        let expenses = finance_monthly_expenses(&want, true);
+        assert!(expenses > finance_monthly_expenses(&month_end_state(), true) + 20_000);
 
         let mut draws = rng;
         draws.random_range(0, 60);
@@ -1373,7 +1383,7 @@ mod tests {
             0
         };
 
-        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
+        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
         assert_eq!(rng, draws);
         let m = &s.managers[0];
         assert_eq!(m.balance, 1_990_000 + income - expenses - 100);
@@ -1390,6 +1400,26 @@ mod tests {
         );
     }
 
+    /// MOD2026 (PRD R50): the settings' switch takes the charge on a high balance, and nothing
+    /// else, out of the month end.
+    #[test]
+    fn the_month_end_books_the_wealth_charge_only_when_switched_on() {
+        let run = |wealth_charge: bool| {
+            let mut s = month_end_state();
+            s.managers[0].league = 1;
+            s.managers[0].balance = 10_000_000;
+            let mut rng = rng_without_rate_walk();
+            let fmt = &mut NumberFormat::default();
+            finance_daily_processing(&mut s, &mut rng, fmt, true, wealth_charge);
+            s
+        };
+        let (on, mut off) = (run(true), run(false));
+        // At least 16 full half millions above 2 million, one and a half times.
+        assert!(off.managers[0].balance - on.managers[0].balance >= 750_000);
+        off.managers[0].balance = on.managers[0].balance;
+        assert!(on == off, "only the balance differs");
+    }
+
     /// MOD2026: the contracts that run out keep their amount and are offered for extension;
     /// the fans grow by the original's draw plus one per 10 000 of advertising expenses.
     #[test]
@@ -1404,7 +1434,8 @@ mod tests {
         } else {
             0
         };
-        let events = finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), true);
+        let events =
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), true, true);
         assert_eq!(rng, draws, "the original's draws");
         assert_eq!(s.managers[0].fans, 50 + grow);
         assert_eq!(
@@ -1433,7 +1464,7 @@ mod tests {
             let mut rng = rng_without_rate_walk();
             let mut want = rng;
             want.random_range(0, 60);
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
             assert_eq!(rng, want);
             assert_eq!(s.managers[0].fans, fans);
             assert_eq!(s.autosave_pending, autosave);
@@ -1478,7 +1509,7 @@ mod tests {
                 0
             };
 
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
             assert_eq!(rng, want, "{promotion}");
             assert_eq!(s.managers[2].fans, 50 + growth, "{promotion}");
             assert_eq!(s.managers[2].fatigue_sum, 47);
@@ -1570,7 +1601,7 @@ mod tests {
         let mut rng = Rng::default();
         for day in 22..=24 {
             s.day_of_month = day;
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false);
+            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
         }
         // Counter 2 hit 0 on the first day and was re-drawn; the rest only step.
         for i in (0..8).filter(|&i| i != 2) {

@@ -10,7 +10,7 @@ use bmp_formats::savegame::{
     highscore_file_name,
 };
 use bmp_game::highscore::highscore_build_entry;
-use bmp_game::mod_mail::{News, NewsSwitches};
+use bmp_game::mod_mail::{ModSwitches, News};
 use bmp_game::newgame::game_end_year;
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
 use bmp_game::state::GameState;
@@ -136,12 +136,7 @@ pub fn savegame_write_man(
 pub(crate) fn mod_trailer(session: &Session) -> Vec<u8> {
     if session.rt.mod2026 {
         let rt = &session.rt;
-        bmp_game::mod_save::trailer(
-            &rt.euro_results,
-            &rt.cup_history,
-            &rt.archive,
-            rt.news_switches,
-        )
+        bmp_game::mod_save::trailer(&rt.euro_results, &rt.cup_history, &rt.archive, rt.switches)
     } else {
         Vec::new()
     }
@@ -288,34 +283,45 @@ const SPEED: &[u8] = b"Spielgeschwindigkeit";
 
 /// MOD2026 (PRD R45): the panel with the switches of the mails about news, below the
 /// original's one: x, y, width, height.
-const NEWS_PANEL: [i16; 4] = [0xd, 0xc1, 0xf4, 0x29];
+const NEWS_PANEL: [i16; 4] = [0xd, 0xc1, 0xb8, 0x29];
 /// Its head line, drawn like the version line.
 const NEWS_HEAD: &[u8] = b"NACHRICHTEN BEI:";
 /// The labels of the mails ([`News::ALL`]) and the columns they are centred in.
 const NEWS_LABELS: [(&[u8], i16, i16); 3] = [
-    (b"Sponsoren", 0x10, 0x5e),
-    (b"Transferliste", 0x5f, 0xaf),
-    (b"Rekorde", 0xb0, 0xfe),
+    (b"Sponsoren", 0x10, 0x4d),
+    (b"Transfers", 0x50, 0x8e),
+    (b"Rekorde", 0x92, 0xc3),
 ];
 const NEWS_LABEL_Y: i16 = 0xd4;
-const NEWS_TOGGLE_X: [i16; 3] = [30, 110, 190];
+const NEWS_TOGGLE_X: [i16; 3] = [20, 86, 145];
 const NEWS_TOGGLE_Y: i16 = 0xd8;
 
-/// MOD2026 (PRD R45): the panel with the switches of the mails about news.
-fn draw_news_panel(host: &mut Host, pic: crate::gfx::BitmapId, switches: NewsSwitches) {
-    let [x, y, w, h] = NEWS_PANEL;
-    host.ui
-        .draw_button(&mut host.g, &mut host.rp, x, y, w, h, false, 8);
-    host.set_font(2);
-    ui_draw_text_at(&mut host.g, &mut host.rp, NEWS_HEAD, 0x10, 0xc9, 3);
+/// MOD2026 (PRD R50): the panel beside it with the switch of the monthly charge on a balance
+/// above 2 million: its place, head line, label and the toggle's left edge.
+const CHARGE_PANEL: [i16; 4] = [0xca, 0xc1, 0x37, 0x29];
+const CHARGE_HEAD: &[u8] = b"NEGATIVZINS";
+const CHARGE_LABEL: (&[u8], i16, i16) = (b"ab 2 Mio.", 0xcb, 0x100);
+const CHARGE_TOGGLE_X: i16 = 0xcd;
+
+/// MOD2026 (PRD R45, R50): the panels with the switches of the mails about news and of the
+/// charge on a high balance.
+fn draw_mod_panels(host: &mut Host, pic: crate::gfx::BitmapId, switches: ModSwitches) {
+    for ([x, y, w, h], head) in [(NEWS_PANEL, NEWS_HEAD), (CHARGE_PANEL, CHARGE_HEAD)] {
+        host.ui
+            .draw_button(&mut host.g, &mut host.rp, x, y, w, h, false, 8);
+        host.set_font(2);
+        ui_draw_text_at(&mut host.g, &mut host.rp, head, x + 3, 0xc9, 3);
+    }
     host.set_font(1);
-    for (text, x0, x1) in NEWS_LABELS {
+    for (text, x0, x1) in NEWS_LABELS.into_iter().chain([CHARGE_LABEL]) {
         let (g, rp) = (&mut host.g, &mut host.rp);
         ui_draw_text_centered_shadow(g, rp, text, x0, x1, NEWS_LABEL_Y, 0x1d, 0);
     }
     for (news, x) in News::ALL.into_iter().zip(NEWS_TOGGLE_X) {
         settings_draw_toggle(host, pic, x, NEWS_TOGGLE_Y, i16::from(switches.on(news)));
     }
+    let on = i16::from(switches.wealth_charge());
+    settings_draw_toggle(host, pic, CHARGE_TOGGLE_X, NEWS_TOGGLE_Y, on);
 }
 
 /// The side of the toggle at `(x, y)` a click at `(mx, my)` hits: on (the left half), off, or
@@ -463,7 +469,7 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
         .blit_bitmap(pic, 0, 0, screen, 0xbe, 0x9b, 0x64, 0x13);
     settings_draw_speed_slider(host, state.match_options as i16);
     if session.rt.mod2026 {
-        draw_news_panel(host, pic, session.rt.news_switches);
+        draw_mod_panels(host, pic, session.rt.switches);
     }
     host.screen_fade(1)?;
     let mut hit: i16 = 0;
@@ -491,13 +497,17 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
                     settings_draw_toggle(host, pic, x, y, i16::from(on));
                 }
             }
-            // MOD2026 (PRD R45): the switches of the mails about news.
+            // MOD2026 (PRD R45, R50): the mod's own switches.
             if session.rt.mod2026 {
                 for (news, x) in News::ALL.into_iter().zip(NEWS_TOGGLE_X) {
                     if let Some(on) = toggle_hit(x, NEWS_TOGGLE_Y, mx, my) {
-                        session.rt.news_switches.set(news, on);
+                        session.rt.switches.set(news, on);
                         settings_draw_toggle(host, pic, x, NEWS_TOGGLE_Y, i16::from(on));
                     }
+                }
+                if let Some(on) = toggle_hit(CHARGE_TOGGLE_X, NEWS_TOGGLE_Y, mx, my) {
+                    session.rt.switches.set_wealth_charge(on);
+                    settings_draw_toggle(host, pic, CHARGE_TOGGLE_X, NEWS_TOGGLE_Y, i16::from(on));
                 }
             }
             if 0xbe < mx && mx < 0x122 && 0x97 < my && my < 0xab {
@@ -793,19 +803,19 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// MOD2026 (PRD R45): the settings' switches of the mails about news take a click in a mod
-    /// game only; the original's screen has nothing there. Needs `BMP_DATA`.
+    /// MOD2026 (PRD R45, R50): the settings' switches of the mails about news and of the charge
+    /// on a high balance take a click in a mod game only; the original's screen has nothing there. Needs `BMP_DATA`.
     #[test]
-    fn the_settings_switch_the_mails_about_news() {
+    fn the_settings_switch_the_mails_and_the_charge() {
         let (Some(data), Some(bytes)) = (bmp_formats::data_dir(), shipped(SHIPPED_SAVES[0].0))
         else {
             return;
         };
         let run = |mod2026: bool| {
-            // "AUS" of every mail, then "AN" of the last one, then the exit icon.
-            let script = "wait 2000\nclick 60 224\nwait 200\nclick 145 224\nwait 200\n\
-                          click 225 224\nwait 200\nclick 200 224\nwait 200\n\
-                          click 290 214\nwait 2000\n";
+            // "AUS" of every mail, "AN" of the last one, "AUS" of the charge, the exit icon.
+            let script = "wait 2000\nclick 55 224\nwait 200\nclick 122 224\nwait 200\n\
+                          click 178 224\nwait 200\nclick 150 224\nwait 200\n\
+                          click 242 224\nwait 200\nclick 290 214\nwait 2000\n";
             let script = crate::host::parse_script(script).unwrap();
             let shots = std::env::temp_dir();
             let mut host = Host::with_script(&data, script, &shots, false).unwrap();
@@ -816,10 +826,14 @@ mod tests {
             let options = state.options;
             screen_settings(&mut host, &mut session, &mut state).unwrap();
             assert_eq!(state.options, options);
-            News::ALL.map(|news| session.rt.news_switches.on(news))
+            let switches = session.rt.switches;
+            (
+                News::ALL.map(|news| switches.on(news)),
+                switches.wealth_charge(),
+            )
         };
-        assert_eq!(run(true), [false, false, true]);
-        assert_eq!(run(false), [true; 3]);
+        assert_eq!(run(true), ([false, false, true], false));
+        assert_eq!(run(false), ([true; 3], true));
     }
 
     /// MOD2026 (PRD R27): the block after a save's last byte leaves the save itself as it
@@ -842,8 +856,9 @@ mod tests {
         // The archive of a game whose players it has seen: the block's variable part.
         let mut archive = Archive::default();
         archive.after_matches(&state);
-        let mut news = NewsSwitches::default();
+        let mut news = ModSwitches::default();
         news.set(News::Transfers, false);
+        news.set_wealth_charge(false);
         let trailer = mod_save::trailer(
             &DayResults::default(),
             &CupHistory::default(),

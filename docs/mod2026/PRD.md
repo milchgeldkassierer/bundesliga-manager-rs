@@ -1297,7 +1297,7 @@ transfer list and "so Rekorde, Spieler xy macht 100 Spiele für den Verein, 100 
 und auch negative Rekorde 100 gelbe Karten, 100 rote, und das alle 100".
 
 - **The settings screen** has a second panel "NACHRICHTEN BEI" below the original's, with
-  a switch each for "Sponsoren", "Transferliste" and "Rekorde". All are on until switched off.
+  a switch each for "Sponsoren", "Transfers" (the transfer list) and "Rekorde". All are on until switched off.
   Like the other settings they belong to the game and are saved with it; a save from before
   has them all on.
 - **Sponsoren:** the mail of R39.
@@ -1395,12 +1395,13 @@ bekommen keine Zuschauereinnahmen, sondern nur die Prämien im Finale".
 
   | Cup | Winner | Loser |
   |---|---|---|
-  | Champions League | 900,000 € | 500,000 € |
-  | Europa League | 700,000 € | 400,000 € |
+  | Champions League | 900,000 € | 600,000 € |
+  | Europa League | 700,000 € | 500,000 € |
   | Conference League | 500,000 € | 300,000 € |
 
   A final at home brought a Bundesliga club about 685,000 €, the Champions League's average is
-  700,000 €. The DFB-Pokal's final keeps the original's fixed 532,000 € for both clubs.
+  750,000 €. (The losers' prizes of the Champions and the Europa League were 500,000 € and
+  400,000 € at first; raised by owner request the same day.) The DFB-Pokal's final keeps the original's fixed 532,000 € for both clubs.
 - **Crowd:** 76,000 at every final, like the original's DFB-Pokal final.
 - **Hooligans** of a finalist no longer damage its own stadium after a final.
 - **Unchanged:** the rounds before, the relegation play-offs, the save format, and the
@@ -1430,6 +1431,20 @@ der hinweis rein, das man mit tab umschalten kann".
   in the original look and the strip says that HD cannot be used.
 - **Not in HD:** the original edition, `--lowres`, the team editor, and the logo intro in the
   original look.
+
+### R50 The charge on a high balance can be switched off (mod data only, owner request 2026-12-17)
+
+Owner request: "mache den negativzins ab 2mille in den Settings abschaltbar, default ist an".
+
+- **The charge** is the original's: a manager in the 1. or 2. Liga whose balance is above
+  2 million at the end of a month pays 20,000 € and 30,000 € more for every full 500,000 € above
+  it, from 4 million on one and a half times that. It is part of the monthly expenses.
+- **The switch** "NEGATIVZINS / ab 2 Mio." stands beside the mails' switches on the settings
+  screen. It is on until switched off, belongs to the game like the other settings, holds for all
+  its human managers and is saved with it; a save from before has it on.
+- **Switched off,** the charge is neither booked nor part of the monthly expenses and of the
+  needed attendance on the statistics screen. Interest on debts and credits is unchanged.
+- The original edition has no switch and always the charge.
 
 ### R7 Verification
 

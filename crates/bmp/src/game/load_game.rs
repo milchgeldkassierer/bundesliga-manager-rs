@@ -728,7 +728,7 @@ pub fn screen_load_game(
     // MOD2026 (PRD R35): the daily autosave starts again with the next game day.
     session.autosave_day = None;
     // MOD2026 (PRD R45): which mails about news come; all of them without the setting.
-    session.rt.news_switches = kept.news;
+    session.rt.switches = kept.news;
     session.rt.euro_results = kept.results;
     session.rt.cup_history = kept.history;
     // MOD2026 (PRD R37): and the archive of the seasons played. A save from before it has

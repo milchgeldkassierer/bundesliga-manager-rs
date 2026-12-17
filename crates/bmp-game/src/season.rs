@@ -151,7 +151,8 @@ pub fn season_slot_start(
     }
     for m in 0..manager_loop_count(state) {
         state.current_manager = m;
-        let events = finance_daily_processing(state, rng, fmt, rt.mod2026);
+        let events =
+            finance_daily_processing(state, rng, fmt, rt.mod2026, rt.switches.wealth_charge());
         let answers = finance_events(state, m as u8, &events);
         resolve_renewals(state, m as usize, &events, &answers);
     }
@@ -2067,7 +2068,7 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                 let listed = (rt.mod2026 && seen).then(|| mod_mail::club_listed(state));
                 office_turn_start(state, rng);
                 if let Some(listed) = listed {
-                    mod_mail::new_on_transfer_list(state, rt.news_switches, &listed);
+                    mod_mail::new_on_transfer_list(state, rt.switches, &listed);
                 }
                 ui.office_turn(state, rt, rng, state.season_week)?;
                 // TODO(re): season.md §7 Q1, the value 9 is not read as 0 here.
@@ -2093,7 +2094,7 @@ pub fn season_main_loop<U: SeasonUi + ?Sized>(
                 if rt.mod2026 {
                     let reached = rt.archive.after_matches(state);
                     // MOD2026 (PRD R45): the full hundreds are worth a mail.
-                    mod_mail::milestones(state, rt.news_switches, &reached);
+                    mod_mail::milestones(state, rt.switches, &reached);
                 }
                 At::DayAdvance
             }
@@ -2243,7 +2244,13 @@ fn day_advance<U: SeasonUi + ?Sized>(
         for m in 0..manager_loop_count(state) {
             state.current_manager = m;
             state.saved_manager = m;
-            let events = finance_daily_processing(state, rng, ui.number_format(), rt.mod2026);
+            let events = finance_daily_processing(
+                state,
+                rng,
+                ui.number_format(),
+                rt.mod2026,
+                rt.switches.wealth_charge(),
+            );
             ui.finance_events(state, m as u8, &events);
             let answers = ui.sponsor_renewals(state, m as u8, &renewal_offers(&events));
             resolve_renewals(state, m as usize, &events, &answers);
@@ -2275,7 +2282,7 @@ fn day_advance<U: SeasonUi + ?Sized>(
 fn advertising_offers_renew(state: &mut GameState, rt: &mut Runtime, rng: &mut Rng) {
     advertising_offers_generate(state, rng, rt.mod2026);
     if rt.mod2026 {
-        mod_mail::new_offers(state, rt.news_switches);
+        mod_mail::new_offers(state, rt.switches);
     }
 }
 
@@ -2402,7 +2409,13 @@ fn season_final<U: SeasonUi + ?Sized>(
         for m in 0..n {
             state.current_manager = m as i8;
             state.saved_manager = m as i8;
-            let events = finance_daily_processing(state, rng, ui.number_format(), rt.mod2026);
+            let events = finance_daily_processing(
+                state,
+                rng,
+                ui.number_format(),
+                rt.mod2026,
+                rt.switches.wealth_charge(),
+            );
             ui.finance_events(state, m as u8, &events);
             let answers = ui.sponsor_renewals(state, m as u8, &renewal_offers(&events));
             resolve_renewals(state, m, &events, &answers);
@@ -4448,6 +4461,7 @@ mod tests {
                 &mut want_rng,
                 &mut NumberFormat::default(),
                 false,
+                true,
             );
         }
         league_strength_drift(&mut want, &rt, &mut want_rng, 1);
@@ -4645,9 +4659,9 @@ mod tests {
     #[test]
     fn the_mails_about_news_come_and_change_nothing() {
         use crate::league_layout::{MOD2026, with_layout};
-        use crate::mod_mail::{News, NewsSwitches, TRANSFERS_HEAD};
+        use crate::mod_mail::{ModSwitches, News, TRANSFERS_HEAD};
         use crate::newgame::{CupDraws, MODE_ENDLESS, new_game, startup, tests};
-        let run = |switches: NewsSwitches| {
+        let run = |switches: ModSwitches| {
             let mana = tests::synthetic_mana();
             let c = tests::choices(&[2, 20], MODE_ENDLESS, 2, 3);
             let mut rt = Runtime::default();
@@ -4655,7 +4669,7 @@ mod tests {
             let mut draws = CupDraws(|_| false);
             let mut s = startup(&mana, &mut rt, &mut rng, 35372, &mut draws);
             new_game(&mut s, &mut rt, &mut rng, &mana, &c, 35400, &mut draws);
-            rt.news_switches = switches;
+            rt.switches = switches;
             let mut ui = Headless::new(&GameState::zeroed());
             ui.start_year = s.start_year;
             ui.more_seasons = 2;
@@ -4685,10 +4699,10 @@ mod tests {
             (s, rng, counts)
         };
         with_layout(&MOD2026, || {
-            let (state, rng, counts) = run(NewsSwitches::default());
+            let (state, rng, counts) = run(ModSwitches::default());
             assert!(counts.iter().all(|&n| n != 0), "{counts:?}");
             for (k, news) in News::ALL.into_iter().enumerate() {
-                let mut switches = NewsSwitches::default();
+                let mut switches = ModSwitches::default();
                 switches.set(news, false);
                 let (other, other_rng, other_counts) = run(switches);
                 let mut want = counts;
@@ -4709,7 +4723,7 @@ mod tests {
                 mod2026: true,
                 ..Runtime::default()
             };
-            rt.news_switches.set(mod_mail::News::Offers, on);
+            rt.switches.set(mod_mail::News::Offers, on);
             let mut rng = Rng::new(1);
             let mut ui = Headless::new(&s);
             let mut mails = Vec::new();
@@ -5560,6 +5574,7 @@ mod tests {
                     &mut want_rng,
                     &mut NumberFormat::default(),
                     false,
+                    true,
                 );
             }
             want.day_counter += 1;
