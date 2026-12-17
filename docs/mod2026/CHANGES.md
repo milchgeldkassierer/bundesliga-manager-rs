@@ -1630,6 +1630,8 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   2x versions there.
 - **Inbox:** `messages::hd_panels` puts an `hd::Cell::panel` on each of the three message panels;
   `View` gives the colours 0x18 and 0x19 on a panel of that size (`MESSAGE_PANEL`) light values.
+- **Quieter colours:** `hd::calm` mutes strong reds, yellows and greens of the palette. `View`
+  applies it to the background and the text of cells only; crests are plain pixels and stay.
 - **Folder:** `assets::folder` takes the `HD` beside the program, else the one of the source tree
   above it (the directory that holds `crates/bmp/hd-files.txt`).
 - The program's own behaviour without a window is unchanged: scripts run in the original look

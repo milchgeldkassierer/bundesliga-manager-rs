@@ -1429,6 +1429,11 @@ der hinweis rein, das man mit tab umschalten kann".
 - **Inbox in HD:** the messages stand in light text with a golden date on the dark blue of the
   other panels (owner request 2026-12-17: "kannst du im hd mode die news noch besser leserlich
   machen vom kontrast aus"). The original look keeps its colours.
+- **Quieter colours in HD:** the strong yellow, red and green of the original palette are muted
+  (owner request 2026-12-17: "die so bunten leuchtenden farben im HD Modus ein wenig gediegener
+  und dezenter grell"): the bar of a selected line is gold with dark text, the marks of the
+  tables, the finance bar and red text are softer. Crests, kits, photos and the original look
+  keep their colours.
 - **Goal scenes in HD:** N shows the pitch in the original look, M turns the frames in between
   off and on. Both last until the program ends.
 - **Files:** the pictures lie in the folder `HD` beside the program (or of the source tree it was

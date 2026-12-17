@@ -612,6 +612,62 @@ impl Atlas {
     }
 }
 
+/// A quieter shade of a strong red, yellow or green of the game's palette; blues, greys and
+/// colours that are already muted stay. `light` is the palette's brightest channel, so a fade
+/// keeps the shade. A `fill` also loses some brightness, text does not.
+fn calm(rgb: [u8; 3], light: u32, fill: bool) -> [u8; 3] {
+    const RED: [f32; 3] = [1., 0.29, 0.25];
+    const DARK_RED: [f32; 3] = [0.88, 0.16, 0.25];
+    const YELLOW: [f32; 3] = [1., 0.8, 0.36];
+    const GREEN: [f32; 3] = [0.45, 0.9, 0.48];
+    const DARK_GREEN: [f32; 3] = [0.42, 0.86, 0.58];
+    let [r, g, b] = rgb.map(f32::from);
+    let peak = r.max(g);
+    if light == 0 || peak == 0. || b >= peak {
+        return rgb;
+    }
+    let saturation = 1. - r.min(g).min(b) / peak;
+    let strength = ((saturation - 0.6) / 0.3).clamp(0., 1.);
+    let bright = peak / light as f32;
+    let mix = |a: [f32; 3], b: [f32; 3], t: f32| [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t);
+    let shade = if fill && r >= g && bright < 0.5 {
+        mix(DARK_RED, YELLOW, g / r)
+    } else if r >= g {
+        mix(RED, YELLOW, g / r)
+    } else if fill && bright < 0.5 {
+        DARK_GREEN
+    } else {
+        mix(GREEN, YELLOW, r / g)
+    };
+    let dim = if fill { 1. - 0.12 * bright } else { 1. };
+    mix([r, g, b], shade.map(|v| v * peak * dim), strength).map(|v| v.round() as u8)
+}
+
+#[test]
+fn calm_mutes_only_the_strong_colours() {
+    // Blues, greys and the muted golds of the headings stay as they are.
+    for rgb in [
+        [0, 0, 113],
+        [48, 65, 195],
+        [130, 130, 130],
+        [211, 195, 162],
+        [0; 3],
+    ] {
+        assert_eq!(calm(rgb, 243, true), rgb);
+        assert_eq!(calm(rgb, 243, false), rgb);
+    }
+    // The yellow bar turns gold, pure red and green lose their glare.
+    let [r, g, b] = calm([243, 243, 0], 243, true);
+    assert!(r > g && g > b && b > 50 && r < 230);
+    for rgb in [[211, 0, 0], [0, 195, 0]] {
+        assert!(calm(rgb, 243, true).into_iter().min().unwrap() > 35);
+    }
+    // Halfway through a fade the shade is the same at half the brightness.
+    let half = calm([120, 120, 0], 120, true);
+    let full = calm([240, 240, 0], 240, true);
+    assert!((0..3).all(|i| (half[i] as i32 * 2 - full[i] as i32).abs() <= 2));
+}
+
 /// The file beside the mod data directory `data` that remembers the view.
 pub fn settings_file(data: &Path) -> PathBuf {
     data.with_file_name("Ansicht.ini")
@@ -846,6 +902,18 @@ impl View {
                     (&atlas.masks[ink.id as usize - 1], col, ink)
                 })
             };
+            // The yellow bar of a selected line: dark text stands out best on its gold.
+            let [r, g, b] = colours[cell.background as usize].map(u32::from);
+            let selected = light > 0 && r.min(g) * 5 > light * 4 && b * 4 < light;
+            let layer = |ink: Ink| {
+                layer(ink).map(|(mask, colour, ink)| {
+                    let colour = match selected {
+                        true => tint([13, 23, 45]),
+                        false => calm(colour, light, false),
+                    };
+                    (mask, colour, ink)
+                })
+            };
             let ink = layer(cell.ink);
             let shadow = layer(cell.shadow);
             let panel_blue = |py: usize, height: usize| {
@@ -855,7 +923,7 @@ impl View {
             let solid = if cell.background == 8 && cell.sheet <= 1 {
                 tint([10, 26, 69])
             } else {
-                colours[cell.background as usize]
+                calm(colours[cell.background as usize], light, true)
             };
             for dy in 0..s {
                 let start = (y * s + dy) * stride + x * s * 3;
