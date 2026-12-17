@@ -783,6 +783,9 @@ const RANKING_PAGE_ROWS: usize = 20;
 const RANKING_TITLE: &[u8] = b"F\x81nfjahreswertung";
 const RANKING_TOTAL: &[u8] = b"SUMME";
 const RANKING_PLACES: &[u8] = b"PL\x8eTZE";
+/// Instead of the places of a country without a sure one: its clubs only come in by the draw
+/// that stands for the qualifying rounds.
+const RANKING_NO_PLACES: &[u8] = b"QUALI";
 /// Left edge of the first season column, the columns' width and the edges of the last two
 /// columns.
 const RANKING_SEASON_X: i16 = 0x6a;
@@ -988,9 +991,19 @@ fn coefficient_text(eighths: u16, decimals: u8) -> Vec<u8> {
     }
 }
 
+/// The places of a country (by cup row) as the ranking shows them: Champions League, Europa
+/// League, Conference League.
+fn places_text(p: [u8; 3]) -> Vec<u8> {
+    if p == [0; 3] {
+        RANKING_NO_PLACES.to_vec()
+    } else {
+        format!("{}-{}-{}", p[0], p[2], p[1]).into_bytes()
+    }
+}
+
 /// Page `page` of the five-year ranking: rank, country, the coefficients of the five seasons,
 /// their sum and the country's places in the Champions League, the Europa League and the
-/// Conference League. The bars mark the first four countries and the countries with a sure
+/// Conference League ("QUALI" without a sure one). The bars mark the first four countries and the countries with a sure
 /// place in the Champions League; Germany is highlighted.
 fn ranking_page_draw(
     host: &mut Host,
@@ -1035,9 +1048,7 @@ fn ranking_page_draw(
         }
         let sum = coefficient_text(r.total, 3);
         centered(host, &sum, total.0, total.1, y, color, 0);
-        // Champions League, Europa League, Conference League.
-        let p = r.places;
-        let text = format!("{}-{}-{}", p[0], p[2], p[1]).into_bytes();
+        let text = places_text(r.places);
         centered(host, &text, places.0, places.1, y, color, 0);
     }
     host.number_pad = 1;
@@ -1421,6 +1432,15 @@ impl CupDrawUi for DrawScreens<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// MOD2026 (PRD R21): a country without a sure place comes in by the qualifying rounds only.
+    #[test]
+    fn the_ranking_names_the_places_or_the_qualifying_rounds() {
+        assert_eq!(places_text([4, 1, 2]), b"4-2-1");
+        assert_eq!(places_text([0, 1, 1]), b"0-1-1");
+        assert_eq!(places_text([1, 0, 0]), b"1-0-0");
+        assert_eq!(places_text([0; 3]), b"QUALI");
+    }
 
     /// MOD2026: the Champions League is no wider than the name it replaces in the fonts of the
     /// match list's title (1) and the draw's question (3), and the Conference and the Europa

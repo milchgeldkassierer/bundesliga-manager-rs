@@ -816,7 +816,8 @@ pages (`bmp-game/src/euro_coeff.rs`, `euro_league.rs`, `cup_screens.rs`).
   the state (`euro_league::with_day`, date from `day_week`); with two pages (DFB-Pokal's
   first round) they turn the page, and the panel has the height of the longer page.
   `screen_euro_league_table` pages through the table (2 × 18 clubs) and the ranking
-  (2 × 20 countries, `ranking_page_draw`) with the same icons; its OK icon closes it
+  (2 × 20 countries, `ranking_page_draw`; `places_text` gives "QUALI" for a country without a
+  sure place) with the same icons; its OK icon closes it
   (before R21 it led from the first page to the second).
   The draws of a new game run without the icon sheet (`game::run` frees it like the
   original, whose OK icon is a picture of its own), so `cup_matches_page` loads the sheet

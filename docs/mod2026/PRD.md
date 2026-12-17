@@ -717,6 +717,8 @@ does the two-page list of the DFB-Pokal's first round.
   show the ranking on two pages of 20 countries: rank, country, the five seasons, the sum
   and the places in the three cups, Germany highlighted. The OK icon closes the screen.
   (Since R22 the ranking is a screen of its own with a button in the cup submenu.)
+  The places are the sure ones only. A country without any, as a rule from rank 16 on, shows
+  "QUALI" instead of "0-0-0": its clubs come in by the places left (owner request 2026-12-17).
 - **Match days:** in the office (and after the draw) the list of a league phase has the
   arrow icons; they page through all eight (six) match days with their dates. A day
   already played showed its pairings without results; since R27 it shows them. The list of the DFB-Pokal's first round (R9) shows its two pages with the same
