@@ -29,7 +29,6 @@ __pycache__/
 .factory/trigger.json
 .factory/gate.json
 .factory/*.lock
-harness/.results/
 .factory/holdout/.results/
 .env
 .env.*

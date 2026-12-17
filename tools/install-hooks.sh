@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs a pre-push hook that runs tools/check.sh on every pushed commit in a clean,
 # temporary worktree, so uncommitted files never influence the result. Worktrees share
-# the hooks directory, so factory pushes are gated too.
+# the hooks directory, so their pushes are gated too.
 set -euo pipefail
 hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
 cat > "$hooks/pre-push" <<'HOOK'

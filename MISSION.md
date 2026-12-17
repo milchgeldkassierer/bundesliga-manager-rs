@@ -39,7 +39,7 @@ BMP Remake is not an "inspired by" remake and not a new football manager.
 - Headless render mode (`--screenshot`) and comparison tools against DOSBox reference frames
 - Reverse-engineering documentation in `docs/re/`
 
-## Out of scope -- the factory must never build this
+## Out of scope
 
 **Content changes**
 - Updated squads, real player names, new seasons or leagues
@@ -120,12 +120,8 @@ of the history and never touches this repository or its remote. The copy:
 2. **Graphics 1:1, minimal tolerance.** Every screen is compared against a DOSBox reference; thresholds are defined in `docs/re/TOLERANCES.md` (phase 1: >= 90 % matching pixels, exact match is the long-term target).
 3. **No original data in the repo.** Tests that need original data run only when `BMP_DATA` is set and are skipped otherwise.
 4. **English only in the repository.** Source code, identifiers, comments and documentation are English; only verbatim original in-game text is German.
-5. **The factory cannot modify governance files.** `MISSION.md`, `FACTORY_RULES.md`
-   and the conventions file are the constitution. A PR touching any of them is an
-   automatic reject.
-6. **The factory cannot modify its own judge.** `harness/` and `.factory/holdout/`
-   define what "working" means here. Adding an assertion is
-   always welcome; removing or loosening one is a human decision, always.
+5. **Checks are not loosened.** Adding an assertion is always welcome; removing or loosening one
+   is the owner's decision, always. So are changes to the rules of this file.
 
 ## Allowed evolutions
 
@@ -148,28 +144,27 @@ of the history and never touches this repository or its remote. The copy:
 
 ## Open questions -- decisions nobody has made yet
 
-These are undecided, not forbidden. **The factory may propose an answer to any of
-them**, build against it, and record what it assumed -- the merge is then held for a
-human, so nothing ships on a guess and nothing stops for one.
+These are undecided, not forbidden: propose an answer, say what was assumed, and let the owner
+decide.
 
 - **Q1** Which windowing/audio crates (SDL2 vs. minifb + cpal)?
 - ~~**Q2** Should an optional "bugfix mode" ever exist?~~ Decided 2026-10-24: no separate mode; obvious bugs are fixed directly (invariant 1).
 
-**Except these, which do stop the factory:**
-
-- Anything that overwrites or migrates the user's save games.
+**Never without the owner's word:** anything that overwrites or migrates the user's save games.
 
 ## Decisions
 
 - 2026-10-24 **Repository language?** English for code and docs.
 - 2026-10-24 **Graphics tolerance?** Phase 1 accepts >= 90 % matching pixels; graphics get refined later (`docs/re/TOLERANCES.md`).
+- 2026-12-17 **Software factory?** Retired: the Archon workflows, their harness and their rules are
+  removed; work is done directly and checked with `tools/check.sh` and `tools/visual-check.sh`.
 - 2026-10-24 **Public repo?** No, private; original data is never committed.
 
-## What the factory does NOT own -- permanently human
+## What only a human can judge
 
 - Does it FEEL like the original — pacing, input behavior, animation timing
 - Does it LOOK like the original side by side with DOSBox
 - Does it SOUND like the original (OPL music, digitized speech)
 
-The factory owns the file formats, the data model and the simulation: the layer
-whose correctness can be asserted.
+The file formats, the data model and the simulation are the layer whose correctness tests can
+assert.
