@@ -5,11 +5,9 @@ const WHITE: u32 = 0xf1f5ff;
 const GOLD: u32 = 0xffd57a;
 
 pub(super) fn label(dst: &mut Image, text: &str, [cx, cy, w, h]: [f32; 4], rgb: u32, s: u32) {
-    let advance = typeface::advance(96) as f32;
-    let width = text.len() as f32 * advance;
     let scale = s as f32;
     // Centre numeric labels on the visible ink, including the narrow digit 1.
-    let (mut x, mut top) = (cx - w / 2., cy - h / 2.);
+    let (mut left, mut top) = (cx - w / 2., cy - h / 2.);
     if !text.is_empty() && text.bytes().all(|c| c.is_ascii_digit()) {
         let bounds = |c: u8| {
             typeface::path(96 + (c - 32) as usize)
@@ -17,33 +15,33 @@ pub(super) fn label(dst: &mut Image, text: &str, [cx, cy, w, h]: [f32; 4], rgb: 
                 .compute_tight_bounds()
                 .unwrap()
         };
+        let advance = typeface::advance(96) as f32;
         let bytes = text.as_bytes();
-        let left = bounds(bytes[0]).left();
-        let right = advance - bounds(bytes[bytes.len() - 1]).right();
-        x += (right - left) * w / width / 2.;
+        let before = bounds(bytes[0]).left();
+        let after = advance - bounds(bytes[bytes.len() - 1]).right();
+        left += (after - before) * w / (text.len() as f32 * advance) / 2.;
         let zero = bounds(b'0');
         top += (7. - zero.top() - zero.bottom()) * h / 14.;
     }
     let mut pen = sk::Paint::default();
     pen.set_color_rgba8((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255);
-    for c in text.bytes() {
-        if let Some(path) = typeface::path(96 + (c - 32) as usize) {
+    for (letter, x, stretch) in typeface::line(text, 1, w) {
+        if let Some(path) = letter {
             dst.fill_path(
                 path,
                 &pen,
                 sk::FillRule::Winding,
                 sk::Transform::from_row(
-                    scale * w / width,
+                    scale * stretch,
                     0.,
                     0.,
                     scale * h / 7.,
-                    x * scale,
+                    (left + x) * scale,
                     top * scale,
                 ),
                 None,
             );
         }
-        x += advance * w / width;
     }
 }
 

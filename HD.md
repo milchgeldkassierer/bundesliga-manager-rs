@@ -53,14 +53,14 @@ $env:BMP_HD_SHOTS = '6'
 
 ## Titelleiste und Menübuttons
 
-Die Vorlage für die Neugestaltung waren PIC/4.VGA und PIC/3.VGA. Die Zuordnung zu den alten Symbolnummern und die Beschriftung mit Inconsolata stehen in hd/office_art.rs. Die SVG-Rahmen verwenden dieselbe Steintextur wie der Hintergrund. Der Startbildschirm nutzt HD/backgrounds/title-screen.webp. Die Animationssteuerung des Intros stammt aus BMINTRO. Die HD-Konturen liegen in HD/interface/intro.svg.
+Die Vorlage für die Neugestaltung waren PIC/4.VGA und PIC/3.VGA. Die Zuordnung zu den alten Symbolnummern und die Beschriftung mit Tektur stehen in hd/office_art.rs. Die SVG-Rahmen verwenden dieselbe Steintextur wie der Hintergrund. Der Startbildschirm nutzt HD/backgrounds/title-screen.webp. Die Animationssteuerung des Intros stammt aus BMINTRO. Die HD-Konturen liegen in HD/interface/intro.svg.
 
 
 Der Test office_assets exportiert bei gesetzter Umgebungsvariable BMP_EXPORT_OFFICE das Logo, den Symbolbogen und die einzelnen Buttons als PNG in den angegebenen Ordner. Das Spiel benötigt diese Exportdateien nicht.
 
 ## Schrift und Porträts
 
-Inconsolata liegt unter HD/fonts. Die SIL Open Font License liegt in Lizenzen/Inconsolata-OFL.txt. hd::layout verteilt die Zeichen gleichmäßig über die ursprüngliche Breite eines Textblocks. Führende Leerzeichen und Spaltenabstände bleiben erhalten. Die Tests monospace_columns und raster_dimensions prüfen die Aufteilung und die Masken der 288 Zeichenplätze.
+Tektur liegt unter HD/fonts. Die SIL Open Font License liegt in Lizenzen/Tektur-OFL.txt. hd::layout behält die ursprüngliche Breite eines Textblocks und gibt jedem Zeichen darin so viel Platz, wie es braucht. Alle Ziffern sind gleich breit. Führende Leerzeichen und Spaltenabstände bleiben erhalten. Die Tests columns_follow_the_letters und raster_dimensions prüfen die Aufteilung und die Masken der 288 Zeichenplätze.
 
 Die vier Motive in HD/managers/Manager-1.webp bis Manager-4.webp wurden anhand von PIC/0.VGA der Originalversion neu illustriert. office_art.rs setzt sie in die ersten vier Plätze des Porträtbogens. Die zusätzlichen Mod-Gesichter verwenden weiterhin die mitgelieferte Darstellung. tests/hd/portraits.txt schaltet im ersten Feld ein Gesicht weiter und zurück und wechselt dann zu Classic.
 

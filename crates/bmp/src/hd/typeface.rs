@@ -1,4 +1,5 @@
-//! Inconsolata with one baseline and one advance per size.
+//! Tektur with one baseline per size. A letter's outline fills a cell of its own share of
+//! the line: its ink and an even gap, so narrow letters leave no holes.
 use super::sk;
 use std::sync::OnceLock;
 use ttf_parser::{Face, OutlineBuilder, Tag};
@@ -50,63 +51,118 @@ pub(super) fn advance(i: usize) -> usize {
     [5, 7, 14][i / 96]
 }
 
-fn letters() -> &'static [Option<sk::Path>] {
-    static CACHE: OnceLock<Vec<Option<sk::Path>>> = OnceLock::new();
+/// The gap beside a letter and the width of a space, in cap heights.
+const GAP: f32 = 0.2;
+const SPACE: f32 = 0.5;
+/// The most pixels per cap height of width that a letter may take, for each size.
+pub(super) const WIDEST: [usize; 3] = [6, 8, 18];
+
+struct Letter {
+    path: Option<sk::Path>,
+    /// The width the letter wants, in thousandths of the cap height.
+    share: usize,
+}
+
+fn letters() -> &'static [Letter] {
+    static CACHE: OnceLock<Vec<Letter>> = OnceLock::new();
     CACHE.get_or_init(|| {
-        let mut face =
-            Face::parse(crate::assets::bytes("Inconsolata.ttf"), 0).expect("Inconsolata");
+        let mut face = Face::parse(crate::assets::bytes("Tektur.ttf"), 0).expect("Tektur");
         (0..288)
             .map(|i| {
-                let size = i / 96;
                 if i % 96 == 0 {
-                    face.set_variation(Tag::from_bytes(b"wght"), [730., 760., 820.][size])
+                    face.set_variation(Tag::from_bytes(b"wght"), [600., 600., 700.][i / 96])
                         .expect("variable weight");
                 }
-                let original = character(i);
-                let c = match original {
-                    'Ä' => 'A',
-                    'Ö' => 'O',
-                    'Ü' => 'U',
-                    c => c,
-                };
-                if c == ' ' {
-                    return None;
-                }
-                let id = face.glyph_index(c).expect("Inconsolata game glyph");
-                let mut outline = Builder(sk::PathBuilder::new());
-                face.outline_glyph(id, &mut outline)?;
-                let units = face.glyph_hor_advance(face.glyph_index('M')?)? as f32;
-                let cap = face.glyph_bounding_box(face.glyph_index('H')?)?.y_max as f32;
-                let width = advance(i) as f32;
-                let base: f32 = [4.95, 6.65, 14.4][size];
-                let sy = [4.6, 6.1, 13.2][size] / cap;
-                let sx = width * 0.94 / units;
-                let path = outline.0.finish()?;
-                let r = path.compute_tight_bounds()?;
-                // Reserve room for accents and descenders without changing the horizontal metrics.
-                let height = [6., 8., 16.][size];
-                let scale = sy.min(height / r.height()) * if original == c { 1. } else { 0.87 };
-                let y = base.max(-r.top() * scale).min(height - r.bottom() * scale);
-                let body =
-                    path.transform(sk::Transform::from_row(sx, 0., 0., scale, width * 0.03, y))?;
-                if original == c {
-                    return Some(body);
-                }
-                // Keep the baseline fixed. Put compact dots in the top margin.
-                let mut joined = sk::PathBuilder::new();
-                joined.push_path(&body);
-                for x in [0.33, 0.67] {
-                    let radius = width * 0.072;
-                    joined.push_circle(width * x, radius, radius);
-                }
-                joined.finish()
+                letter(&face, i)
             })
             .collect()
     })
 }
 
+fn letter(face: &Face, i: usize) -> Letter {
+    let original = character(i);
+    let c = match original {
+        ' ' => {
+            return Letter {
+                path: None,
+                share: (SPACE * 1000.) as usize,
+            };
+        }
+        'Ä' => 'A',
+        'Ö' => 'O',
+        'Ü' => 'U',
+        c => c,
+    };
+    let umlaut = original != c;
+    let glyph = |c| face.glyph_index(c).expect("Tektur game glyph");
+    let bounds = |c| face.glyph_bounding_box(glyph(c)).expect("Tektur outline");
+    let mut outline = Builder(sk::PathBuilder::new());
+    face.outline_glyph(glyph(c), &mut outline);
+    let path = outline.0.finish().expect("Tektur outline");
+    let r = path.bounds();
+    let cap = bounds('H').y_max as f32;
+    // All digits take the same width, so numbers stay in their columns.
+    let ink = match c {
+        '0'..='9' => bounds('0').width() as f32,
+        _ => r.width(),
+    };
+    let want = ink / cap + GAP;
+    let size = i / 96;
+    let width = advance(i) as f32;
+    let base: f32 = [4.95, 6.65, 14.4][size];
+    let sy = [4.6, 6.1, 13.2][size] / cap;
+    // Reserve room for accents and descenders.
+    let height = [6., 8., 16.][size];
+    let scale = sy.min(height / r.height()) * if umlaut { 0.87 } else { 1. };
+    let y = base.max(-r.top() * scale).min(height - r.bottom() * scale);
+    let sx = width / (want * cap);
+    let x = width / 2. - (r.left() + r.right()) / 2. * sx;
+    let mut path = path
+        .transform(sk::Transform::from_row(sx, 0., 0., scale, x, y))
+        .expect("Tektur outline");
+    if umlaut {
+        // Keep the baseline fixed. Put compact square dots in the top margin.
+        let mut joined = sk::PathBuilder::new();
+        joined.push_path(&path);
+        let dot = width * 0.14;
+        for x in [0.33, 0.67] {
+            let (x, y) = (width * x - dot / 2., width * 0.02);
+            joined.push_rect(sk::Rect::from_xywh(x, y, dot, dot * 0.9).unwrap());
+        }
+        path = joined.finish().unwrap();
+    }
+    Letter {
+        path: Some(path),
+        share: (want * 1000.) as usize,
+    }
+}
+
+/// A letter's share of its line; only the ratio to the others counts.
+pub(super) fn share(i: usize) -> usize {
+    letters()[i].share
+}
+
+/// The letters of `text` in font `size`, each with its left edge and its horizontal scale
+/// in a line of the given width.
+pub(super) fn line(
+    text: &str,
+    size: usize,
+    width: f32,
+) -> impl Iterator<Item = (Option<&'static sk::Path>, f32, f32)> {
+    let slot = move |b: u8| size * 96 + (b - 32) as usize;
+    let total = text.bytes().map(|b| share(slot(b))).sum::<usize>() as f32;
+    let mut left = 0.;
+    text.bytes().map(move |b| {
+        let i = slot(b);
+        let own = share(i) as f32 / total * width;
+        let x = left;
+        left += own;
+        (path(i), x, own / advance(i) as f32)
+    })
+}
+
 pub(super) fn path(i: usize) -> Option<&'static sk::Path> {
-    letters()[i].as_ref()
+    letters()[i].path.as_ref()
 }
 
 pub(super) fn labels(image: &mut sk::Pixmap, id: usize, s: usize) {
@@ -128,32 +184,19 @@ pub(super) fn labels(image: &mut sk::Pixmap, id: usize, s: usize) {
     for &(text, center, size, [r, g, b]) in labels {
         let mut paint = sk::Paint::default();
         paint.set_color_rgba8(r, g, b, 255);
-        let bounds = |b: u8| {
-            path((b - 32) as usize)
-                .unwrap()
-                .compute_tight_bounds()
-                .unwrap()
-        };
-        let unit = 4. * size / advance(0) as f32;
-        let width = (text.len() - 1) as f32 * 4. * size
-            + (bounds(text.as_bytes()[0]).left()
-                + bounds(*text.as_bytes().last().unwrap()).right())
-                * unit;
-        for (n, c) in text.bytes().enumerate() {
-            let i = (c - 32) as usize;
-            let x = center - width / 2. + n as f32 * 4. * size;
-            let letter = path(i).unwrap();
-            let scale = s as f32;
+        let width = text.len() as f32 * 4. * size;
+        let scale = s as f32;
+        for (letter, x, stretch) in line(text, 0, width) {
             image.fill_path(
-                letter,
+                letter.unwrap(),
                 &paint,
                 sk::FillRule::Winding,
                 sk::Transform::from_row(
-                    scale * size * 4. / advance(i) as f32,
+                    scale * stretch,
                     0.,
                     0.,
                     scale * size,
-                    x * scale,
+                    (center - width / 2. + x) * scale,
                     6. * scale,
                 ),
                 None,
@@ -180,4 +223,19 @@ fn raster_dimensions() {
             );
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn shares_follow_the_letters() {
+    for size in 0..3 {
+        let share = |b: u8| share(size * 96 + (b - 32) as usize);
+        assert!(share(b'I') < share(b'E') && share(b'E') < share(b'M'));
+        assert!((b'0'..=b'9').all(|b| share(b) == share(b'0')));
+    }
+    let placed: Vec<_> = line("MIT 1", 0, 25.).collect();
+    assert_eq!(placed[0].1, 0.);
+    assert!(placed[3].0.is_none());
+    let (_, x, stretch) = placed[4];
+    assert!((x + stretch * advance(0) as f32 - 25.).abs() < 0.01);
 }

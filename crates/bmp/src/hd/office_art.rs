@@ -222,30 +222,28 @@ const LABELS: [&str; 45] = [
 ];
 
 fn caption(sheet: &mut sk::Pixmap, label: &str, x: u32, y: u32, s: u32) {
-    let width = label.len() as f32 * typeface::advance(0) as f32;
-    let fit = (30. / width).min(1.05);
-    let mut cursor = x as f32 + (32. - width * fit) / 2.;
+    let width = (label.len() as f32 * typeface::advance(0) as f32 * 1.05).min(30.);
+    let left = x as f32 + (32. - width) / 2.;
     let mut paint = sk::Paint::default();
     paint.set_color_rgba8(252, 244, 221, 255);
     let scale = s as f32;
-    for b in label.bytes() {
-        if let Some(path) = typeface::path((b - 32) as usize) {
+    for (letter, x, stretch) in typeface::line(label, 0, width) {
+        if let Some(path) = letter {
             sheet.fill_path(
                 path,
                 &paint,
                 sk::FillRule::Winding,
                 sk::Transform::from_row(
-                    scale * fit,
+                    scale * stretch,
                     0.,
                     0.,
                     scale * 0.9,
-                    cursor * scale,
+                    (left + x) * scale,
                     y as f32 * scale,
                 ),
                 None,
             );
         }
-        cursor += typeface::advance(0) as f32 * fit;
     }
 }
 

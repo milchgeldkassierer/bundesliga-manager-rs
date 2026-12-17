@@ -23,7 +23,7 @@ try {
  New-Item -ItemType Directory -Force "$d/Assets","$d/Screenshots"|Out-Null
  $exe="$d/Spielszenen-Debug.exe"
  Copy-Item "$($meta.target_directory)/x86_64-pc-windows-msvc/release/scene-qa.exe" $exe -Force
- Copy-Item "$repo/HD/fonts/Inconsolata.ttf" "$d/Assets" -Force
+ Copy-Item "$repo/HD/fonts/Tektur.ttf" "$d/Assets" -Force
  Copy-Item "$Game/SDL2.dll" $d -Force
  Copy-Item "$lib/Lizenzen" $d -Recurse -Force
  Copy-Item "$PSScriptRoot/Anleitung.txt" $d -Force

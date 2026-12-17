@@ -1434,6 +1434,10 @@ der hinweis rein, das man mit tab umschalten kann".
   und dezenter grell"): the bar of a selected line is gold with dark text, the marks of the
   tables, the finance bar and red text are softer. Crests, kits, photos and the original look
   keep their colours.
+- **Typeface in HD:** Tektur (OFL), angular like the original's letters, in place of Inconsolata
+  (owner request 2026-12-17: closer to the original, then "dann setze B um"). A text keeps the
+  width it has in the original, so columns stay; inside it every letter takes the room it needs
+  and all digits take the same.
 - **Goal scenes in HD:** N shows the pitch in the original look, M turns the frames in between
   off and on. Both last until the program ends.
 - **Files:** the pictures lie in the folder `HD` beside the program (or of the source tree it was

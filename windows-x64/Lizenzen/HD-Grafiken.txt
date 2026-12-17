@@ -9,7 +9,7 @@ Die 190 zusätzlichen Fotos aus 1.2.0 sind in PHOTO-CREDITS.md dokumentiert.
 Zu den bereitgestellten Vorlagen zählen das KRON-Logo, Software 2000,
 Amiga Joker, die Live-Anzeige, Ereigniskarten, Stadionuhr und Festtagsbilder.
 Die Bezeichnungen und Zeichen gehören zu den jeweiligen Marken. Der
-Schrift Inconsolata liegt die OFL bei. Die MIT-Lizenz des Rust-Ports
+Schrift Tektur liegt die OFL bei. Die MIT-Lizenz des Rust-Ports
 bezieht sich auf den Code. Für Bilder, Marken, Vorlagen und mit dem
 Spiel verwendete Originaldaten wird hier keine neue Lizenz erteilt.
 

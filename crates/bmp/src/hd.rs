@@ -360,18 +360,37 @@ pub fn layout(chars: &[(u16, u8)]) -> Vec<Column> {
             }
         }
         let (run, tail) = rest.split_at(n);
-        let width = run.iter().map(|v| v.1 as usize).sum::<usize>();
+        // The run keeps the original's width; inside it every letter gets its own share.
+        let outer = run.iter().map(|v| v.1 as usize).sum::<usize>();
+        let share = |at: usize| typeface::share(run[at].0 as usize);
+        let total = (0..n).map(share).sum::<usize>();
+        // A single letter or a very short word is not drawn out; it stands in the middle.
+        let size = run[0].0 as usize / 96;
+        let ink = outer.min((total * typeface::WIDEST[size]).div_ceil(1000));
+        let before = (outer - ink) / 2;
+        let blank = Column {
+            id: run[0].0 / 96 * 96,
+            next: 0,
+            phase: 0,
+            step: 0,
+        };
+        result.extend(std::iter::repeat_n(blank, before));
+        let width = ink;
+        let (mut at, mut start) = (0, 0);
         for x in 0..width {
-            let at = x * n / width;
-            let phase = (x * n % width) * ONE / width;
-            let step = ((x + 1) * n * ONE / width) - (x * n * ONE / width);
+            while at + 1 < n && (start + share(at)) * width <= x * total {
+                start += share(at);
+                at += 1;
+            }
+            let own = share(at) * width;
             result.push(Column {
                 id: run[at].0,
                 next: run.get(at + 1).map_or(0, |v| (v.0 % 96) as u8),
-                phase: phase as u16,
-                step: step as u16,
+                phase: ((x * total - start * width) * ONE / own) as u16,
+                step: (total * ONE / own) as u16,
             });
         }
+        result.extend(std::iter::repeat_n(blank, outer - before - ink));
         rest = tail;
     }
     result
@@ -429,17 +448,30 @@ fn modern_overlays_keep_their_source() {
 
 #[cfg(test)]
 #[test]
-fn monospace_columns() {
-    let cols = layout(&[(1, 3), (2, 7), (3, 6), (0, 4), (0, 4), (4, 7)]);
-    assert_eq!(cols.len(), 31);
-    assert_eq!(cols[16].id, 0);
-    assert_eq!(cols[24].id, 4);
-    for (x, c) in cols[..16].iter().enumerate() {
-        assert_eq!(
-            (c.id as usize - 1) * ONE + c.phase as usize,
-            x * 3 * ONE / 16
-        );
-    }
+fn columns_follow_the_letters() {
+    // "MIT" and two separate spaces before "1", with the widths of the original.
+    let slot = |b: u8| (b - 32) as u16;
+    let cols = layout(&[
+        (slot(b'M'), 6),
+        (slot(b'I'), 4),
+        (slot(b'T'), 4),
+        (0, 4),
+        (0, 4),
+        (slot(b'1'), 5),
+    ]);
+    assert_eq!(cols.len(), 27);
+    let columns = |b: u8| cols.iter().filter(|c| c.id == slot(b)).count();
+    assert_eq!(columns(b'M') + columns(b'I') + columns(b'T'), 14);
+    assert!(cols[14..22].iter().all(|c| c.id == 0));
+    assert_eq!((cols[22].id, cols[22].phase), (slot(b'1'), 0));
+    assert!(cols.iter().all(|c| (c.phase as usize) < ONE));
+
+    // Over many columns the rounding to whole pixels no longer hides the shares.
+    let run = (*b"MIT").map(|b| (slot(b), 1));
+    let cols = layout(&run.repeat(40));
+    let columns = |b: u8| cols.iter().filter(|c| c.id == slot(b)).count();
+    assert_eq!(cols.len(), 120);
+    assert!(columns(b'I') < columns(b'T') && columns(b'T') < columns(b'M'));
 }
 
 struct Atlas {
@@ -1013,14 +1045,19 @@ impl View {
                     for (mask, colour, glyph) in [shadow, ink].into_iter().flatten() {
                         let phase =
                             glyph.phase as usize + glyph.step as usize * (2 * dx + 1) / (2 * s);
-                        let mask = if phase >= ONE {
-                            &atlas.masks[(glyph.id as usize - 1) / 96 * 96 + glyph.next as usize]
+                        // The rest of the column belongs to the next letter with its own width.
+                        let (mask, phase) = if phase >= ONE {
+                            let this = glyph.id as usize - 1;
+                            let next = this / 96 * 96 + glyph.next as usize;
+                            let rest =
+                                (phase - ONE) * typeface::share(this) / typeface::share(next);
+                            (&atlas.masks[next], rest.min(ONE - 1))
                         } else {
-                            mask
+                            (mask, phase)
                         };
                         let w = mask.width() as usize;
                         let line = (glyph.y as usize * s + dy) * w;
-                        let mid = ((phase % ONE) * w / ONE).clamp(1, w - 2);
+                        let mid = (phase * w / ONE).clamp(1, w - 2);
                         let alpha = mask.pixels()[line + mid - 1..=line + mid + 1]
                             .iter()
                             .map(|p| p.alpha() as u32)

@@ -58,9 +58,15 @@ fn text(
     let s = size as f32 / face.units_per_em() as f32;
     let mut paint = sk::Paint::default();
     paint.set_color_rgba8(c[0], c[1], c[2], 255);
+    let advance = |ch| {
+        let glyph = face.glyph_index(ch);
+        glyph
+            .and_then(|g| face.glyph_hor_advance(g))
+            .map_or(size as f32 * 0.5, |v| v as f32 * s)
+    };
     let mut dx = x as f32
         - if center {
-            t.chars().count() as f32 * size as f32 * 0.25
+            t.chars().map(advance).sum::<f32>() / 2.
         } else {
             0.
         };
@@ -78,11 +84,11 @@ fn text(
                 );
             }
         }
-        dx += size as f32 * 0.5;
+        dx += advance(ch);
     }
 }
 fn font() -> ttf_parser::Face<'static> {
-    let data = fs::read("Assets/Inconsolata.ttf").unwrap();
+    let data = fs::read("Assets/Tektur.ttf").unwrap();
     let mut f = ttf_parser::Face::parse(data.leak(), 0).unwrap();
     f.set_variation(ttf_parser::Tag::from_bytes(b"wght"), 700.);
     f

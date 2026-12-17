@@ -2,7 +2,7 @@ backgrounds/background.svg
 backgrounds/goal.webp
 backgrounds/slate.webp
 backgrounds/title-screen.webp
-fonts/Inconsolata.ttf
+fonts/Tektur.ttf
 icons/actions.webp
 icons/cobweb.svg
 icons/cursor.svg
