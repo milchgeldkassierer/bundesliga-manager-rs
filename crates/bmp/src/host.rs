@@ -311,6 +311,17 @@ impl Host {
         self.hires_crests = true;
     }
 
+    /// MOD2026 (PRD R49): lets the choice screen, which runs on the original's data, show the
+    /// HD view; `modern` is the look it starts in. Tab then works as in the game, but nothing
+    /// is remembered here: the caller does that with the player's choice.
+    pub fn offer_hd(&mut self, modern: bool) {
+        if matches!(self.backend, Backend::Window { .. }) && self.g.art.is_empty() {
+            self.enable_display_layer_with(false);
+        }
+        self.hd.available = true;
+        self.hd.modern = modern;
+    }
+
     /// A window; `sound` = the sound flag `DS:018c`. Without an audio device
     /// the card runs silently. `lowres` keeps the Mod 2026 2x display off; `hires_fonts`
     /// gives it the 2x fonts.
@@ -1300,6 +1311,34 @@ mod tests {
         bmp_game::mod2026::build(&data, &mod_data).unwrap();
         let setting = root.join("Ansicht.ini");
         let _ = std::fs::remove_file(&setting);
+        {
+            // The choice screen runs on the original's data and still offers HD.
+            let mut host = Host::with_window(&data, 1, false, false, false).unwrap();
+            assert!(!host.hd.available);
+            host.offer_hd(false);
+            for hd in [false, true, false] {
+                assert_eq!(host.hd.modern, hd);
+                std::thread::sleep(Duration::from_millis(18));
+                host.pump().unwrap();
+                let Backend::Window { win, .. } = &host.backend else {
+                    unreachable!()
+                };
+                let size = *win.presented.last().unwrap();
+                assert_eq!(size != (640, 480), hd, "{size:?}");
+                let events = sdl2::init().unwrap().event().unwrap();
+                events
+                    .push_event(Event::KeyDown {
+                        timestamp: 0,
+                        window_id: 0,
+                        keycode: Some(Keycode::Tab),
+                        scancode: None,
+                        keymod: sdl2::keyboard::Mod::NOMOD,
+                        repeat: false,
+                    })
+                    .unwrap();
+                host.pump().unwrap();
+            }
+        }
         {
             let mut host = Host::with_window(&mod_data, 1, false, false, false).unwrap();
             // The original look comes first, but the title screen is in HD; Tab chooses HD.

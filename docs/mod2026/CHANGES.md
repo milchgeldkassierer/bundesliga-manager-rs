@@ -1623,7 +1623,10 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   cells of the title picture (`TITLE_SCREEN`).
 - **Choice screen:** `game::edition::choose` takes the remembered look and whether HD can be used
   and returns the chosen look; `run_game` writes a changed one to `Ansicht.ini` once the mod's
-  data directory exists. The tiles are 16 pixels shorter, and the mod's list two lines.
+  data directory exists. The tiles are 16 pixels shorter, and the mod's list has ten lines.
+  `Host::offer_hd` switches the display layer and the HD view on for this screen although it runs
+  on the original's data, so the screen follows Tab and the buttons; the mod's crests show their
+  2x versions there.
 - **Folder:** `assets::folder` takes the `HD` beside the program, else the one of the source tree
   above it (the directory that holds `crates/bmp/hd-files.txt`).
 - The program's own behaviour without a window is unchanged: scripts run in the original look

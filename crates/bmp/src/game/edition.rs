@@ -54,7 +54,7 @@ const LOOK_HINT_X: i16 = 0xcb;
 const LOOK_BUTTONS: [(i16, i16); 2] = [(0x68, 0x38), (0xa3, 0x20)];
 const LOOK_LABEL: &[u8] = b"GRAFIK IN MOD 2026:";
 const LOOK_NAMES: [&[u8]; 2] = [b"ORIGINAL", b"HD"];
-const LOOK_HINT: &[u8] = b"TAB WECHSELT IM SPIEL";
+const LOOK_HINT: &[u8] = b"TAB WECHSELT JEDERZEIT";
 /// In place of the hint when the HD view cannot be used (no `HD` folder beside the program, or `--lowres`).
 const LOOK_NO_HD: &[u8] = b"HD NICHT VERF\x9aGBAR";
 
@@ -97,16 +97,16 @@ const TILES: [Tile; 2] = [
         name: b"MOD 2026",
         season: b"SAISON 2026/27",
         list: &[
-            b"VEREINE, KADER UND WAPPEN",
-            b" VON HEUTE, AUCH IN EUROPA",
-            b"3. LIGA, DREI-PUNKTE-REGEL",
-            b"EURO, SPONSOREN FEILSCHEN",
+            b"VEREINE UND KADER VON HEUTE",
+            b"3. LIGA, DREI PUNKTE, EURO",
             b"DFB-POKAL MIT 64 VEREINEN",
-            b"CHAMPIONS, EUROPA UND",
-            b" CONFERENCE LEAGUE",
-            b"F\x9aNFJAHRESWERTUNG",
-            b"LIGA-STATISTIKEN, VORLAGEN",
-            b"SCH\x8eRFERE BILDER, HD-ANSICHT",
+            b"EUROPAPOKALE MIT LIGAPHASE",
+            b"FEILSCHEN MIT DEN SPONSOREN",
+            b"TORSZENEN IN VEREINSFARBEN",
+            b"ZEITUNG MIT SPIELBERICHTEN",
+            b"STADIEN BEI TAG UND NACHT",
+            b"LIGA-STATISTIKEN UND ARCHIV",
+            b"ORIGINAL-LOOK ODER HD",
         ],
     },
 ];
@@ -150,10 +150,14 @@ fn draw_look(host: &mut Host, hd: bool, available: bool) {
     }
 }
 
-/// Draws the embedded crest `png` at `(x, y)`.
-fn embedded_crest(host: &mut Host, png: &[u8], x: i16, y: i16) -> Result<(), String> {
+/// Draws the embedded crest `png` of picture `n` at `(x, y)`, with its 2x version when the
+/// display layer is on.
+fn embedded_crest(host: &mut Host, n: u16, png: &[u8], x: i16, y: i16) -> Result<(), String> {
     let image = mod2026::decode_crest(png)?;
-    let crest = host.g.alloc(Bitmap::from_image(&image));
+    let crest = match mod2026::hires_picture(n, &image) {
+        Some(high) if !host.g.art.is_empty() => host.own_picture(&image, &high),
+        _ => host.g.alloc(Bitmap::from_image(&image)),
+    };
     let screen = host.screen();
     host.g.blit_bitmap(crest, 0, 0, screen, x, y, CREST, CREST);
     host.g.free(crest);
@@ -163,7 +167,6 @@ fn embedded_crest(host: &mut Host, png: &[u8], x: i16, y: i16) -> Result<(), Str
 /// A tile's name, highlighted while the pointer is over the tile.
 fn draw_name(host: &mut Host, t: usize, hover: bool) {
     let x = TILE_X[t];
-    fill(host, x + 3, TILE_Y + 2, x + TILE_W - 3, TILE_Y + 0x13, 8);
     host.set_font(3);
     let color = if hover { 0x1d } else { 0xb };
     centered(host, TILES[t].name, x, x + TILE_W, TILE_Y + 0x11, color, 0);
@@ -187,9 +190,11 @@ fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
                 .blit_bitmap(crest, 0, 0, screen, cx, cy, CREST, CREST);
             host.g.free(crest);
         } else if let Some(&i) = MOD_CRESTS.get(k) {
-            embedded_crest(host, CRESTS[i].1, cx, cy)?;
+            embedded_crest(host, CRESTS[i].0.into(), CRESTS[i].1, cx, cy)?;
         } else if let Some(&(_, png)) = FOREIGN_CRESTS.iter().find(|c| c.0 == MOD_FOREIGN_CREST) {
-            embedded_crest(host, png, cx, cy)?;
+            let n =
+                mod2026::foreign_crest_picture(MOD_FOREIGN_CREST).ok_or("not a foreign club")?;
+            embedded_crest(host, n, png, cx, cy)?;
         }
     }
     let rule = (TILE_Y + 0x4f) as u8;
@@ -215,6 +220,9 @@ fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
 /// loaded yet.
 pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>, String> {
     let mut hd = hd && available;
+    if available {
+        host.offer_hd(hd);
+    }
     host.load_palette_slots()?;
     load_main_pictures(host)?;
     if office_show_cached_background(host).is_err() {
@@ -269,7 +277,11 @@ pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>,
                 && (k == 0 || available)
                 && hd != (k == 1)
             {
-                hd = k == 1;
+                host.hd.modern = k == 1;
+            }
+            // Tab or a click has switched the look.
+            if available && host.hd.modern != hd {
+                hd = host.hd.modern;
                 host.g.mouse_pointer_hide(0);
                 draw_look(host, hd, available);
                 host.g.mouse_pointer_show();
@@ -284,6 +296,8 @@ pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>,
                 } else {
                     Edition::Mod2026
                 };
+                // Tab may have been pressed during the fade.
+                let hd = available && host.hd.modern;
                 return Ok(Choice { edition, hd });
             }
         }

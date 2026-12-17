@@ -822,9 +822,11 @@ each with a short description of what the game is, drawn in the look of the orig
   name in the big heading font, its season, three crests (the original's first three; the
   mod's Bayern, Dortmund and Real Madrid) and a list in the small font of what it is:
   left the game of 1991 unchanged, its clubs, leagues, rules and currency; right the
-  clubs, squads and crests of today, 3. Liga and three points, Euro and haggling with
-  sponsors, the DFB-Pokal with 64 clubs, the European cups with league phase and pots, the
-  five-year ranking, the league statistics and the sharper crests and pictures. (Until
+  clubs and squads of today, 3. Liga, three points and Euro, the DFB-Pokal with 64 clubs, the
+  European cups with league phase, haggling with sponsors, the goal scenes in the clubs'
+  colours, the newspaper's match reports, the stadiums by day and by night, the league
+  statistics and the archive, and the two looks (list renewed on owner request 2026-12-17:
+  "passe mal die texte an, da ist ja einiges neues dazu gekommen"). (Until
   2026-12-11 the list said "new sponsors" and "double resolution"; the owner pointed out
   that the sponsors are the original's and that only some pictures are sharper.) The
   line below the tiles ends with the program's version (owner request 2026-12-16). The name
@@ -1417,7 +1419,10 @@ der hinweis rein, das man mit tab umschalten kann".
   (`Ansicht.ini`).
 - **Title picture:** always in HD, also in the original look.
 - **Choice screen (R25):** a strip below the two tiles chooses the look of Mod 2026, "ORIGINAL"
-  or "HD", and says that Tab switches it in the game. It shows the remembered choice.
+  or "HD", and says that Tab switches at any time. It shows the remembered choice. The screen
+  itself is shown in the chosen look, and Tab works on it too (owner requests 2026-12-17: "wenn
+  man im switcher auf hd schaltet, so sollte der switcher auch HD sein", "dort soll tab auch
+  funktionieren").
 - **Goal scenes in HD:** N shows the pitch in the original look, M turns the frames in between
   off and on. Both last until the program ends.
 - **Files:** the pictures lie in the folder `HD` beside the program (or of the source tree it was
