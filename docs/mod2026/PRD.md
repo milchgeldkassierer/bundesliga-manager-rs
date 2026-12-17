@@ -1360,20 +1360,20 @@ kicker bildern ableiten, ich weiss nicht wie viele es aktuell sind". The origina
 and draws one at random.
 
 - **No kicker photos:** they belong to the photographers and agencies, and the mod is public.
-  The mod's 90 photos are made from freely licensed press photos, most of them of 1973 to 1990:
-  51 of the Dutch agency Anefo (CC0) and 39 of the German Federal Archives (CC BY-SA 3.0 DE).
+  The mod's 190 photos (90 first, 100 more on 2026-12-17: "wenn du schon so viele hast mach doch
+  noch mehr bilder ins game") are made from freely licensed photos of Wikimedia Commons:
+  73 press photos of the Dutch agency Anefo, 49 of the German Federal Archives and 68 of
+  photographers of Wikimedia Commons at professional matches of 2012 to 2026.
   `docs/mod2026/photos/SOURCES.md` names each photo, its licence and its author; the newspaper
   names nobody.
 - **Many clubs** (owner 2026-12-17: "etwas viel dynamo bilder, bedenke das spiel spielen auch
-  ander spieler mit oft anderen vereinen"; the first choice had Dynamo Dresden on 28 photos):
-  no German club is on more than 9 photos, Dynamo Dresden on 4. Bayern, HSV, Gladbach,
-  Schalke, Frankfurt, Stuttgart and Kaiserslautern are on photos of their matches against
-  Dutch clubs and others.
+  ander spieler mit oft anderen vereinen"; the first choice had Dynamo Dresden on 28 of 90
+  photos): more than 30 German clubs, Bayern on 23 photos, Dynamo Dresden on 4.
 - **Look:** like the original's, at most 104x105 pixels in 16 greys, also in the 2x display.
   The tool `tools/newsphoto-make.py` cuts, scales and sharpens them and changes nothing else.
-- **Choice:** with the original's 30 there are 120. 95 show a scene of a match and may follow
-  every result. The 20 of cheering players only follow a win (40 of 100 newspapers), the 5 of
-  dejected players only a defeat (15 of 100). A photo only comes back when the others of its
+- **Choice:** with the original's 30 there are 220. 178 show a scene of a match and may follow
+  every result. The 33 of cheering players only follow a win (40 of 100 newspapers), the 9 of
+  dejected players only a defeat (25 of 100). A photo only comes back when the others of its
   kind have been shown (until the program is closed).
 - The pictures are in the program; the mod data, the saves, the game's random numbers and the
   original's newspaper are unchanged.

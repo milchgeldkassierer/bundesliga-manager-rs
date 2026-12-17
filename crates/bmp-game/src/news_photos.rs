@@ -1,7 +1,7 @@
 //! MOD2026 (PRD R47): the newspaper photos of the mod. The original draws one of its 30
 //! photos at random, so a season shows most of them twice and a lost match may show players
-//! cheering. The mod adds 90 press photos of the 1970s and 1980s
-//! (`docs/mod2026/photos/SOURCES.md`, made by `tools/newsphoto-make.py`) in the original's
+//! cheering. The mod adds 190 photos of matches of many clubs, old press photos and newer ones
+//! (`docs/mod2026/photos/SOURCES.md`, made by `tools/newsphoto-make.py`), in the original's
 //! size and greys, chooses by the result and shows a photo again only after the others. Not
 //! part of the original.
 
@@ -27,7 +27,7 @@ const OWN_BASE: u16 = 1000;
 
 /// In how many of 100 newspapers after a win players cheer, and after a defeat they grieve.
 const JOY_PERCENT: i16 = 40;
-const GRIEF_PERCENT: i16 = 15;
+const GRIEF_PERCENT: i16 = 25;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mood {
@@ -93,7 +93,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ninety_photos_like_the_originals() {
+    fn the_photos_are_like_the_originals() {
         let own: Vec<u16> = [Mood::Play, Mood::Joy, Mood::Grief]
             .into_iter()
             .flat_map(numbers)
@@ -101,7 +101,7 @@ mod tests {
             .collect();
         let mut sorted = own.clone();
         sorted.sort_unstable();
-        assert_eq!(sorted, (OWN_BASE + 1..=OWN_BASE + 90).collect::<Vec<_>>());
+        assert_eq!(sorted, (OWN_BASE + 1..=OWN_BASE + 190).collect::<Vec<_>>());
         for n in own {
             let photo = own_photo(n).unwrap();
             assert!(
@@ -141,7 +141,14 @@ mod tests {
             assert!(photos.iter().any(|&(number, _)| number == n), "{row:?}");
             let page = "https://commons.wikimedia.org/wiki/File:";
             assert!(row[2].starts_with(page), "{row:?}");
-            assert!(["CC0", "CC BY-SA 3.0 DE"].contains(&row[3]), "{row:?}");
+            let licences = [
+                "CC0",
+                "CC BY 2.0",
+                "CC BY-SA 3.0",
+                "CC BY-SA 3.0 DE",
+                "CC BY-SA 4.0",
+            ];
+            assert!(licences.contains(&row[3]), "{row:?}");
             assert!(!row[4].is_empty(), "{row:?}");
         }
     }
@@ -149,7 +156,7 @@ mod tests {
     #[test]
     fn a_photo_fits_the_result_and_comes_back_only_after_the_others() {
         let moods = [Mood::Play, Mood::Joy, Mood::Grief].map(numbers);
-        for (diff, percent) in [(1, [60, 40, 0]), (0, [100, 0, 0]), (-2, [85, 0, 15])] {
+        for (diff, percent) in [(1, [60, 40, 0]), (0, [100, 0, 0]), (-2, [75, 0, 25])] {
             let mut rng = Rng::new(7);
             let mut used = Vec::new();
             let mut shown = [const { Vec::new() }; 3];
