@@ -89,6 +89,7 @@ pub enum Storage {
 /// descriptors have no origin; it is `(0, 0)` for every bitmap the game creates.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bitmap {
+    pub(crate) art: Vec<crate::hd::Cell>,
     pub width: i16,
     pub height: i16,
     pub storage: Storage,
@@ -110,6 +111,7 @@ impl Bitmap {
             storage: Storage::Mem(vec![0; len]),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         }
     }
 
@@ -121,6 +123,7 @@ impl Bitmap {
             storage: Storage::Mem(img.pixels.clone()),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         }
     }
 
@@ -132,6 +135,7 @@ impl Bitmap {
             storage: Storage::Vram(offset),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         }
     }
 
@@ -243,6 +247,9 @@ pub struct Gfx {
     vram_writes: u64,
     /// MOD2026: the 2x display buffer, `None` when the layer is off.
     display: Option<Display>,
+    // Shadow pass of a bevelled heading. Only Classic uses this extra copy.
+    heading_shadow: bool,
+    pub(crate) art: Vec<crate::hd::Cell>,
     /// CRTC start address (page shown).
     pub crtc_start: u16,
     /// `CS:0033`: non-zero = draw to page 1 (`+0x4B00`).
@@ -447,6 +454,8 @@ impl Gfx {
                 vec![0; 0x10000],
             ],
             display: None,
+            heading_shadow: false,
+            art: Vec::new(),
             vram_writes: 0,
             crtc_start: 0,
             draw_page: 0,
@@ -488,6 +497,7 @@ impl Gfx {
             storage: Storage::Mem(DEFAULT_POINTER.to_vec()),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         });
         let bg = g.alloc(Bitmap::new_mem(11, 11));
         g.pointer.screen = screen;
@@ -671,6 +681,9 @@ impl Gfx {
             && let Some(p) = px.get_mut(idx)
         {
             *p = op(*p);
+            if let Some(cell) = bm.art.get_mut(idx) {
+                cell.update(&op);
+            }
             if let Some(side) = &mut bm.blocks {
                 side[idx] = side[idx].map(&op);
             }
@@ -690,6 +703,9 @@ impl Gfx {
     fn vram_put(&mut self, plane: usize, off: u16, v: u8, block: Block) {
         self.vram_writes += 1;
         self.planes[plane & 3][off as usize] = v;
+        if !self.art.is_empty() {
+            self.art[crate::hd::index(plane, off)] = Default::default();
+        }
         // MOD2026: the display layer mirrors every VRAM write.
         if let Some(display) = &mut self.display {
             display.put(plane, off, block);
@@ -702,6 +718,9 @@ impl Gfx {
         self.vram_writes += 1;
         let p = &mut self.planes[plane & 3][off as usize];
         *p = op(*p);
+        if let Some(cell) = self.art.get_mut(crate::hd::index(plane, off)) {
+            cell.update(&op);
+        }
         if let Some(display) = &mut self.display {
             display.update(plane, off, op);
         }
@@ -716,7 +735,11 @@ impl Gfx {
     fn vram_copy(&mut self, src_plane: usize, src_off: u16, dst_plane: usize, dst_off: u16) {
         let v = self.vram_read(src_plane, src_off);
         let block = self.display_block(src_plane, src_off).unwrap_or([v; 4]);
+        let cell = self.art.get(crate::hd::index(src_plane, src_off)).copied();
         self.vram_put(dst_plane, dst_off, v, block);
+        if let Some(cell) = cell {
+            self.art[crate::hd::index(dst_plane, dst_off)] = cell;
+        }
     }
 
     /// Pixel `(x, y)` of the page at `base` (row-linear Mode X addressing, no wrap of y).
@@ -914,6 +937,7 @@ impl Gfx {
 
     /// MOD2026: switches the 2x display layer on, starting from the current planes.
     pub fn display_on(&mut self) {
+        self.art.resize(4 * 65536, Default::default());
         self.display = Some(Display::from_planes(&self.planes));
     }
 
@@ -943,6 +967,11 @@ impl Gfx {
                     display.block((x & 3) as usize, page_offset(self.crtc_start, x, y))
                 };
                 frame.set_block(x as usize, y as usize, block);
+                frame.art[y as usize * 320 + x as usize] = if self.blanked {
+                    Default::default()
+                } else {
+                    self.art[crate::hd::index(x as usize, page_offset(self.crtc_start, x, y))]
+                };
             }
         }
         frame.dac = self.shown_dac();
@@ -1191,6 +1220,7 @@ impl Gfx {
             storage: Storage::Mem(DEFAULT_POINTER.to_vec()),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         });
         let bg = self.alloc(Bitmap::new_mem(11, 11));
         self.pointer.image = image;
@@ -1255,12 +1285,17 @@ impl Gfx {
                     let d = (dy + r) as usize * dw as usize + (dx + c) as usize;
                     let v = self.mem_get(src, s);
                     let block = self.mem_block(src, s);
+                    let cell = self.bitmap(src).art.get(s).copied().unwrap_or_default();
+                    self.copy_art(dst, d, cell, v, transparent);
                     self.mem_blit_put(dst, d, v, block, transparent);
                 }
             }
         } else {
             // Each pixel with its display block (MOD2026), `None` for a doubled one.
-            let mut buf: Vec<(u8, Option<Block>)> = Vec::with_capacity(w as usize * h as usize);
+            let arrow = transparent && src == self.pointer.image && sw == 11
+                && matches!(&self.bitmap(src).storage, Storage::Mem(bytes) if bytes.as_slice() == DEFAULT_POINTER);
+            let mut buf: Vec<(u8, Option<Block>, crate::hd::Cell)> =
+                Vec::with_capacity(w as usize * h as usize);
             for r in 0..h {
                 for c in 0..w {
                     let px = match sv {
@@ -1268,11 +1303,22 @@ impl Gfx {
                             let x = sx + c;
                             let plane = x as usize & 3;
                             let off = vram_off(base.wrapping_add(page), sy, r, x, self.row_mask);
-                            (self.vram_read(plane, off), self.display_block(plane, off))
+                            (
+                                self.vram_read(plane, off),
+                                self.display_block(plane, off),
+                                self.art
+                                    .get(crate::hd::index(plane, off))
+                                    .copied()
+                                    .unwrap_or_default(),
+                            )
                         }
                         None => {
                             let i = (sy + r) as usize * sw as usize + (sx + c) as usize;
-                            (self.mem_get(src, i), self.mem_block(src, i))
+                            (
+                                self.mem_get(src, i),
+                                self.mem_block(src, i),
+                                self.bitmap(src).art.get(i).copied().unwrap_or_default(),
+                            )
                         }
                     };
                     buf.push(px);
@@ -1280,15 +1326,29 @@ impl Gfx {
             }
             for r in 0..h {
                 for c in 0..w {
-                    let (v, block) = buf[r as usize * w as usize + c as usize];
+                    let (v, block, cell) = buf[r as usize * w as usize + c as usize];
                     match dv {
                         Some(base) => {
                             let x = dx + c;
                             let off = vram_off(base.wrapping_add(page), dy, r, x, self.row_mask);
+                            let index = crate::hd::index(x as usize, off);
+                            let layer = self.art.get(index).map(|under| {
+                                // Keep the entire scene beneath the smooth pointer, even
+                                // where the classic bitmap has opaque or transparent steps.
+                                if arrow {
+                                    let pos = ((sy + r) * sw + sx + c) as usize;
+                                    return under.with_cursor(pos, self.display_block(x as usize & 3, off).unwrap());
+                                }
+                                cell.over(*under, self.vram_read(x as usize, off), v, transparent)
+                            });
                             self.vram_blit_put(x as usize & 3, off, v, block, transparent);
+                            if let Some(layer) = layer {
+                                self.art[index] = layer;
+                            }
                         }
                         None => {
                             let d = (dy + r) as usize * dw as usize + (dx + c) as usize;
+                            self.copy_art(dst, d, cell, v, transparent);
                             self.mem_blit_put(dst, d, v, block, transparent);
                         }
                     }
@@ -1297,6 +1357,30 @@ impl Gfx {
         }
         if redraw {
             self.mouse_pointer_draw();
+        }
+    }
+
+    fn copy_art(
+        &mut self,
+        id: BitmapId,
+        i: usize,
+        cell: crate::hd::Cell,
+        value: u8,
+        transparent: bool,
+    ) {
+        if self.art.is_empty() || (cell == Default::default() && self.bitmap(id).art.is_empty()) {
+            return;
+        }
+        let old = self.mem_get(id, i);
+        let bitmap = self.bitmap_mut(id);
+        if bitmap.art.is_empty() {
+            bitmap.art.resize(
+                bitmap.width as usize * bitmap.height as usize,
+                Default::default(),
+            );
+        }
+        if let Some(dest) = bitmap.art.get_mut(i) {
+            *dest = cell.over(*dest, old, value, transparent);
         }
     }
 
@@ -1673,6 +1757,59 @@ impl Gfx {
         self.line_impl(x0, y0, x1, y1, |g, x, y| g.xor_pixel(x, y, bm));
     }
 
+    pub(crate) fn hd_panel(
+        &mut self,
+        bm: BitmapId,
+        x: i16,
+        y: i16,
+        width: i16,
+        height: i16,
+        colour: u8,
+    ) {
+        self.hd_region(bm, [x, y, width, height], |dx, dy| {
+            crate::hd::Cell::panel(dx, dy, width, height, colour)
+        });
+    }
+    pub(crate) fn hd_region(
+        &mut self,
+        bm: BitmapId,
+        [x, y, width, height]: [i16; 4],
+        cell: impl Fn(i16, i16) -> crate::hd::Cell,
+    ) {
+        if self.art.is_empty() || !(1..=255).contains(&height) {
+            return;
+        }
+        let (bw, bh, v) = self.dims(bm);
+        let (left, top) = self.with_origin(bm, x, y);
+        let Some((x, y, _, _, w, h)) = clip_fill(bw, bh, left, top, width, height) else {
+            return;
+        };
+        // The lineup builds its numbered discs on a memory bitmap before blitting.
+        let Some(base) = v else {
+            let art = &mut self.bitmap_mut(bm).art;
+            art.resize(bw as usize * bh as usize, Default::default());
+            for r in 0..h {
+                for c in 0..w {
+                    art[(y + r) as usize * bw as usize + (x + c) as usize] =
+                        cell(x + c - left, y + r - top);
+                }
+            }
+            return;
+        };
+        let redraw = self.pointer_hide_for_rect(x, y, w, h);
+        let base = base.wrapping_add(self.page_add());
+        for r in 0..h {
+            for c in 0..w {
+                let px = x + c;
+                let off = vram_off(base, y, r, px, self.row_mask);
+                self.art[crate::hd::index(px as usize, off)] = cell(px - left, y + r - top);
+            }
+        }
+        if redraw {
+            self.mouse_pointer_draw();
+        }
+    }
+
     fn fill_impl(&mut self, bm: BitmapId, x: i16, y: i16, w: i16, h: i16, op: impl Fn(u8) -> u8) {
         let (bw, bh, v) = self.dims(bm);
         let Some((x, y, _, _, w, h)) = clip_fill(bw, bh, x, y, w, h) else {
@@ -1735,6 +1872,7 @@ impl Gfx {
                     let n = n.min(d.len());
                     d[..n].fill(color);
                 }
+                bitmap.art.clear();
                 if let Some(side) = &mut bitmap.blocks {
                     let n = n.min(side.len());
                     side[..n].fill([color; 4]);
@@ -1829,7 +1967,27 @@ impl Gfx {
         if let Some((height, descent, glyphs)) = glyph_data {
             let top = y.wrapping_sub(height.wrapping_sub(descent).wrapping_sub(1) as i16);
             let gh = (height & 0xff) as i16;
-            for (width, bits, hires) in glyphs {
+            let columns = if !self.art.is_empty() && (1..=3).contains(&font) {
+                let chars = glyphs
+                    .iter()
+                    .zip(text)
+                    .filter(|(g, _)| g.0 != 0)
+                    .map(|(g, &ch)| {
+                        // The DOS fonts use several punctuation slots as invisible numeric padding.
+                        let slot = if g.1.iter().all(|&b| b == 0) {
+                            0
+                        } else {
+                            self.glyph_slot(font, ch).unwrap_or(95)
+                        };
+                        ((font - 1) * 96 + slot as u16, g.0)
+                    })
+                    .collect::<Vec<_>>();
+                crate::hd::layout(&chars)
+            } else {
+                Vec::new()
+            };
+            let mut columns = columns.as_slice();
+            for (width, bits, hires) in glyphs.into_iter().take(text.len()) {
                 if x >= bw {
                     break;
                 }
@@ -1850,7 +2008,14 @@ impl Gfx {
                     storage: Storage::Mem(buf),
                     origin: (0, 0),
                     blocks: None,
+                    art: Vec::new(),
                 });
+                if !columns.is_empty() {
+                    let (span, rest) = columns.split_at(width as usize);
+                    self.bitmap_mut(tmp).art =
+                        crate::hd::letters(span, fg, bgc, &bits, self.heading_shadow);
+                    columns = rest;
+                }
                 if let Some(blocks) = hires {
                     *self.mem_side(tmp) = blocks;
                 }
@@ -2444,6 +2609,7 @@ impl Ui {
             ui_draw_line(g, rp, xw, yb, xw, yhb, 7);
             ui_draw_line(g, rp, x, yb, x, yhb, 1);
             ui_draw_line(g, rp, x, yhb, xw, yhb, 6);
+            g.hd_panel(rp.bitmap, x, y, w.wrapping_add(1), h.wrapping_add(1), color);
             return (i as u8, rect);
         }
         let rect = [x, y, 0x32, 0x29];
@@ -2485,6 +2651,9 @@ impl Ui {
         } else if orig == 0xc8 {
             if let Some(p) = self.picture_37 {
                 g.blit_bitmap(p, 0, 0x1f, rp.bitmap, ix, iy, 0x20, 0x15);
+                g.hd_region(rp.bitmap, [ix, iy, 32, 23], |x, y| {
+                    crate::hd::Cell::asset(37, x as usize, 31 + y as usize)
+                });
             }
         } else if code == 0x23 {
             if let Some(p) = self.icon_alt {
@@ -2651,7 +2820,9 @@ pub fn ui_draw_text_centered_shadow(
         let s = if shadow == 0 { 0xff } else { shadow };
         Gfx::rastport_set_color(rp, s);
         Gfx::rastport_move_to(rp, x, y);
+        g.heading_shadow = true;
         g.rastport_draw_text(rp, text);
+        g.heading_shadow = false;
     }
     let c = if color == 0 { 0xff } else { color };
     Gfx::rastport_set_color(rp, c);
@@ -2823,6 +2994,7 @@ mod tests {
             storage: Storage::Mem(vec![9]),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         });
         g.blit_bitmap(src, 0, 0, view, 1, 0, 1, 1);
         assert_eq!(g.page_pixel(0, 3, 75), 9);
@@ -2840,6 +3012,7 @@ mod tests {
             storage: Storage::Mem(vec![1, 0, 3, 4, 5, 0]),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         });
         let dst = g.alloc(Bitmap {
             width: 4,
@@ -2847,6 +3020,7 @@ mod tests {
             storage: Storage::Mem(vec![9; 12]),
             origin: (0, 0),
             blocks: None,
+            art: Vec::new(),
         });
         g.blit_rect_transparent(src, 0, 0, dst, -1, 1, 3, 2);
         let Storage::Mem(d) = &g.bitmap(dst).storage else {
@@ -3445,6 +3619,7 @@ mod tests {
                 .collect()
         };
         let before = area(&g);
+        let artwork = g.art.clone();
         assert!(before.iter().any(|b| b.iter().any(|&p| p != b[0])));
         assert!(g.mouse_open(true, true));
         g.mouse_event_handler(1, 2 * 30, 40);
@@ -3455,6 +3630,7 @@ mod tests {
         g.mouse_event_handler(1, 2 * 250, 200);
         g.mouse_pointer_hide(0);
         assert!(area(&g) == before);
+        assert!(g.art == artwork);
     }
 
     /// MOD2026: text clipped at the screen edges draws like without the 2x fonts

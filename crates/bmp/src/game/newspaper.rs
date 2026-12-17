@@ -5,6 +5,68 @@
 use bmp_game::news::{LineStyle, NewsLine, Newspaper, label_value_split};
 
 use super::widgets::input_wait_click;
+use bmp_game::state::GameState;
+
+fn masthead(host: &mut Host, state: &GameState, paper: &Newspaper) {
+    use crate::hd::{Cell, layout, letters};
+    if host.g.art.is_empty() {
+        return;
+    }
+    let screen = host.screen();
+    let bg = |x: i16, y: i16| Cell::asset(39, x as usize, y as usize);
+    host.g.hd_region(screen, [10, 3, 299, 30], bg);
+    let mut print = |cx: i16, y: i16, max: usize, bytes: &[u8]| {
+        let n = bytes.len();
+        if n == 0 {
+            return;
+        }
+        let w = (n * 6).min(max);
+        let chars = bytes
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| {
+                (
+                    96 + u16::from(bmp_formats::font::map_char(c)),
+                    ((i + 1) * w / n - i * w / n) as u8,
+                )
+            })
+            .collect::<Vec<_>>();
+        let ink = letters(&layout(&chars), 0, 0, &vec![0; w * 8], false);
+        let x = cx - w as i16 / 2;
+        host.g
+            .hd_region(screen, [10 + x, 3 + y, w as i16, 8], |dx, dy| {
+                ink[dy as usize * w + dx as usize].over(bg(x + dx, y + dy), 0, 0, true)
+            });
+    };
+    print(
+        33,
+        15,
+        60,
+        format!(
+            "{:02}.{:02}.{}",
+            state.day_of_month,
+            state.month + 1,
+            state.year
+        )
+        .as_bytes(),
+    );
+    let longest = paper
+        .teams
+        .iter()
+        .filter_map(|&(id, _)| state.clubs.get(usize::from(id)))
+        .map(|c| c.name().len())
+        .max()
+        .unwrap_or(0)
+        .max(10);
+    for (i, &(team, goals)) in paper.teams.iter().enumerate() {
+        let y = 5 + 11 * i as i16;
+        if let Some(club) = state.clubs.get(usize::from(team)) {
+            let width = (60 * club.name().len()).div_ceil(longest);
+            print(225 + width as i16 / 2, y, width, club.name());
+            print(292, y, 12, goals.to_string().as_bytes());
+        }
+    }
+}
 use crate::gfx::{
     Bitmap, ui_draw_frame, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect,
 };
@@ -45,7 +107,12 @@ fn draw_line(host: &mut Host, line: &NewsLine) {
 /// Origin: BMMAIN.EXE 3e3a:0ea3 (newspaper_generate_and_show, the screen), 3e3a:0dba
 /// (newspaper_draw_headline), 3e3a:0c0b (newspaper_draw_body) and 3e3a:000e
 /// (newspaper_draw_sidebar)
-pub fn newspaper_show(host: &mut Host, paper: &Newspaper, auto: bool) -> Run<()> {
+pub fn newspaper_show(
+    host: &mut Host,
+    state: &GameState,
+    paper: &Newspaper,
+    auto: bool,
+) -> Run<()> {
     ui_fill_rect(&mut host.g, &mut host.rp, 0, 0, 0x13f, 0xef, 9);
     ui_fill_rect(&mut host.g, &mut host.rp, 5, 1, 0x13a, 0xee, 0x0f);
     let screen = host.screen();
@@ -54,6 +121,7 @@ pub fn newspaper_show(host: &mut Host, paper: &Newspaper, auto: bool) -> Run<()>
         host.g.blit_bitmap(pic, 0, 0, screen, 10, 3, 0x12b, 0x1e);
         host.g.free(pic);
     }
+    masthead(host, state, paper);
     host.g.palette_load_rgb4(&NEWS_PALETTE, 16);
     {
         // MOD2026 (PRD R47): the mod's own photos are in the program.
@@ -77,6 +145,11 @@ pub fn newspaper_show(host: &mut Host, paper: &Newspaper, auto: bool) -> Run<()>
             0,
         );
         host.g.blit_bitmap(pic, 0, 0, screen, x, y, w, h);
+        if (1001..=1190).contains(&paper.photo) {
+            host.g.hd_region(screen, [x, y, w, h], |dx, dy| {
+                crate::hd::Cell::press_photo(paper.photo, dx, dy, w, h)
+            });
+        }
         host.g.free(pic);
     }
     host.set_font(1);

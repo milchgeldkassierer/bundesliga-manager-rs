@@ -136,7 +136,7 @@ fn current(state: &GameState) -> usize {
     (state.current_manager as usize).min(3)
 }
 
-/// Picture number of the stadium: three sizes by capacity, two looks by the
+/// Picture number of the stadium: four sizes by capacity, three looks by the
 /// condition.
 ///
 /// Origin: BMMAIN.EXE 1000:16e3 (stadium_draw_picture, picture choice)
@@ -147,6 +147,24 @@ pub fn stadium_picture(m: &Manager) -> (u16, usize, i16) {
     let pic = (3 * size as i16 - cond + 2 + 9) as u8;
     (u16::from(pic), size, cond)
 }
+
+// HD top-left coordinates on the 138 x 81 grid. Rows follow capacity,
+// columns follow equipment level. Wear changes the artwork only.
+// Each entry holds left lamp X, right lamp X, lamp Y, board X and board Y.
+const HD_POSITIONS: [[[u8; 5]; 3]; 4] = [
+    [[8, 122, 14, 60, 12], [6, 120, 9, 57, 9], [5, 119, 5, 53, 6]],
+    [
+        [8, 122, 15, 60, 10],
+        [6, 120, 10, 57, 7],
+        [5, 119, 6, 53, 4],
+    ],
+    [[8, 122, 17, 60, 6], [6, 120, 12, 57, 3], [5, 119, 8, 53, 0]],
+    [
+        [8, 122, 19, 60, 4],
+        [6, 120, 14, 57, 1],
+        [5, 119, 10, 53, 0],
+    ],
+];
 
 /// Draws the stadium picture with floodlights and scoreboard into a frame at
 /// `(x, y)`.
@@ -180,7 +198,7 @@ fn stadium_draw_picture(host: &mut Host, m: &Manager, x: i16, y: i16) {
                 1,
                 screen,
                 LIGHT_X[2 * size + j] + x,
-                LIGHT_Y[size] + y - 1,
+                (LIGHT_Y[size] + y - 1).max(y + 1),
                 0x11,
                 LIGHT_HEIGHT[size],
             );
@@ -192,11 +210,51 @@ fn stadium_draw_picture(host: &mut Host, m: &Manager, x: i16, y: i16) {
         // the same as a transparent blit onto the screen.
         let (sx, sy) = board_source(board, cond);
         let dx = BOARD_X[size] + x;
-        let dy = BOARD_Y[size] + y;
+        let dy = BOARD_Y[size].max(1) + y;
         host.g
             .blit_bitmap_transparent(ov, sx, sy, screen, dx, dy, 0x1f, 0x14);
     }
     host.g.free(ov);
+    hd_stadium(host, m, x, y);
+}
+
+fn hd_stadium(host: &mut Host, m: &Manager, x: i16, y: i16) {
+    let (pic, size, _) = stadium_picture(m);
+    let screen = host.screen();
+    let lights = m.stadium[3][0] as i16;
+    let board = m.stadium[4][0] as i16;
+    // Anchor the equipment on the far terrace. The surface condition applies
+    // to both fixtures as well as the pitch. Classic keeps its original blits.
+    if (9..=20).contains(&pic) {
+        let row = 34 * ((pic - 9) % 3) as i16;
+        let positions = &HD_POSITIONS[size];
+        host.g.hd_region(screen, [x + 1, y + 1, 138, 81], |dx, dy| {
+            let mut overlay = None;
+            if (1..=3).contains(&lights) {
+                let level = lights - 1;
+                let (w, h) = crate::hd::LAMP_SIZES[level as usize];
+                let [left, right, y, _, _] = positions[level as usize];
+                let top = i16::from(y);
+                for x in [left, right] {
+                    let u = dx - i16::from(x);
+                    if (0..w as i16).contains(&u) && (top..top + h as i16).contains(&dy) {
+                        overlay = Some((18 * level + u, row + dy - top));
+                    }
+                }
+            }
+            if (1..=3).contains(&board) {
+                let level = board - 1;
+                let (w, h) = crate::hd::BOARD_SIZES[level as usize];
+                let [_, _, _, x, y] = positions[level as usize];
+                let u = dx - i16::from(x);
+                let v = dy - i16::from(y);
+                if (0..w as i16).contains(&u) && (0..h as i16).contains(&v) {
+                    overlay = Some((54 + 34 * level + u, row + v));
+                }
+            }
+            crate::hd::Cell::stadium(pic as u8, dx, dy, overlay)
+        });
+    }
 }
 
 /// MOD2026 (PRD R43): draws the mod's stadium picture into the frame at `(x, y)`: the
@@ -222,6 +280,8 @@ fn stadium_draw_view(host: &mut Host, state: &GameState, x: i16, y: i16) {
     host.g
         .blit_bitmap(id, 0, 0, screen, x + 1, y + 1, 0x8a, 0x51);
     host.g.free(id);
+    // Keep the 1.2.0 stadium and palette underneath for instant Tab switching.
+    hd_stadium(host, m, x + 1, y + 1);
 }
 
 /// Top left of scoreboard `board` (1..3) in the look `cond` (0..2) on the overlay sheet
@@ -869,6 +929,114 @@ mod tests {
         m.stadium = [[0, 0], [15_000, 0], [0, 0], [0, 0], [0, 0], [4, 0], [4, 0]];
         m.value_10a = 13;
         m
+    }
+
+    // The viewer is a read-only snapshot of the actual game renderer. Store
+    // repeated rectangles once, without reimplementing sprite placement in C#.
+    #[test]
+    fn stadium_preview_matrix() {
+        use std::{collections::HashMap, io::Write};
+        let Some(path) = std::env::var_os("BMP_STADIUM_PACK") else {
+            return;
+        };
+        let data = bmp_formats::data_dir().unwrap();
+        let mut host = Host::with_script(&data, Vec::new(), &data, false).unwrap();
+        host.enable_display_layer();
+        host.load_palette_slots().unwrap();
+        host.g.palette_load_slot(0, 256);
+        host.g.video_screen_on();
+        let mut frame = crate::display::DisplayFrame::new();
+        let mut view = crate::hd::View::new(&data, false);
+        let mut out = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+        let mut tiles = HashMap::new();
+        let mut combinations = std::collections::HashSet::new();
+        let mut classics = std::collections::HashSet::new();
+        let mut tile = |w: usize, h: usize, pixels: Vec<u8>| {
+            let key = (w, h, pixels);
+            let id = tiles.len() as u32;
+            if let Some(&v) = tiles.get(&key) {
+                out.write_all(&u32::to_le_bytes(v)).unwrap();
+                return v;
+            }
+            let mut buf = Vec::new();
+            {
+                let mut png = png::Encoder::new(&mut buf, w as u32, h as u32);
+                png.set_color(png::ColorType::Rgb);
+                png.set_depth(png::BitDepth::Eight);
+                png.write_header()
+                    .unwrap()
+                    .write_image_data(&key.2)
+                    .unwrap();
+            }
+            out.write_all(&id.to_le_bytes()).unwrap();
+            out.write_all(&(buf.len() as u32).to_le_bytes()).unwrap();
+            out.write_all(&buf).unwrap();
+            tiles.insert(key, id);
+            id
+        };
+        let mut m = manager();
+        const S: usize = 6;
+        for (size, cap) in [14000, 34000, 54000, 54001].into_iter().enumerate() {
+            m.stadium[1][0] = cap;
+            for wear in 0..3 {
+                m.stadium[5][0] = 6 - 2 * wear;
+                let id = 9 + 3 * size + wear as usize;
+                assert_eq!(stadium_picture(&m).0 as usize, id);
+                for lights in 0..4 {
+                    for board in 0..4 {
+                        m.stadium[3][0] = lights;
+                        m.stadium[4][0] = board;
+                        host.ui = crate::gfx::Ui::new(host.screen());
+                        stadium_draw_picture(&mut host, &m, 6, 15);
+                        assert!(host.g.to_display(&mut frame));
+                        let mut classic = Vec::new();
+                        for y in 16..97 {
+                            for x in 7..145 {
+                                let c = frame.pixels[(640 * y + x) * 2];
+                                classic.extend(
+                                    frame.dac[c as usize].map(crate::video::Vga::dac_to_rgb8),
+                                );
+                            }
+                        }
+                        assert!(classic.iter().any(|&v| v > 100));
+                        assert!(
+                            classics.insert(tile(138, 81, classic)),
+                            "duplicate Classic {id}/{lights}/{board}"
+                        );
+                        let hd = view.render(&frame, S);
+                        let mut parts = [0; 4];
+                        for (i, (x, y, w, h)) in [
+                            (0, 0, 38, 36),
+                            (38, 0, 62, 36),
+                            (100, 0, 38, 36),
+                            (0, 36, 138, 45),
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        {
+                            let mut rgb = Vec::with_capacity(w * h * S * S * 3);
+                            for line in 0..h * S {
+                                let start = (((16 + y) * S + line) * 320 + (7 + x)) * S * 3;
+                                rgb.extend_from_slice(&hd[start..start + w * S * 3]);
+                            }
+                            parts[i] = tile(w * S, h * S, rgb);
+                        }
+                        assert!(
+                            combinations.insert(parts),
+                            "duplicate HD {id}/{lights}/{board}"
+                        );
+                    }
+                }
+            }
+        }
+        assert_eq!(combinations.len(), 192);
+        // Keep the editor's reset and delta origin identical to the game.
+        for capacity in HD_POSITIONS {
+            for entry in capacity {
+                out.write_all(&entry).unwrap();
+            }
+        }
+        out.flush().unwrap();
     }
 
     #[test]

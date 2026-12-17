@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="310" height="99" viewBox="0 0 310 99">
+  <defs>
+    <linearGradient id="stone" x2=".15" y2="1">
+      <stop stop-color="#848dad"/><stop offset=".23" stop-color="#55607e"/>
+      <stop offset=".68" stop-color="#414c6c"/><stop offset="1" stop-color="#596486"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".1" y2="1">
+      <stop stop-color="#e0e6fc"/><stop offset=".45" stop-color="#8f9bbb"/>
+      <stop offset="1" stop-color="#303954"/>
+    </linearGradient>
+    <linearGradient id="plaque" x2="0" y2="1">
+      <stop stop-color="#a8b2cf"/><stop offset=".1" stop-color="#929ec1"/>
+      <stop offset="1" stop-color="#717fa5"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".94" y2=".17">
+      <stop stop-color="#bd8342"/><stop offset=".25" stop-color="#ffdf91"/>
+      <stop offset=".5" stop-color="#fff5c3"/><stop offset=".75" stop-color="#ffdc8a"/>
+      <stop offset="1" stop-color="#bd8342"/>
+    </linearGradient>
+    <linearGradient id="key" x2="1" y2="0">
+      <stop stop-color="#717d9f"/><stop offset="1" stop-color="#495474"/>
+    </linearGradient>
+    <g id="arrow">
+      <rect width="6" height="34" fill="#12172d"/>
+      <path d="M.2 .2H5.8L5 1H1V33L.2 33.8Z" fill="#d3dcf9"/>
+      <rect x="1" y="1" width="4" height="32" fill="url(#key)"/>
+      <path d="M4.6 4.5L1.45 17.4 4.6 30.3Z" fill="#202c4c"/>
+      <path d="M4.3 4L1.1 16.8 4.3 29.6Z" fill="#f3f5ff"/>
+    </g>
+    <g id="down">
+      <rect width="6" height="34" fill="#12172d"/>
+      <path d="M.2 33.8H5.8V.2L5 1V33H1Z" fill="#b5bfde"/>
+      <rect x="1" y="1" width="4" height="32" fill="#303955"/>
+      <path d="M4.5 4.3L1.3 17.1 4.5 29.9Z" fill="#ffb751"/>
+    </g>
+  </defs>
+
+  <rect width="310" height="65" fill="#161c36"/>
+  <path d="M.35 .35H309.65L307.5 2.5H2.5V62.5L.35 64.65Z" fill="url(#edge)"/>
+  <rect x="2" y="2" width="306" height="61" fill="url(#stone)" stroke="url(#edge)" stroke-width=".58"/>
+  <path d="M3.3 61.6V3.4H306.7" fill="none" stroke="#1b2342" stroke-width=".58"/>
+  <path d="M3.3 61.6H306.7V3.4" fill="none" stroke="#ced6f2" stroke-width=".58"/>
+  <!-- The moving strip occupies x=12..299, y=8..46. -->
+  <rect x="11.5" y="6.8" width="287" height="40.4" fill="#0b112a" stroke="#303752" stroke-width=".52"/>
+  <path d="M11.5 47.15H298.5V6.8" fill="none" stroke="#bdc7e6" stroke-width=".52"/>
+  <rect x="12" y="8" width="287" height="38" fill="#030721"/>
+  <path d="M133.9 8L135.4 5.7H174.6L176.1 8ZM133.9 46H176.1L174.6 48.3H135.4Z" fill="#2a2640"/>
+  <path d="M134.5 8L135.8 6.1H174.2L175.5 8ZM134.5 46H175.5L174.2 47.9H135.8Z" fill="url(#gold)"/>
+  <path d="M136 6.5H174M136 46.5H174" stroke="#fff4cc" stroke-width=".38"/>
+  <rect x="77" y="48.25" width="156.5" height="14.15" fill="#161b36"/>
+  <path d="M77 62.4H233.5V48.25L232.1 49.5V61.2H78.4Z" fill="#b9c3e3"/>
+  <rect x="78.3" y="49" width="153.9" height="12.2" fill="url(#plaque)"/>
+  <path d="M78.3 61.2V49H232.2" stroke="#d7ddf1" stroke-width=".46" fill="none"/>
+  <use xlink:href="#arrow" x="5" y="10"/>
+  <use xlink:href="#arrow" transform="translate(305 10) scale(-1 1)"/>
+  <use xlink:href="#down" x="13" y="65"/>
+  <use xlink:href="#down" transform="translate(25 65) scale(-1 1)"/>
+</svg>

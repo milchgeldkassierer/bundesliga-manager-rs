@@ -345,6 +345,27 @@ fn contract_draw_tab(host: &mut Host, tab: i16, color: u8) {
         ui_draw_line(g, rp, tab * 0x34 + 5, 0x32, x, 0x32, color);
         ui_draw_line(g, rp, x, 0x13, x, 0x32, color);
     }
+    // Restore the DOS outline outside the new frame without touching signed boards.
+    let active = if color == 0x1d { 52 } else { 46 };
+    let (x, y, w, h) = if tab == SHIRT_TAB {
+        (4, 58, 108, 173)
+    } else {
+        let start = 52 * tab;
+        for [left, top, width, height] in [[start + 5, 50, 50, 1], [start + 54, 19, 1, 32]] {
+            g.hd_region(rp.bitmap, [left, top, width, height], |dx, dy| {
+                crate::hd::Cell::asset(46, (left + dx) as usize, (top + dy) as usize)
+            });
+        }
+        (start + 6, 16, 43, 37)
+    };
+    for [left, top, width, height] in [
+        [x, y, w, 2], [x, y + h - 2, w, 2],
+        [x, y + 2, 2, h - 4], [x + w - 2, y + 2, 2, h - 4],
+    ] {
+        g.hd_region(rp.bitmap, [left, top, width, height], |dx, dy| {
+            crate::hd::Cell::asset(active, (left + dx) as usize, (top + dy) as usize)
+        });
+    }
 }
 
 /// 38x30 logo `n` at `(x, y)`.
@@ -361,6 +382,14 @@ fn contract_blit_sponsor_large(host: &mut Host, logos: BitmapId, n: u8, x: i16, 
 fn contract_blit_sponsor_small(host: &mut Host, logos: BitmapId, n: u8) {
     let (n, sy) = if n > 4 { (n - 5, 0x55) } else { (n, 0x43) };
     blit(host, logos, i16::from(n) * 0x1c, sy, 0x33, 0x6e, 0x1a, 0x10);
+    // The illustrated shirt sits higher than the original sprite.
+    let screen = host.screen();
+    host.g.hd_region(screen, [51, 110, 26, 16], |dx, dy| {
+        crate::hd::Cell::asset(46, (51 + dx) as usize, (110 + dy) as usize)
+    });
+    host.g.hd_region(screen, [49, 96, 26, 16], |dx, dy| {
+        crate::hd::Cell::shirt(49 + dx, 96 + dy, i16::from(n) * 28 + dx, sy + dy)
+    });
 }
 
 /// Accept and decline buttons (greyed when the offer is 0) and the offer

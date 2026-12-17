@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="282" height="203">
+<defs><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#324b7b"/><stop offset="1" stop-color="#0b1737"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#425477"/><stop offset=".26" stop-color="#eaedff"/><stop offset=".48" stop-color="#94a7c7"/><stop offset=".85" stop-color="#354665"/><stop offset="1" stop-color="#17223c"/></linearGradient><linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fff3bc"/><stop offset=".55" stop-color="#ffd065"/><stop offset="1" stop-color="#da8221"/></linearGradient>
+  <!-- LABEL_X minus the board origin. The printed labels are 113 by 7,
+       leaving a 17-pixel gap centred on x=139.5. -->
+  <g id="tie" stroke="#6d83ac" stroke-width=".35">
+    <rect x="17.8" y="-.2" width="113.4" height="7.4" rx=".7"/>
+    <rect x="147.8" y="-.2" width="113.4" height="7.4" rx=".7"/>
+    <rect x="137.5" y="1.5" width="4" height="4" rx="1" fill="url(#gold)" stroke="none"/>
+  </g>
+  <g id="pair">
+    <use xlink:href="#tie" fill="#192e50"/>
+    <use xlink:href="#tie" fill="#20365e" y="10"/>
+  </g>
+</defs>
+<rect x="0" y="0" width="282" height="203" rx="0" fill="#121e39" stroke="none" stroke-width="0.5"/>
+<rect x="0.6" y="0.6" width="280.8" height="201.8" rx="2" fill="url(#navy)" stroke="#98b0d7" stroke-width="0.5"/>
+<rect x="6" y="6" width="270" height="169" rx="1" fill="#071329" stroke="#dbbc74" stroke-width="0.5"/>
+<use xlink:href="#pair" y="12"/>
+<use xlink:href="#pair" y="32"/>
+<use xlink:href="#pair" y="52"/>
+<use xlink:href="#pair" y="72"/>
+<use xlink:href="#pair" y="92"/>
+<use xlink:href="#pair" y="112"/>
+<use xlink:href="#pair" y="132"/>
+<use xlink:href="#pair" y="152"/>
+<rect x="69" y="182" width="150" height="16" rx="3" fill="url(#metal)" stroke="#151c37" stroke-width="0.5"/>
+<rect x="78" y="182" width="132" height="15" rx="1" fill="#2c3956" stroke="#081127" stroke-width="0.5"/>
+<rect x="81" y="183" width="126" height="13" rx="1" fill="url(#metal)" stroke="none" stroke-width="0.5"/>
+<rect x="85" y="182" width="116" height="2" rx="0.5" fill="#030915" stroke="#8592a7" stroke-width="0.5"/>
+<rect x="71" y="186" width="1" height="8" rx="0" fill="#0b1632" stroke="none" stroke-width="0.5"/>
+<rect x="73" y="186" width="1" height="8" rx="0" fill="#0b1632" stroke="none" stroke-width="0.5"/>
+<rect x="75" y="186" width="1" height="8" rx="0" fill="#0b1632" stroke="none" stroke-width="0.5"/>
+<rect x="210" y="186" width="1" height="8" rx="0" fill="#0b1632" stroke="none" stroke-width="0.5"/>
+<rect x="212" y="186" width="1" height="8" rx="0" fill="#0b1632" stroke="none" stroke-width="0.5"/>
+<rect x="214" y="186" width="1" height="8" rx="0" fill="#0b1632" stroke="none" stroke-width="0.5"/>
+
+</svg>

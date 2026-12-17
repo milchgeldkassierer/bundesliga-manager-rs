@@ -77,6 +77,14 @@ fn rp_for(bm: BitmapId) -> RastPort {
     RastPort::new(bm)
 }
 
+// Restore a complete HD surface where the original only clears a solid colour
+// or updates the non-transparent pixels of a sprite.
+fn hd_crop(host: &mut Host, sheet: u8, [sx, sy]: [i16; 2], rect: [i16; 4]) {
+    host.g.hd_region(host.screen(), rect, |dx, dy| {
+        crate::hd::Cell::asset(sheet, (sx + dx) as usize, (sy + dy) as usize)
+    });
+}
+
 impl Screen<'_> {
     fn g(&mut self) -> &mut Gfx {
         &mut self.host.g
@@ -141,6 +149,9 @@ impl Screen<'_> {
         office_show_cached_background(self.host)?;
         let screen = self.host.screen();
         self.blit(self.frame, 0, 0, screen, 5, 0x28, 0x135, 0x41);
+        // The DOS frame is 309 pixels wide. Complete the 310-pixel HD frame
+        // for equal five-pixel margins without changing the saved VGA strip.
+        hd_crop(self.host, 34, [309, 0], [314, 40, 1, 65]);
         self.blit(self.hdr, 0, 0, screen, 0, -3, 0x140, 0x2c);
         // copy_protection_penalty: one RNG call after loading a save whose protection
         // flag is clear.
@@ -188,6 +199,7 @@ impl Screen<'_> {
                     0xe6,
                     0x13,
                 );
+                manager_field(self.host, i * 80 + 20, &name, false);
             }
         }
         self.blit(screen, 0x11, 0x30, self.strip, 0, 0, 0x11f, 0x26);
@@ -210,6 +222,13 @@ impl Screen<'_> {
         self.host
             .g
             .blit_bitmap_transparent(self.frame, sx, 0x41, screen, dx, 0x32, 6, 0x22);
+        // Mirror the HD buttons about x=160. The DOS right arrow extends
+        // one column past the HD button, so restore that column as well.
+        let arrow_x = if dir < 0 { 10 } else { 304 };
+        if dir > 0 {
+            hd_crop(self.host, 34, [305, 10], [310, 50, 1, 34]);
+        }
+        hd_crop(self.host, 34, [sx, 65], [arrow_x, 50, 6, 34]);
         self.host.delay_ticks(8)?;
         loop {
             if dir < 0 {
@@ -264,6 +283,7 @@ impl Screen<'_> {
             }
             self.blit(self.strip, 0, 0, screen, 0x11, 0x30, 0x11f, 0x26);
             self.fill(0x55, 0x59, 0xeb, 0x63, 5);
+            hd_crop(self.host, 34, [80, 49], [85, 89, 151, 11]);
             let clubs = self.clubs;
             self.centered(clubs[*center as usize].name(), 0x55, 0xeb, 0x62, 0, 0xff);
             self.host.input_poll_mouse()?;
@@ -276,6 +296,7 @@ impl Screen<'_> {
         self.host
             .g
             .blit_bitmap_transparent(self.frame, sx, 0x41, screen, dx, 0x32, 6, 0x22);
+        hd_crop(self.host, 34, [arrow_x - 5, 10], [arrow_x, 50, 7, 34]);
         Ok(())
     }
 
@@ -415,6 +436,7 @@ impl Screen<'_> {
                 self.fill(xl - 3, 0xe1, xl + 0x27, 0xe7, 0);
                 self.host.set_font(2);
                 let name = text_input(self.host, xl - 2, 0xe6, 0x28, 0x13, 0)?;
+                manager_field(self.host, xl - 2, &name, false);
                 self.managers[mi].name = name;
                 if self.managers[mi].name.is_empty() {
                     for k in i16::from(m)..4 {
@@ -422,6 +444,8 @@ impl Screen<'_> {
                         self.managers[mi].team = NO_TEAM;
                         self.fill(k * 0x50 + 0x16, 0x72, k * 0x50 + 0x3d, 0x97, 0);
                         self.fill(k * 0x50 + 0x13, 0xe1, k * 0x50 + 0x3b, 0xe7, 0);
+                        hd_crop(self.host, 35, [10, 9], [k * 80 + 22, 114, 40, 38]);
+                        hd_crop(self.host, 35, [7, 115], [k * 80 + 19, 220, 44, 14]);
                     }
                     self.count = m;
                 } else if self.count < m + 1 {
@@ -431,6 +455,33 @@ impl Screen<'_> {
         }
         Ok(())
     }
+}
+
+// The DOS cursor sits below the middle of the HD name box. Render the entire
+// field together so typing, deletion and the accepted name use one baseline.
+fn manager_field(host: &mut Host, left: i16, name: &[u8], cursor: bool) {
+    use crate::hd::{Cell, layout, letters};
+    if host.g.art.is_empty() {
+        return;
+    }
+    let chars = name.iter().map(|&c| {
+        let w = host.g.rastport_text_width(&host.rp, &[c]) as u8;
+        (96 + u16::from(bmp_formats::font::map_char(c)), w)
+    }).collect::<Vec<_>>();
+    let cols = layout(&chars);
+    let width = cols.len();
+    let text = letters(&cols, 19, 0, &vec![0; width * 8], false);
+    host.g.hd_region(host.rp.bitmap, [left - 1, 220, 44, 14], |dx, dy| {
+        let bg = Cell::asset(35, (dx + 7) as usize, (dy + 115) as usize);
+        let x = dx - 1;
+        if (3..11).contains(&dy) && (0..width as i16).contains(&x) {
+            text[(dy - 3) as usize * width + x as usize].over(bg, 0, 0, true)
+        } else if cursor && x == width as i16 + 1 && (3..10).contains(&dy) {
+            Cell::panel(2, 2, 5, 5, 19)
+        } else {
+            bg
+        }
+    });
 }
 
 /// Single-line text input as used for the manager names and the two fields of the
@@ -458,6 +509,7 @@ pub fn text_input(
 ) -> Run<Vec<u8>> {
     let color = if color == 0 { 0xff } else { color };
     let mut text: Vec<u8> = Vec::new();
+    let field_left = x;
     let height = host.rp.font.map_or(8, |f| {
         host.g.fonts[f as usize]
             .as_ref()
@@ -465,6 +517,9 @@ pub fn text_input(
     });
     loop {
         ui_fill_rect(&mut host.g, &mut host.rp, x + 2, y - 4, x + 4, y, color);
+        if y == 0xe6 && max_width == 40 {
+            manager_field(host, field_left, &text, true);
+        }
         let key = host.getch()?;
         ui_fill_rect(&mut host.g, &mut host.rp, x + 2, y - 4, x + 4, y, bg);
         match key {
@@ -521,6 +576,12 @@ fn draw_level_box(host: &mut Host, k: i16, selected: bool) {
         u8::from(selected) * 0xf + 4,
         0,
     );
+    hd_option(host, x + 181, y + 75, k, selected);
+}
+
+// The two rows of levels.svg hold keys 0..5, AN and AUS in both states.
+fn hd_option(host: &mut Host, x: i16, y: i16, key: i16, selected: bool) {
+    hd_crop(host, 44, [key * 24, 17 * i16::from(selected)], [x, y, 24, 17]);
 }
 
 /// Draws the on/off toggle pair of `PIC\33.VGA`.
@@ -533,15 +594,17 @@ fn draw_toggle(host: &mut Host, pic: BitmapId, x: i16, y: i16, on: bool) {
         .blit_bitmap(pic, 0x64 + 0x30 * on, 0, screen, x, y, 0x18, 0x11);
     host.g
         .blit_bitmap(pic, 0xac - 0x30 * on, 0, screen, x + 0x1a, y, 0x18, 0x11);
+    hd_option(host, x, y, 6, on != 0);
+    hd_option(host, x + 26, y, 7, on == 0);
 }
 
-const LEVEL_LABELS: [&[u8]; 3] = [b"Spiel-Level", b"", b""];
+pub(crate) const LEVEL_LABELS: [&str; 3] = ["Spiel-Level", "", ""];
 /// The mode rows of the dialog, top to bottom, with the bit each row sets.
-const MODE_ROWS: [(&[u8], u8); 4] = [
-    (b"Endlosspiel", MODE_ENDLESS),
-    (b"1-Jahres-Spiel", MODE_ONE_YEAR),
-    (b"3-Jahres-Spiel", MODE_THREE_YEARS),
-    (b"Histor. Start", MODE_HISTORICAL),
+pub(crate) const MODE_ROWS: [(&str, u8); 4] = [
+    ("Endlosspiel", MODE_ENDLESS),
+    ("1-Jahres-Spiel", MODE_ONE_YEAR),
+    ("3-Jahres-Spiel", MODE_THREE_YEARS),
+    ("Histor. Start", MODE_HISTORICAL),
 ];
 
 /// §4.7: level and game-mode dialog of a new game. Returns `(level, flags)`.
@@ -554,11 +617,15 @@ fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
     let h = 0x8e - 0x14 * i16::from(four == 3);
     host.ui
         .draw_button(&mut host.g, &mut host.rp, 0x4e, 0x45, 0xa4, h, true, 8);
+    // Install the button bed first. The left section has pre-centred HD labels
+    // and goes on after the original has written its text to the VGA page.
+    let split = 0xb5 - 0x4e;
+    hd_crop(host, 44, [split, 34], [0xb5, 0x45, 0xa5 - split, h + 1]);
     for i in 0..3i16 {
         ui_draw_text_centered_shadow(
             &mut host.g,
             &mut host.rp,
-            LEVEL_LABELS[i as usize],
+            LEVEL_LABELS[i as usize].as_bytes(),
             0x4f,
             0xb9,
             i * 0x12 + 0x57,
@@ -573,7 +640,7 @@ fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
         ui_draw_text_centered_shadow(
             &mut host.g,
             &mut host.rp,
-            MODE_ROWS[i as usize].0,
+            MODE_ROWS[i as usize].0.as_bytes(),
             0x4f,
             0xb9,
             i * 0x12 + 0x92,
@@ -588,6 +655,7 @@ fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
             flags & MODE_ROWS[i as usize].1 != 0,
         );
     }
+    hd_crop(host, 44, [0, 34], [0x4e, 0x45, split, h + 1]);
     loop {
         let ev = match host.input_poll_mouse() {
             Ok(ev) => ev,

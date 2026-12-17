@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">
+<defs>
+<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#b8c5e0"/><stop offset=".18" stop-color="#7485a8"/><stop offset=".55" stop-color="#47597c"/><stop offset="1" stop-color="#283955"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#233d7b"/><stop offset="1" stop-color="#081536"/></linearGradient>
+<linearGradient id="metal" x2="1" y2=".6"><stop stop-color="#293b60"/><stop offset=".55" stop-color="#526589"/><stop offset="1" stop-color="#233452"/></linearGradient>
+<linearGradient id="gold" x2=".95" y2=".45"><stop stop-color="#fff5bb"/><stop offset=".5" stop-color="#ffce54"/><stop offset="1" stop-color="#ca761b"/></linearGradient>
+<linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#435777"/><stop offset=".5" stop-color="#26354f"/><stop offset="1" stop-color="#141f38"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="320" height="240" rx="0" fill="url(#wall)" stroke="none" stroke-width="0.5"/>
+<g opacity=".035"><path d="M-240 240l240 -240M-232 240l240 -240M-224 240l240 -240M-216 240l240 -240M-208 240l240 -240M-200 240l240 -240M-192 240l240 -240M-184 240l240 -240M-176 240l240 -240M-168 240l240 -240M-160 240l240 -240M-152 240l240 -240M-144 240l240 -240M-136 240l240 -240M-128 240l240 -240M-120 240l240 -240M-112 240l240 -240M-104 240l240 -240M-96 240l240 -240M-88 240l240 -240M-80 240l240 -240M-72 240l240 -240M-64 240l240 -240M-56 240l240 -240M-48 240l240 -240M-40 240l240 -240M-32 240l240 -240M-24 240l240 -240M-16 240l240 -240M-8 240l240 -240M0 240l240 -240M8 240l240 -240M16 240l240 -240M24 240l240 -240M32 240l240 -240M40 240l240 -240M48 240l240 -240M56 240l240 -240M64 240l240 -240M72 240l240 -240M80 240l240 -240M88 240l240 -240M96 240l240 -240M104 240l240 -240M112 240l240 -240M120 240l240 -240M128 240l240 -240M136 240l240 -240M144 240l240 -240M152 240l240 -240M160 240l240 -240M168 240l240 -240M176 240l240 -240M184 240l240 -240M192 240l240 -240M200 240l240 -240M208 240l240 -240M216 240l240 -240M224 240l240 -240M232 240l240 -240M240 240l240 -240M248 240l240 -240M256 240l240 -240M264 240l240 -240M272 240l240 -240M280 240l240 -240M288 240l240 -240M296 240l240 -240M304 240l240 -240M312 240l240 -240M320 240l240 -240M328 240l240 -240" fill="none" stroke="#fff" stroke-width="0.32" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

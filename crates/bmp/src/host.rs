@@ -50,16 +50,31 @@ pub const RIGHT_DOWN: u16 = 3;
 /// One scripted input step.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptStep {
+    Tab,
+    Motion,
+    SceneStyle,
     /// Let `ms` virtual milliseconds pass.
     Wait(u64),
     /// Move the pointer and press/release a button (`right` selects the right one).
-    Click { x: i16, y: i16, right: bool },
+    Click {
+        x: i16,
+        y: i16,
+        right: bool,
+    },
     /// Move the pointer without pressing a button.
-    Move { x: i16, y: i16 },
+    Move {
+        x: i16,
+        y: i16,
+    },
     /// Press and hold the left button at a position (released by `Release`).
-    Press { x: i16, y: i16 },
+    Press {
+        x: i16,
+        y: i16,
+    },
     /// Release the left (or right) button.
-    Release { right: bool },
+    Release {
+        right: bool,
+    },
     /// Queue keyboard characters (`\r` = Enter, `\x08` = Backspace, `\x1b` = Esc).
     Keys(Vec<u8>),
     /// Save the visible screen as `<name>.png` in the screenshot directory.
@@ -116,6 +131,9 @@ pub fn parse_script(text: &str) -> Result<Vec<ScriptStep>, String> {
             }
             "release" => ScriptStep::Release { right: false },
             "type" => ScriptStep::Keys(bmp_formats::font::encode_cp437(rest)),
+            "key" if rest == "tab" => ScriptStep::Tab,
+            "key" if rest == "m" => ScriptStep::Motion,
+            "key" if rest == "n" => ScriptStep::SceneStyle,
             "key" => ScriptStep::Keys(vec![match rest {
                 "enter" => b'\r',
                 "space" => b' ',
@@ -158,6 +176,7 @@ pub struct Quit;
 pub type Run<T> = Result<T, Quit>;
 
 pub struct Host {
+    pub(crate) hd: crate::hd::View,
     pub g: Gfx,
     /// The main rastport `FAR:2f28` on the screen bitmap `FAR:a6ca`.
     pub rp: RastPort,
@@ -187,7 +206,7 @@ pub struct Host {
     key_down: bool,
     /// The program draws `vga` itself (BMINTRO's mode 13h) instead of the library
     /// screen being converted on every present.
-    raw_video: bool,
+    pub(crate) intro: Option<crate::intro::hd::Screen>,
     backend: Backend,
     vga: Vga,
     /// The sound card; `None` when sound is disabled (`DS:018c` = 0).
@@ -244,6 +263,7 @@ impl Host {
         ui.work = Some(g.alloc(Bitmap::new_mem(320, 240)));
         let window = matches!(backend, Backend::Window { .. });
         let mut host = Self {
+            hd: crate::hd::View::new(data, window && mod2026 && !lowres),
             g,
             rp,
             ui,
@@ -257,7 +277,7 @@ impl Host {
             palette_fade: false,
             keys: VecDeque::new(),
             key_down: false,
-            raw_video: false,
+            intro: None,
             backend,
             vga: Vga::new(),
             card,
@@ -268,7 +288,7 @@ impl Host {
             #[cfg(test)]
             display_shots: Vec::new(),
         };
-        if display_layer_on(host.mod2026, window, lowres) {
+        if display_layer_on(host.mod2026, window, lowres) || host.hd.capture.is_some() {
             host.enable_display_layer_with(hires_fonts);
         }
         Ok(host)
@@ -410,6 +430,40 @@ impl Host {
                                 .mouse_event_handler(mask | 1, (x.max(0) * 2) as u16, y as u16);
                         }
                         Event::KeyDown {
+                            keycode: Some(Keycode::N),
+                            repeat,
+                            ..
+                        } if self.hd.scene_visible() => {
+                            if !repeat {
+                                self.hd.classic_scene = !self.hd.classic_scene;
+                                win.invalidate();
+                            }
+                        }
+                        Event::TextInput { ref text, .. }
+                            if self.hd.scene_visible() && text.eq_ignore_ascii_case("n") => {}
+                        Event::KeyDown {
+                            keycode: Some(Keycode::M),
+                            repeat,
+                            ..
+                        } if self.hd.playback.is_some() => {
+                            if !repeat {
+                                self.hd.smooth = !self.hd.smooth;
+                                win.invalidate();
+                            }
+                        }
+                        Event::TextInput { ref text, .. }
+                            if self.hd.playback.is_some() && text.eq_ignore_ascii_case("m") => {}
+                        Event::KeyDown {
+                            keycode: Some(Keycode::Tab),
+                            repeat,
+                            ..
+                        } => {
+                            if !repeat {
+                                self.hd.toggle();
+                                win.invalidate();
+                            }
+                        }
+                        Event::KeyDown {
                             keycode: Some(k), ..
                         } => match k {
                             Keycode::Return | Keycode::KpEnter => self.keys.push_back(b'\r'),
@@ -441,16 +495,28 @@ impl Host {
                 }
                 if last_present.elapsed() >= Duration::from_millis(14) {
                     *last_present = Instant::now();
-                    if self.raw_video {
+                    if let Some(intro) = &mut self.intro {
                         // The picture is written into `self.vga` directly.
                         *composed = None;
-                        win.present(&self.vga).map_err(|_| Quit)?;
+                        if self.hd.modern {
+                            win.present_intro(&self.vga, intro).map_err(|_| Quit)?;
+                        } else {
+                            win.present(&self.vga).map_err(|_| Quit)?;
+                        }
                     } else {
                         let stamp = self.g.frame_stamp();
                         let same = composed.as_deref() == Some(&stamp);
-                        if !same || win.needs_frame() {
+                        let motion = self.hd.modern
+                            && !self.hd.classic_scene
+                            && self.hd.update_scene(elapsed * TICKS_PER_SECOND);
+                        if motion || !same || win.needs_frame() {
                             if self.g.to_display(display_frame) {
-                                win.present_display(display_frame).map_err(|_| Quit)?;
+                                if self.hd.modern {
+                                    win.present_hd(display_frame, &mut self.hd)
+                                        .map_err(|_| Quit)?;
+                                } else {
+                                    win.present_display(display_frame).map_err(|_| Quit)?;
+                                }
                             } else {
                                 self.g.to_vga(&mut self.vga);
                                 win.present(&self.vga).map_err(|_| Quit)?;
@@ -535,10 +601,33 @@ impl Host {
                     self.g
                         .mouse_event_handler(if right { 0x10 } else { 4 }, 0, 0)
                 }
+                ScriptStep::Tab => self.hd.toggle(),
+                ScriptStep::Motion if self.hd.playback.is_some() => self.hd.smooth = !self.hd.smooth,
+                ScriptStep::Motion => self.keys.push_back(b'm'),
+                ScriptStep::SceneStyle if self.hd.scene_visible() => {
+                    self.hd.classic_scene = !self.hd.classic_scene;
+                }
+                ScriptStep::SceneStyle => self.keys.push_back(b'n'),
                 ScriptStep::Keys(k) => self.keys.extend(k),
                 ScriptStep::Shot(name) => {
-                    if !self.raw_video {
+                    if let Some(intro) = &mut self.intro {
+                        if self.hd.modern && let Some(s) = self.hd.capture {
+                            crate::video::write_rgb_png(
+                                &shots.join(format!("{name}-hd.png")),
+                                320 * s as u32,
+                                200 * s as u32,
+                                intro.render(&self.vga, s),
+                            ).map_err(|_| Quit)?;
+                        }
+                    } else {
                         self.g.to_vga(&mut self.vga);
+                        if self.hd.capture.is_some() {
+                            let mut frame = DisplayFrame::new();
+                            if self.g.to_display(&mut frame) {
+                                self.hd.update_scene(*now_ms as f64 / 1000.0 * TICKS_PER_SECOND);
+                                self.hd.save(&frame, shots, &name).map_err(|_| Quit)?;
+                            }
+                        }
                         #[cfg(test)]
                         {
                             let mut frame = DisplayFrame::new();
@@ -622,13 +711,7 @@ impl Host {
         }
     }
 
-    /// Hands the video output to the caller (`true`): from now on `pump` presents
-    /// [`Host::vga_mut`] as it is. `false` returns to the library screen.
-    pub fn set_raw_video(&mut self, on: bool) {
-        self.raw_video = on;
-    }
-
-    /// The emulated VGA output (see [`Host::set_raw_video`]).
+    /// The emulated VGA output during BMINTRO.
     pub fn vga_mut(&mut self) -> &mut Vga {
         &mut self.vga
     }
@@ -913,7 +996,11 @@ impl Host {
             .inspect_err(|e| {
                 self.fatal_error(crate::game::fatal::DISK_ERROR, e);
             })?;
-        let id = self.g.alloc(Bitmap::from_image(&img));
+        let mut bitmap = Bitmap::from_image(&img);
+        if !self.g.art.is_empty() {
+            bitmap.art = crate::hd::sprite(n, img.width, img.height);
+        }
+        let id = self.g.alloc(bitmap);
         // MOD2026: a mod crest and the mod's portrait sheet are drawn into the display layer
         // as their 2x versions; so is a picture with a 2x version of the data directory
         // (PRD R30).
@@ -990,9 +1077,19 @@ impl Host {
         } else {
             0
         };
+        // 47.CP is the title screen, distinct from the 47.VGA draw animation.
+        let sheet = match n {
+            22 | 45 | 46 => Some(n as u8),
+            47 => Some(crate::hd::TITLE_SCREEN),
+            _ => None,
+        };
         for (i, &px) in img.pixels.iter().enumerate() {
             let (x, y) = (i % 320, i / 320);
-            self.g.vram_write(x & 3, (base + y * 80 + x / 4) as u16, px);
+            let off = (base + y * 80 + x / 4) as u16;
+            self.g.vram_write(x & 3, off, px);
+            if let Some(id) = sheet && !self.g.art.is_empty() {
+                self.g.art[crate::hd::index(x, off)] = crate::hd::Cell::asset(id, x, y);
+            }
         }
         Ok(())
     }
@@ -1015,6 +1112,7 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sdl2::{event::Event, keyboard::Keycode};
 
     #[test]
     fn script_parses_all_commands() {
@@ -1187,13 +1285,78 @@ mod tests {
             return;
         };
         eprintln!("SDL video driver: {driver}");
-        let mod_data = std::env::temp_dir().join(format!("bmp-window-mod-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("bmp-window-mod-{}", std::process::id()));
+        let mod_data = root.join("data");
+        std::fs::create_dir_all(&root).unwrap();
         let _ = std::fs::remove_dir_all(&mod_data);
         bmp_game::mod2026::build(&data, &mod_data).unwrap();
+        let setting = root.join("Ansicht.ini");
+        let _ = std::fs::remove_file(&setting);
+        {
+            let mut host = Host::with_window(&mod_data, 1, false, false, false).unwrap();
+            assert!(host.hd.modern);
+            let events = sdl2::init().unwrap().event().unwrap();
+            host.keys.push_back(b'a');
+            host.hd.show_midfield(None);
+            for expected in [true, false] {
+                for repeat in [false, true] {
+                    events.push_event(Event::KeyDown {
+                        timestamp: 0,
+                        window_id: 0,
+                        keycode: Some(Keycode::N),
+                        scancode: None,
+                        keymod: sdl2::keyboard::Mod::NOMOD,
+                        repeat,
+                    }).unwrap();
+                }
+                host.pump().unwrap();
+                assert_eq!(host.hd.classic_scene, expected);
+                assert!(host.hd.modern && host.hd.smooth);
+            }
+            host.hd.close_scene();
+            assert!(!host.hd.scene_visible());
+            for (w, h, scale) in [(1920, 1080, 5), (2560, 1440, 6), (3840, 2160, 9)] {
+                let Backend::Window { win, .. } = &mut host.backend else {
+                    unreachable!()
+                };
+                win.resize_test_window(w, h);
+                for modern in [false, true] {
+                    for repeat in [false, true] {
+                        events
+                            .push_event(Event::KeyDown {
+                                timestamp: 0,
+                                window_id: 0,
+                                keycode: Some(Keycode::Tab),
+                                scancode: None,
+                                keymod: sdl2::keyboard::Mod::NOMOD,
+                                repeat,
+                            })
+                            .unwrap();
+                    }
+                    std::thread::sleep(Duration::from_millis(18));
+                    host.pump().unwrap();
+                    assert_eq!(host.hd.modern, modern);
+                    assert_eq!(crate::hd::View::new(&mod_data, true).modern, modern);
+                    assert_eq!(host.keys.iter().copied().collect::<Vec<_>>(), [b'a']);
+                    let Backend::Window { win, .. } = &host.backend else {
+                        unreachable!()
+                    };
+                    let size = if modern {
+                        (320 * scale, 240 * scale)
+                    } else {
+                        (640, 480)
+                    };
+                    assert_eq!(win.presented.last(), Some(&size));
+                }
+            }
+        }
+        std::fs::write(&setting, "Classic").unwrap();
         let mod_2x = present_one_window_frame(&mod_data, false, false, driver);
         let mod_hires_fonts = present_one_window_frame(&mod_data, false, true, driver);
         let mod_lowres = present_one_window_frame(&mod_data, true, false, driver);
         let _ = std::fs::remove_dir_all(&mod_data);
+        std::fs::remove_file(setting).unwrap();
+        std::fs::remove_dir(root).unwrap();
         let original = present_one_window_frame(&data, false, true, driver);
         assert_eq!(mod_2x, (true, false, (640, 480)), "Mod 2026 data");
         assert_eq!(

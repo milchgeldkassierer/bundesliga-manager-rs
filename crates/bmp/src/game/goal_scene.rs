@@ -36,6 +36,7 @@ pub struct ScenePics {
     /// MOD2026 (PRD R36): the player cells in the goalkeepers' colours, when the scene is
     /// played in the clubs' kits.
     keepers: Option<BitmapId>,
+    colours: Option<[Rgb; KIT_COLOUR_COUNT]>,
 }
 
 /// Frees the live view's sprite and panel pictures and loads the scene player's pictures:
@@ -57,6 +58,7 @@ pub fn match_screen_load_pictures(host: &mut Host, live: &mut LiveView) -> Optio
         sprites,
         goals,
         keepers: None,
+        colours: None,
     })
 }
 
@@ -64,6 +66,7 @@ pub fn match_screen_load_pictures(host: &mut Host, live: &mut LiveView) -> Optio
 /// and repaints the player cells with them: the sheet of `pics` for the two sides and a
 /// second sheet for the two goalkeepers. The pictures on disk stay as they are.
 fn dress_players(host: &mut Host, pics: &mut ScenePics, colours: &[Rgb; KIT_COLOUR_COUNT]) {
+    pics.colours = Some(*colours);
     for (k, c) in colours.iter().enumerate() {
         // The DAC takes 6 bits a channel.
         host.g.palette_set_entry(
@@ -206,7 +209,16 @@ pub fn tore_scene_play(
         } else {
             Vec::new()
         };
-        tore_play_frames(host, pics, &scene, i16::from(screen_y), replay, &keepers)?;
+        if host.mod2026 && host.hd.available {
+            host.hd.playback = Some(crate::hd::pixel2::Playback::new(
+                &scene, goal, pics.colours, &keepers,
+            ));
+        }
+        let result = tore_play_frames(host, pics, &scene, i16::from(screen_y), replay, &keepers);
+        // Keep the last image valid on both VGA pages until the event panel is overwritten.
+        host.hd.update_scene(f64::from(host.g.bios_ticks));
+        host.hd.playback = None;
+        result?;
     }
     host.g.mouse_pointer_show();
     Ok(force_e)
@@ -357,6 +369,13 @@ fn tore_play_frames(
                 tore::VIEW_WIDTH as i16,
                 tore::VIEW_HEIGHT as i16,
             );
+            if let Some(player) = &mut host.hd.playback {
+                // Frame zero is held by the original timer. Interpolate only
+                // during the final normal frame interval of that hold.
+                let hold = if i == 0 { tore::FIRST_FRAME_HOLD_TICKS } else { 0 };
+                player.set_frame(usize::from(i), host.g.bios_ticks.wrapping_add(u32::from(hold)), ticks);
+                crate::hd::scene_region(&mut host.g, screen, screen_y);
+            }
         }
         if i == 0 {
             host.g.vga_copy_page(0, crate::gfx::PAGE_SIZE);

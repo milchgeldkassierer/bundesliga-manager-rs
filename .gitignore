@@ -40,3 +40,19 @@ credentials.json
 
 # Progress screenshots show original artwork – kept local only
 /progress/
+
+# Local HD installation, test data and developer exports
+/data/
+/Testdaten/
+/Vergleich/
+/Debug/
+/Originalgrafiken/
+/Sicherungen/
+/Grafiken/
+*.bak
+*.exe
+*.dll
+*.man
+Ansicht.ini
+HIGH.[0-9]*
+/out/

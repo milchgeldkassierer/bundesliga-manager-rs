@@ -116,6 +116,7 @@ pub(crate) fn blocks_of(hires: &VgaImage, img: &VgaImage) -> Vec<Block> {
 /// A presented display frame: `height` rows of [`DISPLAY_W`] indexed pixels and the DAC.
 #[derive(Clone)]
 pub struct DisplayFrame {
+    pub art: Vec<crate::hd::Cell>,
     pub height: usize,
     pub pixels: Vec<u8>,
     pub dac: [[u8; 3]; 256],
@@ -131,6 +132,7 @@ impl DisplayFrame {
     pub fn new() -> Self {
         Self {
             height: 2 * MAX_HEIGHT,
+            art: vec![Default::default(); WIDTH * MAX_HEIGHT],
             pixels: vec![0; DISPLAY_W * 2 * MAX_HEIGHT],
             dac: [[0; 3]; 256],
         }

@@ -16,3 +16,9 @@ opt-level = 1
 bmp-formats = { path = "crates/bmp-formats" }
 bmp-game = { path = "crates/bmp-game" }
 bmp-sound = { path = "crates/bmp-sound" }
+
+[profile.portable]
+inherits = "release"
+lto = "thin"
+strip = "symbols"
+codegen-units = 1

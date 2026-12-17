@@ -350,11 +350,28 @@ fn training_draw_cost_bar(host: &mut Host, bmp: BitmapId, n: i16) {
     let (g, rp) = (&mut host.g, &mut host.rp);
     ui_draw_line(g, rp, 0xd9, 0xd4, 0xd9 + n, 0xd4, 0x1d);
     ui_draw_line(g, rp, 0xd9, 0xd5, 0xd9 + n, 0xd5, 0x1d);
+
     host.set_font(2);
     let cost = lshr(lmul(i32::from(n) + 1, 10000), 4);
     let cost = lmul(cost, GAME_OPTION_B) / GAME_OPTION_A;
     let t = bmp_game::rng::format_long_thousands(cost, host.number_format());
     centered(host, &t, 0xd3, 0x105, 0xdf, 0x1d, 0xff);
+    if !host.g.art.is_empty() {
+        use crate::hd::{Cell, layout, letters};
+        let chars = t.iter().map(|&c| (96 + u16::from(c - 32), 6)).collect::<Vec<_>>();
+        let columns = layout(&chars);
+        let width = columns.len();
+        let text = letters(&columns, 0x1d, 0, &vec![0; width * 8], false);
+        let start = 25 - width as i16 / 2;
+
+        host.g.hd_region(screen, [209, 193, 50, 41], |x, y| {
+            let bg = Cell::meter(x, y, n, true);
+            if (30..38).contains(&y) && (0..width as i16).contains(&(x - start)) {
+                return text[(y - 30) as usize * width + (x - start) as usize].over(bg, 0, 0, true);
+            }
+            bg
+        });
+    }
 }
 
 /// Draws (`mode` 1) or erases (`mode` 0) the balls `a..b` of training bar
@@ -411,6 +428,16 @@ fn training_draw_slot_bar(host: &mut Host, bmp: BitmapId, col: i16, mut a: i16, 
         }
         a = (a - 1) * 16 + x0;
         let e = b * 16 + x0 - 6;
+        // A 15-pixel disc needs a three-pixel margin in a 21-pixel slot.
+        let slot = |host: &mut Host, px: i16| {
+            host.g.hd_region(screen, [px, y + 1, 15, 16], |dx, dy| {
+                if mode != 0 && dy > 0 {
+                    crate::hd::Cell::asset(49, (21 + dx) as usize, (20 + dy) as usize)
+                } else {
+                    crate::hd::Cell::asset(49, 25, 4)
+                }
+            });
+        };
         if mode == 0 {
             if a < 0x23 {
                 a = 0x23;
@@ -418,11 +445,13 @@ fn training_draw_slot_bar(host: &mut Host, bmp: BitmapId, col: i16, mut a: i16, 
             for i in 0..((e - a) - 0xb) / 15 {
                 host.g
                     .blit_bitmap(bmp, 0x17, 2, screen, i * 16 + a, y + 1, 15, 15);
+                slot(host, i * 16 + a);
             }
         } else {
             while a < e {
                 host.g
                     .blit_bitmap_transparent(bmp, 0x15, 0x15, screen, a, y + 1, 15, 15);
+                slot(host, a);
                 a += 16;
             }
         }
@@ -514,6 +543,7 @@ pub fn screen_training(host: &mut Host, session: &mut Session, state: &mut GameS
     training_draw_slot_bar(host, p1, 10, 1, v, 1);
     fill(host, 3, 0xb7, 0x16, 0xe8, 7);
     ui_draw_frame(&mut host.g, &mut host.rp, 3, 0xb7, 0x16, 0xe8, 1);
+    host.g.hd_panel(screen, 3, 183, 20, 50, 8);
     let e = training_effects(state);
     let mut sum = e[1].wrapping_add(e[0]);
     if sum == 0 {
@@ -546,6 +576,7 @@ pub fn screen_training(host: &mut Host, session: &mut Session, state: &mut GameS
             0xdf,
             0,
         );
+        host.g.hd_panel(screen, 6 * s + 5, 185 + h, 4, 39 - h, c);
     }
     host.screen_fade(1)?;
     loop {

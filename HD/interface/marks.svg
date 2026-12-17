@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="102">
+<defs><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#324b7b"/><stop offset="1" stop-color="#0b1737"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#425477"/><stop offset=".26" stop-color="#eaedff"/><stop offset=".48" stop-color="#94a7c7"/><stop offset=".85" stop-color="#354665"/><stop offset="1" stop-color="#17223c"/></linearGradient><linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fff3bc"/><stop offset=".55" stop-color="#ffd065"/><stop offset="1" stop-color="#da8221"/></linearGradient></defs>
+<g transform="translate(39 1)"><rect x="8" y="10" width="22" height="11" rx="1" fill="#732234" stroke="none" stroke-width="0.5"/>
+<rect x="11" y="8" width="7" height="3" rx="0" fill="#732234" stroke="none" stroke-width="0.5"/>
+<rect x="23" y="11" width="5" height="2" rx="0" fill="#ffb335" stroke="none" stroke-width="0.5"/>
+<circle cx="18" cy="15.5" r="5.6" fill="#edb22e"/><circle cx="18" cy="15.5" r="4" fill="#112648"/><circle cx="17" cy="14" r="1.3" fill="white"/></g>
+<g transform="translate(78 1)">
+<circle cx="19" cy="15" r="12" fill="#007252" stroke="none" stroke-width="0.4"/>
+<circle cx="19" cy="15" r="10" fill="none" stroke="#fff" stroke-width="1.2"/>
+<rect x="3" y="11" width="32" height="8" rx="1" fill="#fff" stroke="none" stroke-width="0.45"/>
+</g>
+<g transform="translate(117 1)">
+<path d="M19 1L23 10H34L25 16L29 25L19 19L9 25L13 16L4 10H15Z" fill="#b72136" stroke="none" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="translate(156 1)">
+<path d="M3 9H11L19 21L27 9H35L19 29Z" fill="#77af49" stroke="none" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 9L19 25L31 9" fill="none" stroke="white" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="translate(0 34)">
+<rect x="2" y="12" width="34" height="13" rx="0" fill="#36528b" stroke="none" stroke-width="0.45"/>
+<circle cx="15" cy="18" r="5" fill="#f64a3f" stroke="none" stroke-width="0.4"/>
+<circle cx="23" cy="18" r="5" fill="#faac36" stroke="none" stroke-width="0.4"/>
+</g>
+<g transform="translate(78 34)">
+<rect x="2" y="5" width="4" height="13" rx="1" fill="#586b9b" stroke="none" stroke-width="0.45"/>
+<rect x="8" y="5" width="4" height="13" rx="1" fill="#586b9b" stroke="none" stroke-width="0.45"/>
+<rect x="14" y="5" width="4" height="13" rx="1" fill="#586b9b" stroke="none" stroke-width="0.45"/>
+<rect x="20" y="5" width="4" height="13" rx="1" fill="#586b9b" stroke="none" stroke-width="0.45"/>
+<rect x="26" y="5" width="4" height="13" rx="1" fill="#586b9b" stroke="none" stroke-width="0.45"/>
+<rect x="32" y="5" width="4" height="13" rx="1" fill="#586b9b" stroke="none" stroke-width="0.45"/>
+</g>
+<g transform="translate(117 34)"><path fill="#14438f" d="M22 3A12.6 12.6 0 1 0 22 27V21A7.5 7.5 0 1 1 22 9Z"/><path fill="#14438f" d="M21 9H36L31 14.5H21Z"/><path fill="#cb1931" d="M21 15.5H31L36 21H21Z"/></g>
+<g transform="translate(156 34)"><path fill="#ad591f" stroke="#613416" stroke-width=".6" d="M3 5L12 14L18 9L22 12L35 4V23H3Z"/><path fill="#ffcc72" d="M28 0L29 4L32 5L29 6L28 10L27 6L24 5L27 4Z"/></g>
+</svg>

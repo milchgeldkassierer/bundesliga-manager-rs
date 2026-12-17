@@ -829,6 +829,10 @@ pub(crate) mod tests {
     /// A save written by the port on Mod 2026 data: a new game on `mana` at its
     /// first office turn. Leaves the selected layout as it was.
     pub(crate) fn mod_save_bytes(mana: &ManaDat) -> Vec<u8> {
+        mod_state(mana).to_savegame().to_bytes().unwrap()
+    }
+
+    fn mod_state(mana: &ManaDat) -> GameState {
         use bmp_game::newgame::{
             CupDraws, GameOptions, MODE_ENDLESS, ManagerChoice, MenuChoices, new_game, startup,
         };
@@ -857,7 +861,28 @@ pub(crate) mod tests {
         };
         new_game(&mut s, &mut rt, &mut rng, mana, &choices, 35400, &mut draws);
         set_layout(previous);
-        s.to_savegame().to_bytes().unwrap()
+        s
+    }
+
+    #[test]
+    fn chart_preview_save() {
+        let Some(file) = std::env::var_os("BMP_CHART_FIXTURE") else { return };
+        let dir = bmp_formats::data_dir().unwrap();
+        let mana = ManaDat::parse(&std::fs::read(dir.join("MANA.DAT")).unwrap()).unwrap();
+        let mut s = mod_state(&mana);
+        let m = &mut s.managers[0];
+        let places = [15, 11, 12, 8, 5, 6, 9, 8, 6, 4, 3, 5, 4, 2, 1, 3, 4, 2, 2, 1, 0, 3, 2, 1];
+        m.position_history[..places.len()].copy_from_slice(&places);
+        s.team_tables[m.team as usize].played = [12, 12, 0, 0];
+        s.day_counter = 145;
+        m.values_13a[0] = 12;
+        m.home_attendance[..12].copy_from_slice(&[21, 28, 26, 19, 25, 30, 34, 27, 38, 35, 40, 42]);
+        let ranks = [50, 45, 37, 31, 24, 21, 19, 14, 17, 25, 19, 12, 8, 6, 3, 1];
+        s.logged_rounds = ranks.len() as u16;
+        for (row, rank) in m.round_log.iter_mut().zip(ranks) {
+            *row = [rank, (rank - 1) / 18, 0, 0];
+        }
+        std::fs::write(file, s.to_savegame().to_bytes().unwrap()).unwrap();
     }
 
     /// `MOD.MAN` holding [`mod_save_bytes`] of `BMP_DATA`'s `MANA.DAT` in a

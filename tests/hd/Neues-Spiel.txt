@@ -1,0 +1,78 @@
+# New game. Compare Classic / HD before and after the carousel scroll,
+# text entry, crest assignment and game-mode selection. No career is created.
+key space
+wait 500
+click 160 120
+wait 4000
+move 80 165
+wait 100
+shot Auswahl
+key tab
+shot Auswahl-Classic
+key tab
+click 309 63
+wait 900
+move 80 165
+wait 100
+shot Rechts
+click 12 63
+wait 900
+move 80 165
+wait 100
+shot Zurueck
+click 40 220
+wait 200
+type ad
+wait 200
+shot Eingabe
+key tab
+shot Eingabe-Classic
+key tab
+type i
+key enter
+wait 200
+click 40 120
+wait 300
+move 80 165
+wait 100
+shot Wappen
+click 120 222
+wait 200
+type simon
+key enter
+wait 200
+click 309 63
+wait 900
+click 123 126
+wait 200
+move 80 165
+wait 100
+shot Zwei
+click 120 222
+wait 200
+key esc
+wait 200
+click 12 63
+wait 900
+move 80 165
+wait 100
+shot Geloescht
+rclick 160 120
+wait 500
+move 262 96
+wait 100
+shot Spiellevel
+key tab
+shot Spiellevel-Classic
+key tab
+click 219 117
+wait 200
+click 192 160
+wait 200
+click 192 195
+wait 200
+move 262 96
+wait 100
+shot Wahl
+key tab
+shot Wahl-Classic

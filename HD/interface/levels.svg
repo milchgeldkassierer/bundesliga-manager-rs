@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="192" height="177" viewBox="0 0 192 177">
+  <defs>
+    <linearGradient id="slate" x2=".24" y2="1">
+      <stop stop-color="#637297"/><stop offset=".46" stop-color="#4a587c"/>
+      <stop offset="1" stop-color="#374364"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".17" y2="1">
+      <stop stop-color="#ecefff"/><stop offset=".38" stop-color="#a8b4d2"/>
+      <stop offset="1" stop-color="#717da0"/>
+    </linearGradient>
+    <linearGradient id="amber" x2=".22" y2="1">
+      <stop stop-color="#ffedac"/><stop offset=".55" stop-color="#ffd169"/>
+      <stop offset="1" stop-color="#ed9d35"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".16" y2="1">
+      <stop stop-color="#1b357a"/><stop offset=".45" stop-color="#102563"/>
+      <stop offset="1" stop-color="#0b1645"/>
+    </linearGradient>
+    <linearGradient id="divider">
+      <stop stop-color="#90a5d6" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#90a5d6" stop-opacity=".76"/>
+      <stop offset=".78" stop-color="#90a5d6" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#90a5d6" stop-opacity="0"/>
+    </linearGradient>
+    <g id="key">
+      <rect width="24" height="17" fill="#060c27"/>
+      <rect x=".3" y=".3" width="23.4" height="16.4" fill="#242c4b"/>
+      <path d="M.3 .3H23.7L21.9 2.1H2.1V14.9L.3 16.7Z" fill="url(#rim)"/>
+      <path d="M.3 .3H23.7L23.1 .9H.9V16.1L.3 16.7Z" fill="#d9e3fa"/>
+      <rect x="1.85" y="1.85" width="20.3" height="13.3" fill="url(#slate)" stroke="#8593b4" stroke-width=".45"/>
+      <path d="M2.1 14.9V2.1H21.9" fill="none" stroke="#b3c0e0" stroke-width=".4"/>
+    </g>
+    <g id="selected">
+      <rect width="24" height="17" fill="#070d28"/>
+      <rect x=".3" y=".3" width="23.4" height="16.4" fill="#fff1ba"/>
+      <path d="M.3 .3H23.7L22 2H2V15L.3 16.7Z" fill="#ac601f"/>
+      <rect x="1.6" y="1.6" width="20.8" height="13.8" fill="url(#amber)"/>
+      <path d="M1.5 15.4H22.4V1.6" fill="none" stroke="#ffe096" stroke-width=".45"/>
+    </g>
+    <g id="pair">
+      <use xlink:href="#key"/>
+      <use xlink:href="#selected" y="17"/>
+    </g>
+  </defs>
+
+  <!-- 0..5, AN, AUS. Text is rasterised with the game typeface. -->
+  <use xlink:href="#pair"/>
+  <use xlink:href="#pair" x="24"/>
+  <use xlink:href="#pair" x="48"/>
+  <use xlink:href="#pair" x="72"/>
+  <use xlink:href="#pair" x="96"/>
+  <use xlink:href="#pair" x="120"/>
+  <use xlink:href="#pair" x="144"/>
+  <use xlink:href="#pair" x="168"/>
+
+  <!-- Inclusive bounds of the 164 x 142 DOS dialog. -->
+  <g transform="translate(0 34)">
+    <rect width="165" height="143" fill="#090e26"/>
+    <rect x=".4" y=".4" width="164.2" height="142.2" fill="#3c486c"/>
+    <path d="M.4 .4H164.6L162 3H3V140L.4 142.6Z" fill="url(#rim)"/>
+    <rect x="1.75" y="1.75" width="161.5" height="139.5" fill="#687699" stroke="url(#rim)" stroke-width=".58"/>
+    <rect x="2.85" y="2.85" width="159.3" height="137.3" fill="url(#blue)" stroke="#17203f" stroke-width=".74"/>
+    <path d="M2.85 140.15H162.15V2.85" fill="none" stroke="#a2afce" stroke-width=".5"/>
+    <path d="M7 62.3H158" stroke="#040d33" stroke-width=".75"/>
+    <path d="M7 62.8H158" stroke="url(#divider)" stroke-width=".42"/>
+    <path d="M7 82.4H99M7 100.4H99M7 118.4H99" stroke="url(#divider)" stroke-width=".34" opacity=".6"/>
+  </g>
+</svg>

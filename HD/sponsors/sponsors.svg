@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240">
+<defs><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#324b7b"/><stop offset="1" stop-color="#0b1737"/></linearGradient><linearGradient id="button" x2="0" y2="1"><stop stop-color="#a8bfdf"/><stop offset=".13" stop-color="#677ca3"/><stop offset="1" stop-color="#202e50"/></linearGradient><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fffdd5"/><stop offset=".5" stop-color="#ffce6b"/><stop offset="1" stop-color="#a95e16"/></linearGradient></defs>
+<rect x="0" y="0" width="320" height="240" rx="0" fill="url(#navy)" stroke="none" stroke-width="0.45"/>
+<rect x="4" y="3" width="312" height="12" rx="1" fill="#071830" stroke="#597299" stroke-width="0.45"/>
+<rect x="4" y="58" width="108" height="173" rx="2" fill="url(#button)" stroke="#d5e0fc" stroke-width="0.45"/>
+<rect x="116" y="56" width="200" height="54" rx="1.5" fill="#0e1c38" stroke="#91a6c4" stroke-width="0.45"/>
+<rect x="124" y="64" width="44" height="36" rx="1" fill="url(#button)" stroke="none" stroke-width="0.45"/>
+<rect x="127" y="67" width="38" height="30" rx="0" fill="#624d36" stroke="none" stroke-width="0.45"/>
+<rect x="116" y="112" width="200" height="118" rx="1" fill="#101d37" stroke="#92a9c7" stroke-width="0.45"/>
+<rect x="6" y="16" width="43" height="37" rx="1" fill="url(#button)" stroke="#adbfdc" stroke-width="0.45"/>
+<rect x="7" y="18" width="41" height="33" rx="0" fill="#634926" stroke="none" stroke-width="0.45"/>
+<rect x="58" y="16" width="43" height="37" rx="1" fill="url(#button)" stroke="#adbfdc" stroke-width="0.45"/>
+<rect x="59" y="18" width="41" height="33" rx="0" fill="#634926" stroke="none" stroke-width="0.45"/>
+<rect x="110" y="16" width="43" height="37" rx="1" fill="url(#button)" stroke="#adbfdc" stroke-width="0.45"/>
+<rect x="111" y="18" width="41" height="33" rx="0" fill="#634926" stroke="none" stroke-width="0.45"/>
+<rect x="162" y="16" width="43" height="37" rx="1" fill="url(#button)" stroke="#adbfdc" stroke-width="0.45"/>
+<rect x="163" y="18" width="41" height="33" rx="0" fill="#634926" stroke="none" stroke-width="0.45"/>
+<rect x="214" y="16" width="43" height="37" rx="1" fill="url(#button)" stroke="#adbfdc" stroke-width="0.45"/>
+<rect x="215" y="18" width="41" height="33" rx="0" fill="#634926" stroke="none" stroke-width="0.45"/>
+<rect x="266" y="16" width="43" height="37" rx="1" fill="url(#button)" stroke="#adbfdc" stroke-width="0.45"/>
+<rect x="267" y="18" width="41" height="33" rx="0" fill="#634926" stroke="none" stroke-width="0.45"/>
+<rect x="118" y="114" width="196" height="10" rx="0" fill="#31496c" stroke="none" stroke-width="0.45"/>
+<path d="M118 124h196" fill="none" stroke="#ffcb72" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="118" y="174" width="196" height="10" rx="0" fill="#31496c" stroke="none" stroke-width="0.45"/>
+<path d="M118 184h196" fill="none" stroke="#ffcb72" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="216" y="127.5" width="94" height="12" rx="0.6" fill="#000" stroke="#52668a" stroke-width="0.45"/>
+<rect x="216" y="141.5" width="94" height="12" rx="0.6" fill="#000" stroke="#52668a" stroke-width="0.45"/>
+<rect x="216" y="155.5" width="94" height="12" rx="0.6" fill="#000" stroke="#52668a" stroke-width="0.45"/>
+<rect x="216" y="184.5" width="94" height="12" rx="0.6" fill="#000" stroke="#52668a" stroke-width="0.45"/>
+<rect x="216" y="209.5" width="94" height="12" rx="0.6" fill="#000" stroke="#52668a" stroke-width="0.45"/>
+<path d="M216 204h94" fill="none" stroke="#dee5ff" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="181" y="60" width="30" height="23" rx="1" fill="url(#button)" stroke="none" stroke-width="0.45"/>
+<rect x="217" y="91" width="48" height="16" rx="1" fill="url(#button)" stroke="none" stroke-width="0.45"/>
+<rect x="181" y="84" width="30" height="23" rx="1" fill="url(#button)" stroke="none" stroke-width="0.45"/>
+<rect x="265" y="91" width="48" height="16" rx="1" fill="url(#button)" stroke="none" stroke-width="0.45"/>
+</svg>

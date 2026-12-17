@@ -1,0 +1,945 @@
+//! Screen-space artwork follows the game's blits, including offscreen pages and cursor backups.
+pub(crate) mod charts;
+mod facilities;
+mod office_art;
+pub(crate) mod pixel2;
+mod typeface;
+use crate::{
+    display::{DISPLAY_W, DisplayFrame},
+    video::{Vga, WIDTH, write_rgb_png},
+};
+use bmp_formats::{
+    font::{FontId, Glyph},
+    hires_font,
+};
+use resvg::{tiny_skia as sk, usvg};
+use std::path::{Path, PathBuf};
+
+pub fn index(plane: usize, offset: u16) -> usize {
+    (plane & 3) * 65536 + offset as usize
+}
+
+pub fn scale(width: u32, height: u32) -> usize {
+    width.div_ceil(320).min(height.div_ceil(240)).clamp(3, 12) as usize
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+struct Ink {
+    id: u16,
+    phase: u16,
+    step: u16,
+    next: u8,
+    y: u8,
+    colour: u8,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct Cell {
+    sheet: u8,
+    x: u16,
+    y: u8,
+    background: u8,
+    width: u16,
+    height: u8,
+    ink: Ink,
+    shadow: Ink,
+    cursor: u8,
+    under_cursor: [u8; 4],
+}
+
+impl Cell {
+    pub fn press_photo(number: u16, x: i16, y: i16, w: i16, h: i16) -> Self {
+        Self {
+            width: w as u16,
+            height: h as u8,
+            background: (number - 1000) as u8,
+            ..Self::asset(MOD_PHOTO, x as usize, y as usize)
+        }
+    }
+    pub fn with_cursor(mut self, index: usize, block: [u8; 4]) -> Self {
+        self.cursor = (index + 1) as u8;
+        self.under_cursor = block;
+        self
+    }
+
+    pub fn asset(sheet: u8, x: usize, y: usize) -> Self {
+        Self {
+            sheet,
+            x: x as u16,
+            y: y as u8,
+            ..Self::default()
+        }
+    }
+
+    pub fn meter(x: i16, y: i16, value: i16, youth: bool) -> Self {
+        let mut bg = Self::asset(37, x as usize, (y + if youth { 54 } else { 0 }) as usize);
+        let dx = x - (5 + (38 * value.clamp(0, 34) + 17) / 34);
+        let bottom = if youth { 26 } else { 27 };
+        let top = bottom - 4 - (11 * value.clamp(0, 34) + 17) / 34;
+        if (0..2).contains(&dx) && (top..bottom).contains(&y) {
+            bg.width = (dx + 1) as u16;
+            bg.height = (95 + y - top) as u8;
+        }
+        bg
+    }
+
+    pub fn shirt(x: i16, y: i16, sx: i16, sy: i16) -> Self {
+        Self {
+            width: (sx + 1) as u16,
+            height: sy as u8,
+            ..Self::asset(46, x as usize, y as usize)
+        }
+    }
+
+    pub fn stadium(pic: u8, x: i16, y: i16, overlay: Option<(i16, i16)>) -> Self {
+        let mut cell = Self::asset(pic, x as usize, y as usize);
+        if let Some((sx, sy)) = overlay {
+            cell.width = sx as u16 + 1;
+            cell.height = sy as u8;
+        }
+        cell
+    }
+
+    pub fn panel(x: i16, y: i16, w: i16, h: i16, background: u8) -> Self {
+        Self {
+            sheet: 4,
+            x: x as u16,
+            y: y as u8,
+            width: w as u16,
+            height: h as u8,
+            background,
+            ..Default::default()
+        }
+    }
+
+    pub fn over(mut self, under: Self, old: u8, value: u8, transparent: bool) -> Self {
+        // The DOS cobweb covers a disabled icon or a completely empty slot.
+        if transparent && self.sheet == 3 && self.y / 24 == 6 && self.x / 33 == 5 {
+            return if under.sheet == 3 {
+                Self { sheet: 5, ..under }
+            } else {
+                self
+            };
+        }
+        if transparent && self.sheet == 43 && under.sheet == 50 {
+            return Self { sheet: 51, ..under };
+        }
+        if transparent && self.sheet == 49 {
+            return self;
+        }
+        if transparent
+            && self.sheet == 41
+            && self.y >= 121
+            && self.x >= 26
+            && under.sheet == 41
+            && under.height >= 135
+        {
+            return Self {
+                height: 148 + (under.height - 135) % 13,
+                ..under
+            };
+        }
+        // Keep the number when a highlight ring is placed on a player.
+        if transparent
+            && self.sheet == 41
+            && self.y >= 121
+            && self.x >= 26
+            && under.sheet == 41
+            && (14..=26).contains(&under.width)
+        {
+            return Self {
+                width: under.width + 52,
+                ..under
+            };
+        }
+        if transparent && self.sheet == 41 && self.y >= 121 && under.sheet == 41 {
+            return Self {
+                width: self.x + 1,
+                height: self.y,
+                ink: self.ink,
+                ..under
+            };
+        }
+        if self.sheet == 40 && transparent {
+            return under;
+        }
+        if self.sheet == 254 {
+            // Preserve the background under the DOS heading's one-pixel offset.
+            // Raw VGA backgrounds need a colour snapshot before the classic write.
+            return if under.sheet == 0 && under.ink.id == 0 && value != 0 {
+                Self {
+                    sheet: 1,
+                    background: old,
+                    ..Default::default()
+                }
+            } else {
+                under
+            };
+        }
+        if self.sheet == 255 {
+            // A glyph is expanded once, then carried as a resolved layer on later copies.
+            self.sheet = 0;
+            if transparent {
+                if self.ink.id == 0 {
+                    return under;
+                }
+                self.background = if under.ink.id == 0 && !matches!(under.sheet, 1 | 4) {
+                    old
+                } else {
+                    under.background
+                };
+                self.shadow = under.ink;
+                self.sheet = under.sheet;
+                self.x = under.x;
+                self.y = under.y;
+                self.width = under.width;
+                self.height = under.height;
+            }
+            return self;
+        }
+        if transparent && value == 0 {
+            under
+        } else {
+            self
+        }
+    }
+
+    pub fn update(&mut self, op: impl Fn(u8) -> u8) {
+        if op(0) == op(1) {
+            *self = Self {
+                sheet: 1,
+                background: op(0),
+                ..Default::default()
+            };
+        } else {
+            self.background = op(self.background);
+            self.ink.colour = op(self.ink.colour);
+            self.shadow.colour = op(self.shadow.colour);
+        }
+    }
+}
+
+pub(crate) const LAMP_SIZES: [(u32, u32); 3] = [(9, 17), (12, 22), (15, 26)];
+pub(crate) const BOARD_SIZES: [(u32, u32); 3] = [(18, 8), (25, 11), (32, 14)];
+
+mod press;
+
+const WINNER_BASE: u8 = 57;
+const KRON: u8 = WINNER_BASE + 5;
+const CURSOR: usize = KRON as usize + 1;
+pub(crate) const TITLE_SCREEN: u8 = (CURSOR + 1) as u8;
+const SHEET_COUNT: usize = TITLE_SCREEN as usize + 1;
+const MOD_PHOTO: u8 = 230;
+const MATCH_SCENE: u8 = 231;
+
+pub(crate) fn scene_region(g: &mut crate::gfx::Gfx, screen: crate::gfx::BitmapId, y: i16) {
+    use bmp_formats::tore::{VIEW_HEIGHT, VIEW_SCREEN_X, VIEW_WIDTH};
+    g.hd_region(
+        screen,
+        [VIEW_SCREEN_X, y, VIEW_WIDTH as i16, VIEW_HEIGHT as i16],
+        |x, y| Cell::asset(MATCH_SCENE, x as usize, y as usize),
+    );
+}
+
+pub fn sprite(n: u16, width: u16, height: u16) -> Vec<Cell> {
+    if (200..=229).contains(&n) && (1..=107).contains(&width) && (1..=106).contains(&height) {
+        return (0..height)
+            .flat_map(|y| {
+                (0..width).map(move |x| Cell {
+                    width,
+                    height: height as u8,
+                    ..Cell::asset(n as u8, x as usize, y as usize)
+                })
+            })
+            .collect();
+    }
+    if !matches!(n, 0..=21 | 23..=25 | 28 | 31..=43 | 47 | 48 | 50..=54) {
+        return Vec::new();
+    }
+    let sheet = match n {
+        0 => office_art::PORTRAITS,
+        1 => 49,
+        5 => 50,
+        4 => office_art::TITLE,
+        6 => 41,
+        7 => 42,
+        39 => KRON,
+        41 => 55,
+        42 => 56,
+        50..=54 => WINNER_BASE + (n - 50) as u8,
+        _ => n as u8,
+    };
+    let mut cells = Vec::with_capacity(width as usize * height as usize);
+    for y in 0..height as usize {
+        for x in 0..width as usize {
+            let keep = match n {
+                // The Mod 2026 sheet appends more portraits after the four originals.
+                0 => x >= office_art::ORIGINAL_WIDTH || x % 41 == 40 || y >= 40,
+                // Sheet 8 also contains the original pitch and stretcher animation.
+                8 => {
+                    !((102..142).contains(&y) && (1..163).contains(&x)
+                        || (102..115).contains(&y) && (163..176).contains(&x))
+                }
+                41 | 42 => x >= 48 || y >= 57,
+                38 => x >= 155 || y >= 129,
+                40 => y >= 90 || x >= 158,
+                37 => (52..54).contains(&y) || ((31..52).contains(&y) && x >= 32),
+                3 => (y / 24 * 6 + x / 33) >= 45,
+                _ => false,
+            };
+            cells.push(if keep {
+                Cell::default()
+            } else {
+                Cell::asset(sheet, x, y)
+            });
+        }
+    }
+    cells
+}
+
+#[test]
+fn live_overlay_keeps_pitch_and_stretcher() {
+    let sheet = sprite(8, 320, 174);
+    for y in 0..102 {
+        assert!(sheet[y * 320..y * 320 + 188].iter().all(|c| c.sheet == 0));
+    }
+    for (x, y) in [
+        (1, 102),
+        (42, 102),
+        (83, 102),
+        (124, 102),
+        (163, 102),
+        (175, 114),
+    ] {
+        assert_eq!(sheet[y * 320 + x].sheet, 8);
+    }
+    assert_eq!(sheet[115 * 320 + 163].sheet, 0);
+}
+
+fn glyphs() -> &'static [Glyph] {
+    static GLYPHS: std::sync::OnceLock<Vec<Glyph>> = std::sync::OnceLock::new();
+    GLYPHS.get_or_init(|| {
+        FontId::ALL
+            .into_iter()
+            .flat_map(|id| {
+                hires_font::glyphs(id)
+                    .into_iter()
+                    .chain([hires_font::euro(id)])
+            })
+            .collect()
+    })
+}
+
+// A VGA column can straddle two letters. Save its fractional position so the
+// renderer can sample both outlines at monitor resolution without rounding advances.
+const ONE: usize = 4096;
+#[derive(Clone, Copy)]
+pub struct Column {
+    id: u16,
+    next: u8,
+    phase: u16,
+    step: u16,
+}
+
+pub fn layout(chars: &[(u16, u8)]) -> Vec<Column> {
+    let mut result = Vec::new();
+    let mut rest = chars;
+    while !rest.is_empty() {
+        // Leading/trailing spaces and multi-space table stops keep their old offsets.
+        let mut n = 1;
+        if rest[0].0 % 96 != 0 {
+            while n < rest.len() {
+                if rest[n].0 % 96 == 0 && (n + 1 == rest.len() || rest[n + 1].0 % 96 == 0) {
+                    break;
+                }
+                n += 1;
+            }
+        }
+        let (run, tail) = rest.split_at(n);
+        let width = run.iter().map(|v| v.1 as usize).sum::<usize>();
+        for x in 0..width {
+            let at = x * n / width;
+            let phase = (x * n % width) * ONE / width;
+            let step = ((x + 1) * n * ONE / width) - (x * n * ONE / width);
+            result.push(Column {
+                id: run[at].0,
+                next: run.get(at + 1).map_or(0, |v| (v.0 % 96) as u8),
+                phase: phase as u16,
+                step: step as u16,
+            });
+        }
+        rest = tail;
+    }
+    result
+}
+
+pub fn letters(cols: &[Column], fg: u8, bg: u8, bits: &[u8], heading_shadow: bool) -> Vec<Cell> {
+    if heading_shadow {
+        return vec![
+            Cell {
+                sheet: 254,
+                ..Default::default()
+            };
+            bits.len()
+        ];
+    }
+    bits.iter()
+        .enumerate()
+        .map(|(i, bit)| {
+            let col = cols[i % cols.len()];
+            let ink =
+                if col.id % 96 != 0 || col.phase as usize + col.step as usize > ONE || *bit != 0 {
+                    Ink {
+                        id: col.id + 1,
+                        phase: col.phase,
+                        step: col.step,
+                        next: col.next,
+                        y: (i / cols.len()) as u8,
+                        colour: fg,
+                    }
+                } else {
+                    Ink::default()
+                };
+            Cell {
+                sheet: 255,
+                ink,
+                background: bg,
+                ..Default::default()
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn modern_overlays_keep_their_source() {
+    let grass = Cell::asset(41, 32, 36);
+    let player = Cell::asset(41, 123, 141).over(grass, 0, 0, true);
+    let ring = Cell::asset(41, 58, 127).over(player, 0, 0, true);
+    assert_eq!((ring.width, ring.height), (124, 154));
+    let camp = Cell::asset(50, 137, 19);
+    let closed = Cell::asset(43, 5, 17).over(camp, 0, 0, true);
+    assert_eq!((closed.sheet, closed.x, closed.y), (51, 137, 19));
+}
+
+#[cfg(test)]
+#[test]
+fn monospace_columns() {
+    let cols = layout(&[(1, 3), (2, 7), (3, 6), (0, 4), (0, 4), (4, 7)]);
+    assert_eq!(cols.len(), 31);
+    assert_eq!(cols[16].id, 0);
+    assert_eq!(cols[24].id, 4);
+    for (x, c) in cols[..16].iter().enumerate() {
+        assert_eq!(
+            (c.id as usize - 1) * ONE + c.phase as usize,
+            x * 3 * ONE / 16
+        );
+    }
+}
+
+struct Atlas {
+    photo: Option<press::Photo>,
+    scale: usize,
+    sheets: Vec<Option<sk::Pixmap>>,
+    masks: Vec<sk::Pixmap>,
+}
+
+/// Blend opposite margins before repeating the stone texture. Keep a single
+/// decoded tile across resizes, independent of the VGA palette and Classic.
+fn slate() -> &'static sk::Pixmap {
+    static TILE: std::sync::OnceLock<sk::Pixmap> = std::sync::OnceLock::new();
+    TILE.get_or_init(|| {
+        let source = crate::assets::image("slate.webp");
+        let (w, h) = (source.width() as usize, source.height() as usize);
+        let (dx, dy) = (w / 24, h / 24);
+        let (tw, th) = (w - dx, h - dy);
+        let mut tile = sk::Pixmap::new(tw as u32, th as u32).unwrap();
+        for (i, pixel) in tile.data_mut().chunks_exact_mut(4).enumerate() {
+            let (x, y) = (i % tw, i / tw);
+            let mix = |a: usize, b: usize, t: usize, n: usize| (a * t + b * (n - t) + n / 2) / n;
+            for (c, out) in pixel.iter_mut().enumerate() {
+                let row = |r: usize| {
+                    let p = |col: usize| source.data()[(r * w + col) * 4 + c] as usize;
+                    if x < dx {
+                        mix(p(x), p(x + tw), x, dx)
+                    } else {
+                        p(x)
+                    }
+                };
+                *out = if y < dy {
+                    mix(row(y), row(y + th), y, dy)
+                } else {
+                    row(y)
+                } as u8;
+            }
+        }
+        tile
+    })
+}
+
+fn marble(image: &mut sk::Pixmap) {
+    let tile = slate();
+    let w = image.width() as f32;
+    let h = image.height() as f32;
+    let mut paint = sk::Paint::default();
+    paint.shader = sk::Pattern::new(
+        tile.as_ref(),
+        sk::SpreadMode::Repeat,
+        sk::FilterQuality::Bicubic,
+        0.83,
+        sk::Transform::from_scale(
+            w / (2. * tile.width() as f32),
+            h / (2. * tile.height() as f32),
+        ),
+    );
+    image.fill_rect(
+        sk::Rect::from_xywh(0., 0., w, h).unwrap(),
+        &paint,
+        sk::Transform::identity(),
+        None,
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn slate_at_4k() {
+    let atlas = Atlas::new(9);
+    let background = atlas.sheets[22].as_ref().unwrap();
+    assert_eq!((background.width(), background.height()), (2880, 2160));
+    assert!(background.pixels().iter().all(|p| p.alpha() == 255));
+    if let Some(path) = std::env::var_os("BMP_EXPORT_SLATE") {
+        background.save_png(path).unwrap();
+    }
+}
+
+impl Atlas {
+    fn new(scale: usize) -> Self {
+        let mut sheets: Vec<Option<sk::Pixmap>> = (0..SHEET_COUNT).map(|_| None).collect();
+        let transform = sk::Transform::from_scale(scale as f32, scale as f32);
+        for (id, svg) in [
+            (2, crate::assets::svg("arrows.svg")),
+            (21, crate::assets::svg("spinner.svg")),
+            (22, crate::assets::svg("background.svg")),
+            (23, crate::assets::svg("desk.svg")),
+            (24, crate::assets::svg("button.svg")),
+            (25, crate::assets::svg("pressed.svg")),
+            (33, crate::assets::svg("options.svg")),
+            (34, crate::assets::svg("clubs.svg")),
+            (35, crate::assets::svg("manager.svg")),
+            (37, crate::assets::svg("quit.svg")),
+            (CURSOR, crate::assets::svg("cursor.svg")),
+        ] {
+            let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).expect("embedded SVG");
+            let size = tree.size().to_int_size();
+            let mut image =
+                sk::Pixmap::new(size.width() * scale as u32, size.height() * scale as u32).unwrap();
+            if id == 23 {
+                // Continue the office wall through the spaces around the desk and calendar.
+                image.draw_pixmap(
+                    0,
+                    -(41 * scale as i32),
+                    sheets[22].as_ref().unwrap().as_ref(),
+                    &sk::PixmapPaint::default(),
+                    sk::Transform::identity(),
+                    None,
+                );
+            }
+            resvg::render(&tree, transform, &mut image.as_mut());
+            if id == 22 {
+                marble(&mut image);
+            }
+            if matches!(id, 23 | 24 | 25 | 34 | 35) {
+                office_art::stone_frame(&mut image, id, scale);
+            }
+            typeface::labels(&mut image, id, scale);
+            if id == 37 {
+                facilities::label(
+                    &mut image,
+                    "JUGEND",
+                    [25., 60.5, 35., 7.],
+                    0xf4f7ff,
+                    scale as u32,
+                );
+            }
+            sheets[id] = Some(image);
+        }
+        let icons = office_art::icons(scale);
+        office_art::angry_manager(&icons, sheets[37].as_mut().unwrap(), scale as u32);
+        sheets[3] = Some(icons);
+        sheets[office_art::PORTRAITS as usize] = Some(office_art::portraits(scale));
+        sheets[office_art::TITLE as usize] = Some(office_art::title(scale));
+
+        let masks = glyphs()
+            .iter()
+            .enumerate()
+            .map(|(i, g)| {
+                let mut mask = sk::Pixmap::new(
+                    (typeface::advance(i) * scale * 3) as u32,
+                    (g.bits.len() / g.row_bytes() * scale / 2) as u32,
+                )
+                .unwrap();
+                if let Some(path) = typeface::path(i) {
+                    mask.fill_path(
+                        path,
+                        &sk::Paint::default(),
+                        sk::FillRule::Winding,
+                        sk::Transform::from_scale(3. * scale as f32, scale as f32),
+                        None,
+                    );
+                }
+                mask
+            })
+            .collect();
+        Self {
+            scale,
+            photo: None,
+            sheets,
+            masks,
+        }
+    }
+}
+
+pub struct View {
+    pub(crate) available: bool,
+    pub(crate) playback: Option<pixel2::Playback>,
+    pub(crate) smooth: bool,
+    pub(crate) classic_scene: bool,
+    scene_image: Option<sk::Pixmap>,
+    pub modern: bool,
+    pub capture: Option<usize>,
+    settings: Option<PathBuf>,
+    atlas: Option<Atlas>,
+    rgb: Vec<u8>,
+    last: Option<DisplayFrame>,
+}
+
+impl View {
+    pub fn new(data: &Path, enabled: bool) -> Self {
+        let capture = std::env::var("BMP_HD_SHOTS")
+            .ok()
+            .and_then(|v| v.parse::<usize>().ok())
+            .map(|v| v.clamp(3, 12));
+        let settings = enabled.then(|| data.with_file_name("Ansicht.ini"));
+        let available = (capture.is_some() || enabled) && crate::assets::available(enabled);
+        let modern = capture.is_some()
+            || (enabled
+                && settings
+                    .as_ref()
+                    .and_then(|path| std::fs::read_to_string(path).ok())
+                    .is_none_or(|s| s.trim() != "Classic"));
+        Self {
+            available,
+            playback: None,
+            smooth: true,
+            classic_scene: false,
+            scene_image: None,
+            modern: modern && available,
+            capture,
+            settings,
+            atlas: None,
+            rgb: Vec::new(),
+            last: None,
+        }
+    }
+
+    pub(crate) fn show_midfield(&mut self, kits: Option<[[u8; 3]; 12]>) {
+        self.scene_image = Some(pixel2::midfield(kits));
+    }
+
+    pub(crate) fn scene_visible(&self) -> bool {
+        self.modern && self.scene_image.is_some()
+    }
+
+    pub(crate) fn close_scene(&mut self) {
+        self.scene_image = None;
+    }
+
+    pub(crate) fn update_scene(&mut self, now: f64) -> bool {
+        if let Some(player) = &mut self.playback
+            && let Some(image) = player.update(now, self.smooth)
+        {
+            self.scene_image = Some(image);
+            return true;
+        }
+        false
+    }
+
+    pub fn toggle(&mut self) {
+        if !self.available {
+            return;
+        }
+        self.modern = !self.modern;
+        if let Some(path) = &self.settings {
+            let name = if self.modern { "Modern" } else { "Classic" };
+            if let Err(e) = std::fs::write(path, name) {
+                eprintln!("{}: {e}", path.display());
+            }
+        }
+    }
+
+    pub fn save(&mut self, frame: &DisplayFrame, dir: &Path, name: &str) -> std::io::Result<()> {
+        let s = self.capture.unwrap();
+        let dest = dir.join(format!("{name}-hd.png"));
+        let w = WIDTH * s;
+        let h = frame.height * s / 2;
+        if self.modern {
+            return write_rgb_png(&dest, w as u32, h as u32, self.render(frame, s));
+        }
+        let mut rgb = Vec::with_capacity(w * h * 3);
+        let colours = frame.dac.map(|c| c.map(Vga::dac_to_rgb8));
+        for y in 0..h {
+            for x in 0..w {
+                let pixel = frame.pixels[y * 2 / s * DISPLAY_W + x * 2 / s];
+                rgb.extend_from_slice(&colours[pixel as usize]);
+            }
+        }
+        write_rgb_png(&dest, w as u32, h as u32, &rgb)
+    }
+
+    pub fn render(&mut self, frame: &DisplayFrame, s: usize) -> &[u8] {
+        if self.atlas.as_ref().is_none_or(|a| a.scale != s) {
+            self.atlas = Some(Atlas::new(s));
+            self.last = None;
+        }
+        let atlas = self.atlas.as_mut().unwrap();
+        // A sheet is rasterized once per scale, on first use. Some cells have
+        // a second layer (e.g. floodlights) installed with the base image.
+        let mut needed = [false; SHEET_COUNT];
+        for cell in &frame.art[..WIDTH * frame.height / 2] {
+            if let Some(flag) = needed.get_mut(cell.sheet as usize) {
+                *flag = true;
+            }
+        }
+        for (id, used) in needed.into_iter().enumerate() {
+            if used && atlas.sheets[id].is_none() {
+                facilities::install(&mut atlas.sheets, s as u32, id);
+            }
+        }
+        // This full-screen bitmap is only needed during startup. Release it once
+        // the title has been replaced, especially at high display scales.
+        let title = &mut atlas.sheets[TITLE_SCREEN as usize];
+        if title.is_some() && !needed[TITLE_SCREEN as usize] {
+            *title = None;
+        }
+        let colours = frame.dac.map(|c| c.map(Vga::dac_to_rgb8));
+        let light = colours[..32].iter().flatten().copied().max().unwrap_or(0) as u32;
+        let previous = self
+            .last
+            .as_ref()
+            .filter(|old| old.height == frame.height && old.dac == frame.dac);
+        let stride = WIDTH * s * 3;
+        self.rgb.resize(stride * frame.height / 2 * s, 0);
+        for i in 0..WIDTH * frame.height / 2 {
+            let cell = frame.art[i];
+            let (x, y) = (i % WIDTH, i / WIDTH);
+            let offset = y * 2 * DISPLAY_W + x * 2;
+            if let Some(old) = previous
+                && cell.sheet != MATCH_SCENE
+                && old.art[i] == cell
+                && old.pixels[offset..offset + 2] == frame.pixels[offset..offset + 2]
+                && old.pixels[offset + DISPLAY_W..offset + DISPLAY_W + 2]
+                    == frame.pixels[offset + DISPLAY_W..offset + DISPLAY_W + 2]
+            {
+                continue;
+            }
+            if cell.sheet == TITLE_SCREEN {
+                atlas.sheets[TITLE_SCREEN as usize].get_or_insert_with(|| {
+                    let src = crate::assets::image("title-screen.webp");
+                    let (w, h) = (320 * s as u32, 240 * s as u32);
+                    let mut image = sk::Pixmap::new(w, h).unwrap();
+                    office_art::paint(
+                        &mut image,
+                        &src,
+                        [0, 0, src.width(), src.height()],
+                        [0, 0, w, h],
+                    );
+                    image
+                });
+            }
+            let sheet = match cell.sheet {
+                200..=229 | MOD_PHOTO => Some(press::photo(&mut atlas.photo, cell, s as u32)),
+                id => atlas
+                    .sheets
+                    .get(if id == 5 { 3 } else { id as usize })
+                    .and_then(Option::as_ref),
+            };
+            let overlay = if cell.width == 0 {
+                None
+            } else {
+                match cell.sheet {
+                    9..=20 => atlas.sheets[40].as_ref(),
+                    41 => atlas.sheets[41].as_ref(),
+                    37 => atlas.sheets[37].as_ref(),
+                    46 => atlas.sheets[32].as_ref(),
+                    _ => None,
+                }
+            };
+            let tint = |rgb: [u8; 3]| rgb.map(|v| ((v as u32 * light + 127) / 255) as u8);
+            let layer = |ink: Ink| {
+                (ink.id != 0).then(|| {
+                    let dark = matches!(cell.background, 0 | 8) && matches!(cell.sheet, 0 | 1 | 4);
+                    let col = match ink.colour {
+                        4 if cell.sheet == 23 => tint([49, 52, 72]),
+                        255 if cell.sheet == 23 => tint([13, 23, 45]),
+                        1 if matches!(cell.sheet, 38 | 45 | 46) => tint([224, 236, 255]),
+                        3 if cell.sheet == 45 => tint([255, 207, 96]),
+                        4 if dark => tint([152, 183, 229]),
+                        11 if dark => tint([255, 221, 146]),
+                        1 if cell.background == 8 || cell.sheet == 4 => tint([224, 234, 255]),
+                        4 if cell.background == 6 => tint([188, 204, 238]),
+                        19 if matches!(cell.background, 6 | 8 | 0) => tint([255, 193, 78]),
+                        c if dark && c != 0 && c != 255 => {
+                            let rgb = colours[c as usize];
+                            let peak = rgb.into_iter().max().unwrap() as u32;
+                            if peak > 0 && peak * 5 < light * 4 {
+                                rgb.map(|channel| {
+                                    ((channel as u32 * light * 3 / peak + light) / 5) as u8
+                                })
+                            } else {
+                                rgb
+                            }
+                        }
+                        c => colours[c as usize],
+                    };
+                    (&atlas.masks[ink.id as usize - 1], col, ink)
+                })
+            };
+            let ink = layer(cell.ink);
+            let shadow = layer(cell.shadow);
+            let panel_blue = |py: usize, height: usize| {
+                let d = (py * 24 / (height * s).max(1)) as u8;
+                tint([29 - d / 2, 54 - d, 109 - d * 2])
+            };
+            let solid = if cell.background == 8 && cell.sheet <= 1 {
+                tint([10, 26, 69])
+            } else {
+                colours[cell.background as usize]
+            };
+            for dy in 0..s {
+                let start = (y * s + dy) * stride + x * s * 3;
+                let row = &mut self.rgb[start..start + 3 * s];
+                for (dx, pixel) in row.chunks_exact_mut(3).enumerate() {
+                    let mut rgb = if let Some(sheet) = sheet {
+                        let j = (cell.y as usize * s + dy) * sheet.width() as usize
+                            + cell.x as usize * s
+                            + dx;
+                        if let Some(p) = sheet.pixels().get(j) {
+                            let col = tint([p.red(), p.green(), p.blue()]);
+                            if cell.sheet == 36 {
+                                // Trophy strip starts 14 rows below the top of the career panel.
+                                let mut bg = panel_blue((14 + cell.y as usize) * s + dy, 181);
+                                for (v, c) in bg.iter_mut().zip([p.red(), p.green(), p.blue()]) {
+                                    *v = ((*v as u32 * (255 - p.alpha() as u32)
+                                        + c as u32 * light
+                                        + 127)
+                                        / 255) as u8;
+                                }
+                                bg
+                            } else if cell.sheet == 5 {
+                                let web_x = (165 + cell.x as usize % 33) * s + dx;
+                                let web_y = (144 + cell.y as usize % 24) * s + dy;
+                                let web = sheet.pixels()[web_y * sheet.width() as usize + web_x];
+                                let opacity = web.green() as u32;
+                                col.map(|v| {
+                                    ((v as u32 * 3 * (255 - opacity) / 5 + light * opacity) / 255)
+                                        as u8
+                                })
+                            } else {
+                                col
+                            }
+                        } else {
+                            solid
+                        }
+                    } else if cell.sheet == MATCH_SCENE
+                        && !self.classic_scene
+                        && let Some(img) = &self.scene_image
+                    {
+                        // Sample at pixel centres to keep the retro edges sharp at odd scales.
+                        let sx = cell.x as usize * 4 + (dx * 4 + 2) / s;
+                        let sy = cell.y as usize * 4 + (dy * 4 + 2) / s;
+                        let p = img.pixels()[sy * img.width() as usize + sx];
+                        tint([p.red(), p.green(), p.blue()])
+                    } else if charts::is_chart(cell) {
+                        tint(charts::pixel(cell, dx, dy, s))
+                    } else if cell.sheet == 4 {
+                        let px = cell.x as usize * s + dx;
+                        let py = cell.y as usize * s + dy;
+                        let right = (cell.width as usize * s).saturating_sub(px + 1);
+                        let bottom = (cell.height as usize * s).saturating_sub(py + 1);
+                        let edge = px.min(py).min(right).min(bottom);
+                        if edge * 3 < s {
+                            tint([9, 17, 36])
+                        } else if edge < s {
+                            if px.min(py) < right.min(bottom) {
+                                tint([172, 191, 224])
+                            } else {
+                                tint([72, 93, 136])
+                            }
+                        } else if cell.background == 8 {
+                            panel_blue(py, cell.height as usize)
+                        } else {
+                            solid
+                        }
+                    } else if cell.sheet == 1 || ink.is_some() {
+                        solid
+                    } else if cell.cursor != 0 {
+                        colours[cell.under_cursor[(dy * 2 / s) * 2 + dx * 2 / s] as usize]
+                    } else {
+                        colours[frame.pixels[offset + dy * 2 / s * DISPLAY_W + dx * 2 / s] as usize]
+                    };
+                    if let Some(top) = overlay {
+                        let j = (cell.height as usize * s + dy) * top.width() as usize
+                            + (cell.width as usize - 1) * s
+                            + dx;
+                        if let Some(p) = top.pixels().get(j) {
+                            for (v, c) in rgb.iter_mut().zip([p.red(), p.green(), p.blue()]) {
+                                *v = ((*v as u32 * (255 - p.alpha() as u32)
+                                    + c as u32 * light
+                                    + 127)
+                                    / 255) as u8;
+                            }
+                        }
+                    }
+                    for (mask, colour, glyph) in [shadow, ink].into_iter().flatten() {
+                        let phase =
+                            glyph.phase as usize + glyph.step as usize * (2 * dx + 1) / (2 * s);
+                        let mask = if phase >= ONE {
+                            &atlas.masks[(glyph.id as usize - 1) / 96 * 96 + glyph.next as usize]
+                        } else {
+                            mask
+                        };
+                        let w = mask.width() as usize;
+                        let line = (glyph.y as usize * s + dy) * w;
+                        let mid = ((phase % ONE) * w / ONE).clamp(1, w - 2);
+                        let alpha = mask.pixels()[line + mid - 1..=line + mid + 1]
+                            .iter()
+                            .map(|p| p.alpha() as u32)
+                            .sum::<u32>()
+                            / 3;
+                        for c in 0..3 {
+                            rgb[c] =
+                                ((rgb[c] as u32 * (255 - alpha) + colour[c] as u32 * alpha + 127)
+                                    / 255) as u8;
+                        }
+                    }
+                    if cell.cursor != 0 {
+                        let k = (cell.cursor - 1) as usize;
+                        let cursor = atlas.sheets[CURSOR].as_ref().unwrap();
+                        let j = (k / 11 * s + dy) * 11 * s + k % 11 * s + dx;
+                        let p = cursor.pixels()[j];
+                        for (v, c) in rgb.iter_mut().zip([p.red(), p.green(), p.blue()]) {
+                            *v = ((*v as u32 * (255 - p.alpha() as u32) + c as u32 * light + 127)
+                                / 255) as u8;
+                        }
+                    }
+                    pixel.copy_from_slice(&rgb);
+                }
+            }
+        }
+        if let Some(last) = &mut self.last {
+            last.clone_from(frame);
+        } else {
+            self.last = Some(frame.clone());
+        }
+        &self.rgb
+    }
+}

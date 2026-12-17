@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="58" height="135" viewBox="0 0 58 135">
+  <defs>
+    <linearGradient id="stone" x2=".28" y2="1">
+      <stop stop-color="#8993b5"/><stop offset=".28" stop-color="#5a6586"/>
+      <stop offset=".67" stop-color="#414c6e"/><stop offset="1" stop-color="#687495"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".48" y2="1">
+      <stop stop-color="#eff1ff"/><stop offset=".38" stop-color="#a1adcb"/>
+      <stop offset="1" stop-color="#4a5477"/>
+    </linearGradient>
+    <linearGradient id="well" x2=".35" y2="1">
+      <stop stop-color="#05081b"/><stop offset=".48" stop-color="#323d61"/>
+      <stop offset="1" stop-color="#a1adcc"/>
+    </linearGradient>
+    <linearGradient id="empty" x2="0" y2="1">
+      <stop stop-color="#010411"/><stop offset="1" stop-color="#080e25"/>
+    </linearGradient>
+    <!-- Two separate stone blocks with mitred edges. -->
+    <g id="block">
+      <rect width="58" height="57" fill="#141930"/>
+      <path d="M.35 .35H57.65L55.5 2.5H2.5V54.5L.35 56.65Z" fill="url(#lip)"/>
+      <path d="M.35 56.65L2.5 54.5H55.5V2.5L57.65 .35V56.65Z" fill="#232842"/>
+      <rect x="2.1" y="2.1" width="53.8" height="52.8" fill="url(#stone)" stroke="url(#lip)" stroke-width=".58"/>
+      <rect x="3.55" y="3.55" width="50.9" height="49.9" fill="none" stroke="#313856" stroke-width=".55"/>
+      <rect x="4.15" y="4.15" width="49.7" height="48.7" fill="none" stroke="#d4defc" stroke-opacity=".65" stroke-width=".44"/>
+    </g>
+  </defs>
+
+  <use xlink:href="#block" transform="scale(1 .982456)"/>
+  <rect x="6.8" y="5.8" width="44.4" height="44.4" fill="#343f62" stroke="#1b203e" stroke-width=".5"/>
+  <path d="M7 50L10 47H48V9L51 6V50Z" fill="#a2adcf"/>
+  <path d="M7 6H51L48 9H10Z" fill="#283351"/>
+  <path d="M51 6V50L48 47V9Z" fill="#7986ab"/>
+  <!-- The bevel meets the original crest at its exact 38 × 38 edges. -->
+  <rect x="10" y="9" width="38" height="38" fill="url(#empty)"/>
+
+  <use xlink:href="#block" transform="translate(0 56) scale(1 .982456)"/>
+  <rect x="6" y="62" width="45" height="46" fill="url(#well)" stroke="#171e38" stroke-width=".54"/>
+  <path d="M6.3 107.7L8.7 105.3H48.3V64.7L50.7 62.3V107.7Z" fill="#929fc2"/>
+  <rect x="8.2" y="64.2" width="40.6" height="41.6" fill="#05091f" stroke="#171d36" stroke-width=".65"/>
+
+  <!-- Inset name plate. Leave 44 by 14 pixels clear for the live input. -->
+  <rect y="112" width="58" height="23" fill="#161b33"/>
+  <path d="M.35 112.3H57.65L55.8 114H2.2V133L.35 134.65Z" fill="#a2accc"/>
+  <rect x="2" y="113.8" width="54" height="19.4" fill="url(#stone)" stroke="url(#lip)" stroke-width=".55"/>
+  <rect x="5.05" y="114.5" width="47.9" height="16.5" fill="url(#well)" stroke="#2b324f" stroke-width=".55"/>
+  <path d="M5.2 130.8L7 129H51V115L52.8 114.6V130.8Z" fill="#909dc2"/>
+  <rect x="6.55" y="114.65" width="44.9" height="14.8" fill="#030820" stroke="#141b36" stroke-width=".53"/>
+  <rect x="7" y="115" width="44" height="14" fill="url(#empty)"/>
+</svg>

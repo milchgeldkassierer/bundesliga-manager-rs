@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 450 450">
+<defs><radialGradient id="leather" cx="32%" cy="24%" r="80%"><stop stop-color="#fff"/><stop offset=".58" stop-color="#f8f8f9"/><stop offset="1" stop-color="#a1adbf"/></radialGradient></defs>
+<g stroke="#090e17" stroke-width="10" stroke-linejoin="round" fill="#090e17">
+<circle cx="225" cy="225" r="217" fill="url(#leather)"/>
+<path d="M151 78Q183 45 226 32Q272 47 297 77L272 141Q225 134 176 141Z M58 233L130 224Q149 271 178 305L133 362Q80 349 55 317Z M318 224L393 232Q402 275 394 317Q353 359 309 364L269 306Q301 272 318 224Z"/>
+<path d="M226 9V32M151 78Q95 74 75 94L81 62M297 77Q352 75 374 95L367 62M176 141Q147 176 130 224M272 141Q299 183 318 224M178 305Q225 310 269 306M58 233Q30 199 37 153L15 174M393 232Q422 195 413 157L435 174M55 317L32 328M394 317L417 331M133 362Q146 398 178 421L151 429M309 364Q295 399 269 421L298 429" fill="none"/>
+<path d="M158 429L178 421Q225 433 269 421L293 430Q223 453 158 429Z"/></g></svg>

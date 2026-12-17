@@ -421,6 +421,43 @@ mod tests {
     }
 
     #[test]
+    fn special_date_pictures() {
+        let Some(data) = bmp_formats::data_dir() else {
+            return;
+        };
+        let export = std::env::var_os("BMP_EXPORT_DATES").map(std::path::PathBuf::from);
+        let shots = export.clone().unwrap_or_else(|| {
+            std::env::temp_dir().join(format!("bmp-dates-{}", std::process::id()))
+        });
+        std::fs::create_dir_all(&shots).unwrap();
+        for (idx, day, month, name) in [
+            (0, 24, 11, "Weihnachten"),
+            (1, 12, 10, "Geburtstag"),
+            (2, 19, 3, "Geburtstag-Krahe"),
+        ] {
+            let script=crate::host::parse_script(&format!("wait 500\nshot {name}-Modern\nkey tab\nshot {name}-Classic\nkey tab\nclick 120 100\nwait 20000\n")).unwrap();
+            let mut host = Host::with_script(&data, script, &shots, false).unwrap();
+            host.load_palette_slots().unwrap();
+            host.g.palette_load_slot(0, 0x100);
+            let mut state = GameState::program_start();
+            state.day_of_month = day;
+            state.month = month;
+            let date = SpecialDate {
+                idx,
+                christmas_bonus: (idx == 0).then_some(450_000),
+            };
+            special_date_screen(&mut host, &state, date, false).unwrap();
+            assert_eq!(host.script_clicks_left(), 0);
+            let frame =
+                |mode: &str| std::fs::read(shots.join(format!("{name}-{mode}.png"))).unwrap();
+            assert!(frame("Classic") == frame("Modern"));
+        }
+        if export.is_none() {
+            std::fs::remove_dir_all(shots).unwrap();
+        }
+    }
+
+    #[test]
     fn the_christmas_bonus_lines_split_the_bonus_by_tier() {
         let fmt = NumberFormat {
             pad_width: 1,

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mod 2026 v1.2.0 · Classic und HD · Bundesliga Manager Professional</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f5f7ff;background:radial-gradient(ellipse at 30% 0,#1d3659,transparent 70%),#080f20;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(1280px,94%);margin:auto;padding:3vh 0}
+header,footer,.modes{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #485d78;padding-bottom:16px;margin-bottom:22px;flex-wrap:wrap}
+b,small{font:bold 13px monospace;letter-spacing:.1em;color:#ffd578;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:0;line-height:1.2}
+h1 span{color:#ffd578}
+button{color:inherit;background:#182a47;border:1px solid #425877;font:inherit;border-radius:6px;cursor:pointer;padding:8px 14px}
+button:hover{background:#2a456c}
+button[aria-pressed=true]{background:#ffd578;border-color:#ffd578;color:#101c30}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+section{display:grid;grid-template-columns:248px minmax(0,1fr);gap:26px}
+nav{display:grid;max-height:78vh;overflow:auto;padding:5px;gap:6px;align-content:start}
+nav button{text-align:left;display:flex;align-items:center;gap:12px}
+nav img{width:52px;border-radius:2px}
+figure{margin:0;min-width:0}
+#frame{position:relative;aspect-ratio:4/3;width:min(100%,104vh);margin:auto;box-shadow:0 0 0 1px #7388a8,0 12px 40px #0006;--split:50%;background:#000}
+#frame img,#slider{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#classic{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#classic[data-style=classic]{image-rendering:pixelated}
+#variants{margin:0 auto 12px;width:min(100%,104vh);font-size:14px}
+#variants select{max-width:100%;padding:6px;border:1px solid #7388a8;border-radius:4px;background:#182a47;color:white;font:inherit}
+#line{position:absolute;left:var(--split);background:#ffd578;top:0;bottom:0;width:2px;transform:translateX(-50%);box-shadow:0 0 4px #000}
+#line:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#ffd578;color:#081226;font:bold 24px/42px sans-serif;text-align:center;width:42px;box-shadow:0 2px 8px #0008}
+#slider{appearance:none;cursor:ew-resize;background:transparent;touch-action:pan-y}
+#slider::-webkit-slider-thumb{appearance:none;width:1px;height:40px;background:transparent}
+#slider::-moz-range-thumb{width:1px;height:40px;border:none;background:transparent}
+footer{margin:14px auto 0;width:min(100%,104vh);color:#bfcee2;font-size:14px;align-items:baseline}
+@media(max-width:850px){section{display:flex;flex-direction:column;gap:16px}nav{display:flex;overflow:auto;padding:5px}nav img{display:none}nav button{white-space:nowrap}footer{flex-wrap:wrap;gap:4px}button{padding:7px 10px}header{margin-bottom:10px}}
+</style>
+<main>
+<header>
+<div><b>Bundesliga Manager Professional · Mod 2026 · v1.2.0</b><h1>Classic <span>/ HD</span></h1></div>
+<div class="modes" aria-label="Ansicht" role="group">
+<button id="leftMode" data-value="100">Classic</button><button data-value="50">Vergleich</button><button id="rightMode" data-value="0">HD</button>
+</div>
+</header>
+<section>
+<nav aria-label="Spielansicht"></nav>
+<figure>
+<div id="variants" hidden>
+<label>Links
+<select id="variant">
+<option value="classic">Classic</option>
+<option value="mix">HD mit Classic-Szene (N)</option>
+<option value="step">Pixel-HD 2.0 ohne Zwischenbilder (M)</option>
+</select></label>
+ · Rechts Pixel-HD 2.0 mit Zwischenbildern
+</div>
+<div id="frame">
+<img id="modern" alt=""><img id="classic" alt="">
+<div id="line"></div>
+<input type="range" min="0" max="100" value="50" id="slider" aria-label="Bildanteil Classic links und HD rechts">
+</div>
+<footer aria-live="polite"><small id="name"></small><span id="detail"></span></footer>
+</figure>
+</section>
+</main>
+<script>
+const scenes = [["buero","Managerbüro","Am ersten Spieltag öffnet der Manager das Mannschaftsmenü. Vergleiche die Symbole, das Porträt und den Kalender."],
+["auswahl","Neues Spiel","Vereinsauswahl mit vier Managerporträts und den ursprünglichen Vereinswappen."],
+["aufstellung","Aufstellung","Spielernummern, Formation und Kaderwerte vor dem Anpfiff."],
+["training","Training","Die Bälle zeigen die Trainingsschwerpunkte. Rechts unten steht die Jugendförderung."],
+["transfer","Transfermarkt","Kader und Angebote im direkten Vergleich mit festen Spalten für die Spielerstärken."],
+["stadion","Stadion","Classic zeigt die Stadionansicht aus 1.2.0. HD nutzt eines der zwölf eigenen Stadionbilder."],
+["live","Live-Spiel","Bremen gegen Leipzig, 54. Minute. Wähle links eine Variante und ziehe die Trennlinie über Ball und Spieler."],
+["zeitung","Sportnachrichten","Bremen gewinnt 1:0. Beide Ausgaben verwenden dasselbe neue Pressefoto aus 1.2.0. Der HD-Zeitungskopf zeigt Datum und Ergebnis."],
+["tabelle","Tabelle","Die Bundesliga nach dem ersten Spieltag mit Bilanz, Punkten und Tordifferenz."],
+["bilanz","Ewige Bilanz","Meisterschale und Pokale neben der ewigen Tabelle."],
+["system","Einstellungen","Spielgeschwindigkeit und Benachrichtigungen für Sponsoren, Transferliste und Rekorde in Version 1.2.0."]];
+const get = id => document.getElementById(id);
+const nav = document.querySelector('nav');
+const modes = document.querySelectorAll('[data-value]');
+const slider = get('slider');
+const variant = get('variant');
+function split(value) {
+  slider.value = value;
+  slider.setAttribute('aria-valuetext', value + '% ' + get('classic').alt + ', ' + (100-value) + '% ' + get('modern').alt);
+  get('frame').style.setProperty('--split', value + '%');
+  get('line').hidden = value == 0 || value == 100;
+  modes.forEach(button => button.setAttribute('aria-pressed', button.dataset.value == (value == 0 || value == 100 ? value : 50)));
+}
+function select(index) {
+  const [id,title,detail] = scenes[index];
+  const live = id === 'live';
+  const style = live ? variant.value : 'classic';
+  const left = live ? variant.selectedOptions[0].textContent : 'Classic';
+  const right = live ? 'Pixel-HD 2.0 mit Zwischenbildern' : 'HD';
+  get('variants').hidden = !live;
+  get('leftMode').textContent = {classic:'Classic', mix:'HD + Classic', step:'Ohne Zwischenbilder'}[style];
+  get('rightMode').textContent = live ? 'Pixel-HD 2.0' : 'HD';
+  get('classic').dataset.style = style;
+  get('classic').src = 'images/'+id+'-'+style+'.png';
+  get('modern').src = 'images/'+id+'-hd.png';
+  get('classic').alt = title+' · '+left;
+  get('modern').alt = title+' · '+right;
+  slider.setAttribute('aria-label', left+' links und '+right+' rechts');
+  split(slider.value);
+  get('name').textContent = title;
+  get('detail').textContent = detail;
+  Array.from(nav.children).forEach((button,i) => button.setAttribute('aria-pressed', i === index));
+}
+scenes.forEach(([id,title],i) => {
+  const button = document.createElement('button');
+  const thumb = new Image();
+  thumb.src = 'images/'+id+'-hd.png';
+  thumb.alt = '';
+  button.append(thumb,title);
+  button.onclick = () => select(i);
+  nav.append(button);
+});
+slider.oninput = () => split(slider.value);
+variant.onchange = () => {
+  select(scenes.findIndex(([id]) => id === 'live'));
+  split(50);
+};
+modes.forEach(button => button.onclick = () => split(button.dataset.value));
+select(0);
+</script>
+</html>

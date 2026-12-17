@@ -563,11 +563,12 @@ pub fn screen_statistics(host: &mut Host, session: &mut Session, state: &mut Gam
     // TODO(#31): the original reads `games` bytes from +0x14a on; only the 20
     // bytes up to the stadium block are modelled here.
     let bars = attendance_bar_heights(&mgr.home_attendance[..games.min(mgr.home_attendance.len())]);
-    for (k, h) in bars.into_iter().enumerate() {
+    for (k, &h) in bars.iter().enumerate() {
         let x = 5 * k as i16;
         frame(host, x + 0xd1, 0x76 - h, x + 0xd6, 0x76, 0x15);
         fill(host, x + 0xd2, 0x77 - h, x + 0xd6, 0x76, 0x11);
     }
+    crate::hd::charts::attendance(&mut host.g, host.rp.bitmap, &bars);
     for (x, tall, color) in balance_gauge(debt) {
         let (y0, y1) = if tall { (0xab, 0xb8) } else { (0xae, 0xb5) };
         line(host, x, y0, x, y1, color);
@@ -771,6 +772,14 @@ pub fn screen_eternal_table(
         host.g
             .draw_circle(&host.rp, 0xa5, 0x17 * si as i16 + 0x20, 0xb);
     }
+    // Keep the DOS status circles in Classic only.
+    host.g.hd_region(screen, [154, 21, 23, 115], |dx, dy| {
+        if (1..=21).contains(&dx) && (1..=113).contains(&dy) {
+            crate::hd::Cell::asset(36, (dx - 1) as usize, (dy - 1) as usize)
+        } else {
+            crate::hd::Cell::panel(dx + 9, dy + 13, 169, 181, 8)
+        }
+    });
     host.screen_fade(1)?;
     wait_hit(host, &rects, 1)?;
     ui_wait_right_click_button(host, 0x10c, 0xc1, session.auto_play)
@@ -899,9 +908,11 @@ pub fn screen_manager_history(
     let ranks: Vec<u8> = (0..n.max(0) as usize)
         .map(|k| mgr.round_log[k][0])
         .collect();
-    for (x0, x1, y, color) in history_graph_lines(&ranks) {
+    let lines = history_graph_lines(&ranks);
+    for &(x0, x1, y, color) in &lines {
         line(host, x0, y, x1, y, color);
     }
+    crate::hd::charts::history(&mut host.g, host.rp.bitmap, &lines);
     host.set_font(2);
     if logged == 0 {
         centered(host, HISTORY_EMPTY, 0, 0x140, 0x1d, 1, 7);

@@ -70,6 +70,7 @@ impl TextButtons {
         ui_draw_line(g, rp, x + 0x38, yb, x + 0x38, yb2, 7);
         ui_draw_line(g, rp, x, yb, x, yb2, 1);
         ui_draw_line(g, rp, x, yb2, x + 0x38, yb2, 6);
+        g.hd_panel(rp.bitmap,x,y,57,12,8);
         for (a, row) in corners.iter().enumerate() {
             for (b, &px) in row.iter().enumerate() {
                 Gfx::rastport_set_color(rp, px);

@@ -1,9 +1,13 @@
+#![cfg_attr(all(windows, feature = "windows-portable"), windows_subsystem = "windows")]
+
+mod assets;
 mod audio;
 mod compare;
 mod display;
 mod game;
 mod gfx;
 mod host;
+mod hd;
 mod intro;
 mod moddata;
 mod scene_tool;
@@ -414,7 +418,28 @@ fn play_sound(args: &Args) -> Result<(), String> {
     }
 }
 
+#[cfg(all(windows, feature = "windows-portable"))]
+fn run_portable() -> Result<(), String> {
+    let exe = std::env::current_exe()
+        .map_err(|error| format!("Der Spielordner konnte nicht ermittelt werden. {error}"))?;
+    let data = exe
+        .parent()
+        .ok_or("Der Spielordner konnte nicht ermittelt werden.")?
+        .join("data");
+    if !bmp_game::mod2026::is_active(&data) {
+        return Err(format!("Die Daten für Mod 2026 fehlen in {}.", data.display()));
+    }
+    run_game(&Args {
+        data: Some(data),
+        rest: vec!["run".into()],
+    })
+}
+
 fn run() -> Result<ExitCode, String> {
+    #[cfg(all(windows, feature = "windows-portable"))]
+    if std::env::args_os().nth(1).is_none() {
+        return run_portable().map(|()| ExitCode::SUCCESS);
+    }
     let args = parse_args()?;
     if args.rest.iter().any(|a| a == "--version") {
         println!("bmp {}", env!("CARGO_PKG_VERSION"));
@@ -445,6 +470,13 @@ fn main() -> ExitCode {
         Ok(code) => code,
         Err(e) => {
             eprintln!("{e}");
+            #[cfg(all(windows, feature = "windows-portable"))]
+            let _ = sdl2::messagebox::show_simple_message_box(
+                sdl2::messagebox::MessageBoxFlag::ERROR,
+                "Bundesliga Manager Professional – Mod 2026",
+                &e,
+                None,
+            );
             ExitCode::from(2)
         }
     }

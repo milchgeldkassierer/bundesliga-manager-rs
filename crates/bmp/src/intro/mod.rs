@@ -8,6 +8,7 @@
 //! There is no sound and no timer: the vertical retrace is the only clock.
 
 pub mod anim;
+pub mod hd;
 
 use crate::host::{Host, Run};
 use crate::video::{Mode, Vga};
@@ -33,6 +34,7 @@ pub(crate) fn wait_vretrace(host: &mut Host) -> Run<()> {
 }
 
 fn present(host: &mut Host, intro: &anim::Intro) {
+    host.intro.as_mut().unwrap().shifts = intro.shifts;
     let vga = host.vga_mut();
     vga.pixels[..anim::WIDTH * anim::HEIGHT].copy_from_slice(intro.screen());
 }
@@ -47,7 +49,7 @@ pub fn run(host: &mut Host) -> Result<Run<()>, String> {
     let ds = anim::data_segment(&exe).map_err(|e| e.to_string())?;
     let palette = bmp_formats::pal::bmintro_palette(&exe).map_err(|e| e.to_string())?;
     // INT 10h AX=0013h, then all 256 DAC entries (0000:0b39, 0000:0aba).
-    host.set_raw_video(true);
+    host.intro = Some(hd::Screen::default());
     {
         let vga = host.vga_mut();
         vga.set_mode(Mode::Mode13h);
@@ -69,6 +71,6 @@ pub fn run(host: &mut Host) -> Result<Run<()>, String> {
     let vga: &mut Vga = host.vga_mut();
     vga.set_mode(Mode::Mode13h);
     vga.dac = [[0; 3]; 256];
-    host.set_raw_video(false);
+    host.intro = None;
     Ok(result)
 }

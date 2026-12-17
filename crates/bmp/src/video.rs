@@ -124,6 +124,13 @@ pub struct Window {
 }
 
 impl Window {
+    #[cfg(test)]
+    pub(crate) fn resize_test_window(&mut self, w: u32, h: u32) {
+        self.canvas.window_mut().set_size(w, h).unwrap();
+        assert_eq!(self.canvas.output_size().unwrap(), (w, h));
+        self.invalidate();
+    }
+
     pub fn open(scale: u32) -> Result<Self, String> {
         let sdl = sdl2::init()?;
         let video = sdl.video()?;
@@ -178,6 +185,43 @@ impl Window {
         self.present_indexed(DISPLAY_W, pixels, &frame.dac)
     }
 
+    pub fn present_intro(
+        &mut self,
+        vga: &Vga,
+        intro: &mut crate::intro::hd::Screen,
+    ) -> Result<(), String> {
+        let (w, h) = self.canvas.output_size()?;
+        let scale = crate::hd::scale(w, h);
+        let width = WIDTH * scale;
+        let pixels = &vga.pixels[..WIDTH * vga.height()];
+        if let Some((old_width, old, _)) = &self.shown
+            && *old_width == width && old == pixels
+        {
+            return Ok(());
+        }
+        self.present_rgb(width, vga.height() * scale, intro.render(vga, scale))?;
+        let shown = self.shown.get_or_insert_with(|| (width, Vec::new(), vga.dac));
+        shown.0 = width;
+        shown.1.clear();
+        shown.1.extend_from_slice(pixels);
+        shown.2 = vga.dac;
+        Ok(())
+    }
+
+    pub fn present_hd(
+        &mut self,
+        frame: &DisplayFrame,
+        view: &mut crate::hd::View,
+    ) -> Result<(), String> {
+        let (w, h) = self.canvas.output_size()?;
+        let scale = crate::hd::scale(w, h);
+        let rgb = view.render(frame, scale);
+        self.present_rgb(WIDTH * scale, frame.height / 2 * scale, rgb)?;
+        // The host's VRAM stamp handles unchanged frames, including cursor motion.
+        self.shown = Some((0, Vec::new(), frame.dac));
+        Ok(())
+    }
+
     /// Makes the next frame be presented even if it equals the shown one: the window
     /// was uncovered or resized and has lost its picture.
     pub fn invalidate(&mut self) {
@@ -220,6 +264,14 @@ impl Window {
     }
 
     fn present_rgb(&mut self, width: usize, height: usize, rgb: &[u8]) -> Result<(), String> {
+        sdl2::hint::set(
+            "SDL_RENDER_SCALE_QUALITY",
+            if width > DISPLAY_W {
+                "linear"
+            } else {
+                "nearest"
+            },
+        );
         let mut tex = self
             .creator
             .create_texture_streaming(

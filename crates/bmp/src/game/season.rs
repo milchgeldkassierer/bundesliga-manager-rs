@@ -429,14 +429,14 @@ impl SeasonUi for ScreenSeason<'_> {
         }
     }
 
-    fn show_newspapers(&mut self, _state: &GameState, papers: Vec<Newspaper>) {
+    fn show_newspapers(&mut self, state: &GameState, papers: Vec<Newspaper>) {
         self.sync_format();
         for paper in &papers {
             if self.quitting() {
                 return;
             }
             let auto = self.session.auto_play;
-            let r = newspaper::newspaper_show(self.host, paper, auto);
+            let r = newspaper::newspaper_show(self.host, state, paper, auto);
             self.keep(r);
         }
     }

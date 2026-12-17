@@ -3,6 +3,12 @@
 > **Disclaimer.** This project is not affiliated with Software 2000, the DFL, the DFB or
 > any football club. No original game data is included; you need your own copy of the game.
 
+**HD Edition · v1.2.0** · [Classic vs. HD screenshots](docs/hd/README.md) · [Windows build and setup](HD.md) · [Merge notes](uebergabe.md) (German)
+
+Press **Tab** to switch views in Mod 2026. During an HD match scene, press **N** to switch just the pitch and players between Classic and Pixel-HD 2.0. **M** toggles interpolation in Pixel-HD 2.0 (on by default). The optional HD assets are in this branch. You still need your own game data.
+
+**HD platform status** · The HD Edition was tested on Windows x64. Its Linux build and runtime are untested. The Linux test results below refer to the upstream port.
+
 A faithful port of the DOS classic **Bundesliga Manager Professional** (Software 2000, first
 released in 1991) to Linux, written in Rust. The port follows version 2.0 of the game (1992),
 which offers the 1992/93 season as a second start. It is not a remake "inspired by" the original: every screen, every rule

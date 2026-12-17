@@ -282,6 +282,28 @@ fn match_ticker_minute(host: &mut Host, live: &LiveView, minute: u8, y: i16, pen
             g.rastport_put_pixel(rp, live.ball_x + 1, yy);
         }
     }
+    if y == 239 && !penalty {
+        let elapsed = i16::from(if minute > 90 { minute - 90 } else { minute });
+        let half = if minute > 90 { 15 } else { 45 };
+        // Clear the extra two columns of the original right-hand frame.
+        host.g.hd_region(host.screen(), [194, 234, 2, 4], |_, _| {
+            crate::hd::Cell::asset(8, 100, 0)
+        });
+        for (start, reverse, played) in [
+            (35, false, elapsed.min(half)),
+            (196, true, (elapsed - half).max(0)),
+        ] {
+            host.g
+                .hd_region(host.screen(), [start, 234, 92, 4], |dx, dy| {
+                    let dist = if reverse { 91 - dx } else { dx };
+                    crate::hd::Cell::asset(
+                        8,
+                        dx as usize,
+                        (dy + if dist * 45 < 92 * played { 5 } else { 0 }) as usize,
+                    )
+                });
+        }
+    }
 }
 
 /// The time bar at the bottom: the two halves' frames, the played part and the ball marker,
@@ -344,6 +366,10 @@ fn match_draw_manager_bar_stats(
     let (px, py) = (PANEL_X[row & 3], PANEL_Y[row & 3]);
     let x = side * 0x10 + px + 0x7e;
     fill(host, x, py + 0x4d, x + 10, py + 0x70, 0x0c);
+    host.g
+        .hd_region(host.screen(), [x, py + 77, 11, 36], |dx, dy| {
+            crate::hd::Cell::asset(38, (x - px - 3 + dx) as usize, (dy + 77) as usize)
+        });
     live.counters[m & 3][3] = squad_count_starters(state, m);
     let fmt = NumberFormat {
         pad_width: 1,
@@ -405,6 +431,10 @@ fn match_draw_opponent_bar_stats(
     let (px, py) = (PANEL_X[row & 3], PANEL_Y[row & 3]);
     let x = i16::from(side) * 0x10 + px + 0x7e;
     fill(host, x, py + 0x4d, x + 10, py + 0x70, 0x0c);
+    host.g
+        .hd_region(host.screen(), [x, py + 77, 11, 36], |dx, dy| {
+            crate::hd::Cell::asset(38, (x - px - 3 + dx) as usize, (dy + 77) as usize)
+        });
     let fmt = NumberFormat {
         pad_width: 1,
         ..host.number_format()
@@ -1127,6 +1157,13 @@ pub fn ticker_event_start(
     host.g
         .blit_bitmap(screen, sx + 0x65, sy, screen, 0x105, yb + 5, 0x26, 0x26);
     blit(host, live.sprites, 0, 0, 0x42, yb + 2, 0xbc, 0x66);
+    // Keep PIC 8 for Classic and its three-pixel frame. Populate the HD
+    // viewport before any delay or sound can present the empty original pitch.
+    if host.mod2026 && host.hd.available {
+        let kits = bmp_game::scene_kits::match_colours(state, e.home, e.away);
+        host.hd.show_midfield(kits);
+        crate::hd::scene_region(&mut host.g, screen, yb + 5);
+    }
     host.set_font(1);
     match e.kind {
         EVENT_RED_CARD | EVENT_YELLOW_CARD => voice(host, 3)?,
@@ -1325,6 +1362,7 @@ fn event_redraw(
     let live = &mut ui.live;
     let ev = live.event_y;
     live.event_y = 0;
+    host.hd.close_scene();
     let panels = live.slots.iter().take_while(|&&s| s != 0xff).count();
     if panels < 3 {
         fill(host, 0, ev - 1, 0x13f, ev + 0x7d, 0);
@@ -1631,6 +1669,48 @@ pub fn screen_title_winner(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn winner_panels_hd() {
+        let Some(dir) = std::env::var_os("BMP_WINNER_EXPORT") else {
+            return;
+        };
+        let data = bmp_formats::data_dir().unwrap();
+        let mut host = Host::with_script(&data, Vec::new(), &data, false).unwrap();
+        host.enable_display_layer();
+        host.load_palette_slots().unwrap();
+        host.g.palette_load_slot(0, 256);
+        host.g.video_screen_on();
+        let mut frame = crate::display::DisplayFrame::new();
+        let mut view = crate::hd::View::new(&data, false);
+        let mut unique = std::collections::HashSet::new();
+        const S: usize = 6;
+        for id in 50..=54 {
+            match_screen_clear_background(&mut host);
+            let pic = host.picture(id).unwrap();
+            let screen = host.screen();
+            host.g.blit_bitmap(pic, 0, 0, screen, 116, 84, 88, 88);
+            host.g.free(pic);
+            assert!(host.g.to_display(&mut frame));
+            let hd = view.render(&frame, S);
+            let mut rgb = Vec::new();
+            for y in 84 * S..172 * S {
+                let start = (y * 320 + 116) * S * 3;
+                rgb.extend_from_slice(&hd[start..start + 88 * S * 3]);
+            }
+            assert_eq!(
+                frame.art[84 * 320 + 116],
+                crate::hd::sprite(id, 88, 88)[0]
+            );
+            assert!(rgb.iter().any(|&v| v > 200));
+            let path = std::path::Path::new(&dir).join(format!("Pokal-{id}.png"));
+            let mut png = png::Encoder::new(std::fs::File::create(path).unwrap(), 528, 528);
+            png.set_color(png::ColorType::Rgb);
+            png.set_depth(png::BitDepth::Eight);
+            png.write_header().unwrap().write_image_data(&rgb).unwrap();
+            assert!(unique.insert(rgb));
+        }
+    }
 
     /// MOD2026: the title screen of a mod game names the real European cups, which a club
     /// wins as "die"; the Champions League is no wider than the name it replaces, the Conference

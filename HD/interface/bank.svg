@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="188" height="82">
+<defs><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#324b7b"/><stop offset="1" stop-color="#0b1737"/></linearGradient><linearGradient id="button" x2="0" y2="1"><stop stop-color="#a8bfdf"/><stop offset=".13" stop-color="#677ca3"/><stop offset="1" stop-color="#202e50"/></linearGradient><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fffdd5"/><stop offset=".5" stop-color="#ffce6b"/><stop offset="1" stop-color="#a95e16"/></linearGradient></defs>
+<rect x="0" y="0" width="187" height="82" rx="0" fill="#101d35" stroke="none" stroke-width="0.45"/>
+<rect x="139.5" y="0.5" width="13" height="26" rx="1" fill="url(#button)" stroke="#9dafcb" stroke-width="0.45"/>
+<rect x="139.5" y="27.5" width="13" height="26" rx="1" fill="url(#button)" stroke="#9dafcb" stroke-width="0.45"/>
+<rect x="139.5" y="54.5" width="13" height="26" rx="1" fill="url(#button)" stroke="#9dafcb" stroke-width="0.45"/>
+<path d="M142 15l4-5 4 5M142 65l4 5 4-5" fill="none" stroke="#ffda7d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

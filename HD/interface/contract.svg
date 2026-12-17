@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="79">
+<defs><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#324b7b"/><stop offset="1" stop-color="#0b1737"/></linearGradient><linearGradient id="button" x2="0" y2="1"><stop stop-color="#a8bfdf"/><stop offset=".13" stop-color="#677ca3"/><stop offset="1" stop-color="#202e50"/></linearGradient><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fffdd5"/><stop offset=".5" stop-color="#ffce6b"/><stop offset="1" stop-color="#a95e16"/></linearGradient></defs>
+<rect x="0" y="0" width="144" height="79" rx="0" fill="#101d35" stroke="none" stroke-width="0.45"/>
+<rect x="0.5" y="0.5" width="29" height="22" rx="1" fill="url(#button)" stroke="#9bacc4" stroke-width="0.45"/>
+<g transform="translate(15 11.5)">
+<path d="M-6 3L0 -3L6 3" fill="none" stroke="#ffd46f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="0.5" y="47.5" width="47" height="15" rx="1" fill="url(#button)" stroke="#94aacc" stroke-width="0.45"/>
+<rect x="0.5" y="23.5" width="29" height="22" rx="1" fill="url(#button)" stroke="#9bacc4" stroke-width="0.45"/>
+<g transform="translate(15 34.5)">
+<path d="M-6 -3L0 3L6 -3" fill="none" stroke="#ffd46f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="0.5" y="63.5" width="47" height="15" rx="1" fill="url(#button)" stroke="#94aacc" stroke-width="0.45"/>
+<rect x="30.5" y="0.5" width="29" height="22" rx="1" fill="url(#navy)" stroke="#9bacc4" stroke-width="0.45"/>
+<g transform="translate(45 11.5)">
+<path d="M-6 3L0 -3L6 3" fill="none" stroke="#ffd46f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="48.5" y="47.5" width="47" height="15" rx="1" fill="url(#navy)" stroke="#94aacc" stroke-width="0.45"/>
+<rect x="30.5" y="23.5" width="29" height="22" rx="1" fill="url(#navy)" stroke="#9bacc4" stroke-width="0.45"/>
+<g transform="translate(45 34.5)">
+<path d="M-6 -3L0 3L6 -3" fill="none" stroke="#ffd46f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="48.5" y="63.5" width="47" height="15" rx="1" fill="url(#navy)" stroke="#94aacc" stroke-width="0.45"/>
+<rect x="60.5" y="0.5" width="29" height="22" rx="1" fill="#354461" stroke="#9bacc4" stroke-width="0.45"/>
+<rect x="96.5" y="47.5" width="47" height="15" rx="1" fill="#354461" stroke="#94aacc" stroke-width="0.45"/>
+<rect x="60.5" y="23.5" width="29" height="22" rx="1" fill="#354461" stroke="#9bacc4" stroke-width="0.45"/>
+<rect x="96.5" y="63.5" width="47" height="15" rx="1" fill="#354461" stroke="#94aacc" stroke-width="0.45"/>
+</svg>

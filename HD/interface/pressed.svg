@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="41" viewBox="0 0 50 41">
+<defs>
+<linearGradient id="stone" x2=".28" y2="1">
+<stop stop-color="#8994b7"/><stop offset=".25" stop-color="#5a678a"/><stop offset=".55" stop-color="#424e70"/><stop offset="1" stop-color="#697598"/>
+</linearGradient>
+<linearGradient id="rim" x2="0.35" y2="1">
+<stop stop-color="#e4ebff"/><stop offset=".33" stop-color="#9ba5c1"/><stop offset=".67" stop-color="#424969"/><stop offset="1" stop-color="#222841"/>
+</linearGradient>
+</defs>
+<rect width="50" height="41" fill="#141b36"/>
+<path d="M0 0H50L43 7H7L7 34L0 41Z" fill="#131a37"/>
+<path d="M0 41H50V0L43 7V34H7Z" fill="#aab5d7"/>
+<rect x="1.7" y="1.7" width="46.6" height="37.6" fill="url(#stone)" stroke="url(#rim)" stroke-width=".65"/>
+<rect x="3.3" y="3.3" width="43.4" height="34.4" fill="none" stroke="#1b2342" stroke-width=".45"/>
+<rect x="3.9" y="3.9" width="42.2" height="33.2" fill="none" stroke="#c6d1ed" stroke-opacity=".65" stroke-width=".45"/>
+<rect x="6" y="6" width="38" height="29" fill="#141931" stroke="#ffc14b" stroke-width="1.1"/>
+<path d="M6 35L9 32H41V9L44 6V35Z" fill="#c88023"/>
+<rect x="7.9" y="7.9" width="34.2" height="25.2" fill="#000051" stroke="#060b22" stroke-width=".65"/>
+</svg>

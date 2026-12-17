@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="69" viewBox="0 0 320 69">
+  <defs>
+    <linearGradient id="stone" x2=".28" y2="1">
+      <stop stop-color="#8994b7"/><stop offset=".25" stop-color="#5a678a"/>
+      <stop offset=".55" stop-color="#424e70"/><stop offset="1" stop-color="#697598"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".35" y2="1">
+      <stop stop-color="#e4ebff"/><stop offset=".33" stop-color="#9ba5c1"/>
+      <stop offset=".67" stop-color="#424969"/><stop offset="1" stop-color="#222841"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".35" y2="1">
+      <stop stop-color="#eef1ff"/><stop offset=".45" stop-color="#a1adcb"/>
+      <stop offset="1" stop-color="#4a5477"/>
+    </linearGradient>
+    <linearGradient id="well" x2=".2" y2="1">
+      <stop stop-color="#0b112a"/><stop offset=".35" stop-color="#252f50"/>
+      <stop offset="1" stop-color="#4d5b7e"/>
+    </linearGradient>
+    <linearGradient id="plate" x2=".02" y2="1">
+      <stop stop-color="#b5bfda"/><stop offset=".22" stop-color="#a7b3d0"/>
+      <stop offset=".68" stop-color="#8999bc"/><stop offset="1" stop-color="#798aad"/>
+    </linearGradient>
+    <linearGradient id="glint" x2=".87" y2=".075">
+      <stop stop-color="#617398" stop-opacity=".35"/><stop offset=".22" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".46" stop-color="#fff" stop-opacity=".03"/><stop offset=".83" stop-color="#eaf3ff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#566589" stop-opacity=".27"/>
+    </linearGradient>
+    <radialGradient id="pin" cx=".32" cy=".29" r=".72">
+      <stop stop-color="#fff"/><stop offset=".38" stop-color="#cfdbf5"/>
+      <stop offset=".78" stop-color="#647498"/><stop offset="1" stop-color="#323d60"/>
+    </radialGradient>
+    <g id="screw">
+      <circle r="1.6" cy=".22" fill="#cad4ee"/>
+      <circle r="1.57" fill="#27304e"/>
+      <circle r="1.32" fill="url(#pin)"/>
+      <path d="M-.72 .72L.72 -.72" stroke="#394564" stroke-width=".34"/>
+    </g>
+    <!-- Independent recessed mounts, scaled to the two live pictures. -->
+    <g id="mount">
+      <rect x="-3" y="-3" width="46" height="46" fill="#212945" stroke="#c5cee9" stroke-width=".5"/>
+      <rect x="-2.45" y="-2.45" width="44.9" height="44.9" fill="url(#well)" stroke="#10162f" stroke-width=".6"/>
+      <path d="M-2.2 -2.2H42.2L40 0H0Z" fill="#151d38"/>
+      <path d="M-2.2 42.2L0 40H40L42.2 42.2Z" fill="#a9b6d6"/>
+      <path d="M42.2 -2.2V42.2L40 40V0Z" fill="#7e8cac"/>
+      <path d="M-2.7 42.7H42.7V-2.7" stroke="#dbe4ff" stroke-width=".42" fill="none"/>
+      <rect width="40" height="40" fill="#080d24"/>
+    </g>
+    <g id="plaque">
+      <rect width="106" height="14" fill="#18203a"/>
+      <path d="M.35 .35H105.65L104 2H2V12L.35 13.65Z" fill="#c6d0ec"/>
+      <path d="M.35 13.65L2 12H104V2L105.65 .35V13.65Z" fill="#35405d"/>
+      <rect x="1.55" y="1.55" width="102.9" height="10.9" fill="url(#plate)" stroke="url(#rim)" stroke-width=".5"/>
+      <rect x="1.65" y="1.65" width="102.7" height="10.7" fill="url(#glint)"/>
+      <path d="M1.8 12.2V1.8H104.2" stroke="#e5ecff" stroke-opacity=".58" stroke-width=".4" fill="none"/>
+    </g>
+    <linearGradient id="spine" x2="0" y2="1">
+      <stop stop-color="#521822"/><stop offset=".12" stop-color="#dd6957"/>
+      <stop offset=".27" stop-color="#b23230"/><stop offset=".7" stop-color="#8f1b24"/>
+      <stop offset=".88" stop-color="#6c141f"/><stop offset="1" stop-color="#400e17"/>
+    </linearGradient>
+    <linearGradient id="wire">
+      <stop stop-color="#1b2438"/><stop offset=".18" stop-color="#8b94a5"/>
+      <stop offset=".38" stop-color="#fff"/><stop offset=".62" stop-color="#ccd3dd"/>
+      <stop offset=".88" stop-color="#495363"/><stop offset="1" stop-color="#131a28"/>
+    </linearGradient>
+    <linearGradient id="wireShine" x2="0" y2="1">
+      <stop stop-color="#111729" stop-opacity=".85"/><stop offset=".25" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".38" stop-color="#fff" stop-opacity=".8"/><stop offset=".54" stop-color="#101728" stop-opacity="0"/>
+      <stop offset="1" stop-color="#101524" stop-opacity=".8"/>
+    </linearGradient>
+    <g id="ring">
+      <ellipse cx="0" cy="8" rx="2.1" ry="1.73" fill="#63202b"/>
+      <ellipse cx="0" cy="8" rx="1.88" ry="1.45" fill="url(#wire)"/>
+      <ellipse cx="0" cy="7.9" rx="1.47" ry="1.15" fill="#281825"/>
+      <rect x="-.24" y="1.15" width="2.62" height="7.5" rx="1.15" fill="#260d19" opacity=".48"/>
+      <rect x="-1.23" width="2.46" height="8.24" rx="1.2" fill="url(#wire)" stroke="#141525" stroke-width=".28"/>
+      <rect x="-1.2" width="2.4" height="8.2" rx="1.2" fill="url(#wireShine)"/>
+    </g>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#b9a580"/><stop offset=".085" stop-color="#f8efd9"/>
+      <stop offset=".2" stop-color="#fcf5e5"/><stop offset=".62" stop-color="#fcf5e5"/>
+      <stop offset="1" stop-color="#eee0c4"/>
+    </linearGradient>
+    <linearGradient id="paperEdge">
+      <stop stop-color="#957648" stop-opacity=".32"/><stop offset=".047" stop-color="#fffeed" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#fff8d8" stop-opacity="0"/><stop offset="1" stop-color="#b69862" stop-opacity=".54"/>
+    </linearGradient>
+    <linearGradient id="turn" x1="0" y1="0" x2=".7" y2=".6">
+      <stop stop-color="#8f754f"/><stop offset=".55" stop-color="#cfbc94"/>
+      <stop offset=".78" stop-color="#fffdf3"/><stop offset=".89" stop-color="#fff3d4"/>
+      <stop offset="1" stop-color="#aa9069"/>
+    </linearGradient>
+    <linearGradient id="leaves" x2="0" y2="1">
+      <stop stop-color="#e6d3ac"/><stop offset=".24" stop-color="#a29074"/>
+      <stop offset=".34" stop-color="#dfc9a0"/><stop offset=".57" stop-color="#a5916d"/>
+      <stop offset=".69" stop-color="#ebdab8"/><stop offset=".91" stop-color="#ad9672"/>
+      <stop offset="1" stop-color="#71553c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Stone base and mitred edge, matching the six action keys. -->
+  <rect x="6" y="2.5" width="230.7" height="66" fill="#060b19" opacity=".48"/>
+  <rect x="5" y="1" width="230" height="66" fill="#141b36"/>
+  <path d="M5.3 1.3H234.7L232.5 3.5H7.5V64.5L5.3 66.7Z" fill="url(#lip)"/>
+  <path d="M5.3 66.7L7.5 64.5H232.5V3.5L234.7 1.3V66.7Z" fill="#171e38"/>
+  <rect x="7.1" y="3.1" width="225.8" height="61.8" fill="url(#stone)" stroke="url(#rim)" stroke-width=".7"/>
+  <rect x="8.5" y="4.5" width="223" height="59" stroke="#242c4b" stroke-width=".58" fill="none"/>
+  <rect x="9.15" y="5.15" width="221.7" height="57.7" stroke="#c1cceb" stroke-width=".5" stroke-opacity=".72" fill="none"/>
+  <use xlink:href="#mount" transform="translate(16 18) scale(.975 1)"/>
+  <use xlink:href="#mount" transform="translate(187 19) scale(.95)"/>
+  <!-- Preserve the entire 120 by 21 plot from the standings renderer. -->
+  <rect x="59.05" y="21.95" width="123.9" height="25.1" fill="#202945" stroke="#b3bfde" stroke-width=".48"/>
+  <path d="M59.3 22.2H182.7L181 24H61V45L59.3 46.8Z" fill="#0c122e"/>
+  <path d="M59.3 46.8L61 45H181V24L182.7 22.2V46.8Z" fill="#8290b0"/>
+  <rect x="61" y="24" width="120" height="21" fill="#101d4c"/>
+  <use xlink:href="#plaque" x="67" y="7.7"/>
+  <use xlink:href="#screw" x="72.6" y="14.7"/>
+  <use xlink:href="#screw" x="167.4" y="14.7"/>
+  <use xlink:href="#plaque" transform="translate(61 48.1) scale(1.11320755 .96)"/>
+  <use xlink:href="#screw" x="67.25" y="54.82"/>
+  <use xlink:href="#screw" x="172.75" y="54.82"/>
+
+  <!-- Tear-off calendar with a stiff back, layered pages and a lifted corner. -->
+  <rect x="241" y="5" width="72" height="63.6" rx="2.25" fill="#040813" opacity=".52"/>
+  <rect x="240" y="4.3" width="71.5" height="63" rx="1.7" fill="#302439" stroke="#120e18" stroke-width=".55"/>
+  <rect x="240" y="4" width="71" height="62.6" rx="1.35" fill="#9c7d57" stroke="#5d402c" stroke-width=".48"/>
+  <path d="M239 3L241 4.5H310V65.5H240.5L239 63Z" fill="#baa57f"/>
+  <rect x="240.3" y="61.5" width="69.7" height="4.2" fill="url(#leaves)"/>
+  <path d="M309.4 6V64.8M308.8 6V63.8" stroke="#efdcb9" stroke-width=".35"/>
+  <rect x="239" y="6" width="70" height="57.2" fill="#d2c19e" stroke="#826347" stroke-width=".45"/>
+  <path d="M239 7H309V51Q307 61.6 296.5 63H239Z" fill="url(#paper)"/>
+  <path d="M239 7H309V51Q307 61.6 296.5 63H239Z" fill="url(#paperEdge)"/>
+  <path d="M239.5 9V62.6H296" fill="none" stroke="#fff9e8" stroke-width=".55"/>
+  <path d="M296 63Q300.7 61.3 298.3 55.8Q306 57 309 51V54Q304.9 63 296 63Z" fill="#634732" opacity=".32"/>
+  <path d="M296 63Q301.7 60.5 299.8 54.9Q306.7 56.4 309 50.3Q308.5 60.8 296 63Z" fill="url(#turn)" stroke="#c0ac87" stroke-width=".26"/>
+  <path d="M244 22H304M244 41.55H304" stroke="#9e7d51" stroke-opacity=".58" stroke-width=".32"/>
+  <path d="M249 11.6H299" stroke="#897459" stroke-dasharray="1 .85" stroke-width=".33" opacity=".6"/>
+  <path d="M242 10.1H308" stroke="#503225" stroke-opacity=".36" stroke-width="1.2"/>
+  <rect x="238.3" y="2.3" width="71.4" height="8" rx="1.05" fill="url(#spine)" stroke="#42131c" stroke-width=".42"/>
+  <path d="M239.2 4.3V9.1H308.8V4.3" fill="none" stroke="#e27260" stroke-opacity=".63" stroke-width=".34"/>
+  <use xlink:href="#ring" x="248" y=".7"/>
+  <use xlink:href="#ring" x="253" y=".7"/>
+  <use xlink:href="#ring" x="295" y=".7"/>
+  <use xlink:href="#ring" x="300" y=".7"/>
+</svg>

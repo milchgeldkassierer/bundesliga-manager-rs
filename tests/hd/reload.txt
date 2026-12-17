@@ -1,0 +1,21 @@
+# Mod 2026 matchday scenario of the display tests (crates/bmp/src/display.rs): the clicks of
+# tests/visual/matchday.port.txt on the game that the Mod 2026 display setups write as
+# 07072019.MAN (a new mod game at its first office turn, load_game::tests::mod_save_bytes).
+# The new game shows every league's fixtures and tables, so the settings also switch those of
+# the 1. and 3. Liga off, leaving the 2. Bundesliga's as in the original scenario. The waits
+# fit this game's match: m02-live catches the goal scene of the 33rd minute (crest sites M11,
+# M12), and the second half with its goal scenes is over within the 75 s. Not a visual check against
+# DOSBox (it lives outside tests/visual/).
+# seed: 55768
+# BMINTRO: any key ends the logo intro (the DOSBox side presses space).
+key space
+wait 500
+click 160 120
+wait 4000
+click 160 10
+wait 500
+click 40 75
+wait 500
+click 40 75
+wait 1000
+shot reloaded-week-2

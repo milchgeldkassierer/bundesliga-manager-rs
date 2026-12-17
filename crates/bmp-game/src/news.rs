@@ -326,6 +326,8 @@ pub struct NewsLine {
 /// The content of one newspaper page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Newspaper {
+    /// Club and goals in report order, manager first.
+    pub teams: [(u8, u8); 2],
     /// PIC number of the photo, 200..=229. MOD2026 (PRD R47): or the number of a photo of the
     /// mod ([`crate::news_photos::own_photo`]).
     pub photo: u16,
@@ -1100,6 +1102,10 @@ pub fn newspaper_generate(
     let body = std::mem::take(&mut flow.lines);
     layout_sidebar(state, rt, m, env.fmt, &mut flow);
     let mut paper = Newspaper {
+        teams: [
+            (record.club_a, record.goals_own),
+            (record.club_b, record.goals_opp),
+        ],
         photo,
         headline_index,
         body_templates,

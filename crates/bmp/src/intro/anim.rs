@@ -89,6 +89,7 @@ pub fn data_segment(exe: &[u8]) -> Result<Vec<u8>, IntroError> {
 
 /// The animation state: BMINTRO's data segment and the VGA memory it draws to.
 pub struct Intro {
+    pub(super) shifts: usize,
     ds: Vec<u8>,
     vram: Vec<u8>,
 }
@@ -97,6 +98,7 @@ impl Intro {
     /// The state right after the mode switch (mode 13h clears the screen).
     pub fn new(ds: Vec<u8>) -> Self {
         Self {
+            shifts: 0,
             ds,
             vram: vec![0; VRAM_BYTES],
         }
@@ -286,6 +288,7 @@ impl Intro {
     ///
     /// Origin: BMINTRO.EXE 0000:05c2 (VGA path 0000:09dc)
     fn marquee(&mut self) {
+        self.shifts += 1;
         for row in [193u16, 195, 197, 199] {
             let end = row * 320 + 318;
             self.movsw(end, end - 1, 0x9f, true);

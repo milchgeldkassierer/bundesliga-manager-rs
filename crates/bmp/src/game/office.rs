@@ -325,6 +325,10 @@ pub fn office_draw_date_panel(host: &mut Host, state: &GameState) {
         );
     }
     ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, &day, 0xf3, 0x130, 0x4f, 6, 8);
+    let date = (state.day_of_month.clamp(1,31)-1) as usize;
+    host.g.hd_region(host.rp.bitmap, [244, 64, 58, 18], |dx, dy| {
+        crate::hd::Cell::asset(54, date % 4 * 58 + dx as usize, date / 4 * 18 + dy as usize)
+    });
     host.set_font(1);
 }
 
@@ -625,11 +629,11 @@ pub fn office_menu_dispatcher(
         }
         state.day_counter = day_saved;
         let m = &state.managers[cur];
-        for (x0, y0, x1, y1, color) in
-            office_curve(games, state.day_counter, |i| manager_byte_10b(m, i))
-        {
+        let curve = office_curve(games, state.day_counter, |i| manager_byte_10b(m, i));
+        for &(x0, y0, x1, y1, color) in &curve {
             ui_draw_line(&mut host.g, &mut host.rp, x0, y0, x1, y1, color);
         }
+        crate::hd::charts::positions(&mut host.g, screen, &curve);
         if state.far_56e2[cur] != 0 {
             let new = std::mem::take(&mut state.far_56e2[cur]);
             // MOD2026 (PRD R45): only the new messages; the original shows the whole inbox,
