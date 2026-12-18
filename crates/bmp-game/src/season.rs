@@ -25,6 +25,7 @@ use crate::cups::{self, NOT_IN_CUP};
 use crate::finance::{DAYS_IN_MONTH, FinanceEvent, finance_daily_processing, message_queue_add};
 use crate::highscore::{highscore_build_entry, highscore_game_end_insert};
 use crate::league_layout::layout;
+use crate::ledger::Text;
 use crate::match_report::PlayerEvent;
 use crate::match_stats::{self, Card};
 use crate::matchsim::{
@@ -152,7 +153,13 @@ pub fn season_slot_start(
     for m in 0..manager_loop_count(state) {
         state.current_manager = m;
         let events =
-            finance_daily_processing(state, rng, fmt, rt.mod2026, rt.switches.wealth_charge());
+            finance_daily_processing(
+                state,
+                rng,
+                fmt,
+                (rt.mod2026, rt.switches.wealth_charge()),
+                &mut rt.ledger.borrow_mut(),
+            );
         let answers = finance_events(state, m as u8, &events);
         resolve_renewals(state, m as usize, &events, &answers);
     }
@@ -254,7 +261,9 @@ pub fn random_weekly_events(
         transfer_list_upkeep(state, rng);
     }
     listed_player_bids(state, rt, rng, fmt, m);
+    let before = Runtime::balances(state);
     hooligan_damage(state, rng, fmt, m, rt.mod2026);
+    rt.book_since(state, before, Text::Hooligans, 0, 0);
     comfort_downgrade(state, rng, fmt, m);
     if state.day_counter < SEASON_LAST_DAY {
         squad_week(state, rt, rng, fmt, m);
@@ -899,8 +908,11 @@ fn season_record_manager<U: SeasonUi + ?Sized>(
 /// Origin: BMMAIN.EXE 2a58:2051 (match_forfeit_penalty), without the dialog
 pub fn match_forfeit_penalty(state: &mut GameState, m: u8) {
     let manager = &mut state.managers[usize::from(m)];
-    manager.balance = manager.balance.wrapping_sub(200_000);
+    manager.balance = manager.balance.wrapping_sub(FORFEIT_FINE);
 }
+
+/// The fine of [`match_forfeit_penalty`].
+const FORFEIT_FINE: i32 = 200_000;
 
 /// Whether manager `m` forfeits a match because their club cannot field a team; from the 10th
 /// of June on (the season's last days) there is no forfeit.
@@ -973,6 +985,7 @@ pub fn match_gate_receipts_and_aftermath(
             if forfeits(state, m) {
                 forfeit_dialog(state, mi);
                 match_forfeit_penalty(state, mi);
+                rt.book(state, m, Text::ForfeitFine, 0, 0, -FORFEIT_FINE);
                 return 1;
             }
             rt.manager_plays_now[m] = 1;
@@ -1016,11 +1029,19 @@ pub fn match_gate_receipts_and_aftermath(
                 ldiv(lmul(i32::from(r.value_10a), att), gate_div)
             };
             r.balance = r.balance.wrapping_add(gate);
+            let text = match (fixed, cup_mask) {
+                (true, _) => Text::GateFinal,
+                (false, 0) => Text::GateLeague,
+                (false, 1) => Text::GateCup,
+                (false, _) => Text::GateEurope,
+            };
+            rt.book(state, m, text, u16::from(away), att.max(0) as u32, gate);
         }
         if team == away {
             if forfeits(state, m) {
                 forfeit_dialog(state, mi);
                 match_forfeit_penalty(state, mi);
+                rt.book(state, m, Text::ForfeitFine, 0, 0, -FORFEIT_FINE);
                 return 2;
             }
             rt.manager_plays_now[m] = 1;
@@ -1051,10 +1072,13 @@ pub fn match_gate_receipts_and_aftermath(
                 };
                 let r = &mut state.managers[m];
                 r.balance = r.balance.wrapping_add(gate);
+                let seen = att.max(0) as u32;
+                rt.book(state, m, Text::GateCupAway, u16::from(home), seen, gate);
             }
             if fixed {
                 let r = &mut state.managers[m];
                 r.balance = r.balance.wrapping_add(fixed_gate);
+                rt.book(state, m, Text::GateFinal, u16::from(home), 0, fixed_gate);
             }
             last = mi;
         }
@@ -2238,7 +2262,9 @@ fn day_advance<U: SeasonUi + ?Sized>(
     let start = i32::from(SEASON_START_DAY);
     state.day_counter = state.day_counter.wrapping_add(1);
     // The date is still the one of the loop top.
+    let before = Runtime::balances(state);
     check_special_dates(state, rng, ui)?;
+    rt.book_since(state, before, Text::ChristmasBonus, 0, 0);
     loop {
         calendar_compute_date(state, 0);
         for m in 0..manager_loop_count(state) {
@@ -2248,15 +2274,17 @@ fn day_advance<U: SeasonUi + ?Sized>(
                 state,
                 rng,
                 ui.number_format(),
-                rt.mod2026,
-                rt.switches.wealth_charge(),
+                (rt.mod2026, rt.switches.wealth_charge()),
+                &mut rt.ledger.borrow_mut(),
             );
             ui.finance_events(state, m as u8, &events);
             let answers = ui.sponsor_renewals(state, m as u8, &renewal_offers(&events));
             resolve_renewals(state, m as usize, &events, &answers);
         }
         state.day_counter = state.day_counter.wrapping_add(1);
+        let before = Runtime::balances(state);
         check_special_dates(state, rng, ui)?;
+        rt.book_since(state, before, Text::ChristmasBonus, 0, 0);
         // DS:05da (stop the demo version in December) is 0.
         if lrem(state.day_counter - start, 7) == 0 {
             break;
@@ -2413,8 +2441,8 @@ fn season_final<U: SeasonUi + ?Sized>(
                 state,
                 rng,
                 ui.number_format(),
-                rt.mod2026,
-                rt.switches.wealth_charge(),
+                (rt.mod2026, rt.switches.wealth_charge()),
+                &mut rt.ledger.borrow_mut(),
             );
             ui.finance_events(state, m as u8, &events);
             let answers = ui.sponsor_renewals(state, m as u8, &renewal_offers(&events));
@@ -2434,6 +2462,10 @@ fn season_final<U: SeasonUi + ?Sized>(
     state.season_week = 0;
     state.day_counter = i32::from(SEASON_START_DAY);
     state.start_year = state.start_year.wrapping_add(1);
+    // MOD2026 (PRD R52): the account books start the new season.
+    if rt.mod2026 {
+        rt.ledger.borrow_mut().settle(state);
+    }
     state.league_results = [[[0; 20]; 38]; 3];
     for i in 0..n {
         manager_compute_wage_budget(state, rng, i);
@@ -2713,7 +2745,9 @@ fn season_end_bonuses(
             promoted: flags & 1 != 0,
             european_cup: cups::team_is_euro_qualified(state, rt, state.managers[mu].team),
         };
+        let before = Runtime::balances(state);
         mod_sponsor_season_end(state, mu, &success, lines);
+        rt.book_since(state, before, Text::SponsorBonus, 0, 0);
     }
     let mut sponsors_released = false;
     if flags & 1 != 0 {
@@ -2726,6 +2760,7 @@ fn season_end_bonuses(
         lines.push(in_currency(line, rt.mod2026));
         let r = &mut state.managers[mu];
         r.balance = r.balance.wrapping_add(bonus);
+        rt.book(state, mu, Text::SeasonBonus, 0, 0, bonus);
         if rt.mod2026 {
             // MOD2026 (PRD R40): the running contracts, raised by `mod_sponsor_season_end`,
             // are released as in the original: they pay on until the manager signs a new
@@ -2766,6 +2801,7 @@ fn season_end_bonuses(
         lines.push(in_currency(TOP_SCORER.0, rt.mod2026));
         let r = &mut state.managers[mu];
         r.balance = r.balance.wrapping_add(TOP_SCORER.1);
+        rt.book(state, mu, Text::TopScorer, 0, 0, TOP_SCORER.1);
     }
     if cups::team_is_euro_qualified(state, rt, state.managers[mu].team) {
         lines.push(EURO_QUALIFIED);
@@ -3064,6 +3100,7 @@ fn contract_talks<U: SeasonUi + ?Sized>(
             let fee = lmul(ldiv(value >> 1, 1000), 1000);
             let r = &mut state.managers[g];
             r.balance = r.balance.wrapping_add(fee);
+            rt.book(state, g, Text::PlayerLeft, pid as u16, 0, fee);
             ui.season_end(state, SeasonEndEvent::Leaves { pid, fee });
             squad_remove_player(state, sl, true, SQUAD_SCAN as u8);
         }
@@ -4502,8 +4539,8 @@ mod tests {
                 &mut want,
                 &mut want_rng,
                 &mut NumberFormat::default(),
-                false,
-                true,
+                (false, true),
+                &mut Default::default(),
             );
         }
         league_strength_drift(&mut want, &rt, &mut want_rng, 1);
@@ -5662,8 +5699,8 @@ mod tests {
                     &mut want,
                     &mut want_rng,
                     &mut NumberFormat::default(),
-                    false,
-                    true,
+                    (false, true),
+                    &mut Default::default(),
                 );
             }
             want.day_counter += 1;

@@ -15,10 +15,15 @@
 //! screen ([`ModSwitches`], PRD R45 and R50): [`NEWS_MAGIC`] and a byte. A program from before
 //! it finds its block from the file's end as ever and does not see this one; a save without it
 //! has everything switched on. A program that only knows the bits of the mails keeps the others.
+//!
+//! Before the switches a save carries the managers' account books ([`Ledger`], PRD R52): their
+//! bytes, the number of those bytes as a 32-bit little-endian value and [`LEDGER_MAGIC`], so
+//! that this block is found from its end as well. A program from before it does not see it.
 
 use crate::archive::Archive;
 use crate::cup_history::{CupHistory, HISTORY_LEN};
 use crate::euro_league::{DayResults, RESULTS_LEN};
+use crate::ledger::Ledger;
 use crate::mod_mail::ModSwitches;
 
 /// The first bytes of the block.
@@ -33,6 +38,8 @@ const TAIL_LEN: usize = 4;
 /// The first bytes of the block with the settings of the mails.
 const NEWS_MAGIC: &[u8; 8] = b"BMPNEWS1";
 const NEWS_LEN: usize = NEWS_MAGIC.len() + 1;
+/// The last bytes of the block with the account books.
+const LEDGER_MAGIC: &[u8; 8] = b"BMPLEDG1";
 
 /// What a mod save carries after the original format.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -42,6 +49,8 @@ pub struct Kept {
     /// `None` in a save from before the archive (versions 1 and 2).
     pub archive: Option<Archive>,
     pub news: ModSwitches,
+    /// `None` in a save from before the account books, or with books that cannot be read.
+    pub ledger: Option<Ledger>,
 }
 
 /// The blocks a mod save ends with.
@@ -50,8 +59,12 @@ pub fn trailer(
     history: &CupHistory,
     archive: &Archive,
     news: ModSwitches,
+    ledger: &Ledger,
 ) -> Vec<u8> {
-    let mut out = NEWS_MAGIC.to_vec();
+    let mut out = ledger.bytes();
+    out.extend_from_slice(&(out.len() as u32).to_le_bytes());
+    out.extend_from_slice(LEDGER_MAGIC);
+    out.extend_from_slice(NEWS_MAGIC);
     out.push(news.byte());
     out.extend_from_slice(MAGIC);
     out.push(VERSION_ARCHIVE);
@@ -94,6 +107,19 @@ fn news_block(bytes: &[u8]) -> ModSwitches {
     }
 }
 
+/// The account books in the block `bytes` ends with, before the settings of the mails when
+/// the save has them.
+fn ledger_block(bytes: &[u8]) -> Option<Ledger> {
+    let bytes = match bytes.last_chunk::<NEWS_LEN>() {
+        Some([magic @ .., _]) if magic == NEWS_MAGIC => &bytes[..bytes.len() - NEWS_LEN],
+        _ => bytes,
+    };
+    let bytes = bytes.strip_suffix(LEDGER_MAGIC)?;
+    let (bytes, len) = bytes.split_last_chunk::<TAIL_LEN>()?;
+    let len = usize::try_from(u32::from_le_bytes(*len)).ok()?;
+    Ledger::from_bytes(&bytes[bytes.len().checked_sub(len)?..])
+}
+
 /// What the save file `bytes` carries after the original format: the kept results, the
 /// rounds and the archive. A save of version 1 has no rounds, one of version 1 or 2 no
 /// archive, and a block whose archive cannot be read keeps its results and rounds; `None`
@@ -102,8 +128,10 @@ fn news_block(bytes: &[u8]) -> ModSwitches {
 pub fn from_save(bytes: &[u8]) -> Option<Kept> {
     if let Some((results, history, archive)) = archive_block(bytes) {
         let len = HEAD_LEN + results.len() + history.len() + archive.len() + TAIL_LEN;
+        let before = &bytes[..bytes.len() - len];
         return Some(Kept {
-            news: news_block(&bytes[..bytes.len() - len]),
+            news: news_block(before),
+            ledger: ledger_block(before),
             results: DayResults::from_bytes(results),
             history: CupHistory::from_bytes(history),
             archive: Archive::from_bytes(archive),
@@ -141,6 +169,16 @@ mod tests {
         archive
     }
 
+    /// Account books with a booking.
+    fn ledger() -> Ledger {
+        let mut s = GameState::program_start();
+        s.manager_count = 1;
+        s.managers[0].balance = 1500;
+        let mut ledger = Ledger::default();
+        ledger.book(&s, 0, crate::ledger::Text::Donations, 0, 0, 500);
+        ledger
+    }
+
     #[test]
     fn a_save_carries_results_rounds_and_the_archive_after_its_last_byte() {
         let save = vec![0x5a; 4000];
@@ -155,10 +193,14 @@ mod tests {
         let mut news = ModSwitches::default();
         news.set(crate::mod_mail::News::Records, false);
         news.set_wealth_charge(false);
-        file.extend(trailer(&results, &history, &archive, news));
+        let ledger = ledger();
+        file.extend(trailer(&results, &history, &archive, news, &ledger));
         assert_eq!(
             file.len(),
             save.len()
+                + ledger.bytes().len()
+                + TAIL_LEN
+                + LEDGER_MAGIC.len()
                 + NEWS_LEN
                 + HEAD_LEN
                 + RESULTS_LEN
@@ -171,14 +213,28 @@ mod tests {
             history: history.clone(),
             archive: Some(archive.clone()),
             news,
+            ledger: Some(ledger.clone()),
         };
         assert_eq!(from_save(&file), Some(kept.clone()));
+        // A save from before the account books has none; the rest is read as ever.
+        let books = ledger.bytes().len() + TAIL_LEN + LEDGER_MAGIC.len();
+        let mut bookless = save.clone();
+        bookless.extend_from_slice(&file[save.len() + books..]);
+        let no_books = Kept {
+            ledger: None,
+            ..kept.clone()
+        };
+        assert_eq!(from_save(&bookless), Some(no_books.clone()));
+        // Nor has a save whose books are damaged.
+        let mut damaged = file.clone();
+        damaged[save.len()] ^= 0xff;
+        assert_eq!(from_save(&damaged), Some(no_books.clone()));
         // A save from before the settings of the mails has them all on.
         let mut without = save.clone();
-        without.extend_from_slice(&file[save.len() + NEWS_LEN..]);
+        without.extend_from_slice(&file[save.len() + books + NEWS_LEN..]);
         let all_on = Kept {
             news: ModSwitches::default(),
-            ..kept
+            ..no_books
         };
         assert_eq!(from_save(&without), Some(all_on));
 
@@ -206,7 +262,7 @@ mod tests {
         assert_eq!(from_save(&older), Some(kept));
 
         // An unknown version is no block, nor is a block whose length does not fit.
-        let version = save.len() + NEWS_LEN + MAGIC.len();
+        let version = save.len() + books + NEWS_LEN + MAGIC.len();
         let mut unknown = file.clone();
         unknown[version] += 1;
         assert_eq!(from_save(&unknown), None);

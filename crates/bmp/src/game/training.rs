@@ -3,6 +3,7 @@
 //! Spec: `docs/re/logic/finance.md` §2.3, §2.4, §2.10 and
 //! `docs/re/logic/transfer.md` §4.2-4.4.
 
+use bmp_game::ledger::Text;
 use bmp_game::ai::squad_recalc_team_strength;
 use bmp_game::rng::{Rng, lmul, lshr};
 use bmp_game::squad::{player_init_random_attrs, squad_count_listed};
@@ -319,6 +320,10 @@ pub fn screen_training_camp(
                 continue;
             }
             state.managers[m].balance = state.managers[m].balance.wrapping_sub(price);
+            let paid = price.wrapping_neg();
+            session
+                .rt
+                .book(state, m, Text::TrainingCamp, camp as u16, 0, paid);
             booked = training_camp_apply(host, session, state, camp)?;
             host.input_wait_release()?;
             break;

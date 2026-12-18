@@ -8,6 +8,8 @@
 //! them.
 
 use bmp_formats::savegame::ONE_YEAR_SCENARIOS;
+use bmp_game::ledger::Text;
+use bmp_game::runtime::Runtime;
 use bmp_game::ai::squad_recalc_team_strength;
 use bmp_game::rng::{NumberFormat, format_long_thousands};
 use bmp_game::squad::{InsertRejected, LineupRules, auto_lineup, squad_count_listed};
@@ -134,6 +136,7 @@ fn sponsor_subsidy_offer(
     )? == 1
     {
         state.managers[m].balance = state.managers[m].balance.wrapping_add(amt);
+        session.rt.book(state, m, Text::SponsorSubsidy, 0, 0, amt);
     }
     Ok(())
 }
@@ -194,7 +197,10 @@ fn own_player_click(
         let mut offer = squad_player_offer(state, &mut session.rng, slot);
         let h = transfer_offer_received(host, &mut offer, i32::from(p.contract_years))?;
         mk.offer = offer;
+        let before = Runtime::balances(state);
         answer_squad_player_offer(state, &mut session.rng, slot, offer, h != 1);
+        let sold = u16::from(p.player_id);
+        session.rt.book_since(state, before, Text::PlayerSold, sold, 0);
         // MOD2026 (PRD R37): the archive notes the sale with what the club got.
         if session.rt.mod2026 && h != 1 {
             let archive = &mut session.rt.archive;
@@ -273,7 +279,10 @@ fn market_click(
         MarketBid::OfferForOwnPlayer => {
             let mut offer = listed_player_offer(state, &mut session.rng, idx);
             let h = transfer_offer_received(host, &mut offer, i32::from(rec.contract_years))?;
+            let before = Runtime::balances(state);
             answer_listed_player_offer(state, &mut session.rng, idx, offer, h != 1);
+            let sold = u16::from(rec.player_id);
+            session.rt.book_since(state, before, Text::PlayerSold, sold, 0);
             // MOD2026 (PRD R37): the archive notes the sale with what the club got.
             if session.rt.mod2026 && h != 1 {
                 let archive = &mut session.rt.archive;
@@ -374,7 +383,18 @@ fn market_click(
         mk.refused_msg = false;
         return clear_box(host, mk);
     }
+    let before = Runtime::balances(state);
     purchase_complete(state, purchase, offer, loan, reclaim, from_human);
+    // MOD2026 (PRD R52): the account books of the buyer and of a manager who sold.
+    for (who, old) in before.into_iter().enumerate() {
+        let amount = state.managers[who].balance.wrapping_sub(old);
+        let text = match (amount > 0, loan) {
+            (true, _) => Text::PlayerSold,
+            (false, true) => Text::PlayerLoaned,
+            (false, false) => Text::PlayerBought,
+        };
+        session.rt.book(state, who, text, pid as u16, 0, amount);
+    }
     // MOD2026 (PRD R37): the archive notes the purchase with its fee.
     if session.rt.mod2026 {
         let archive = &mut session.rt.archive;

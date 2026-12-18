@@ -15,6 +15,7 @@
 //!
 //! Full documentation with Ghidra addresses: `docs/re/logic/finance.md`.
 
+use crate::ledger::{Ledger, Text};
 use crate::news::{
     MessageArg, NO_FREE_SLOT, message_delete, message_post, message_post_dated,
     team_slot_free_index,
@@ -345,17 +346,23 @@ fn count_down<T: Copy + PartialEq + From<u8> + std::ops::Sub<Output = T>>(value:
 ///
 /// MOD2026 (`mod2026`): a contract that runs out at the month end does not drop to a tenth but
 /// is offered for extension ([`FinanceEvent::SponsorRenewal`]), and the advertising expenses
-/// add fans ([`sponsors::fan_gain`]). `wealth_charge`: see [`finance_monthly_expenses`].
+/// add fans ([`sponsors::fan_gain`]). `wealth_charge`: see [`finance_monthly_expenses`]. The
+/// bookings of the day enter `ledger` (PRD R52).
 ///
 /// Origin: BMMAIN.EXE 212a:0a6d (finance_daily_processing)
 pub fn finance_daily_processing(
     state: &mut GameState,
     rng: &mut Rng,
     fmt: &mut NumberFormat,
-    mod2026: bool,
-    wealth_charge: bool,
+    (mod2026, wealth_charge): (bool, bool),
+    ledger: &mut Ledger,
 ) -> Vec<FinanceEvent> {
     let m = current_index(state);
+    let mut ledger = mod2026.then_some(ledger);
+    if let Some(ledger) = &mut ledger {
+        // The book is open before the day's first booking.
+        ledger.open(state);
+    }
     let mut events = stadium_construction_daily(state, rng, fmt);
 
     for counter in &mut state.ds_0620 {
@@ -374,9 +381,16 @@ pub fn finance_daily_processing(
     manager.camp_cooldown = manager.camp_cooldown.saturating_sub(1);
 
     if i32::from(days_in_month(state.month)) == state.day_of_month {
-        month_end(state, rng, m, (mod2026, wealth_charge), &mut events);
+        month_end(
+            state,
+            rng,
+            m,
+            (mod2026, wealth_charge),
+            &mut events,
+            ledger.as_deref_mut(),
+        );
     }
-    pay_loans(state, m, &mut events);
+    pay_loans(state, m, &mut events, ledger);
     events
 }
 
@@ -387,6 +401,7 @@ fn month_end(
     m: usize,
     (mod2026, wealth_charge): (bool, bool),
     events: &mut Vec<FinanceEvent>,
+    mut ledger: Option<&mut Ledger>,
 ) {
     if lrem(state.month, 4) == 0 {
         state.autosave_pending = 1;
@@ -420,12 +435,21 @@ fn month_end(
         .fatigue_sum
         .wrapping_add((u16::from(manager.training_intensity) * 4) as i16);
 
-    let income = finance_monthly_income(state);
+    let items = finance_monthly_income_items(state);
+    let income = total(&items);
     let manager = &mut state.managers[m];
     manager.balance = manager.balance.wrapping_add(income);
-    let expenses = finance_monthly_expenses(state, wealth_charge);
+    if let Some(ledger) = &mut ledger {
+        book_items(ledger, state, m, &items, income, 1);
+    }
+    let items = finance_monthly_expense_items(state, wealth_charge);
+    let expenses = total(&items);
     let manager = &mut state.managers[m];
     manager.balance = manager.balance.wrapping_sub(expenses);
+    if let Some(ledger) = &mut ledger {
+        book_items(ledger, state, m, &items, expenses, -1);
+    }
+    let manager = &mut state.managers[m];
     state.month_balance_sum[m] = 0;
 
     if manager.fans < FAN_GROWTH_LIMIT {
@@ -449,7 +473,12 @@ fn month_end(
 /// A loan also pays on the last day of a month that is shorter than its due
 /// month, whatever its payment day, so a loan whose payment day comes
 /// earlier in that month pays twice. Kept as in the original.
-fn pay_loans(state: &mut GameState, m: usize, events: &mut Vec<FinanceEvent>) {
+fn pay_loans(
+    state: &mut GameState,
+    m: usize,
+    events: &mut Vec<FinanceEvent>,
+    mut ledger: Option<&mut Ledger>,
+) {
     let today = state.day_of_month;
     let month_days = days_in_month(state.month);
     for lender in 0..5 {
@@ -469,19 +498,75 @@ fn pay_loans(state: &mut GameState, m: usize, events: &mut Vec<FinanceEvent>) {
             let (principal, interest) = (credit.principal, credit.interest_payment);
             let manager = &mut state.managers[m];
             manager.balance = manager.balance.wrapping_sub(interest);
+            let from = lender as u16;
+            if let Some(ledger) = &mut ledger {
+                ledger.book(state, m, Text::LoanInterest, from, 0, interest.wrapping_neg());
+            }
             if !due {
                 continue;
             }
             events.push(FinanceEvent::LoanDue { lender });
+            let manager = &mut state.managers[m];
             manager.balance = manager.balance.wrapping_sub(principal);
             // The interest field is left stale, as in the original.
             manager.credits[lender][slot].principal = 0;
+            if let Some(ledger) = &mut ledger {
+                ledger.book(state, m, Text::LoanRepaid, from, 0, principal.wrapping_neg());
+            }
             if lender != BANK {
                 let creditor = &mut state.managers[lender];
                 creditor.balance = creditor.balance.wrapping_add(principal);
+                if let Some(ledger) = &mut ledger {
+                    ledger.book(state, lender, Text::LoanReturned, m as u16, 0, principal);
+                }
             }
         }
     }
+}
+
+/// A part of a month's income or expenses: what it is for, a count the text names and the
+/// amount (MOD2026, PRD R52: the lines of the account book).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Item {
+    pub text: Text,
+    pub num: u32,
+    pub amount: i32,
+}
+
+fn item(text: Text, amount: i32) -> Item {
+    Item {
+        text,
+        num: 0,
+        amount,
+    }
+}
+
+/// The sum of a month's items as the original has it: clamped to 0.
+fn total(items: &[Item]) -> i32 {
+    items
+        .iter()
+        .fold(0i32, |sum, item| sum.wrapping_add(item.amount))
+        .max(0)
+}
+
+/// MOD2026 (PRD R52): books the items of a month's income (`sign` 1) or expenses (`sign` -1)
+/// for manager `m`, and what the clamp of their sum to `total` changed.
+fn book_items(
+    ledger: &mut Ledger,
+    state: &GameState,
+    m: usize,
+    items: &[Item],
+    total: i32,
+    sign: i32,
+) {
+    let mut booked = 0i32;
+    for item in items {
+        booked = booked.wrapping_add(item.amount);
+        let amount = item.amount.wrapping_mul(sign);
+        ledger.book(state, m, item.text, 0, item.num, amount);
+    }
+    let rest = total.wrapping_sub(booked).wrapping_mul(sign);
+    ledger.book(state, m, Text::Rounding, 0, 0, rest);
 }
 
 // TODO(re): ticket income (attendance x ticket price) is presumably booked in
@@ -502,6 +587,12 @@ fn pay_loans(state: &mut GameState, m: usize, events: &mut Vec<FinanceEvent>) {
 /// Origin: BMMAIN.EXE 24a4:2636 (finance_monthly_income; Ghidra
 /// finance_weekly_income)
 pub fn finance_monthly_income(state: &mut GameState) -> i32 {
+    total(&finance_monthly_income_items(state))
+}
+
+/// The parts [`finance_monthly_income`] adds up, with its side effects. The original adds
+/// them to one 32-bit sum, which wraps the same in any order.
+pub fn finance_monthly_income_items(state: &mut GameState) -> Vec<Item> {
     let m = current_index(state);
     let players = i32::from(state.squad_player_count(m));
     let club = &state.clubs[usize::from(state.managers[m].team)];
@@ -514,24 +605,38 @@ pub fn finance_monthly_income(state: &mut GameState) -> i32 {
         });
     let strength = lmul(strength, 15);
     let manager = &mut state.managers[m];
-    let mut income = ldiv(lmul(strength, players), 3)
+    let base = ldiv(lmul(strength, players), 3)
         .wrapping_add(i32::from(manager.fans / 5))
         .wrapping_add(25);
-    manager.income_base = income as u16;
-    for &contract in &state.manager_contracts[m][..8] {
-        income = income.wrapping_add(contract);
-    }
+    manager.income_base = base as u16;
+    let contracts = &state.manager_contracts[m];
+    let boards = contracts[1..7]
+        .iter()
+        .fold(0i32, |sum, &board| sum.wrapping_add(board));
+    let mut items = vec![
+        item(Text::Donations, base),
+        item(Text::ShirtSponsor, contracts[0]),
+        Item {
+            text: Text::BoardSponsors,
+            num: contracts[1..7].iter().filter(|&&board| board != 0).count() as u32,
+            amount: boards,
+        },
+        item(Text::Television, contracts[7]),
+    ];
     state.saved_manager = state.current_manager;
+    let mut interest = 0i32;
     for (other, manager) in state.active_managers().iter().enumerate() {
         if other != m {
-            income = income.wrapping_add(credit_sum(manager, CreditField::Interest, None));
+            interest = interest.wrapping_add(credit_sum(manager, CreditField::Interest, None));
         }
     }
+    items.push(item(Text::ManagersInterest, interest));
     let balance_sum = state.month_balance_sum[m];
     if balance_sum > 0 {
-        income = income.wrapping_add(ldiv(ldiv(balance_sum, state.day_of_month), 75));
+        let interest = ldiv(ldiv(balance_sum, state.day_of_month), 75);
+        items.push(item(Text::CreditInterest, interest));
     }
-    income.max(0)
+    items
 }
 
 /// The current manager's monthly expenses: a fixed 150 000, the salaries
@@ -550,46 +655,68 @@ pub fn finance_monthly_income(state: &mut GameState) -> i32 {
 /// Origin: BMMAIN.EXE 24a4:2822 (finance_monthly_expenses; Ghidra
 /// finance_weekly_expenses)
 pub fn finance_monthly_expenses(state: &GameState, wealth_charge: bool) -> i32 {
+    total(&finance_monthly_expense_items(state, wealth_charge))
+}
+
+/// The parts [`finance_monthly_expenses`] adds up, as positive amounts. The original adds
+/// them to one 32-bit sum, which wraps the same in any order.
+pub fn finance_monthly_expense_items(state: &GameState, wealth_charge: bool) -> Vec<Item> {
     let m = current_index(state);
     let manager = &state.managers[m];
-    let mut expenses: i32 = 150_000;
+    let mut wages = 0i32;
+    let mut paid = 0u32;
     let own = usize::from(state.squad_player_count(m));
     for player in &state.squads[m][..own] {
-        expenses = expenses.wrapping_add(player.market_value);
+        wages = wages.wrapping_add(player.market_value);
+        paid += 1;
     }
     let pool = usize::from(state.squad_player_count(TRANSFER_LIST));
     for player in &state.squads[TRANSFER_LIST][..pool] {
         if usize::from(state.players[usize::from(player.player_id)].owner_manager) == m {
-            expenses = expenses.wrapping_add(player.market_value);
+            wages = wages.wrapping_add(player.market_value);
+            paid += 1;
         }
     }
 
-    let item = |i: usize| manager.stadium[i][0];
-    let mut stadium = lmul(item(6), 3000)
-        .wrapping_add(lmul(item(3).wrapping_add(item(4)), 1375))
+    let stadium_item = |i: usize| manager.stadium[i][0];
+    let mut stadium = lmul(stadium_item(6), 3000)
+        .wrapping_add(lmul(stadium_item(3).wrapping_add(stadium_item(4)), 1375))
         .wrapping_add(lmul(3 - i32::from(manager.league), 43750))
-        .wrapping_add(item(0));
-    stadium = lmul(stadium, 2).wrapping_add(item(1));
-    stadium = lmul(stadium, 2).wrapping_add(item(2));
-    expenses = expenses.wrapping_add(stadium);
+        .wrapping_add(stadium_item(0));
+    stadium = lmul(stadium, 2).wrapping_add(stadium_item(1));
+    stadium = lmul(stadium, 2).wrapping_add(stadium_item(2));
 
-    expenses = expenses.wrapping_add(i32::from(manager.extra_costs));
     let training = lshr(lmul(i32::from(manager.training_intensity) + 1, 10_000), 4);
-    expenses = expenses.wrapping_add(training.wrapping_add(state.manager_contracts[m][8]));
-    expenses = expenses.wrapping_add(credit_sum(manager, CreditField::Interest, None));
+    let mut items = vec![
+        item(Text::Administration, 150_000),
+        Item {
+            text: Text::Wages,
+            num: paid,
+            amount: wages,
+        },
+        item(Text::StadiumRunning, stadium),
+        item(Text::Travel, i32::from(manager.extra_costs)),
+        item(Text::TrainingRunning, training),
+        item(Text::Advertising, state.manager_contracts[m][8]),
+        item(
+            Text::LoanInterestMonth,
+            credit_sum(manager, CreditField::Interest, None),
+        ),
+    ];
 
     let balance_sum = state.month_balance_sum[m];
     if balance_sum < 0 {
-        expenses = expenses.wrapping_add(ldiv(ldiv(balance_sum, state.day_of_month), -10));
+        let overdraft = ldiv(ldiv(balance_sum, state.day_of_month), -10);
+        items.push(item(Text::Overdraft, overdraft));
     }
     if wealth_charge && manager.league != 2 && manager.balance > 2_000_000 {
         let mut charge = lmul(ldiv(manager.balance - 2_000_000, 500_000), 30_000) + 20_000;
         if manager.balance >= 4_000_000 {
             charge = ldiv(lmul(charge, 3), 2);
         }
-        expenses = expenses.wrapping_add(charge);
+        items.push(item(Text::WealthCharge, charge));
     }
-    expenses.max(0)
+    items
 }
 
 /// Byte `0x109 + r` of a manager record: the league position after round `r`
@@ -1139,7 +1266,7 @@ mod tests {
             s.managers[0].balance = 10_000;
             s.managers[0].credits[BANK][0] = loan(50_000, 300, 15, 0, 1967);
             let mut events = Vec::new();
-            pay_loans(&mut s, 0, &mut events);
+            pay_loans(&mut s, 0, &mut events, None);
             assert!(events.is_empty());
             10_000 - s.managers[0].balance
         };
@@ -1160,7 +1287,7 @@ mod tests {
         s.managers[0].credits[BANK][0] = loan(20_000, 100, 15, 0, 1967);
         s.managers[0].credits[BANK][2] = loan(30_000, 50, 15, 0, 1968); // next year
         let mut events = Vec::new();
-        pay_loans(&mut s, 0, &mut events);
+        pay_loans(&mut s, 0, &mut events, None);
         assert_eq!(
             events,
             [
@@ -1302,7 +1429,13 @@ mod tests {
         want.random_range(0, 60);
 
         let events =
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
+            finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (false, true),
+                &mut Ledger::default(),
+            );
         assert!(events.is_empty());
         assert_eq!(rng, want);
         assert_eq!(s.ds_0620, [a, -b, 0, 4, -4, 1, -1, 69]);
@@ -1334,7 +1467,13 @@ mod tests {
         let mut walked = s.clone();
         interest_rates_update(&mut walked, &mut want);
 
-        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
+        finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (false, true),
+                &mut Ledger::default(),
+            );
         assert_eq!(rng, want);
         assert_eq!(s.base_interest_rate, walked.base_interest_rate);
         assert_eq!(s.interest_rates, walked.interest_rates);
@@ -1383,7 +1522,13 @@ mod tests {
             0
         };
 
-        finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
+        finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (false, true),
+                &mut Ledger::default(),
+            );
         assert_eq!(rng, draws);
         let m = &s.managers[0];
         assert_eq!(m.balance, 1_990_000 + income - expenses - 100);
@@ -1410,7 +1555,13 @@ mod tests {
             s.managers[0].balance = 10_000_000;
             let mut rng = rng_without_rate_walk();
             let fmt = &mut NumberFormat::default();
-            finance_daily_processing(&mut s, &mut rng, fmt, true, wealth_charge);
+            finance_daily_processing(
+                &mut s,
+                &mut rng,
+                fmt,
+                (true, wealth_charge),
+                &mut Ledger::default(),
+            );
             s
         };
         let (on, mut off) = (run(true), run(false));
@@ -1435,7 +1586,13 @@ mod tests {
             0
         };
         let events =
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), true, true);
+            finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (true, true),
+                &mut Ledger::default(),
+            );
         assert_eq!(rng, draws, "the original's draws");
         assert_eq!(s.managers[0].fans, 50 + grow);
         assert_eq!(
@@ -1464,7 +1621,13 @@ mod tests {
             let mut rng = rng_without_rate_walk();
             let mut want = rng;
             want.random_range(0, 60);
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
+            finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (false, true),
+                &mut Ledger::default(),
+            );
             assert_eq!(rng, want);
             assert_eq!(s.managers[0].fans, fans);
             assert_eq!(s.autosave_pending, autosave);
@@ -1509,7 +1672,13 @@ mod tests {
                 0
             };
 
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
+            finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (false, true),
+                &mut Ledger::default(),
+            );
             assert_eq!(rng, want, "{promotion}");
             assert_eq!(s.managers[2].fans, 50 + growth, "{promotion}");
             assert_eq!(s.managers[2].fatigue_sum, 47);
@@ -1601,7 +1770,13 @@ mod tests {
         let mut rng = Rng::default();
         for day in 22..=24 {
             s.day_of_month = day;
-            finance_daily_processing(&mut s, &mut rng, &mut NumberFormat::default(), false, true);
+            finance_daily_processing(
+                &mut s,
+                &mut rng,
+                &mut NumberFormat::default(),
+                (false, true),
+                &mut Ledger::default(),
+            );
         }
         // Counter 2 hit 0 on the first day and was re-drawn; the rest only step.
         for i in (0..8).filter(|&i| i != 2) {

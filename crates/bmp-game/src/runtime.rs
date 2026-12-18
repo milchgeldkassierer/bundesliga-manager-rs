@@ -172,6 +172,10 @@ pub struct Runtime {
     /// MOD2026 (PRD R37): the archive of the seasons played and the players' all-time
     /// totals. Not part of the original's save; a mod save carries it after it.
     pub archive: crate::archive::Archive,
+    /// MOD2026 (PRD R52): the account books of the human managers. Behind a cell, because the
+    /// game books where it changes a balance, and many of those functions only read the
+    /// runtime. Not part of the original.
+    pub ledger: std::cell::RefCell<crate::ledger::Ledger>,
     /// FAR:513e / FAR:56ee: the lineup rules the office dispatcher (18bc:0b5f) last set,
     /// read by the weekly `auto_lineup` (2ecd:3360) of the season loop. Both bytes are 0 in
     /// the program image.
@@ -233,6 +237,7 @@ impl Default for Runtime {
             cup_history: Default::default(),
             switches: crate::mod_mail::ModSwitches::default(),
             archive: Default::default(),
+            ledger: Default::default(),
             lineup_rules: LineupRules {
                 suspended_allowed: false,
                 max_lineup_slot: 0,
@@ -248,6 +253,46 @@ impl Default for Runtime {
 }
 
 impl Runtime {
+    /// MOD2026 (PRD R52): books `amount` in manager `m`'s account book, after the game has
+    /// put it on his balance ([`crate::ledger::Ledger::book`]). The original keeps no book.
+    pub fn book(
+        &self,
+        state: &crate::state::GameState,
+        m: usize,
+        text: crate::ledger::Text,
+        arg: u16,
+        num: u32,
+        amount: i32,
+    ) {
+        if self.mod2026 {
+            self.ledger
+                .borrow_mut()
+                .book(state, m, text, arg, num, amount);
+        }
+    }
+
+    /// MOD2026 (PRD R52): books what the managers' balances changed by since `before`
+    /// ([`Runtime::balances`]) under one text, for a function of the original that changes
+    /// them without the runtime at hand.
+    pub fn book_since(
+        &self,
+        state: &crate::state::GameState,
+        before: [i32; MANAGER_SLOTS],
+        text: crate::ledger::Text,
+        arg: u16,
+        num: u32,
+    ) {
+        for (m, old) in before.into_iter().enumerate() {
+            let amount = state.managers[m].balance.wrapping_sub(old);
+            self.book(state, m, text, arg, num, amount);
+        }
+    }
+
+    /// The managers' balances, for [`Runtime::book_since`].
+    pub fn balances(state: &crate::state::GameState) -> [i32; MANAGER_SLOTS] {
+        std::array::from_fn(|m| state.managers[m].balance)
+    }
+
     /// League tier code of a club: 1 = Bundesliga, 2 = 2. Bundesliga, 4 = any other club
     /// (signed compares against [`Runtime::tier_bounds`]).
     ///

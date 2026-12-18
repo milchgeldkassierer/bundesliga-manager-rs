@@ -5,6 +5,7 @@
 //! The loan bookkeeping is [`bmp_game::finance::credit_take`] and
 //! [`bmp_game::finance::credit_sum`].
 
+use bmp_game::ledger::Text;
 use bmp_game::finance::{BANK, CreditField, credit_sum, credit_take};
 use bmp_game::rng::{format_long_thousands, ldiv, lmul};
 use bmp_game::state::{Credit, GameState};
@@ -347,9 +348,13 @@ fn take_loan(
                 credit_list_draw(host, state, Some(lender));
                 let cur = current(state);
                 state.managers[cur].balance = state.managers[cur].balance.wrapping_add(amount);
+                let rt = &session.rt;
+                rt.book(state, cur, Text::LoanTaken, lender as u16, 0, amount);
                 if lender != BANK {
                     let l = &mut state.managers[lender];
                     l.balance = l.balance.wrapping_sub(amount);
+                    let given = amount.wrapping_neg();
+                    rt.book(state, lender, Text::LoanGiven, cur as u16, 0, given);
                 }
                 credit_summary_draw(host, state);
             } else {
