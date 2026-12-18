@@ -1746,5 +1746,7 @@ PRD R52, owner request 2026-12-18. `bmp-game/src/ledger.rs` (new) keeps the book
 PRD R53, owner request 2026-12-18. `finance_needed_attendance`
 (`bmp/src/game/stats_screens.rs`) divides the year's loss by the league's home games plus
 `euro_league::league_home_games`, which counts the days of the league phase's schedule on which
-the club is named first. Outside a mod game with league phases that is 0 and the figure is the
-original's.
+the club is named first; outside a mod game with league phases that is 0. With mod data the
+year's loss is taken without the charge on a high balance (`finance_monthly_expenses` with the
+charge off), whatever the settings' switch says; the monthly expenses of the screen are
+unchanged. The original edition has the original's figure.

@@ -1459,8 +1459,9 @@ Owner request: "mache den negativzins ab 2mille in den Settings abschaltbar, def
 - **The switch** "NEGATIVZINS / ab 2 Mio." stands beside the mails' switches on the settings
   screen. It is on until switched off, belongs to the game like the other settings, holds for all
   its human managers and is saved with it; a save from before has it on.
-- **Switched off,** the charge is neither booked nor part of the monthly expenses and of the
-  needed attendance on the statistics screen. Interest on debts and credits is unchanged.
+- **Switched off,** the charge is neither booked nor part of the monthly expenses. Interest
+  on debts and credits is unchanged. (The needed attendance on the statistics screen leaves
+  the charge out in either case since R53.)
 - The original edition has no switch and always the charge.
 
 ### R51 The newspaper at the end of the season (mod data only, owner request 2026-12-17)
@@ -1523,7 +1524,7 @@ super baue das so".
   new saves and drops the book when it saves.
 - The game's random numbers stay the same; the original edition has neither book nor button.
 
-### R53 The needed attendance counts the European home games (mod data only, owner request 2026-12-18)
+### R53 The needed attendance: European home games in, the charge out (mod data only, owner request 2026-12-18)
 
 The statistics screen's "BENÖTIGTER SCHNITT" spreads the year's loss (twelve times the monthly
 expenses less the monthly income) over the league's home games. Since R22 a club in a European
@@ -1532,11 +1533,14 @@ gate, so the figure was too high for it: 39,533 instead of 32,003 in the owner's
 
 - **A club in a European league phase** has that phase's home games added to the league's:
   four with eight match days, three with six.
+- **The charge on a high balance** (R50) is no part of the figure any more. It ends by
+  itself once the balance is below 2 million, but twelve months of it counted as a loss: with
+  5 million on the account the figure asked for about 8,500 spectators more, with 30 million
+  for more than any ground holds. The monthly expenses on the same screen still show it.
 - **Not counted,** as before: home games of the knock-out rounds and of the DFB-Pokal (nobody
-  knows them in advance), prize money and bonuses, transfers. The charge on a high balance
-  (R50) stays part of the monthly expenses and so of the figure.
-- A club in no European cup, a mod game without league phases and the original edition keep
-  the original's figure.
+  knows them in advance), prize money and bonuses, transfers.
+- The original edition keeps the original's figure; a mod club in no European cup has the
+  league's home games alone.
 
 ### R7 Verification
 
