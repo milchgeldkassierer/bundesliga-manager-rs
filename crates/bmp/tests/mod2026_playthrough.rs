@@ -114,6 +114,51 @@ fn a_missing_or_damaged_hd_folder_leaves_the_original_look() {
     }
 }
 
+/// A list that turns its page keeps the shading of the blue panel in the HD view (PRD R49):
+/// the screen wipes the list with the panel's colour, which once left a plain, darker area.
+#[test]
+fn the_hd_panel_keeps_its_shading_when_a_list_turns_its_page() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = Run {
+        data: temp_dir("hd-page-data"),
+        shots: temp_dir("hd-page-shots"),
+    };
+    bmp_game::mod2026::build(&original, &run.data).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_bmp"))
+        .env("BMP_HD_SHOTS", "3")
+        .arg("--data")
+        .arg(&run.data)
+        .args(["run", "--nosound", "--script"])
+        .arg(repo_file("tests/hd/Pokal.txt"))
+        .arg("--shots")
+        .arg(&run.shots)
+        .args(["--time", SEEDS[0], "--time2", SEEDS[1]])
+        .output()
+        .unwrap();
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{errors}");
+    let (width, _, first) = read_png(&run.shots.join("Pokal-Modern-hd.png"));
+    let (_, _, second) = read_png(&run.shots.join("Pokal-Seite-2-hd.png"));
+    assert_ne!(first, second, "the arrow turns the page");
+    // A pixel of the 320x240 picture in the picture three times its size.
+    let at = |pixels: &[u8], x: usize, y: usize| {
+        let i = (3 * y * width as usize + 3 * x) * 3;
+        [pixels[i], pixels[i + 1], pixels[i + 2]]
+    };
+    // Beside the lists, near the top and the bottom of the panel.
+    for (x, y) in [(10, 30), (10, 160), (300, 160)] {
+        assert_eq!(at(&first, x, y), at(&second, x, y), "({x}, {y})");
+    }
+    assert_ne!(
+        at(&second, 10, 30),
+        at(&second, 10, 160),
+        "the panel is shaded"
+    );
+}
+
 /// Runs the script `tests/mod2026/<script>.port.txt` headless on the original's data
 /// `original` with the choice between the games (`bmp run --select`, PRD R25) when `select`
 /// is set; `Run::data` is the mod data directory the choice may build, which does not exist

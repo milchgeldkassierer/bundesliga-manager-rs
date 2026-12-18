@@ -1832,11 +1832,35 @@ impl Gfx {
             Some(base) => {
                 let redraw = self.pointer_hide_for_rect(x, y, w, h);
                 let base = base.wrapping_add(self.page_add());
+                // HD view: a wipe in the colour of the shaded blue panel that touches the
+                // panel brings it back in the whole rectangle, also where a picture such
+                // as a number pad covered it.
+                let mask = self.row_mask;
+                let art_at = |r: i16, c: i16| {
+                    crate::hd::index((x + c) as usize, vram_off(base, y, r, x + c, mask))
+                };
+                let panel = (!self.art.is_empty() && op(0) == 8 && op(1) == 8)
+                    .then(|| {
+                        (0..h)
+                            .flat_map(|r| (0..w).map(move |c| (r, c)))
+                            .map(|(r, c)| (r, c, self.art[art_at(r, c)]))
+                            .find(|(_, _, cell)| cell.on_blue_panel())
+                    })
+                    .flatten();
                 for r in 0..h {
                     for c in 0..w {
                         let px = x + c;
                         let off = vram_off(base, y, r, px, self.row_mask);
                         self.vram_update(px as usize & 3, off, &op);
+                    }
+                }
+                if let Some((pr, pc, cell)) = panel {
+                    for r in 0..h {
+                        for c in 0..w {
+                            if let Some(cell) = cell.panel_neighbour(c - pc, r - pr) {
+                                self.art[art_at(r, c)] = cell;
+                            }
+                        }
                     }
                 }
                 if redraw {

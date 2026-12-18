@@ -1632,6 +1632,11 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   `View` gives the colours 0x18 and 0x19 on a panel of that size (`MESSAGE_PANEL`) light values.
 - **Quieter colours:** `hd::calm` mutes strong reds, yellows and greens of the palette. `View`
   applies it to the background and the text of cells only; crests are plain pixels and stay.
+- **Wiped panels:** the shaded blue panel (colour 8) stays a panel when a screen wipes part of
+  it with that colour (the next page of a list, a cleared line): `hd::Cell::update` keeps the
+  panel cell, a block of another colour on it (the cursor of a text field) remembers its place,
+  and `Gfx::fill_impl` restores the panel in the whole wiped rectangle when the rectangle touches
+  it (below a closed number pad). Until 1.3.0 such an area turned plain and darker.
 - **Typeface:** `hd/typeface.rs` outlines `HD/fonts/Tektur.ttf`. `share` is a letter's part of
   its line; `hd::layout` (game text) and `typeface::line` (captions painted into pictures) use
   it. `WIDEST` keeps single letters from being drawn out.
@@ -1646,7 +1651,9 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
 - Tests: `host::tests::window_host_presents_the_display_layer_with_mod_data_only` (default, title,
   Tab), `assets::tests::the_folder_is_beside_the_program_or_the_source_tree`,
   `game::edition::tests::look_buttons_lie_in_the_strip_between_label_and_hint`, and the tests of
-  `hd/`. A whole season played in both views gives identical save files.
+  `hd/`, among them `hd::the_blue_panel_cleared_with_its_own_colour_stays_a_panel`;
+  `the_hd_panel_keeps_its_shading_when_a_list_turns_its_page` (`mod2026_playthrough.rs`) turns the
+  page of a cup list. A whole season played in both views gives identical save files.
 
 ## The newspaper at the end of the season
 

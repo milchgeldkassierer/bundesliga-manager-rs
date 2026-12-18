@@ -54,3 +54,7 @@ wait 700
 shot Pokal-Modern
 key tab
 shot Pokal-Classic
+key tab
+click 82 213
+wait 700
+shot Pokal-Seite-2

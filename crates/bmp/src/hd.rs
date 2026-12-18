@@ -204,12 +204,51 @@ impl Cell {
         }
     }
 
+    /// A cell of the shaded blue panel, or a plain block that remembers its place on one
+    /// (see [`Cell::update`]).
+    pub fn on_blue_panel(self) -> bool {
+        matches!((self.sheet, self.background), (4, 8)) || (self.sheet == 1 && self.width != 0)
+    }
+
+    /// The cell `(dx, dy)` pixels away on the same blue panel, `None` beyond its edge.
+    pub fn panel_neighbour(self, dx: i16, dy: i16) -> Option<Self> {
+        let (x, y) = (self.x as i16 + dx, self.y as i16 + dy);
+        let (w, h) = (self.width as i16, self.height as i16);
+        (self.on_blue_panel() && (0..w).contains(&x) && (0..h).contains(&y))
+            .then(|| Self::panel(x, y, w, h, 8))
+    }
+
     pub fn update(&mut self, op: impl Fn(u8) -> u8) {
         if op(0) == op(1) {
-            *self = Self {
-                sheet: 1,
-                background: op(0),
-                ..Default::default()
+            let colour = op(0);
+            // The blue panel is shaded, so a cell of it must not turn into a plain area for
+            // good: the screens wipe a list with the panel's own colour before they draw the
+            // next page, and a text field draws its cursor as a block and wipes it the same
+            // way. A block of another colour is plain but remembers its place in the panel
+            // (`sheet` 1 with a size), and the panel's colour brings the panel back. The
+            // panels of other colours are flat and look the same either way.
+            *self = match (self.on_blue_panel(), colour) {
+                (true, 8) => Self::panel(
+                    self.x as i16,
+                    self.y as i16,
+                    self.width as i16,
+                    self.height as i16,
+                    8,
+                ),
+                (true, _) => Self {
+                    sheet: 1,
+                    background: colour,
+                    ink: Ink::default(),
+                    shadow: Ink::default(),
+                    cursor: 0,
+                    under_cursor: [0; 4],
+                    ..*self
+                },
+                (false, _) => Self {
+                    sheet: 1,
+                    background: colour,
+                    ..Default::default()
+                },
             };
         } else {
             self.background = op(self.background);
@@ -297,6 +336,63 @@ pub fn sprite(n: u16, width: u16, height: u16) -> Vec<Cell> {
         }
     }
     cells
+}
+
+#[test]
+fn the_blue_panel_cleared_with_its_own_colour_stays_a_panel() {
+    let panel = Cell::panel(12, 30, 0x135, 0xb5, 8);
+    let mut text = Cell {
+        ink: Ink {
+            id: 7,
+            colour: 1,
+            ..Default::default()
+        },
+        shadow: Ink {
+            id: 9,
+            ..Default::default()
+        },
+        ..panel
+    };
+    text.update(|_| 8);
+    assert_eq!(text, panel);
+    // A flat panel of another colour becomes a plain area as before.
+    let mut flat = Cell::panel(3, 4, 50, 20, 9);
+    flat.update(|_| 9);
+    assert_eq!(flat.sheet, 1);
+    // Another colour is a plain block, e.g. the cursor of a text field; wiping it with the
+    // panel's colour brings the panel back.
+    let mut block = text;
+    block.update(|_| 0xb);
+    assert_eq!((block.sheet, block.background, block.ink.id), (1, 0xb, 0));
+    block.update(|_| 0x13);
+    assert_eq!((block.sheet, block.background), (1, 0x13));
+    block.update(|_| 8);
+    assert_eq!(block, panel);
+    // A wipe finds the rest of the panel from one of its cells, e.g. below a number pad.
+    assert_eq!(
+        panel.panel_neighbour(5, -3),
+        Some(Cell::panel(17, 27, 0x135, 0xb5, 8))
+    );
+    assert_eq!(panel.panel_neighbour(-13, 0), None);
+    assert_eq!(panel.panel_neighbour(0, 0xb5 - 30), None);
+    assert_eq!(Cell::asset(22, 5, 6).panel_neighbour(0, 0), None);
+    // Outside a panel the panel's colour is a plain area.
+    let mut plain = Cell::asset(22, 5, 6);
+    plain.update(|_| 0xb);
+    plain.update(|_| 8);
+    assert_eq!(
+        plain,
+        Cell {
+            sheet: 1,
+            background: 8,
+            ..Default::default()
+        }
+    );
+    // XOR keeps the cell and changes its colours.
+    let mut marked = panel;
+    marked.update(|v| v ^ 0x1f);
+    assert_eq!((marked.sheet, marked.background), (4, 8 ^ 0x1f));
+    assert_eq!((marked.width, marked.height), (panel.width, panel.height));
 }
 
 #[test]
