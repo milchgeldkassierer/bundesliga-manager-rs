@@ -1523,6 +1523,21 @@ super baue das so".
   new saves and drops the book when it saves.
 - The game's random numbers stay the same; the original edition has neither book nor button.
 
+### R53 The needed attendance counts the European home games (mod data only, owner request 2026-12-18)
+
+The statistics screen's "BENÖTIGTER SCHNITT" spreads the year's loss (twelve times the monthly
+expenses less the monthly income) over the league's home games. Since R22 a club in a European
+cup has three or four more home games that are known from the season's start and bring a full
+gate, so the figure was too high for it: 39,533 instead of 32,003 in the owner's save.
+
+- **A club in a European league phase** has that phase's home games added to the league's:
+  four with eight match days, three with six.
+- **Not counted,** as before: home games of the knock-out rounds and of the DFB-Pokal (nobody
+  knows them in advance), prize money and bonuses, transfers. The charge on a high balance
+  (R50) stays part of the monthly expenses and so of the figure.
+- A club in no European cup, a mod game without league phases and the original edition keep
+  the original's figure.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

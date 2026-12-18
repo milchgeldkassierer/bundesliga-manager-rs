@@ -1740,3 +1740,11 @@ PRD R52, owner request 2026-12-18. `bmp-game/src/ledger.rs` (new) keeps the book
   (`tests/mod2026/finances.port.txt`: stadium, bank loan, training camp and a transfer by hand,
   play into the winter, the screens against eight golden frames, the save's book entry by
   entry). Both views looked at.
+
+## The needed attendance with the European home games
+
+PRD R53, owner request 2026-12-18. `finance_needed_attendance`
+(`bmp/src/game/stats_screens.rs`) divides the year's loss by the league's home games plus
+`euro_league::league_home_games`, which counts the days of the league phase's schedule on which
+the club is named first. Outside a mod game with league phases that is 0 and the figure is the
+original's.
