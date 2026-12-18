@@ -10,6 +10,7 @@ windows-portable = []
 [dependencies]
 bmp-formats.workspace = true
 bmp-game.workspace = true
+bmp-i18n.workspace = true
 bmp-sound.workspace = true
 sdl2 = "0.37"
 png = "0.17"

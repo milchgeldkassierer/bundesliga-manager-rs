@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bmp-formats", "crates/bmp-game", "crates/bmp-sound", "crates/bmp"]
+members = ["crates/bmp-formats", "crates/bmp-game", "crates/bmp-i18n", "crates/bmp-sound", "crates/bmp"]
 
 [workspace.package]
 edition = "2024"
@@ -15,6 +15,7 @@ opt-level = 1
 [workspace.dependencies]
 bmp-formats = { path = "crates/bmp-formats" }
 bmp-game = { path = "crates/bmp-game" }
+bmp-i18n = { path = "crates/bmp-i18n" }
 bmp-sound = { path = "crates/bmp-sound" }
 
 [profile.portable]

@@ -44,6 +44,7 @@ version = "1.3.0"
 dependencies = [
  "bmp-formats",
  "bmp-game",
+ "bmp-i18n",
  "bmp-sound",
  "crc32fast",
  "image-webp",
@@ -64,6 +65,13 @@ dependencies = [
  "bmp-formats",
  "png",
  "serde_json",
+]
+
+[[package]]
+name = "bmp-i18n"
+version = "1.3.0"
+dependencies = [
+ "bmp-formats",
 ]
 
 [[package]]

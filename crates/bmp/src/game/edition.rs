@@ -4,8 +4,16 @@
 //!
 //! The screen runs on the original's data directory, so it shows the mod's crests from the
 //! pictures the program embeds and loads the mod's crest colours into the palette itself.
+//!
+//! This screen is the pilot of the language layer (`docs/i18n/PLAN.md`): its texts stay
+//! the German constants below, and every place that draws one asks [`text!`] for it, which
+//! returns the constant itself while the game is German. The `// i18n:` notes give
+//! `tools/i18n.py extract` the font and the room of the texts whose box it cannot read
+//! from the drawing call. "ORIGINAL" is two texts here, the title of a tile and a button:
+//! the note `ctx=look` and `text!("look", ...)` keep them apart.
 
 use bmp_game::mod2026::{self, CRESTS, FOREIGN_CRESTS};
+use bmp_i18n::text;
 
 use super::tables::{centered, fill, line, panel, text_at};
 use super::{PROGRAM_VERSION, load_main_pictures, office_show_cached_background};
@@ -52,16 +60,25 @@ const LOOK_TEXT_Y: i16 = LOOK_Y + 9;
 const LOOK_LABEL_X: i16 = 0xc;
 const LOOK_HINT_X: i16 = 0xcb;
 const LOOK_BUTTONS: [(i16, i16); 2] = [(0x68, 0x38), (0xa3, 0x20)];
+// i18n: font=micro4 box=90 note="label left of the two buttons ORIGINAL and HD"
 const LOOK_LABEL: &[u8] = b"GRAFIK IN MOD 2026:";
-const LOOK_NAMES: [&[u8]; 2] = [b"ORIGINAL", b"HD"];
+const LOOK_NAMES: [&[u8]; 2] = [
+    // i18n: ctx=look font=micro4 box=56 note="button: the original look of Mod 2026"
+    b"ORIGINAL",
+    // i18n: ctx=look font=micro4 box=32 note="button: the HD view of Mod 2026"
+    b"HD",
+];
+// i18n: font=micro4 box=107 note="hint right of the two buttons"
 const LOOK_HINT: &[u8] = b"TAB WECHSELT JEDERZEIT";
 /// In place of the hint when the HD view cannot be used (no `HD` folder beside the program, or `--lowres`).
+// i18n: font=micro4 box=107
 const LOOK_NO_HD: &[u8] = b"HD NICHT VERF\x9aGBAR";
 
 /// The picture of the title banner, as the start menu shows it, and its height.
 const BANNER: u16 = 4;
 const BANNER_H: i16 = 0x2c;
 /// The line below the tiles.
+// i18n: font=micro4 box=240 note="line below the two tiles; the program's version stands right of it"
 const HINT: &[u8] = b"EIN KLICK AUF EINE KACHEL STARTET DAS SPIEL";
 /// Baseline of the line below the tiles, and where the program's version ends in it: at the
 /// right edge of the tiles.
@@ -78,8 +95,11 @@ struct Tile {
 
 const TILES: [Tile; 2] = [
     Tile {
+        // i18n: font=newbold box=150 note="title of a tile; newbold has capitals, digits and - . : only"
         name: b"ORIGINAL",
+        // i18n: font=micro4 box=150 note="line below the title of a tile"
         season: b"SAISON 1992/93 ODER 1963/64",
+        // i18n: font=micro4 box=131 note="list of a tile; a line that starts with a blank continues the entry above it"
         list: &[
             b"DAS SPIEL VON 1991, UNVER\x8eNDERT",
             b"VEREINE, SPIELER UND WAPPEN",
@@ -94,8 +114,11 @@ const TILES: [Tile; 2] = [
         ],
     },
     Tile {
+        // i18n: font=newbold box=150 note="title of a tile; newbold has capitals, digits and - . : only"
         name: b"MOD 2026",
+        // i18n: font=micro4 box=150 note="line below the title of a tile"
         season: b"SAISON 2026/27",
+        // i18n: font=micro4 box=131 note="list of a tile; a line that starts with a blank continues the entry above it"
         list: &[
             b"VEREINE UND KADER VON HEUTE",
             b"3. LIGA, DREI PUNKTE, EURO",
@@ -146,7 +169,15 @@ fn draw_look(host: &mut Host, hd: bool, available: bool) {
         let (right, bottom) = (x + w - 1, LOOK_Y + LOOK_H - 3);
         fill(host, x, LOOK_Y + 2, right, bottom, 0xb);
         fill(host, x + 1, LOOK_Y + 3, right - 1, bottom - 1, face);
-        centered(host, LOOK_NAMES[k], x, x + w, LOOK_TEXT_Y, text, 0xff);
+        centered(
+            host,
+            text!("look", LOOK_NAMES[k]),
+            x,
+            x + w,
+            LOOK_TEXT_Y,
+            text,
+            0xff,
+        );
     }
 }
 
@@ -169,7 +200,8 @@ fn draw_name(host: &mut Host, t: usize, hover: bool) {
     let x = TILE_X[t];
     host.set_font(3);
     let color = if hover { 0x1d } else { 0xb };
-    centered(host, TILES[t].name, x, x + TILE_W, TILE_Y + 0x11, color, 0);
+    let name = text!(TILES[t].name);
+    centered(host, name, x, x + TILE_W, TILE_Y + 0x11, color, 0);
 }
 
 fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
@@ -179,7 +211,7 @@ fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
     let rule = (TILE_Y + 0x15) as u8;
     line(host, x + 3, rule, x + TILE_W - 3, rule, 0xb);
     host.set_font(2);
-    let season = TILES[t].season;
+    let season = text!(TILES[t].season);
     centered(host, season, x, x + TILE_W, TILE_Y + 0x1f, 0xb, 0xff);
     for (k, &cx) in CREST_X.iter().enumerate() {
         let (cx, cy) = (x + cx, TILE_Y + CREST_Y);
@@ -200,7 +232,8 @@ fn draw_tile(host: &mut Host, t: usize) -> Result<(), String> {
     let rule = (TILE_Y + 0x4f) as u8;
     line(host, x + 3, rule, x + TILE_W - 3, rule, 0xb);
     host.set_font(2);
-    for (k, text) in TILES[t].list.iter().enumerate() {
+    for (k, &text) in TILES[t].list.iter().enumerate() {
+        let text = text!(text);
         let y = TILE_Y + LIST_Y + LIST_ROW * k as i16;
         match text.strip_prefix(b" ") {
             Some(rest) => text_at(host, rest, x + 0xf, y, 1),
@@ -245,12 +278,12 @@ pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>,
     }
     panel(host, TILE_X[0], LOOK_Y, LOOK_W, LOOK_H, false);
     host.set_font(2);
-    text_at(host, LOOK_LABEL, LOOK_LABEL_X, LOOK_TEXT_Y, 1);
+    text_at(host, text!(LOOK_LABEL), LOOK_LABEL_X, LOOK_TEXT_Y, 1);
     let hint = if available { LOOK_HINT } else { LOOK_NO_HD };
-    text_at(host, hint, LOOK_HINT_X, LOOK_TEXT_Y, 0xb);
+    text_at(host, text!(hint), LOOK_HINT_X, LOOK_TEXT_Y, 0xb);
     draw_look(host, hd, available);
     host.set_font(2);
-    centered(host, HINT, 0, 0x140, HINT_Y, 1, 0);
+    centered(host, text!(HINT), 0, 0x140, HINT_Y, 1, 0);
     let version = PROGRAM_VERSION.as_bytes();
     let x = VERSION_RIGHT - host.g.rastport_text_width(&host.rp, version);
     text_at(host, version, x + 1, HINT_Y + 1, 0);
@@ -305,6 +338,10 @@ pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>,
     Ok(run(host))
 }
 
+/// The module the texts of this screen are entries of (`msgctxt` in `translations/`).
+#[cfg(test)]
+const MODULE: &str = module_path!();
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -347,5 +384,100 @@ mod tests {
         }
         assert!(FOREIGN_CRESTS.iter().any(|c| c.0 == MOD_FOREIGN_CREST));
         assert!(MOD_CRESTS.iter().all(|&i| i < CRESTS.len()));
+    }
+
+    /// Every text of the screen, as the drawing code names it.
+    fn screen_texts() -> Vec<&'static [u8]> {
+        let mut texts = vec![LOOK_LABEL, LOOK_HINT, LOOK_NO_HD, HINT];
+        for tile in &TILES {
+            texts.extend([tile.name, tile.season]);
+            texts.extend(tile.list);
+        }
+        texts
+    }
+
+    /// The texts of this screen as the drawing code asks for them: `text!` names the module
+    /// it stands in, which here would be the test module.
+    const SCREEN: &str = "bmp::game::edition";
+    fn shown(german: &'static [u8]) -> &'static [u8] {
+        bmp_i18n::tr(SCREEN, german)
+    }
+
+    /// The pilot of the language layer: German is the constant itself, and a selected
+    /// language replaces exactly the texts its catalogue translates.
+    #[test]
+    fn the_screen_asks_the_language_layer_for_its_texts() {
+        assert_eq!(MODULE, SCREEN);
+        for german in screen_texts() {
+            assert!(std::ptr::eq(shown(german), german));
+            assert!(std::ptr::eq(text!(german), german));
+        }
+        // SAMPLE texts, not a translation: the real files are `translations/*.po`.
+        let sample = r#"
+msgctxt "bmp::game::edition"
+msgid "TAB WECHSELT JEDERZEIT"
+msgstr "TAB CAMBIA IN OGNI MOMENTO"
+
+msgctxt "bmp::game::edition"
+msgid "LÄDT DIE SPIELSTÄNDE"
+msgstr "CARICA I SALVATAGGI"
+
+msgctxt "bmp::game::edition"
+msgid " DES ORIGINALS"
+msgstr " DELL'ORIGINALE"
+
+msgctxt "bmp::game::office"
+msgid "ORIGINAL"
+msgstr "ANOTHER MODULE'S TEXT"
+
+msgctxt "bmp::game::edition|look"
+msgid "ORIGINAL"
+msgstr "CLASSICO"
+"#;
+        let catalog = bmp_i18n::Catalog::from_po("it", &[sample]).unwrap();
+        let catalog: &'static bmp_i18n::Catalog = Box::leak(Box::new(catalog));
+        bmp_i18n::with_language(Some(catalog), || {
+            assert_eq!(shown(LOOK_HINT), b"TAB CAMBIA IN OGNI MOMENTO");
+            assert_eq!(shown(TILES[0].list[8]), b"CARICA I SALVATAGGI");
+            // The blank that marks a continuation line stays, so the list keeps its shape.
+            assert_eq!(
+                shown(TILES[0].list[9]).strip_prefix(b" "),
+                Some(&b"DELL'ORIGINALE"[..])
+            );
+            // Not translated, or translated for another module only: German.
+            assert_eq!(shown(HINT), HINT);
+            assert_eq!(shown(TILES[0].name), b"ORIGINAL");
+            // The button of the same German wording is a text of its own.
+            let look = |k: usize| bmp_i18n::tr("bmp::game::edition|look", LOOK_NAMES[k]);
+            assert_eq!(look(0), b"CLASSICO");
+            assert_eq!(look(1), b"HD");
+        });
+        assert!(std::ptr::eq(shown(LOOK_HINT), LOOK_HINT));
+    }
+
+    /// The embedded drafts translate this screen within the rooms its `// i18n:` notes
+    /// state (`translations/de.pot`; the widths are checked by `bmp-i18n`'s tests).
+    #[test]
+    fn the_embedded_languages_cover_the_screen() {
+        for code in crate::lang::known().into_iter().skip(1) {
+            let catalog = crate::lang::load(code).unwrap().expect("a catalogue");
+            let catalog: &'static bmp_i18n::Catalog = Box::leak(Box::new(catalog));
+            bmp_i18n::with_language(Some(catalog), || {
+                let changed = screen_texts()
+                    .into_iter()
+                    .filter(|&t| shown(t) != t)
+                    .count();
+                assert!(
+                    changed >= 20,
+                    "{code}: only {changed} texts of the screen are translated"
+                );
+                for tile in &TILES {
+                    for &line in tile.list {
+                        let same = line.starts_with(b" ") == shown(line).starts_with(b" ");
+                        assert!(same, "{code}: {}", String::from_utf8_lossy(line));
+                    }
+                }
+            });
+        }
     }
 }

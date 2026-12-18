@@ -23,6 +23,7 @@ use crate::host::{Host, Run};
 const POINTS_AGAINST_HIDDEN: bool = false;
 
 /// `UI[90..120]` (`DS:2448`): the statistics items; `'!'` marks a header.
+// i18n: font=micro4 note="label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !"
 const STAT_ITEMS: [&[u8]; 31] = [
     b"!SERIEN",
     b"GEWONNEN",

@@ -277,6 +277,7 @@ pub fn finance_dialogs(
 
 /// MOD2026: the head line of an extension offer for `slot`.
 fn renewal_head(slot: Slot) -> &'static [u8] {
+    // i18n: font=micro4 box=151 note="first line of the question box of a sponsor's extension offer"
     match slot {
         Slot::Shirt => b"IHR TRIKOTSPONSOR WILL",
         Slot::Board(_) => b"IHR BANDENPARTNER WILL",

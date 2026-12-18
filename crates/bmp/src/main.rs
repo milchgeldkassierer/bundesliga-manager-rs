@@ -12,6 +12,7 @@ mod gfx;
 mod hd;
 mod host;
 mod intro;
+mod lang;
 mod moddata;
 mod scene_tool;
 mod teamed;
@@ -24,7 +25,7 @@ use bmp_formats::{cp, pal, vga};
 use game::edition::Edition;
 use video::{Mode, Vga, Window};
 
-const USAGE: &str = "usage: bmp [--data <dir>] [--version]
+const USAGE: &str = "usage: bmp [--data <dir>] [--lang <code>] [--version]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
        bmp [--data <dir>] show-scene <file> --out <out.png> [--every <n>] [--mirror]
                               [--kits <home>,<away>]
@@ -37,6 +38,11 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
        bmp mod2026 build --from <dir> --out <dir>
        bmp compare <port.png> <reference.png> [--diff <out.png>] [--threshold <percent>]
   <name> is a file below PIC/, e.g. 47.CP or 120.VGA
+  --lang (or BMP_LANG) selects the language of the game's texts: de (German, the default)
+  or a language of translations/, e.g. it or en; a file translations/<code>.po in the
+  working directory or beside the program is read instead of the built-in one. The
+  translations are unreviewed drafts and only the converted screens use them
+  (docs/i18n/PLAN.md)
   show-scene draws every n-th frame (default 4) of the goal scene <file> of TORE/, e.g.
   13.T, into one picture; --mirror shows it as for the away side; --kits dresses the two
   sides in the kits of the Mod 2026 clubs in the rows <home> and <away> of kits.json;
@@ -72,20 +78,23 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--version]
 
 struct Args {
     data: Option<PathBuf>,
+    lang: Option<String>,
     rest: Vec<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
     let mut data = None;
+    let mut lang = None;
     let mut rest = Vec::new();
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
             "--data" => data = Some(PathBuf::from(it.next().ok_or("--data needs a value")?)),
+            "--lang" => lang = Some(it.next().ok_or("--lang needs a value")?),
             _ => rest.push(a),
         }
     }
-    Ok(Args { data, rest })
+    Ok(Args { data, lang, rest })
 }
 
 fn data_dir(args: &Args) -> Result<PathBuf, String> {
@@ -449,8 +458,10 @@ fn run_portable() -> Result<(), String> {
             data.display()
         ));
     }
+    lang::select(None)?;
     run_game(&Args {
         data: Some(data),
+        lang: None,
         rest: vec!["run".into()],
     })
 }
@@ -465,6 +476,7 @@ fn run() -> Result<ExitCode, String> {
         println!("bmp {}", env!("CARGO_PKG_VERSION"));
         return Ok(ExitCode::SUCCESS);
     }
+    lang::select(args.lang.as_deref())?;
     match args.rest.first().map(String::as_str) {
         Some("show-pic") => show_pic(&args).map(|()| ExitCode::SUCCESS),
         Some("show-scene") => data_dir(&args)
@@ -523,6 +535,7 @@ mod tests {
     fn compare_args(rest: &[&str]) -> Args {
         Args {
             data: None,
+            lang: None,
             rest: std::iter::once("compare")
                 .chain(rest.iter().copied())
                 .map(String::from)
