@@ -1,0 +1,158 @@
+# Mod 2026 (PRD R52), the account book: a new endless game 2026/27 on a mod data directory
+# (manager "MAX", SV Werder Bremen in the 3. Liga). In the first office the manager spends
+# and borrows by hand: 1000 seats for the stadium (150.000 euros), a loan of 300.000 euros
+# from the bank for three months, a week in the first training camp (200.000 euros) and the
+# second player of the transfer market for an offer of 800.000 euros with the contract the
+# player asks for. Then automatic play (a click on (1, 1)) until the pointer on (0, 0) stops
+# it in the office of 24 February 2027, and the finances: the season, the month August with
+# the season so far, the statement of the first month with the manager's own bookings, the
+# whole season's first and last page and the gate money alone. The exit icon leads back to
+# the office, where the game is saved as FINANZEN.MAN.
+# Checked by crates/bmp/tests/mod2026_playthrough.rs against tests/mod2026/golden/. Run it by
+# hand on a mod data directory built outside the repo:
+#   bmp mod2026 build --from <original data> --out /tmp/bmp-mod2026
+#   bmp --data /tmp/bmp-mod2026 run --script tests/mod2026/finances.port.txt \
+#       --shots /tmp/bmp-mod2026-shots --time 45817 --time2 45841
+# The stop time of the automatic play depends on the port's timing and the season's random
+# draws: when either changes, check that the run still stops in an office and regenerate the
+# goldens.
+# seed: 45817
+# seed2: 45841
+key space
+wait 500
+click 160 120
+wait 4000
+click 40 220
+wait 200
+type max
+key enter
+wait 200
+click 40 120
+wait 300
+rclick 160 120
+wait 500
+rclick 160 120
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 4000
+# The stadium: 1000 seats, confirmed with "NA KLAR!".
+click 30 130
+wait 500
+shot f01-info-menu
+click 160 130
+wait 700
+click 100 126
+wait 500
+click 218 35
+wait 300
+rclick 220 48
+wait 500
+click 178 87
+wait 800
+click 285 208
+wait 1500
+# The bank: 300.000 euros for three months.
+click 30 130
+wait 500
+click 160 170
+wait 900
+click 205 37
+wait 500
+type 300000
+wait 100
+key enter
+wait 500
+click 285 208
+wait 1500
+# The first training camp.
+click 30 215
+wait 500
+click 160 170
+wait 900
+click 78 25
+wait 600
+click 160 120
+wait 600
+click 160 120
+wait 600
+click 285 208
+wait 1500
+# The transfer market: the second player for 800.000 euros, the contract as asked for.
+click 30 215
+wait 500
+click 107 215
+wait 900
+click 190 45
+wait 700
+type 800000
+wait 100
+key enter
+wait 900
+click 214 210
+wait 900
+click 285 208
+wait 1500
+# Automatic play, stopped in the office of 24 February 2027.
+move 1 1
+wait 100
+click 1 1
+wait 100
+move 160 120
+wait 700000
+move 0 0
+wait 120000
+move 160 120
+wait 500
+# The finances: the season.
+click 30 130
+wait 500
+click 213 214
+wait 900
+shot f02-season
+# August (the second row of the months) by its kinds.
+click 60 41
+wait 900
+shot f03-month
+# The statement: the tab opens the month shown, "MONAT -" leads to July.
+click 150 211
+wait 900
+click 30 225
+wait 900
+shot f04-statement
+# "MONAT -" once more leaves the first month for the whole season; "SEITE -" turns from its
+# first page to its last, the kind button "POSTEN" to the first kind with bookings.
+click 30 225
+wait 900
+shot f05-statement-season
+click 150 225
+wait 900
+shot f06-statement-last-page
+click 210 211
+wait 900
+shot f07-statement-kind
+# The exit icon leads back to the office; the game is saved.
+click 285 208
+wait 1500
+shot f08-office
+move 291 173
+wait 100
+click 291 173
+wait 500
+move 107 174
+wait 100
+click 107 174
+wait 1000
+move 100 178
+wait 100
+click 100 178
+wait 250
+type finanzen
+wait 250
+key enter
+wait 1000

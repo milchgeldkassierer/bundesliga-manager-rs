@@ -500,7 +500,14 @@ fn pay_loans(
             manager.balance = manager.balance.wrapping_sub(interest);
             let from = lender as u16;
             if let Some(ledger) = &mut ledger {
-                ledger.book(state, m, Text::LoanInterest, from, 0, interest.wrapping_neg());
+                ledger.book(
+                    state,
+                    m,
+                    Text::LoanInterest,
+                    from,
+                    0,
+                    interest.wrapping_neg(),
+                );
             }
             if !due {
                 continue;
@@ -511,7 +518,14 @@ fn pay_loans(
             // The interest field is left stale, as in the original.
             manager.credits[lender][slot].principal = 0;
             if let Some(ledger) = &mut ledger {
-                ledger.book(state, m, Text::LoanRepaid, from, 0, principal.wrapping_neg());
+                ledger.book(
+                    state,
+                    m,
+                    Text::LoanRepaid,
+                    from,
+                    0,
+                    principal.wrapping_neg(),
+                );
             }
             if lender != BANK {
                 let creditor = &mut state.managers[lender];
@@ -1428,14 +1442,13 @@ mod tests {
         want.random_range(20, 70); // counter already 0: drawn, times 0
         want.random_range(0, 60);
 
-        let events =
-            finance_daily_processing(
-                &mut s,
-                &mut rng,
-                &mut NumberFormat::default(),
-                (false, true),
-                &mut Ledger::default(),
-            );
+        let events = finance_daily_processing(
+            &mut s,
+            &mut rng,
+            &mut NumberFormat::default(),
+            (false, true),
+            &mut Ledger::default(),
+        );
         assert!(events.is_empty());
         assert_eq!(rng, want);
         assert_eq!(s.ds_0620, [a, -b, 0, 4, -4, 1, -1, 69]);
@@ -1468,12 +1481,12 @@ mod tests {
         interest_rates_update(&mut walked, &mut want);
 
         finance_daily_processing(
-                &mut s,
-                &mut rng,
-                &mut NumberFormat::default(),
-                (false, true),
-                &mut Ledger::default(),
-            );
+            &mut s,
+            &mut rng,
+            &mut NumberFormat::default(),
+            (false, true),
+            &mut Ledger::default(),
+        );
         assert_eq!(rng, want);
         assert_eq!(s.base_interest_rate, walked.base_interest_rate);
         assert_eq!(s.interest_rates, walked.interest_rates);
@@ -1523,12 +1536,12 @@ mod tests {
         };
 
         finance_daily_processing(
-                &mut s,
-                &mut rng,
-                &mut NumberFormat::default(),
-                (false, true),
-                &mut Ledger::default(),
-            );
+            &mut s,
+            &mut rng,
+            &mut NumberFormat::default(),
+            (false, true),
+            &mut Ledger::default(),
+        );
         assert_eq!(rng, draws);
         let m = &s.managers[0];
         assert_eq!(m.balance, 1_990_000 + income - expenses - 100);
@@ -1585,14 +1598,13 @@ mod tests {
         } else {
             0
         };
-        let events =
-            finance_daily_processing(
-                &mut s,
-                &mut rng,
-                &mut NumberFormat::default(),
-                (true, true),
-                &mut Ledger::default(),
-            );
+        let events = finance_daily_processing(
+            &mut s,
+            &mut rng,
+            &mut NumberFormat::default(),
+            (true, true),
+            &mut Ledger::default(),
+        );
         assert_eq!(rng, draws, "the original's draws");
         assert_eq!(s.managers[0].fans, 50 + grow);
         assert_eq!(

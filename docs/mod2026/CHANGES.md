@@ -1688,3 +1688,55 @@ PRD R50, owner request 2026-12-17. The charge is the original's
   `the_month_end_books_the_wealth_charge_only_when_switched_on`,
   `disk::tests::the_settings_switch_the_mails_and_the_charge`,
   `stats_screens::tests::monthly_expenses_follow_the_switch_of_the_wealth_charge`.
+
+## The account book
+
+PRD R52, owner request 2026-12-18. `bmp-game/src/ledger.rs` (new) keeps the books,
+`bmp/src/game/finance_screens.rs` (new) shows them.
+
+- **Booking after the fact:** the game changes a balance as before and then tells the book
+  (`Runtime::book`, only with mod data). Callees without the runtime are wrapped:
+  `Runtime::book_since` books the difference of all balances under one text. The month's
+  settlement lists its items (`finance_monthly_income_items`, `finance_monthly_expense_items`);
+  the sums the game adds and subtracts are those of before (`total`), a rest of the original's
+  clamping at zero is booked as "Ausgleich".
+- **Nothing gets lost:** `Ledger::settle` books any difference between a book and its balance
+  as `Text::Unexplained` and counts it in `Ledger::unexplained`, which is saved with the
+  books. It runs when a game starts, is
+  loaded or saved, at the season's turn and when the screens open. The cheat keys change the
+  balance without a booking and so show as "Sonstige Buchung".
+- **Kinds and texts:** `ledger::Text` (42 values, their numbers are in the saves) with
+  `Text::kind`. A booking is 13 bytes: day of the season, text, an argument (club, player,
+  lender, stadium part, training camp, cup) and a number (crowd, players paid, boards).
+- **Season:** `Ledger::open` notices the new `start_year`, keeps the old season's sums and
+  opening balance (`Book::previous`) and drops its bookings.
+- **Save:** block `BMPLEDG1` before the block of the switches (`mod_save::trailer`,
+  `ledger_block`); the block of the original format and the mod block's version are unchanged.
+  A save without it, or with one that cannot be read, starts new books at the load.
+- **Original quirk, kept:** a loan's interest is charged in the month's settlement
+  ("Kreditzinsen (Monatsabrechnung)") and again when the loan is due ("Kreditzinsen" with the
+  lender), as in the original.
+- **Screens:** `screen_finance` with the pages `season_draw` (and `chart_draw`), `month_draw`
+  and `statement_draw`. Gains and losses use two palette entries of the statistics' gauge
+  (0x1f, 0x14) with shades of their own. An amount too wide for its column is shown in
+  thousands ("12.346 T"); a text too wide for the statement loses its bracket first.
+- **Button:** `mod2026::FINANCE_CELL` (45) in the eighth row of the icon sheet: the picture of
+  an account (`FINANCE_PICTURE`) over `FINANZEN`, for which the small font got its `Z`. The
+  office shows it as Info entry 9 (`sub_count`, `mod_submenu_icon_code`); mod data from before
+  shows the bank's button there until it is rebuilt (`FINANCE_FALLBACK`), which the next start
+  of the program does. HD view: `HD/icons/ledger.svg` and the label in `office_art::LABELS`;
+  the icon sheet's cells of the mod now number 46.
+- **Deviation from the mock-up:** the season's table names the months with three letters, so
+  that amounts of tens of millions fit beside the chart; the kind "Sponsoren und Werbung" is
+  "Sponsoren und Fernsehen", because the original's eighth contract is the television money and
+  the advertising is an expense.
+- Tests: `ledger::tests` (seven), `finance_screens::tests` (seven),
+  `mod_save::tests` (the block survives, a damaged one is dropped),
+  `mod2026::tests::build_writes_mod_captions_into_the_icon_sheet`,
+  `office::tests::mod_submenus_have_the_statistics_and_the_ranking`. With the original's data:
+  `mod2026_playthrough::endless_game_plays_the_season_to_its_end` (a whole season: no
+  unexplained booking, the opening balance plus the bookings is the balance of the save, the
+  season before is kept) and `the_account_book_shows_what_the_manager_did`
+  (`tests/mod2026/finances.port.txt`: stadium, bank loan, training camp and a transfer by hand,
+  play into the winter, the screens against eight golden frames, the save's book entry by
+  entry). Both views looked at.

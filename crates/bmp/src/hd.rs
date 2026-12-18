@@ -325,7 +325,7 @@ pub fn sprite(n: u16, width: u16, height: u16) -> Vec<Cell> {
                 38 => x >= 155 || y >= 129,
                 40 => y >= 90 || x >= 158,
                 37 => (52..54).contains(&y) || ((31..52).contains(&y) && x >= 32),
-                3 => (y / 24 * 6 + x / 33) >= 45,
+                3 => (y / 24 * 6 + x / 33) >= 46,
                 _ => false,
             };
             cells.push(if keep {

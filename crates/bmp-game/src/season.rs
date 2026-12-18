@@ -152,14 +152,13 @@ pub fn season_slot_start(
     }
     for m in 0..manager_loop_count(state) {
         state.current_manager = m;
-        let events =
-            finance_daily_processing(
-                state,
-                rng,
-                fmt,
-                (rt.mod2026, rt.switches.wealth_charge()),
-                &mut rt.ledger.borrow_mut(),
-            );
+        let events = finance_daily_processing(
+            state,
+            rng,
+            fmt,
+            (rt.mod2026, rt.switches.wealth_charge()),
+            &mut rt.ledger.borrow_mut(),
+        );
         let answers = finance_events(state, m as u8, &events);
         resolve_renewals(state, m as usize, &events, &answers);
     }

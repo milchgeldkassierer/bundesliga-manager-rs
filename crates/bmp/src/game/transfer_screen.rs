@@ -8,10 +8,10 @@
 //! them.
 
 use bmp_formats::savegame::ONE_YEAR_SCENARIOS;
-use bmp_game::ledger::Text;
-use bmp_game::runtime::Runtime;
 use bmp_game::ai::squad_recalc_team_strength;
+use bmp_game::ledger::Text;
 use bmp_game::rng::{NumberFormat, format_long_thousands};
+use bmp_game::runtime::Runtime;
 use bmp_game::squad::{InsertRejected, LineupRules, auto_lineup, squad_count_listed};
 use bmp_game::state::{GameState, TRANSFER_LIST};
 use bmp_game::transfer::{
@@ -200,7 +200,9 @@ fn own_player_click(
         let before = Runtime::balances(state);
         answer_squad_player_offer(state, &mut session.rng, slot, offer, h != 1);
         let sold = u16::from(p.player_id);
-        session.rt.book_since(state, before, Text::PlayerSold, sold, 0);
+        session
+            .rt
+            .book_since(state, before, Text::PlayerSold, sold, 0);
         // MOD2026 (PRD R37): the archive notes the sale with what the club got.
         if session.rt.mod2026 && h != 1 {
             let archive = &mut session.rt.archive;
@@ -282,7 +284,9 @@ fn market_click(
             let before = Runtime::balances(state);
             answer_listed_player_offer(state, &mut session.rng, idx, offer, h != 1);
             let sold = u16::from(rec.player_id);
-            session.rt.book_since(state, before, Text::PlayerSold, sold, 0);
+            session
+                .rt
+                .book_since(state, before, Text::PlayerSold, sold, 0);
             // MOD2026 (PRD R37): the archive notes the sale with what the club got.
             if session.rt.mod2026 && h != 1 {
                 let archive = &mut session.rt.archive;

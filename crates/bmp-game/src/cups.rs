@@ -43,9 +43,9 @@
 //! `(0, false)` and `(c, true)` for c = 1..=3 (§9.4).
 
 use crate::euro_league;
-use crate::ledger::Text;
 use crate::league_layout::{MOD_DFB_FIRST_ROUND_WEEK, MOD_EURO_FREE_WEEK};
 use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, is_mod2026, layout};
+use crate::ledger::Text;
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, cup_row, match_penalty_shootout, matchday_play};
 use crate::rng::Rng;
 use crate::runtime::Runtime;

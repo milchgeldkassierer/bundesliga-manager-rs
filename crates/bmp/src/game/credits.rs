@@ -5,8 +5,8 @@
 //! The loan bookkeeping is [`bmp_game::finance::credit_take`] and
 //! [`bmp_game::finance::credit_sum`].
 
-use bmp_game::ledger::Text;
 use bmp_game::finance::{BANK, CreditField, credit_sum, credit_take};
+use bmp_game::ledger::Text;
 use bmp_game::rng::{format_long_thousands, ldiv, lmul};
 use bmp_game::state::{Credit, GameState};
 

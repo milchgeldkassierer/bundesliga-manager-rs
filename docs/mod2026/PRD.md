@@ -1485,6 +1485,44 @@ auch mit verschiedenen versionen".
 - The licence is taken only after the last match day, so the newspaper does not know of it.
 - Nothing is saved, and the game's random numbers stay the same.
 
+### R52 The account book: finances by month and kind (mod data only, owner request 2026-12-18)
+
+Owner request: "überlege dir mal wie man eine Bilanz (Einnahmen/Ausgaben) monatsweise über die
+saison einbauen könnte, auch klassifiziert", then, on a mock-up of the three screens: "ich will
+auch kontoauszug haben wo man jede einzelne Position sehen, nur im mod, mach einen neuen
+button", "ja vergleich zur Vorsaison ist gut", "gehälter kannst du zusammenfassen, es passt
+super baue das so".
+
+- **The book:** every manager has an account book. Each change of his balance is a booking with
+  its day, what it was for and its amount. The game's amounts do not change: the book only
+  writes down what the game does. A change the game did not name is booked as "Sonstige
+  Buchung", so the book always ends at the balance.
+- **Kinds:** income is Zuschauer, Sponsoren und Fernsehen, Spenden, Transfererlöse, Prämien and
+  Zinsen. Expenses are Gehälter (one line a month for the whole squad), Reisekosten und
+  Verwaltung, Stadionbetrieb, Stadionausbau, Training und Trainingslager, Werbung,
+  Transferausgaben, Zinsen und Abgaben and Sonstiges. Loans taken, given and paid back are
+  Kredite and count as neither income nor expense.
+- **Months:** twelve from July to June. The season's first three days (29 to 31 July) are its
+  July, the days of the season's end in the next July belong to June.
+- **Button:** "FINANZEN", the ninth entry of the Info submenu (the last free place there), with
+  a picture of its own in both views. It opens three screens with tabs:
+  - **Saisonbilanz:** per month income, expenses and what is left, beside what was left in the
+    same month a year before; the sum; a chart of the months and the course of the account. A
+    click on a month opens it.
+  - **Monat:** the month's income and expenses by kind, beside the same month a year before,
+    the season so far and the season before up to that month; the balance at the month's
+    beginning and end. A click on a kind opens its bookings.
+  - **Kontoauszug:** every booking of a month or of the whole season with day, text (opponent
+    and crowd of a home match, the player of a transfer, the lender of a loan, the part of the
+    stadium, the training camp), kind, amount and the balance after it; a button shows one kind
+    alone with its sum.
+- **The season before:** its sums per month and kind stay for the comparison; its single
+  bookings go when the new season starts. A game's first season shows "-" there.
+- **Saves:** the book is a block of its own in a mod save. A save from before has none: its
+  book starts on the day it is loaded, and the statement says so. An older program reads the
+  new saves and drops the book when it saves.
+- The game's random numbers stay the same; the original edition has neither book nor button.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

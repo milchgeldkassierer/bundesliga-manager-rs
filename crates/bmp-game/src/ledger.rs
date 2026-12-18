@@ -237,10 +237,9 @@ impl Text {
             Text::TrainingRunning | Text::TrainingCamp => Kind::Training,
             Text::Advertising => Kind::Advertising,
             Text::PlayerBought | Text::PlayerLoaned => Kind::Purchases,
-            Text::LoanInterest
-            | Text::LoanInterestMonth
-            | Text::Overdraft
-            | Text::WealthCharge => Kind::Charges,
+            Text::LoanInterest | Text::LoanInterestMonth | Text::Overdraft | Text::WealthCharge => {
+                Kind::Charges
+            }
             Text::Unexplained
             | Text::ChristmasBonus
             | Text::Hooligans
@@ -393,8 +392,8 @@ pub struct Ledger {
     /// booking of a game.
     season: Option<u16>,
     books: [Book; MANAGER_SLOTS],
-    /// How often [`Ledger::settle`] found a balance the bookings did not add up to. Not
-    /// saved: the tests read it.
+    /// How often [`Ledger::settle`] found a balance the bookings did not add up to, since
+    /// the books began. Saved with them: the tests read it from a game's save.
     pub unexplained: u32,
 }
 
@@ -499,6 +498,7 @@ impl Ledger {
     pub fn bytes(&self) -> Vec<u8> {
         let mut out = vec![FORMAT];
         out.extend_from_slice(&self.season.unwrap_or(NO_SEASON).to_le_bytes());
+        out.extend_from_slice(&self.unexplained.to_le_bytes());
         for book in &self.books {
             out.extend_from_slice(&book.opening.to_le_bytes());
             out.extend_from_slice(&book.started.to_le_bytes());
@@ -531,6 +531,7 @@ impl Ledger {
         let season = at.u16()?;
         let mut ledger = Ledger {
             season: (season != NO_SEASON).then_some(season),
+            unexplained: at.u32()?,
             ..Default::default()
         };
         for book in &mut ledger.books {
@@ -615,7 +616,10 @@ mod tests {
             s.day_counter = i32::from(day);
             calendar_compute_date(&mut s, 0);
             let (month, dom) = date(day);
-            assert_eq!((i32::from(month), i32::from(dom)), (s.month, s.day_of_month));
+            assert_eq!(
+                (i32::from(month), i32::from(dom)),
+                (s.month, s.day_of_month)
+            );
             if u16::from(dom) == DAYS[usize::from(month)] {
                 month_ends[period(day)] += 1;
             }
@@ -642,7 +646,10 @@ mod tests {
         ledger.book(&s, 0, Text::Wages, 0, 22, -300);
         ledger.book(&s, 0, Text::Wages, 0, 22, 0);
         let book = ledger.of(0);
-        assert_eq!((book.opening, book.started, book.entries.len()), (1000, 0, 2));
+        assert_eq!(
+            (book.opening, book.started, book.entries.len()),
+            (1000, 0, 2)
+        );
         let sums = book.sums();
         assert_eq!(sums[0][Kind::Gate as usize], 500);
         assert_eq!(sums[period(40)][Kind::Wages as usize], -300);
@@ -702,7 +709,10 @@ mod tests {
         s.managers[0].balance -= 150;
         ledger.book(&s, 0, Text::TrainingCamp, 2, 0, -150);
         let book = ledger.of(0);
-        assert_eq!((book.opening, book.started, book.entries.len()), (1400, 0, 1));
+        assert_eq!(
+            (book.opening, book.started, book.entries.len()),
+            (1400, 0, 1)
+        );
         let past = book.previous.as_ref().unwrap();
         assert_eq!(past.opening, 1000);
         assert_eq!(past.sums[0][Kind::Donations as usize], 400);
@@ -725,6 +735,10 @@ mod tests {
         s.start_year += 1;
         s.managers[1].balance += 9;
         ledger.book(&s, 1, Text::LoanTaken, 4, 0, 9);
+        // A change nobody named is counted, and the count stays with the books.
+        s.managers[0].balance += 7;
+        ledger.settle(&s);
+        assert_eq!(ledger.unexplained, 1);
         let bytes = ledger.bytes();
         assert_eq!(Ledger::from_bytes(&bytes), Some(ledger.clone()));
         assert_eq!(Ledger::from_bytes(&bytes[..bytes.len() - 1]), None);
