@@ -683,7 +683,14 @@ mod tests {
             (FontId::Newbold, 16),
         ] {
             let glyphs = accent_glyphs(id);
-            let mut codes: Vec<u8> = glyphs.iter().map(|g| g.0).collect();
+            // micro4 also redraws its apostrophe for other languages.
+            let mut codes: Vec<u8> = glyphs.iter().map(|g| g.0).filter(|&c| c != b'\'').collect();
+            assert_eq!(
+                glyphs.iter().any(|g| g.0 == b'\''),
+                id == FontId::Micro4,
+                "{}",
+                id.name()
+            );
             let mut want: Vec<u8> = ACCENT_CODES.iter().map(|c| c.1).collect();
             codes.sort_unstable();
             want.sort_unstable();

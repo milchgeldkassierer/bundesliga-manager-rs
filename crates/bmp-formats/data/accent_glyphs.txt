@@ -4,13 +4,25 @@
 # one row per pixel row of the font's cell (micro4 6, flow 8, newbold 16; the last row is the
 # descent). `#` is a set pixel, `.` a clear one; the row length is the advance width, with the
 # blank spacing column on the right like every original glyph. The byte codes are those of
-# IBM code page 850; none is a code the German game draws (they are blanks there).
+# IBM code page 850; none is a code the German game draws (they are blanks there). The one
+# exception is micro4's apostrophe, see there.
 #
 # How they are drawn: like the original's umlauts, the mark takes the top rows and the letter
 # is lower than its plain form (micro4 capitals 4 rows and a one pixel mark, flow capitals 5
 # rows). newbold has capitals only, so its small letters carry the capital's glyph.
 
 font micro4.font
+
+# The apostrophe of micro4 is a block of two by two pixels and reads like a quotation mark;
+# English and Italian need it often (TODAY'S, DELL'ANNO). While a language is selected it is
+# drawn one pixel wide. German keeps the original's glyph.
+glyph 0x27 '
+#.
+#.
+..
+..
+..
+..
 
 glyph 0x85 à
 .#...

@@ -620,7 +620,7 @@ impl Gfx {
         // MOD2026: the euro code has its own glyph only with the mod flag.
         match self.euro.get(font as usize) {
             Some(Some(_)) if c == EURO => None,
-            _ if c >= 0x80 && self.accent(font, c).is_some() => None,
+            _ if self.accent(font, c).is_some() => None,
             _ => Some(map_char(c) as usize),
         }
     }
