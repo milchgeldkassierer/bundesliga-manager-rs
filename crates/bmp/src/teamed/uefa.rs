@@ -10,6 +10,7 @@
 
 use bmp_formats::mana::{self, ManaDat};
 use bmp_game::rng::ldiv;
+use bmp_i18n::text;
 
 use crate::gfx::{self, Gfx};
 use crate::host::{Host, LEFT_DOWN, Run};
@@ -28,6 +29,7 @@ pub const MIN_AVERAGE_STRENGTH: i32 = 0x4f;
 
 /// The column headers "A M S" twice (`DS:0416..042C`), drawn at `(x, 0x10)` in colour 7
 /// and at `(x + 1, 0x10)` in colour 1.
+// i18n: ctx=strength note="head of one of the three strength columns of the foreign clubs, one letter: A = Abwehr, M = Mittelfeld, S = Sturm"
 const HEADERS: [(i16, &[u8]); 6] = [
     (0x61, b"A"),
     (0x74, b"M"),
@@ -49,9 +51,9 @@ const MOD2026_REFUSED_2: &[u8] = b"EUROPA L. SONST ZU LEICHT.";
 fn refused_2(mod2026: bool) -> &'static [u8] {
     // MOD2026: a mod game names the Europa League.
     if mod2026 {
-        MOD2026_REFUSED_2
+        text!(MOD2026_REFUSED_2)
     } else {
-        REFUSED_2
+        text!(REFUSED_2)
     }
 }
 
@@ -89,7 +91,7 @@ pub fn message(host: &mut Host, ed: &mut Editor, line1: &[u8], line2: &[u8]) -> 
     gfx::ui_fill_rect(g, rp, 1, 2, 0x77, 0x28, 0x10);
     gfx::ui_draw_frame(g, rp, 1, 2, 0x77, 0x28, 0x13);
     set_font(rp, 2);
-    gfx::ui_draw_text_centered_shadow(g, rp, b"Fehler:", 1, 0x77, 0xc, 0x13, 0xff);
+    gfx::ui_draw_text_centered_shadow(g, rp, text!(b"Fehler:"), 1, 0x77, 0xc, 0x13, 0xff);
     set_font(rp, 3);
     gfx::ui_draw_text_centered_shadow(g, rp, line1, 1, 0x77, 0x18, 0x13, 0xff);
     gfx::ui_draw_text_centered_shadow(g, rp, line2, 1, 0x77, 0x20, 0x13, 0xff);
@@ -124,7 +126,9 @@ fn draw_list(host: &mut Host, ed: &mut Editor) {
     clear_grid(g, &mut ed.grid);
     g.blit_bitmap(ed.bar, 0, 0, ed.grid.bitmap, 0x138, 0xc, 8, 0x9b);
     set_font(&mut ed.grid, 3);
+    // i18n: asked HEADERS
     for (x, text) in HEADERS {
+        let text = text!("strength", text);
         gfx::ui_draw_text_at(g, &mut ed.grid, text, x, 0x10, 7);
         gfx::ui_draw_text_at(g, &mut ed.grid, text, x + 1, 0x10, 1);
     }
@@ -249,7 +253,7 @@ fn edit_club(
             ed.mana.strength[club][part] = value as u8;
             if !strength_ok(&ed.mana) {
                 ed.mana.strength[club][part] = old;
-                message(host, ed, REFUSED_1, refused_2(host.mod2026))?;
+                message(host, ed, text!(REFUSED_1), refused_2(host.mod2026))?;
             }
         }
         gfx::ui_fill_rect(&mut host.g, &mut ed.grid, x + dx, y, x + clear_to, y + 5, 0);

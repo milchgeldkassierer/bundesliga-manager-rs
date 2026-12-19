@@ -31,6 +31,7 @@ use std::borrow::Cow;
 use bmp_formats::mana::{self, ManaDat};
 use bmp_game::league_layout::{self, MOD2026, ORIGINAL, is_mod2026};
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
+use bmp_i18n::text;
 
 use crate::game::tables::league_names;
 use crate::game::text_to_upper_de;
@@ -74,9 +75,9 @@ pub const LEAGUE_NAMES: [&[u8]; 4] = [
 fn league_name(group: usize) -> Cow<'static, [u8]> {
     // MOD2026: a mod game names the third group as the game names its third tier, upper-cased.
     if group == 2 && is_mod2026() {
-        Cow::Owned(text_to_upper_de(league_names()[2]))
+        Cow::Owned(text_to_upper_de(text!(league_names()[2])))
     } else {
-        Cow::Borrowed(LEAGUE_NAMES[group])
+        Cow::Borrowed(text!(LEAGUE_NAMES[group]))
     }
 }
 
@@ -215,7 +216,7 @@ pub fn fatal_error_exit(host: &mut Host, msg: &[u8]) -> Run<()> {
     gfx::ui_draw_text_centered_shadow(
         &mut host.g,
         &mut rp,
-        FATAL_PRESS_KEY,
+        text!(FATAL_PRESS_KEY),
         0,
         0x140,
         0x8c,
@@ -266,7 +267,7 @@ pub fn run(host: &mut Host) -> Result<Run<Exit>, String> {
         Ok(ed) => ed,
         // A picture or MANA.DAT that cannot be opened: fatal_error_exit("DISK").
         Err(_) if host.fatal.take().is_some() => {
-            return Ok(fatal_error_exit(host, FATAL_DISK).map(|()| Exit::Fatal));
+            return Ok(fatal_error_exit(host, text!(FATAL_DISK)).map(|()| Exit::Fatal));
         }
         Err(e) => return Err(e),
     };

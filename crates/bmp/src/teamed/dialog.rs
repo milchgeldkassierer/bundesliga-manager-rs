@@ -1,5 +1,7 @@
 //! The editor's dialogs that more than one feature package uses.
 
+use bmp_i18n::text;
+
 use crate::gfx;
 use crate::gfx::Gfx;
 use crate::host::{Host, LEFT_DOWN, Run};
@@ -94,7 +96,7 @@ pub fn message(host: &mut Host, ed: &mut Editor, line1: &[u8], line2: &[u8]) -> 
     gfx::ui_fill_rect(g, rp, 1, 2, 0x77, 0x28, 0x10);
     gfx::ui_draw_frame(g, rp, 1, 2, 0x77, 0x28, 0x13);
     set_font(rp, 2);
-    gfx::ui_draw_text_centered_shadow(g, rp, b"Fehler:", 1, 0x77, 0xc, 0x13, 0xff);
+    gfx::ui_draw_text_centered_shadow(g, rp, text!(b"Fehler:"), 1, 0x77, 0xc, 0x13, 0xff);
     set_font(rp, 3);
     gfx::ui_draw_text_centered_shadow(g, rp, line1, 1, 0x77, 0x18, 0x13, 0xff);
     gfx::ui_draw_text_centered_shadow(g, rp, line2, 1, 0x77, 0x20, 0x13, 0xff);

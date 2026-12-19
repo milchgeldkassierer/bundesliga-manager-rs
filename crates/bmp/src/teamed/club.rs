@@ -7,6 +7,7 @@
 
 use bmp_formats::mana::{self, CLUB_NAME_LEN, GERMAN_CLUB_COUNT, ManaDat, PLAYER_NAME_LEN};
 use bmp_game::league_layout;
+use bmp_i18n::text;
 
 use crate::gfx::{self, Gfx};
 use crate::host::{Host, LEFT_DOWN, Run};
@@ -142,7 +143,12 @@ pub fn edit_panel(
     match row {
         0 => {
             if name_exists(&ed.mana, &input) && ed.debug_flag != 0 {
-                dialog::message(host, ed, b"DIESER TEAMNAME", b"EXISTIERT BEREITS.")?;
+                dialog::message(
+                    host,
+                    ed,
+                    text!(b"DIESER TEAMNAME"),
+                    text!(b"EXISTIERT BEREITS."),
+                )?;
             } else {
                 strncpy(&mut ed.copy.clubs[usize::from(sel)].name, &input);
             }
@@ -150,7 +156,12 @@ pub fn edit_panel(
         1 => pos = Some(swap_prompt(host, ed)?),
         2 => {
             if !set_rank(&mut ed.copy, sel, group, value as i16) {
-                dialog::message(host, ed, b"DIESER TABELLENPLATZ", b"EXISTIERT NICHT.")?;
+                dialog::message(
+                    host,
+                    ed,
+                    text!(b"DIESER TABELLENPLATZ"),
+                    text!(b"EXISTIERT NICHT."),
+                )?;
             }
         }
         // The 16-bit sum wraps like the original's ADD (parse_pair accepts wrapped,
@@ -159,11 +170,11 @@ pub fn edit_panel(
             Some((a, b)) if a.wrapping_add(b) % 2 == 0 => {
                 ed.copy.points[usize::from(sel)] = [a as u8, b as u8];
             }
-            _ => dialog::message(host, ed, b"FALSCHE", b"EINGABE")?,
+            _ => dialog::message(host, ed, text!(b"FALSCHE"), text!(b"EINGABE"))?,
         },
         4 => match parse_pair(&input) {
             Some((a, b)) => ed.copy.goals[usize::from(sel)] = [a as u8, b as u8],
-            None => dialog::message(host, ed, b"FALSCHE", b"EINGABE")?,
+            None => dialog::message(host, ed, text!(b"FALSCHE"), text!(b"EINGABE"))?,
         },
         _ => {}
     }
@@ -250,7 +261,7 @@ fn swap_prompt(host: &mut Host, ed: &mut Editor) -> Run<(i16, i16)> {
     gfx::ui_draw_text_at(
         &mut host.g,
         &mut ed.screen,
-        b"MIT WEM TAUSCHEN ?",
+        text!(b"MIT WEM TAUSCHEN ?"),
         0x35,
         0xf,
         0x1d,
@@ -407,7 +418,12 @@ pub fn edit_player(host: &mut Host, ed: &mut Editor, x: i16, y: i16) -> Run<()> 
     if ed.input_buf[0] != 0 {
         let input = mana::c_str(&ed.input_buf).to_vec();
         if ed.debug_flag != 0 && player_exists(&ed.copy, &input) {
-            dialog::message(host, ed, b"DIESER NAME", b"EXISTIERT BEREITS.")?;
+            dialog::message(
+                host,
+                ed,
+                text!(b"DIESER NAME"),
+                text!(b"EXISTIERT BEREITS."),
+            )?;
         } else {
             strncpy(&mut ed.copy.clubs[sel].players[slot], &input);
         }

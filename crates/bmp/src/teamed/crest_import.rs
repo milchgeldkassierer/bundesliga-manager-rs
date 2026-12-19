@@ -12,6 +12,7 @@
 use std::path::PathBuf;
 
 use bmp_formats::iff::{self, BMHD_LEN};
+use bmp_i18n::text;
 
 use crate::game::load_game::{
     COLUMN_WIDTH, NAME_WIDTH, SaveSession, file_in, fitting, list_directory,
@@ -79,7 +80,7 @@ pub fn import(host: &mut Host, ed: &mut Editor) -> Run<()> {
     if !load_picture(host, ed, &name) {
         host.g.vga_show_page_teamed(1);
         screen_set_visible(&mut host.g, true);
-        return dialog::message(host, ed, WRONG_FORMAT[0], WRONG_FORMAT[1]);
+        return dialog::message(host, ed, text!(WRONG_FORMAT[0]), text!(WRONG_FORMAT[1]));
     }
     let g = &mut host.g;
     gfx::ui_fill_rect(g, &mut ed.grid, 0, 0xd6, 0x27, 0xfe, 0xb);
@@ -248,7 +249,7 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
         } else {
             list_directory(&state.path(&data))
         };
-        let mut text = b"VERZEICHNIS: ".to_vec();
+        let mut text = text!(b"VERZEICHNIS: ").to_vec();
         // DEVIATION: on a floppy drive `getcwd` fails and the original shows what its
         // buffer held before; the port shows the C: directory (as in BMMAIN's selector).
         text.extend(text_to_upper_de(&state.cwd_text()));
@@ -257,7 +258,7 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
         gfx::ui_fill_rect(g, rp, 0xa, 0xa5, 0xf0, 0xaa, 8);
         gfx::ui_draw_text_at(g, rp, &text, 0xa, 0xaa, 1);
         gfx::ui_fill_rect(g, rp, 0xa, 0xaf, 0xf0, 0xb4, 8);
-        gfx::ui_draw_text_at(g, rp, b"FILENAME      :", 0xa, 0xb4, 1);
+        gfx::ui_draw_text_at(g, rp, text!(b"FILENAME      :"), 0xa, 0xb4, 1);
         if !result.is_empty() {
             gfx::ui_draw_text_at(g, rp, fitting(g, rp, &result, NAME_WIDTH), 0x3f, 0xb4, 1);
         }
@@ -265,7 +266,7 @@ pub fn browser(host: &mut Host, ed: &mut Editor, mode: &[u8]) -> Run<Vec<u8>> {
             let (mut hl_row, mut hl_col) = (-1i16, -1i16);
             let g = &mut host.g;
             gfx::ui_fill_rect(g, rp, 0xd2, 0xaf, 0xf0, 0xb4, 8);
-            let mut text = b"SEITE: ".to_vec();
+            let mut text = text!(b"SEITE: ").to_vec();
             text.extend(format_number((first / PAGE + 1) as i32));
             gfx::ui_draw_text_at(g, rp, &text, 0xd2, 0xb4, 2);
             let (mut x, mut y) = (0xai16, 0x29i16);

@@ -1,6 +1,7 @@
 //! "PROGRAMM-ENDE": the save question and writing `MANA.DAT`.
 
 use bmp_game::strength;
+use bmp_i18n::text;
 
 use crate::host::{Host, Run};
 
@@ -27,9 +28,13 @@ pub fn teamed_save_mana(host: &mut Host, ed: &mut Editor) -> Run<SaveResult> {
     let choice = dialog::two_choice(
         host,
         ed,
-        [b"Daten", b"unwiederbringlich", b"abspeichern ?"],
-        b"MACH MAL !",
-        b"OH NEIN !",
+        [
+            text!(b"Daten"),
+            text!(b"unwiederbringlich"),
+            text!(b"abspeichern ?"),
+        ],
+        text!(b"MACH MAL !"),
+        text!(b"OH NEIN !"),
     )?;
     match choice {
         Choice::Right => return Ok(SaveResult::NotSaved),
