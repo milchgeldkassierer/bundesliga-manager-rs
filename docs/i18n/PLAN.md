@@ -1,25 +1,32 @@
 # Other languages: inventory, design and plan
 
-Status 2026-12-18: **groundwork only.** The game is German and stays German by default. This
-document says what would have to be translated, how the language layer works, what exists of
-it, and in which order the rest can follow. Nothing here changes the German game: the checks
-of `tools/check.sh` and all golden pictures are unchanged.
+Status 2026-12-19: **the game's screens ask the language layer; Italian and English are
+unreviewed drafts.** The game is German and stays German by default: `text!` hands back the
+German text itself while no language is selected, the checks of `tools/check.sh` and all golden
+pictures are unchanged, and a test plays a season in Italian and in English and compares the
+saved game with the German one, number for number
+(`a_language_changes_no_number_of_the_game`).
 
 What exists on this branch:
 
 | Part | Where | State |
 |---|---|---|
-| Inventory and extraction tool | `tools/i18n.py`, `tools/i18n/` | works on the whole code |
+| Inventory and extraction tool | `tools/i18n.py`, `tools/i18n/` | works on the whole code; `coverage`, `pseudo` and `drawn` check the conversion |
 | German source texts with the room of each | `translations/de.pot`, `translations/de.newspaper.pot` | generated, complete |
-| Italian and English | `translations/it.po`, `translations/en.po` | **unreviewed machine drafts** of the interface |
-| Language layer | `crates/bmp-i18n` | core, loader, checks, tests |
-| Language switch | `bmp --lang <code>`, `BMP_LANG` | works; not remembered, no screen for it |
+| Italian and English | `translations/it.po`, `translations/en.po` | **unreviewed machine drafts** of the interface; wording of the 1992 editions where it is known (8) |
+| Language layer | `crates/bmp-i18n` | core, loader, plural forms, ordinal marks, separator, checks, tests |
+| Language switch | `bmp --lang <code>`, `BMP_LANG` | works |
+| Language choice on the first screen | `crates/bmp/src/lang.rs`, `game/edition.rs` | built, **switched off** (3.3, decision D9) |
+| Conversion | every screen of the game, of Mod 2026, the team editor and the HD labels | 1337 of 1349 texts asked (4) |
+| Letters for Italian | `crates/bmp-formats/data/accent_glyphs.txt`, HD typeface slots | drawn for the three fonts and the HD view (3.4) |
 | Width check | `crates/bmp-i18n/tests/translations.rs`, `tools/i18n.py check` | every file in `translations/` |
-| Pilot | `crates/bmp/src/game/edition.rs` (the choice between the original and Mod 2026) | converted |
 | Guide for translators | [`TRANSLATING.md`](TRANSLATING.md) | |
 
-Everything else, about 2100 texts on some 45 screens, still draws its German constant without
-asking the language layer. With `--lang it` the first screen is Italian and the rest German.
+With `--lang it` or `--lang en` every screen a player normally reaches shows the language's
+texts. German remain: the newspaper's reports (3.7), captions that are part of pictures (3.6),
+and names. The figures of section 1 were measured before the finance screens were merged and
+the conversion began; `tools/i18n.py inventory` prints today's (2318 texts, 1349 without the
+newspaper and the tools).
 
 ## 1. Inventory
 
@@ -82,9 +89,16 @@ be written in the spelling of its German text; the loader does that.
 Numbers, dates and money:
 
 * **Ordinals.** `append_ordinal_suffix` (BMMAIN.EXE 1310:1fe7) writes `1.` in German,
-  `1st/2nd/3rd/4th` or `1re/2e` in the other editions (see 2). 12 call sites in five screens.
+  `1st/2nd/3rd/4th` or `1re/2e` in the other editions (see 2). The call sites now go through
+  `game::append_ordinal` with a mark that is a text of its own (`.` in German, context
+  `ordinal-day`, `ordinal-place`, `ordinal-minute`, `ordinal-date`): German runs the original
+  routine, a translation writes its mark (`th` = the English rule, `e` = the French one,
+  anything else literally, e.g. `ª`).
 * **Thousands separator.** `format_long_thousands` writes `.` or, in the English edition, `,`
-  (`NumberFormat::comma_separator`).
+  (`NumberFormat::comma_separator`); a language file names its sign in the header line
+  `X-Thousands-Separator`.
+* **Units after a number.** `" JAHR"` + `"E"`: `game::counted` joins the German ending in
+  German and takes `singular|plural` from a translation (`// i18n: forms` at the text).
 * **Money.** Amounts are shown as `value * B / A` followed by the currency, where `A` and `B`
   are the edition's two longs (see 2); the currency is `" DM"` or, in the mod, `" €"`
   (`bmp_game::mod2026::currency`).
@@ -152,9 +166,9 @@ leave two rows free in flow and in most of micro4.
 | Spanish | `á é í ó ú ü ñ`, their capitals, `¿ ¡` | all but `ü Ü` | none |
 
 Tektur maps 962 code points: all of Latin-1, Latin Extended-A but one, Greek and Cyrillic. The
-HD view does not use them yet: it draws the same 96 slots per size as the classic view
-(`typeface::character` reverses `map_char`), so it needs the same extension as the bitmap
-fonts and then gets the outlines for free.
+HD view draws the slots of the classic view (`typeface::character` reverses `map_char`); it
+now has 112 slots per size instead of 96, the added ones being the fourteen letters drawn for
+Italian (3.4). French and Spanish need more slots and more drawn letters.
 
 ## 2. What the original already has
 
@@ -175,9 +189,24 @@ The port has all of these branches, behind the constants `game::GAME_OPTION_A` a
 `GAME_OPTION_B` (both 1), named 123 times in 17 files. The texts themselves are not switched:
 the German executable holds German texts only. The English edition was sold as *The Manager*
 with the English leagues (issue #118, milestone M6: "after the German port", which v1.0.0
-completed); whether a French edition was ever sold is not known here, the executable only
-shows that the engine was prepared for one. Inferred from the port's sources and
-`docs/re/logic/*.md`; the executable was not opened again for this document.
+completed). Inferred from the port's sources and `docs/re/logic/*.md`; the executable was not
+opened again for this document.
+
+What public sources say about the editions (searched on 2026-12-19; web pages, magazine scans
+and screenshots only, no program was fetched):
+
+| edition | proven by | leagues, money |
+|---|---|---|
+| English, *The Manager*, Amiga and DOS, spring 1992, Software 2000 / U.S. Gold | the printed manual's text, Amiga Power 14 (June 1992), database entries, screenshots | English 1st to 3rd Division, FA Cup, pounds |
+| Italian, *The Manager*, Amiga (a PC version is not proven), autumn 1992, distributed by Leader | review of the finished edition with eight Italian screenshots in The Games Machine Action Amiga 11 (November 1992), p. 16-17; Commodore Gazette 1992/8 | Serie A, B, C1, Coppa Italia, lire, two points for a win |
+| French | **nothing found**: no title, review, box or screenshot; an Italian review of June 1992 names England and Germany as the only releases so far | the `re/e` ordinals stay the only trace |
+| Polish texts on the English edition | screenshots only; no publisher or review, probably an unofficial patch (a guess) | English leagues |
+
+The Italian review calls its translation "not of the best, with several spelling mistakes".
+The wording that could be read from these sources is in the two language files, marked with
+its source (8). It covers well under a third of the texts; the English program itself is not
+on this machine. One page (the German Wikipedia) calls *The Manager* freeware without naming
+a source; whether the owner wants to obtain it is his decision (D3).
 
 Consequence: a translated game should set the format switches (ordinals, separator) from the
 language, and must **not** set the money scaling from it: the scaling belongs to the edition
@@ -248,33 +277,42 @@ dependency (`crates/bmp-i18n/src/po.rs`).
 
 ### 3.3 Choosing the language
 
-Today: `bmp --lang it` or `BMP_LANG=it`; default and fallback is German. Proposed, not built:
-the choice is remembered beside the data like the view (`Ansicht.ini`), and the first screen
-(the pilot) gets a row of language buttons next to "ORIGINAL / HD". Changing the language in
-the middle of a game is possible in principle (texts are looked up when drawn), but stored
-messages keep their language (1.5) and the mod's generated icon sheet would have to be written
-again (3.6); the simple rule is "the language is chosen at the start".
+`bmp --lang it` or `BMP_LANG=it`; default and fallback is German.
+
+The first screen (the choice between the original and Mod 2026) can show the languages as
+three buttons, DEUTSCH, ITALIANO, ENGLISH, left of "ORIGINAL / HD". A click switches at once
+and is remembered in `Sprache.ini` beside the Mod 2026 data, like the view in `Ansicht.ini`;
+`--lang` and `BMP_LANG` win over the remembered choice.
+
+**The buttons are switched off for a release (decision D9)**: `lang::CHOICE_BY_DEFAULT` in
+`crates/bmp/src/lang.rs` is `false`. While it is, the first screen is pixel for pixel what it
+was, nothing is remembered and no `Sprache.ini` is read or written. For a test run
+`bmp --lang-choice` or `BMP_LANG_CHOICE=1` shows the buttons. After a native speaker has
+reviewed a language, set the constant to `true` (a compile-time assertion in the module's test
+has to change with it, on purpose) and take the languages that are not reviewed out of
+`lang::CHOICES`.
+
+The language is chosen at the start. Texts are looked up when drawn, so a switch in the
+middle of a game would work for most of them, but stored messages keep their language (1.5)
+and the HD view keeps painted labels until its atlas is dropped (`View::forget_labels`, done
+by the first screen's switch).
 
 ### 3.4 Glyphs the fonts do not have
 
-Three stages; the first is built.
-
 1. **Fallback (built).** A letter without a glyph is drawn without its accent; Italian adds an
-   apostrophe, as Italian text without accented letters is traditionally written (`PERCHE'`,
-   `CITTA'`). Good enough for English (needs nothing) and usable for Italian; poor for French
-   and wrong for Spanish (`año` / `ano`). The width check measures what the fallback draws.
-2. **More glyphs for the classic fonts.** `Gfx::glyph_slot` already draws one glyph that the
-   executable does not have: the mod's euro sign for the code `0xd5`, drawn for each font in
-   `crates/bmp-formats/data/euro_glyphs.txt` with a 2x version in `docs/mod2026/fonts`. The
-   same mechanism can carry a table of accented letters: codes of CP437 where CP437 has the
-   letter (`é` 0x82, `à` 0x85, `è` 0x8a, `ç` 0x87, `ñ` 0xa4, `¿` 0xa8 ...), free codes for the
-   capitals CP437 lacks. The drawing is the work: about 45 letters in three fonts, twice
-   (1x and 2x). micro4 has six rows and its capitals fill them, so accented capitals there
-   must be drawn shorter, as the original did with `Ä Ö Ü`; newbold is capitals only and has
-   no apostrophe.
-3. **HD.** The HD view maps the same slots to Tektur outlines; with the extended table it
-   draws real accents at once, since Tektur has them all. A language could therefore be
-   offered "HD only" before its classic glyphs are drawn.
+   apostrophe. It is used only for letters that have no drawn glyph. The width check measures
+   what is drawn.
+2. **Drawn glyphs for the classic fonts (built for Italian).** `à è é ì ò ù`, their capitals
+   and the ordinal marks `ª º` are drawn for micro4, flow and newbold in
+   `crates/bmp-formats/data/accent_glyphs.txt` (one block per font and letter, readable as
+   text) and stand at their CP850 codes (`font::ACCENT_CODES`). `Gfx` installs them, with a
+   Scale2x version for the 2x display, when a language is selected; German never loads them.
+   micro4 has six rows and its capitals fill them, so the accented capitals there are four
+   rows high under a one-pixel mark, as the original did with `Ä Ö Ü`; newbold is capitals
+   only, a small accented letter is drawn as its capital. French needs about 25 more letters,
+   Spanish 14: the same file takes them.
+3. **HD (built for the same letters).** The typeface atlas has slots for the same fourteen
+   codes and fills them with Tektur's own outlines.
 
 The German letters' slots stay: `[ ] { | } ~` cannot be drawn in any language.
 
@@ -323,18 +361,21 @@ ones and finds overlaps. Not built.
 
 ### 3.6 Captions that are pictures
 
-* **HD labels painted by code** (58): convert like any text (`text_str!`). The HD view scales a
-  label to its box, so a longer word gets narrower letters; the limit is legibility.
-* **The mod's icon captions** (12): the generator can take them from the catalogue; because the
-  sheet is written into the data directory, write one sheet per language (`PIC/3.<code>.VGA`)
-  and let the loader prefer the one of the selected language.
-* **The original's pictures** (20 of the first 100): the user's files cannot be changed. Two
-  ways: a table per picture of rectangles to repaint (fill the caption's box, draw the
-  translation with the small caption font), which works for the icon sheet, the buttons and the
-  statistics board; or leave them German. The title, the logos and the brand pictures stay as
-  they are in any case.
+* **HD labels painted by code** (48, built): asked like any text. A translated label keeps
+  its place and gets a box as wide as its letters need, at most 1.4 times the German one
+  (`facilities::label_tr`); rows that start at a left edge keep the edge.
+* **The mod's icon captions** (11, open): they are painted into the icon sheet when the mod
+  data is built, with a 24-letter font of their own. One sheet per language
+  (`PIC/3.<code>.VGA`) and a loader that prefers the selected language's would translate
+  them; until then they are German in the original look. The HD view writes its own captions
+  and translates them.
+* **The original's pictures** (20 of the first 100, open, decision D6): the user's files
+  cannot be changed. Two ways: a table per picture of rectangles to repaint (fill the
+  caption's box, draw the translation with the small caption font), which works for the icon
+  sheet, the buttons and the statistics board; or leave them German. The title, the logos and
+  the brand pictures stay as they are in any case.
 * **HD artwork with words in it**: a language's own file wins (`HD/<code>/...`), else the
-  common one.
+  common one. Not built; the HD pictures hold no words today.
 
 ### 3.7 Texts with grammar: the newspaper
 
@@ -370,72 +411,91 @@ are cosmetic: inbox messages already written keep their language. High-score fil
 and numbers. The original edition's saves stay byte-compatible with the DOS game because the
 language layer never touches what is written.
 
-## 4. Migration order
+## 4. Migration order and state
 
-Sizes are texts to convert (call sites to wrap, each a one-line change) and what else the step
-needs. German stays identical at every step: `text!` returns the same slice.
+German stays identical at every step: `text!` returns the same slice. Each step was one
+commit that passes `tools/check.sh`; "texts" are the texts of the step's files that
+`tools/i18n.py coverage` counts as asked.
 
-| step | what | size | needs |
+| step | what | texts | state |
 |---|---|---:|---|
-| 0 | this branch: layer, files, checker, pilot | done | |
-| 1 | shared widgets and dialogs (`widgets`, `fatal`, `game` ordinals and number format from the language) | ~20 texts | decision D5 |
-| 2 | start: `start_menu`, `load_game`, `disk`, language choice on the first screen, remembered | ~100 | decisions D1, D2 |
-| 3 | the office and what hangs on it: `office` (with the scrambled panel via `tr_dyn`), `messages`, `season_events`, `season_end`, `season` | ~135 | |
-| 4 | team: `squad_screen`, `training`, `contract`, `negotiation`, `transfer_screen` | ~190 | table heads re-laid per language |
-| 5 | money and stadium: `stadium`, `credits`, `stats_screens`, finance texts of `bmp-game` | ~220 | after `worktree-mod2026_finance` is merged |
-| 6 | competitions: `tables`, `cup_screens`, `scorers`, `live_match`, `goal_scene` | ~170 | |
-| 7 | Mod 2026 screens: `league_stats`, `archive_screens`, `mod_mail`, `sponsors` | ~200 | |
-| 8 | team editor (`teamed`) | ~35 | its own font numbering |
-| 9 | HD labels and the mod's icon captions (3.6) | 69 | per-language sheet |
-| 10 | glyphs: accented letters for the three fonts, 1x and 2x, and the HD slot table (3.4) | ~45 letters x 3 fonts | drawing work |
-| 11 | original pictures: caption patches (3.6) | ~12 pictures | decision D6 |
-| 12 | newspaper: per-language pools and slot words (3.7) | 934 sentences per language | an author per language |
-| 13 | draw log and per-language golden pictures (3.5) | tooling | |
+| 0 | layer, files, checker, pilot (`edition`) | 30 | done |
+| 1 | shared widgets and dialogs (`widgets`, `fatal`, `messages`, `game::season`) | 16 | done |
+| 2 | start: `start_menu`, `load_game`, `disk`; the language choice on the first screen, remembered (3.3) | 74 | done; the choice is switched off |
+| 3 | the office and what hangs on it: `office`, `season_events`, `season_end` | 109 | done |
+| 4 | team: `squad_screen`, `training`, `contract`, `negotiation`, `transfer_screen` | 192 | done |
+| 5 | money and stadium: `stadium`, `credits`, `stats_screens`, `finance_screens`, `bmp_game::finance`, `sponsors` | 365 | done |
+| 6 | competitions: `tables`, `cup_screens`, `scorers`, `live_match`, `goal_scene`, `bmp_game::season`, the newspaper's frame and the mails of `bmp_game::news` | 226 | done |
+| 7 | Mod 2026 screens: `league_stats`, `archive_screens`, `mod_mail`, `bmp_game::stats` | 238 | done |
+| 8 | team editor (`teamed`) | 38 | done |
+| 9 | HD labels (`hd`) | 49 | done; the mod's icon captions (11) are open (3.6) |
+| 10 | glyphs: accented letters for the three fonts, 1x and 2x, and the HD slots (3.4) | 14 letters | done for Italian |
+| 11 | original pictures: caption patches (3.6) | ~12 pictures | open, decision D6 |
+| 12 | newspaper: per-language pools and slot words (3.7) | 934 sentences per language | open, an author per language |
+| 13 | draw log (`BMP_TEXT_LOG`, `tools/i18n.py drawn`) and a pseudo language (`pseudo`) | tooling | done; per-language golden pictures are open |
 
-Steps 1..8 are mechanical and can be split between sessions by module; each ends with
-`tools/check.sh` and a headless screenshot of the converted screens in a second language.
-Steps 3, 5 and 7 touch files another branch is working on (`office.rs`, `stadium.rs`,
-`credits.rs`, `archive_screens.rs`, `training.rs`, `transfer_screen.rs`, `disk.rs`,
-`load_game.rs`, `hd.rs`, `hd/office_art.rs`, `mod2026.rs`, `finance.rs`, `season.rs`, `cups.rs`):
-do them after that branch is merged, then run `tools/i18n.py extract` and
-`tools/i18n.py update it`.
+Not asked, on purpose (12 texts): the currency `" DM"` and the eleven icon captions of
+`bmp_game::mod2026`.
+
+How the conversion was checked: `tools/i18n.py pseudo` writes a test language (every text
+in ROT13), the port scripts of `tests/mod2026` and `tests/visual` are played in it with
+`BMP_TEXT_LOG`, and `tools/i18n.py drawn` lists every drawn line that still holds a German
+text of the template. The remaining hits are the newspaper's reports and names.
 
 ## 5. Risks
 
-* **Layout.** Only 316 of 1108 interface rooms are measured; the rest is "as wide as the
-  German". Translations that pass the check can still collide on screen. Mitigation: the draw
-  log (3.5), and a tester who plays it.
+* **Layout.** Most rooms are "as wide as the German text", not measured. A translation that
+  passes the check can still collide on screen, above all where a value is drawn at a fixed
+  x after a label (`load_game`, the settings of `disk`, the status lines of the finance
+  screens, `negotiation`, the stadium's table, the statistics). Mitigation: the draw log, the
+  pictures in `progress/i18n/`, and a tester who plays it.
+* **Word order.** Many sentences are joined from fragments, names and numbers in the German
+  order. A translation can only reword the fragments. Where that reads badly the code needs a
+  template with slots; none was added yet.
 * **The same text in two fonts or two places.** One entry, one translation, the tightest
-  room. Five known cases; more will show during conversion and need a `ctx` name.
-* **Text that is compared, cut or joined by code.** Found while drafting, and each needs a
-  look when its module is converted; the check knows only the blanks at the ends:
-  * `'!'` marks a header in `stats_screens::STAT_ITEMS`; a leading blank marks a continuation
-    line in the pilot's lists.
-  * a message whose first line starts with `"Auto-"` gets the short message box
-    (`widgets::QUICK_PREFIX`): the prefix and the texts that start with it must agree.
-  * `training`: the five letters `EFPRV` are the initials of the five legend texts of the
-    camps and are drawn one by one at a fixed pitch.
-  * `squad_screen` joins `" JAHR"` and a plural `"E"`; the lone letter is not in the template,
-    so another language would show "2 YEARE". Such places need a template of their own.
-  * `history_cup_texts` cuts a cup's name to a fixed length and adds a full stop.
-  * the HD labels are stretched to the box of the German word: a short translation gets wide
-    letters.
+  room; a `ctx=` name parts two uses of the same German word with different meanings (the
+  column heads `S U N`, the ordinal marks).
+* **Text that is compared, cut or joined by code**, and what was done about it:
+  * `'!'` marks a header in `stats_screens::STAT_ITEMS`, a leading blank a continuation line
+    in the pilot's lists, a first line starting with `"Auto-"` the short message box: the
+    notes of the entries say so and the check keeps blanks; the prefix is kept by the drafts.
+  * `training`: the five letters `EFPRV` are drawn one by one; a translation is used only if
+    it has five letters. The same holds for the twelve month initials of the account book.
+  * `" JAHR"` + `"E"`: solved by plural forms (1.3). Other units have one form only
+    (`" JAHRE"` of the youth player, `" SPIELER)"`).
+  * ordinals: solved (1.3). Rank numbers in lists (`1.`, `2.` before a name) stay full stops.
+  * `history_cup_texts` cuts a cup's name to a fixed length and adds a full stop: a
+    translation is cut only if it is longer than the cut.
+  * a mail template whose `$`/`#` slots a translation moved is filled in German; the check
+    reports the order as an error.
+  * amounts written inside a text (`"800.000 DM"`) keep the German separator unless the
+    translation rewrites them.
+  * one-letter marks stay German: foot `L/R`, the tendency signs, the letters `K T E` of the
+    training effects, `H`/`A`/`N` for home, away and neutral, `n.V.`, `n.E.`, `G-R`, and the
+    form letters `S U N` that `bmp_game::league_stats` hands out as data.
+* **Random numbers.** The newspaper's report draws random numbers until its page is full, so
+  its length decides what the game draws next. It is written in German, with German number
+  format, in every language (`newspaper_generate`). A test compares a season played in
+  Italian and English with the German one.
+* **Saves.** Mails are stored as written: a game saved in Italian shows its old mails in
+  Italian when it is loaded in German. Nothing else in a save depends on the language.
 * **`&'static` lifetime.** Translations are leaked once per text and language (some 100 kB);
   fine for a game, wrong for a long-running tool that reloads catalogues.
 * **Drafts taken for translations.** The Italian and English files are machine drafts. They are
-  marked in the files (`fuzzy`), in the usage text and here.
-* **Heuristic extraction.** The extractor decides by rules what is a text. A text it misses is
-  never offered for translation; a non-text it takes is a wasted line. After the conversion the
-  rule can become exact ("what `text!` is called with").
-* **Merge with the finance branch.** The generated files (`translations/*.pot`) will conflict
-  if both branches change them; they are generated: resolve by running `extract` again.
+  marked in the files (`fuzzy`), in the usage text and here, and the buttons are off (3.3).
+* **Heuristic extraction.** The extractor decides by rules what is a text; `coverage` now
+  compares it with what the code asks. A text built with `format!` or a single letter is not
+  seen by either.
 
 ## 6. Decisions for the owner
 
 Each has a recommendation. **Decided by the owner on 2026-12-19, as recommended: D1, D2 and
 D9** (Italian and English first; the original edition and Mod 2026 both get the switch; the
 machine drafts ship behind `--lang` only, without a button, until a native speaker has reviewed
-them). The others are open.
+them). The owner's order of the same day to translate the game carried out D5 (ordinals and
+separator follow the language) and D7 (drawn accents, for Italian), and answered D3 as far as
+public sources reach (section 2 and 8). D10 can be added now that the finance branch is
+merged. The others are open.
 
 | # | question | recommendation |
 |---|---|---|
@@ -471,21 +531,35 @@ them). The others are open.
 
 ## 8. State of the two drafts
 
-`translations/it.po` and `translations/en.po` hold a draft for each of the 1108 entries of the
-interface: the original game, Mod 2026 without its newspaper, the team editor and the HD
-labels. They were written by a language model in parts, each part against the limits of the
-template, and merged; nobody who speaks the language has read them, and apart from the pilot
-screen nobody has seen them in the game. Every entry is marked `fuzzy`.
+`translations/it.po` and `translations/en.po` hold a draft for each of the 1250 entries of the
+interface: the original game, Mod 2026 without its newspaper reports, the team editor and the
+HD labels. They were written by a language model in parts, each part against the limits of
+the template; nobody who speaks the language has read them. Every entry is marked `fuzzy`.
+
+Where the wording of the 1992 editions could be read from public sources (section 2,
+[`SOURCES.md`](SOURCES.md), the two glossaries beside it), the entry uses it and names the
+source in a `# source:` line. Only the interface words were taken, not the editions' leagues,
+cups and currencies; a term that does not fit its room here was left out.
 
 | | Italian | English |
 |---|---:|---:|
-| entries with a draft | 1108 | 1108 |
+| entries with a draft | 1250 | 1250 |
 | reviewed | 0 | 0 |
-| kept as in German (names, leagues, abbreviations) | 91 | 125 |
+| wording of the 1992 edition, read from a clean screenshot | 14 | 91 |
+| the same, read from a blurry print | 77 | 53 |
+| the same, from the English manual only | 0 | 35 |
+| kept as in German (names, leagues, abbreviations) | 79 | 116 |
 | errors of `tools/i18n.py check` (wider than a measured box, lost slot or blank) | 0 | 0 |
-| warnings (mostly: wider than the German text in a derived room) | 57 | 56 |
+| warnings (mostly: wider than the German text in a derived room) | 172 | 133 |
 
-What the drafts cannot solve, and the conversion has to (see 5, "compared, cut or joined"):
-the plural letter joined to `JAHR`/`MONAT`, the ordinal that follows the edition switch and
-not the language (`12.` instead of `12th`), the full stop after a cut cup name, and the
-version line of Mod 2026 that is built with `format!` and is no entry.
+What was looked at in the game: the pictures in `progress/i18n/` of the working copy (first
+screen, office, squad, account book, league table, stadium, bank, transfer market, training
+camps, cup, live match; original look and HD), taken headless from the test scripts in both
+languages. Everything else was only measured. The warnings are the places to look at first,
+above all the squad head in English (the edition's `TYPE` and `STRENGTH` push the later
+column titles up to seven pixels to the right) and the account book in Italian.
+
+Open in the wording: the Italian form of address (the edition says `Voi`, the drafts are
+impersonal with a few `Lei`), a few edition terms a native speaker may find odd (`TABELLA`
+for the scoreboard, `PRESTARE` for taking a player on loan, `STRUGGLE` for commitment), and
+everything section 5 lists as joined in the German order.

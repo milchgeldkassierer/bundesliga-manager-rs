@@ -96,7 +96,9 @@ knows. The German original abbreviates a lot too (`ABW`, `MIT`, `ANG`, `V.DAUER`
   `ordinal-place` and so on; the note says what follows the number). Write the mark of your
   language: `th` gives the English `1st 2nd 3rd 4th`, `e` the French `1re 2e`; anything else is
   written as it is, so Italian writes `ª` before a feminine noun, `º` before a masculine one,
-  or keeps the `.`.
+  or keeps the `.`. German writes some words directly after its full stop
+  (`6.SPIELTAG`); where the note says that a word follows directly, end your mark with a
+  blank (`th `, `ª `) if your language wants one.
 * **Single letters** that head a column or stand for a word (`S U N` for won, drawn, lost;
   `EFPRV`, the initials of five texts of the training camps; the twelve initials of the
   months): keep the number of letters.
@@ -114,6 +116,8 @@ view: **`à è é ì ò ù À È É Ì Ò Ù`** and the ordinal marks **`ª º`*
   the letter without its accent (in Italian with an apostrophe after it), and the check
   measures what is really drawn and lists the letter. French and Spanish need their letters
   drawn first.
+* The apostrophe of the smallest font is a block of two by two pixels in the original and
+  reads like a quotation mark; while a language is selected it is drawn one pixel wide.
 * The characters `[ ] { } ~ \` cannot be drawn at all (their places in the fonts hold the
   German letters), and `|` only parts the two forms of a unit.
 * The headline font `newbold` has capitals, digits and `- . :` only: no apostrophe, comma,
@@ -176,42 +180,54 @@ on this screen. Everything without that line is a draft.
 
 The drafts had to pick one of several possible words in many places. These choices run
 through the whole file; changing one means changing it everywhere (search the file).
+Entries with a `# source:` line carry the wording of the 1992 edition
+([`SOURCES.md`](SOURCES.md) lists the sources): 91 in Italian (14 read clearly, 77 from
+blurry prints), 179 in English (92 read clearly, 54 blurry, 33 only from the manual).
 
 **Italian**
 
-* Transfers are `Mercato` everywhere (`Trasferimenti` does not fit the buttons).
-* League: `LEGA` in labels and column heads, `campionato` in sentences; match day `Giornata`;
+* From the edition: `LA VOSTRA SQUADRA`, `IL VOSTRO SALDO:`, `Saldo:`, `Totale debiti:`,
+  `ATTUALE` / `DOPO I LAVORI`, `POSTI A SEDERE` / `IN PIEDI` / `AL COPERTO`, `RIFLETTORI`,
+  `TABELLA` (the scoreboard), `CONDIZIONE`, `POR` / `DIF` / `CEN` / `ATT`, `GOAL` (not `GOL`),
+  `PARTITE`, `SPESE`, `SALARIO` in the squad list and `STIPENDIO/M.` in the player window,
+  `PRESTARE` / `COMPRARE`. Doubtful and worth a native look: `TABELLA`, `FORZA` for the
+  commitment bar, `PRESTARE` for taking a player on loan, `SOMMA MASSIMA`.
+* The edition addresses the manager with `Voi`; the rest of the file is impersonal or uses
+  `Lei` in about eight entries. One form should win.
+* Transfers are `Mercato` on buttons (`Calciomercato` does not fit); match day `Giornata`;
   table `Classifica`; `Ligaphase` is `fase campionato`, or `Girone` where that is too long.
-* Matches: `GARE` in tight labels, `PRESENZE` for a player's appearances, `partita` in sentences.
 * Cards: `Ammonito` / `Espulso` / `Doppio giallo`, columns `AMM.` / `ESP.`.
-* Win, draw, loss: `VINTE` / `PARI` / `PERSE`; home and away `CASA` / `TRASFERTA`, in the
-  record lines `IN CASA` / `FUORI`.
+* Ordinal marks: `ª` before `Giornata`, `º` before `posto` and `Minuto`; days of the month
+  keep the full stop (`24. Dicembre`), because the mark cannot be empty.
 * "Deutsche Meisterschaft ... gewinnt die" became `Bundesliga ... vince la`, because the same
   line is used for the Champions League and needs the feminine form.
-* Ordinals in mails are `100a gara`, `100o gol`: the fonts have no `ª º`.
 * Injuries are full terms (`Stiramento al polpaccio`) and wider than the German compounds:
   look at them in the squad list.
 * Cheeky lines: `NADA`, `(PIVELLO)`, `(AL CAPOLINEA)`, `SCALDA LA PANCHINA`, `NON CI PENSO`,
   `E VA BENE.`, `NEANCHE UNO`.
-* The manager is addressed with `Lei`.
 * Kept German on purpose: the names of the training camps (they are jokes), league and cup
   names (`DFB-Pokal` in lists, `Coppa di Germania` where there is room).
 
 **English**
 
-* `match` for fixtures, `games` for a player's appearances; match day is `Matchday`.
+* From the edition: `MAIN MENU`, `PROCEED`, `YOUR TEAM`, the squad head `TYPE NAME PL STRENGTH
+  GO YC RC STATUS TD`, `PICKED` / `SUBSTIT.`, `STRUGGLE` (the commitment bar), the table head
+  `POS CLUB RESULTS PL W-D-L POINTS GOALS`, `HOME` / `TOTAL` / `AWAY`, `AT THE MOMENT` /
+  `AFTER IMPROVEMENTS`, `STANDING PLACES`, `COVERED SEATS`, `STATE`, `FACILITIES`,
+  `ADMISSION CHARGE`, `Balance:`, `Debts in total:`, `Interest/month:`, `Ads-costs`,
+  `TV-rights`, `PRESS BUTTON`, `NO WAY!`. They are the authors' words, odd or not.
+* Loans are `LOAN` / `LOANS` in dialogs and in the account book (the manual's word); the
+  edition's screen title `Credits` is part of a picture and appears nowhere.
+* `match` for fixtures, `games` for a player's appearances; match day is `MATCHDAY`.
 * A second yellow card is `Second yellow` / `2ND YEL.`, not "yellow-red".
-* Table heads: `POS`, `P`, `PTS`, `AST.`, `AVG.`; streaks are `STREAKS`.
 * `KÜNDBAR` (sponsor contract) is `ROLLING`; `Ablöse` is `Fee`.
-* The German school grades of the stadium are `INADEQUATE` ... `VERY GOOD`.
-* League names stay German (`2. Bundesliga`, `OBERLIGA`); amounts keep the German separator
-  (`1.000.000 DM`) because the program writes the numbers.
+* League names stay German (`2. Bundesliga`, `OBERLIGA`). Numbers are written `1,000,000`
+  (`X-Thousands-Separator: ,`), also inside texts.
 * Jokes: `(FRESH AS A DAISY)`, `(ON HIS LAST LEGS)`, `NOT A CHANCE`, `ZILCH`, `NOPE`.
 
-Three things look wrong in both drafts and cannot be fixed in the file: a plural "E" that
-the program adds itself (`2 YEARE`, `2 ANNIE`), ordinals with the German full stop
-(`12. Matchday`), and cup names cut after 17 letters in the manager's history. They are
-listed in `docs/i18n/PLAN.md` and will be solved in the program.
+What still reads wrong in both languages and cannot be fixed in the file is listed in
+`docs/i18n/PLAN.md`, section 5: sentences joined in the German order, one-letter marks that
+stay German, the newspaper's reports.
 
 ## Sending the file back
 

@@ -1,0 +1,197 @@
+# The Manager (Software 2000 / U.S. Gold, 1992, English edition of Bundesliga Manager Professional) - on-screen wording
+# Columns: English wording as shown <TAB> German counterpart or ? <TAB> screen/context <TAB> source <TAB> confidence
+# Confidence: read = read in a clean screen capture; read-blurry = read in a photographed screenshot printed in a magazine, letters partly unclear;
+#   manual = wording of the printed manual (typed-up text), NOT seen on screen - the screen may word it differently (several proven cases below);
+#   inferred = not read, deduced.
+# German counterparts are only given where the task brief named them; '(guess)' marks my own assumption, '?' = unknown.
+# Image files are in  ; 'PL-hack' = Polish-patched copy of the English Amiga version whose graphics-baked captions and some screens stayed English.
+THE MANAGER	BUNDESLIGA MANAGER PROFESSIONAL (title; guess)	title bar of main menu and title picture	dazeland-amiga-manager-2.png (https://dazeland.com/en/Amiga/Manager.html)	read
+1st MATCHDAY	? (n. SPIELTAG, guess)	main menu, line above the league-position graph	dazeland-amiga-manager-2.png (https://dazeland.com/en/Amiga/Manager.html)	read
+No Match	?	main menu, same line on a day without a match	rawg-shot-1.jpg (DOS, https://rawg.io/games/manager)	read
+Saturday / Wednesday	?	calendar sheet, weekday	dazeland-amiga-manager-2.png (https://dazeland.com/en/Amiga/Manager.html) ; rawg-shot-1.jpg (DOS, https://rawg.io/games/manager)	read
+29th July 1991 / 2ND August 1991	?	calendar sheet; ordinals 1st 2nd 3rd ..th (Amiga lower case, DOS shot upper case 2ND)	dazeland-amiga-manager-2.png (https://dazeland.com/en/Amiga/Manager.html) ; rawg-shot-1.jpg (DOS, https://rawg.io/games/manager)	read
+MAIN MENU	HAUPTMENU	icon caption, return button on every sub-screen	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager) ; mya-avg-06.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+PROCEED	WEITER	icon caption, continue button after tables/results	mya-avg-15.png, mya-avg-28.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+1.DIV.	BUNDESL.	icon caption, Clubs sub-menu (table / fixtures / strength chart rows)	mya-avg-14.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+2.DIV.	2.LIGA	icon caption, Clubs sub-menu	mya-avg-14.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+3.DIV.	AM.OBERL.	icon caption, Clubs sub-menu	mya-avg-14.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+FA CUP	DFB POKAL	icon caption, Cups sub-menu	mya-avg-25.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+UEFA-CUP	UEFA-CUP	icon caption, Cups sub-menu	mya-avg-25.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+CHAMP. CUP	LANDESMEISTER	icon caption, Cups sub-menu	mya-avg-25.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+CUP WIN. CUP	POKALSIEGER	icon caption, Cups sub-menu	mya-avg-25.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+STRUGGLE	? (Einsatz, guess)	icon caption above the dedication bar, squad/line-up screen	mya-avg-19.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+YOUTH	? (Jugend, guess)	icon caption, youth-work money on training screen	mya-avg-22.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+FA Cup	DFB POKAL	screen title of the cup draw	dazeland-amiga-manager-4.png (https://dazeland.com/en/Amiga/Manager.html)	read
+PRESS BUTTON	?	bar under the finished cup draw	dazeland-amiga-manager-4.png (https://dazeland.com/en/Amiga/Manager.html)	read
+Champions' Cup	LANDESMEISTER	screen title of the European draw and of the fixtures list	mya-avg-05.png, mya-avg-06.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+CUP	?	screen title of the cup fixtures list	mya-avg-06.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+VS	?	between the two clubs in the cup fixtures list	mya-avg-06.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+No Way!	? (NEIN, guess)	icon declining to watch the cup draw; quoted in the review text	amigapower14-p077.jpg (Amiga Power 14, June 1992, p.77, https://everygamegoing.com/larticle/the-manager-000/45655)	read
+Spectators	? (ZUSCHAUER, guess)	match screen, box under the scoreboard	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+Yellow cards.....:	?	match screen, counters	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+Red cards.........:	?	match screen, counters	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+Injured ..........:	?	match screen, counters	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+Players...........:	?	match screen, counters (players on the pitch)	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+Chances...........:	?	match screen, counters (scoring chances)	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+55th min	?	match clock (6th min, 2nd min, 53rd min, 90th min in other shots)	dazeland-amiga-manager-3.png (https://dazeland.com/en/Amiga/Manager.html)	read
+GOAL!	TOR!	scoreboard icon shown when a goal falls	mya-avg-26.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+Newsexpress Sport	Sportnachrichten	newspaper masthead	mya-avg-33.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; it-k40-p075.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read
+SUPERIOR 2:1 SUCCESS VERSUS BRADFORD CITY	?	newspaper headline after a win (headline left English in the PL-hack)	mya-avg-33.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+ONLY 1:1 BUT BY THE FAR BETTER TEAM AT BURY	?	newspaper headline after a draw	it-k40-p075.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+STATS	? (STATISTIK, guess)	statistics screen, head of the runs block	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+P  H  A	?	statistics screen, column heads; the manual calls them T, H, A = Total, Home, Away	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+WON	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+LOST	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+DRAWN	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+NOT WON	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+NOT LOST	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+NO GOALS CONCEDED	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+NO GOAL SCORED	?	statistics, run row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+GOALS/MAT.	?	statistics, goals per match	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+CONCEDED GOA./MAT.	?	statistics, goals conceded per match	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+RECORDS	?	statistics, head of the records block	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+BEST H-RESULT	?	statistics, record row (H = home)	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+WORST H-RESULT	?	statistics, record row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+SCORED H-GOALS	?	statistics, record row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+CONCEDED H-GOALS	?	statistics, record row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+BEST A-RESULT	?	statistics, record row (A = away)	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+WORST A-RESULT	?	statistics, record row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+SCORED A-GOALS	?	statistics, record row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+CONCEDED A-GOALS	?	statistics, record row	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+NOTHING RECORDED YET.	?	statistics, empty record	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+INCOME AND EXPENSES/MONTH	?	statistics, head of the money block	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+EARNINGS (DONATIONS, SPONSORS)	?	statistics, monthly income line	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+EXPENSES (SALARIES,TRAVEL...)	?	statistics, monthly expense line	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+SPECTATORS	? (ZUSCHAUER, guess)	statistics, head of the attendance block and its first line	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+(NONE YET...)	?	statistics, empty attendance value	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+SPECTATORS/MATCH	?	statistics, average attendance	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+CALCULATED MEAN	?	statistics, break-even attendance	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+ATTENDANCE RECORD:	?	statistics	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+WORST ATTENDANCE:	?	statistics	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+FINANCES	?	statistics, head of the finance block	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+BALANCE	?	statistics, account balance	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+DEBTS IN TOTAL	?	statistics, total debts	launchbox-shot-2.png (DOS, https://gamesdb.launchbox-app.com/games/details/93728-the-manager)	read
+CHAMPIONSHIPS	?	honours panel of the 'previous league table' screen	mya-avg-10.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+FA CUPS	?	honours panel	mya-avg-10.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+EUROPEAN CHAMP. CUPS	?	honours panel	mya-avg-10.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+CUP WINNER'S CUPS	?	honours panel	mya-avg-10.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+UEFA CUPS	?	honours panel	mya-avg-10.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+FA Cup / European Cup	?	column heads of the 'victories' screen (the other heads are Polish in this shot)	mya-avg-12.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+Sponsorship	WERBUNG	screen title, sponsors/advertising	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-tgm43-sponsorship.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read
+INCOME	?	sponsorship, head	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+Shirt ads	?	sponsorship, income line	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+Stadium ads	?	sponsorship, income line	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+TV-rights	?	sponsorship, income line	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+COSTS	?	sponsorship, head	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+Ads-costs	?	sponsorship, cost line	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+Total	?	sponsorship, sum line	mya-avg-13.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack) ; en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+NO INTEREST...	?	sponsorship, a firm declines	en-cvg16-sponsorship.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+CONTRACT: 2 YEARS	?	sponsorship, offer box (figure line below it)	en-tgm43-sponsorship.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+OK / NO	?	sponsorship, accept / decline buttons under the offer	en-tgm43-sponsorship.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+Stadium	? (STADION, guess)	screen title	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read
+ROOF OVER SEATS	?	stadium, chosen building option (dialog head and status line)	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+COSTS £ 40,000 PER 1,000	?	stadium, dialog	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+MAX. SIZE: 3,000	?	stadium, dialog (also quoted in the manual as 'Max. Size')	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+COST: £ 120,000.	?	stadium, dialog	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+YOUR ACCOUNT: £ 155,000	?	stadium, dialog	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+AT THE MOMENT	?	stadium, column head (current state)	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+AFTER IMPROVEMENTS	?	stadium, column head (the manual says 'After reconstruction')	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+CAPACITY	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+SEATS	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+STANDING PLACES	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+COVERED SEATS	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+FLOODLIGHTS	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+SCOREBOARD	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+STATE	?	stadium, row (condition)	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+FACILITIES	?	stadium, row	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+ADMISSION CHARGE	?	stadium, row (ticket price)	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+NONE / MEDIUM / GOOD / REASONABLE	?	stadium, values	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+10 WEEK(S)	?	stadium, building time behind a value	en-tgm43-stadium.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+Credits	KREDITE	screen title, bank/loans (the manual calls the item 'Loans')	en-tgm43-credits.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read
+Current Inter.	?	credits, head of the interest-rate list	en-tgm43-credits.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+3 mths. ... 18 mths.	?	credits, loan durations	en-tgm43-credits.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+Balance:	?	credits (also on the transfer screen)	en-tgm43-credits.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+Debts in total:	?	credits	en-tgm43-credits.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+Interest/month:	?	credits	en-tgm43-credits.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+BANK	?	sign on the bank picture	mya-avg-11.png (https://www.myabandonware.com/game/the-manager-y3 , Amiga gallery, PL-hack)	read
+YOUR TEAM	? (head of the KADER list)	squad / line-up / contract screens, head of the player list; the screen title is the club name	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+TYPE	POS	squad column (GK/defence/midfield/forward code; first letter cut off in the scan)	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read-blurry
+NAME	?	squad column	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+PL	SP	squad column, matches played	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+STRENGTH	STÄRKE	squad column (three figures: fitness, skill, form)	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+GO	TORE	squad column, goals	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+YC RC	G R	squad columns, yellow / red cards	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+STATUS	STATUS	squad column	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+TD	?	squad column, trend (+ / - / 0)	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read
+PICKED	?	squad status of a player in the eleven	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read-blurry
+SELECTED	?	same status in another shot and in the manual ('Selected') - possibly a different program version	en-tgm43-squad-contract.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105) ; manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	read-blurry
+SUBSTIT.	?	squad status, substitute (manual: 'Substit')	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read-blurry
+STRENGTH:40, 31 YEARS (L)	?	squad status line for the marked player (average strength, age, foot)	en-cvg16-yourteam.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read-blurry
+CONTRACT	VERTRAG	contract view of the squad list, column	en-tgm43-squad-contract.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+SALARY	GEHALT	contract view of the squad list, column	en-tgm43-squad-contract.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read-blurry
+Table: Division 3	TABELLE	screen title of a league table	it-k40-p075.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Table TOTAL   6.MATCHDAY	?	league table, head line (mode + match day)	en-cvg16-table.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read-blurry
+POS  CLUB  RESULTS  PL  W-D-L  POINTS  GOALS	?	league table, column heads (last column unreadable; the PL-hack shows +/-)	en-cvg16-table.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29)	read-blurry
+HOME / TOTAL / AWAY	?	league table, three mode buttons (also in the manual)	en-cvg16-table.jpg (Computer+Videogiochi 16, May 1992, p.30, https://archive.org/details/computer-videogiochi-16/page/n29) ; manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	read-blurry
+Training	TRAINING (guess)	screen title	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read
+Fitness	?	training, left bar 1	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Match	?	training, left bar 2 (the manual calls it 'skill'; PL-hack has 'Mecz.' = match here)	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Shot	?	training, left bar 3 (manual: 'shooting')	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Tactics	?	training, left bar 4	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Intensity	?	training, left bar 5	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Goalies	TOR	training, right bar 1 (group of players)	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Defence	ABW	training, right bar 2	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Midfield	MIT	training, right bar 3	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Forwards	ANG	training, right bar 4	en-k40-training.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Training camp	? (TRAININGSLAGER, guess)	screen title	it-k40-p074.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75) ; en-tgm43-trainingcamp.jpg (The Games Machine Italia 43, June 1992, p.106-107, https://archive.org/details/the-games-machine-italia-43/page/n105)	read
+Transfer market	TRANSFERMARKT	screen title (the manual calls the item 'Transfer List')	it-k40-p075.jpg (K 40, June 1992, p.74-75, https://archive.org/details/k-kappa-rivista-40/page/n75)	read-blurry
+Manager / Clubs / Players / Cups / Disk/Div / End	?	names of the six main menu items (icons without caption on screen)	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Level 0-5	?	start selection, difficulty	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Continuous game	?	start selection, game mode (settings screen shows 'NEV' for it)	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+1 season game / 3 season game	?	start selection, game modes	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Statistics	?	Manager sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Previous League Table / 'Past Data'	?	Manager sub-menu item and its right column	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Victories	?	Manager sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Loans	KREDITE	Manager sub-menu item (screen title is 'Credits')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Sponsorship/Advertising Contracts	WERBUNG	Manager sub-menu item (screen title is 'Sponsorship')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+small / medium / large	?	stadium, sizes of floodlights and scoreboard	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+very poor ... excellent	?	stadium, condition scale	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Safety inquiry	?	stadium, confirmation before ordering building work	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Advertising costs	?	sponsorship, the cost box (screen shows 'Ads-costs')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+League Table	TABELLE	Clubs sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+W D L / w d l	?	league table, last-8 results: capitals = home, lower case = away	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc ; mya-avg-15.png	read
+Programme Schedule	SPIELPLAN	Clubs sub-menu item, fixtures (also 'Match Schedule')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Strength chart	?	Clubs sub-menu item; columns Fitness, Skill, Form; buttons Total, Defence, Midfield, Forward	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Selection of players	AUFSTELLUNG	Players sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+on loan	?	squad, shown instead of the type for a loaned player	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Injured	?	squad status	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Suspended (x)	?	squad status, x = days left	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+AS (Auto Setting) 2-4-4 / 2-5-3 / 3-4-3	?	line-up, three automatic formations	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Auto-Team selection is deactivated	?	line-up, message	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Contracts	?	Players sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+New contract	?	contract window, confirm button	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Abort	?	contract window, cancel button	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Transfer List	TRANSFERMARKT	Players sub-menu item (screen title 'Transfer market')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Loan / Buy	?	transfer screen, two mode buttons (the manual also writes 'Lend')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+F/S - Fitness and Skill ; E - Exhaustion	?	training, the three green bars	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Training Camps	?	Players sub-menu item (screen title 'Training camp')	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Scorer Table	? (top scorers)	Players sub-menu item; buttons 'League' and 'Player'	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Loading a game / Saving a game	?	Disk sub-menu items	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Delete	?	file window, 7th button	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Root Dir.	?	file window, 8th button	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Filename	?	file window, input field	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+High scores / 'Hall of Fame'	HIGHSCORE	Disk sub-menu item and its table	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Settings	?	Disk sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+News	?	settings, newspaper on/off	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Fading ; Fade in / Fade out	?	settings, screen transitions	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+New Manager	NEU	Disk sub-menu item	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Team info	?	club info window	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Runs	?	club info / statistics, series of results	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Rest of Season	?	club info window, button	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Messages	?	message field of the main menu	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Championship Cup / Cup-winners' Cup / UEFA Cup	LANDESMEISTER / POKALSIEGER / UEFA-CUP	names of the three European cups in the manual (screen: Champions' Cup, CHAMP. CUP, CUP WIN. CUP, UEFA-CUP)	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Promotion / Relegation	?	end of season	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Licence revoked	?	end of season, game over condition	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Retirements	?	end of season step	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+Contract negotiations	?	end of season step	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
+.MAN / AUTOSAVE.MAN / ERROR.MAN	?	save-game suffix and reserved names	manual text: https://discmaster.textfiles.com/file/942/LSD%20Docs.iso/FILEZ/lsd32.dms/lsd32.adf/Manager.doc.pp/Manager.doc	manual
