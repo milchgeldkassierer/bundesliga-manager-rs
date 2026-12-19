@@ -184,6 +184,27 @@ pub fn append_ordinal(buf: &mut Vec<u8>, n: u8, mark: &'static [u8]) {
     }
 }
 
+/// The unit after a count, e.g. `" JAHR"` with the plural ending `"E"` the original
+/// joins when `plural` holds. `shown` is the unit as the language layer gives it back
+/// (`text!(UNIT)`): a translation is written with both forms (`" ANNO| ANNI"`) and takes
+/// one of them, or stands as it is when it has only one; the ending belongs to German.
+pub fn counted(
+    german: &'static [u8],
+    shown: &'static [u8],
+    ending: &[u8],
+    plural: bool,
+) -> Vec<u8> {
+    if std::ptr::eq(german, shown) {
+        let mut text = german.to_vec();
+        if plural {
+            text.extend_from_slice(ending);
+        }
+        text
+    } else {
+        bmp_i18n::count_form(shown, if plural { 2 } else { 1 }).to_vec()
+    }
+}
+
 /// Appends the ordinal suffix of `n` for the language selected by the game
 /// options: `"st"/"nd"/"rd"/"th"` (option A = 4), `"re"/"e"` (option B = 3) or `"."`.
 ///

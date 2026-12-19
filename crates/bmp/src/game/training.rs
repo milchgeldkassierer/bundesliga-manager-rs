@@ -9,6 +9,7 @@ use bmp_game::rng::{Rng, lmul, lshr};
 use bmp_game::squad::{player_init_random_attrs, squad_count_listed};
 use bmp_game::state::GameState;
 use bmp_game::transfer::training_free_slots;
+use bmp_i18n::text;
 
 use super::stadium::{StatusText, status_line_show};
 use super::widgets::{ui_dialog_box, ui_wait_right_click_button};
@@ -42,7 +43,7 @@ const CAMP_NAMES: [&[u8]; 8] = [
 ];
 /// The name of training camp `camp`; an empty one for a number that is none.
 pub(super) fn camp_name(camp: usize) -> &'static [u8] {
-    CAMP_NAMES.get(camp).copied().unwrap_or(b"")
+    text!(CAMP_NAMES.get(camp).copied().unwrap_or(b""))
 }
 
 /// `DS:29a4`: the legend letters next to each camp picture.
@@ -204,6 +205,15 @@ pub fn screen_training_camp(
     let tiles = host.picture(5)?;
     host.set_font(2);
     let screen = host.screen();
+    // One letter per rating, the initials of the five legend texts: a translation that
+    // is not five letters long cannot be drawn letter by letter, so the German ones stay.
+    let legend: &[u8] = text!(LEGEND);
+    let legend = if legend.len() == LEGEND.len() {
+        legend
+    } else {
+        LEGEND
+    };
+    // i18n: asked CAMP_NAMES
     for (i, camp_name) in CAMP_NAMES.iter().enumerate() {
         let (col, row) = (i16::from(i > 3), (i % 4) as i16);
         host.g.blit_bitmap(
@@ -230,7 +240,7 @@ pub fn screen_training_camp(
                 0x21,
             );
         }
-        let name = text_to_upper_de(camp_name);
+        let name = text_to_upper_de(text!(*camp_name));
         centered(
             host,
             &name,
@@ -241,7 +251,7 @@ pub fn screen_training_camp(
             0,
         );
         for q in 0..5i16 {
-            let letter = [LEGEND[q as usize]];
+            let letter = [legend[q as usize]];
             let y = row * 0x34 + 0x33;
             ui_draw_text_at(
                 &mut host.g,
@@ -306,7 +316,7 @@ pub fn screen_training_camp(
                 let text = if mx < 5 {
                     StatusText::CampLegend(mx as usize)
                 } else {
-                    StatusText::CampPrice(CAMP_NAMES[(mx - 5) as usize], shown)
+                    StatusText::CampPrice(text!(CAMP_NAMES[(mx - 5) as usize]), shown)
                 };
                 status_line_show(host, session, text);
                 hover = mx as i8;
@@ -316,11 +326,19 @@ pub fn screen_training_camp(
             }
             let camp = (mx - 5) as usize;
             if state.ds_0620[camp] > 0 {
-                ui_dialog_box(host, CAMP_NAMES[camp], b"hat nicht ge|ffnet...")?;
+                ui_dialog_box(
+                    host,
+                    text!(CAMP_NAMES[camp]),
+                    text!(b"hat nicht ge|ffnet..."),
+                )?;
                 continue;
             }
             if state.managers[m].balance < price {
-                ui_dialog_box(host, b"Keine finanzielle", b"M|glichkeit gegeben...")?;
+                ui_dialog_box(
+                    host,
+                    text!(b"Keine finanzielle"),
+                    text!(b"M|glichkeit gegeben..."),
+                )?;
                 host.set_font(1);
                 continue;
             }
@@ -517,7 +535,7 @@ pub fn screen_training(host: &mut Host, session: &mut Session, state: &mut GameS
         host.g.blit_bitmap(p1, 0x17, 0, screen, 0x70, y, 0x52, 0x15);
         centered(
             host,
-            GROUP_A[k as usize],
+            text!(GROUP_A[k as usize]),
             0x1d,
             0xbf,
             k * 0x25 + 0x3e,
@@ -527,7 +545,7 @@ pub fn screen_training(host: &mut Host, session: &mut Session, state: &mut GameS
         host.g.blit_bitmap(p1, 0x15, 0, screen, 0xd1, y, 0x54, 0x15);
         centered(
             host,
-            GROUP_B[k as usize],
+            text!(GROUP_B[k as usize]),
             0xd0,
             0x122,
             k * 0x25 + 0x3e,
@@ -539,7 +557,7 @@ pub fn screen_training(host: &mut Host, session: &mut Session, state: &mut GameS
         .blit_bitmap(p1, 0x15, 0, screen, 0x1e, 0xbc, 0x54, 0x15);
     host.g
         .blit_bitmap(p1, 0x17, 0, screen, 0x70, 0xbc, 0x52, 0x15);
-    centered(host, b"Intensit{t", 0x1d, 0xc1, 0xd7, 0xb, 0);
+    centered(host, text!(b"Intensit{t"), 0x1d, 0xc1, 0xd7, 0xb, 0);
     for k in 0..4 {
         let v = i16::from(state.managers[m].training_141[k]);
         training_draw_slot_bar(host, p1, k as i16 + 2, 1, v, 1);

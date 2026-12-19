@@ -14,6 +14,7 @@
 use bmp_game::rng::{NumberFormat, format_long_thousands, ldiv, lmul};
 use bmp_game::sponsors::{self, BrandValue, HAGGLE_RANGE, HAGGLE_ROUNDS, Haggle};
 use bmp_game::state::{GameState, OFFERS_PER_KIND};
+use bmp_i18n::text;
 
 use super::widgets::{dialog_two_choice, ui_dialog_box};
 use super::{GAME_OPTION_A, GAME_OPTION_B, Session, currency};
@@ -25,7 +26,9 @@ use crate::host::{Host, LEFT_DOWN, LEFT_UP, RIGHT_DOWN, Run};
 
 /// `LBL[15..18]`, `UI[221..222]`, `LBL[319]`, `DS:54be`.
 const CONTRACT: &[u8] = b"VERTRAG: ";
+// i18n: forms
 const MONTHS: &[u8] = b" MONAT";
+// i18n: forms
 const YEARS: &[u8] = b" JAHR";
 const PLURAL: &[u8] = b"E";
 const CANCELLABLE: &[u8] = b"K}NDBAR";
@@ -178,18 +181,18 @@ pub(crate) fn brand_lines(b: &BrandValue) -> [Vec<u8>; 3] {
         [sign.to_vec(), n(v.abs())].concat()
     };
     [
-        [b"MARKENWERT: ".to_vec(), n(b.total())].concat(),
+        [text!(b"MARKENWERT: ").to_vec(), n(b.total())].concat(),
         [
-            b"STADION ".to_vec(),
+            text!(b"STADION ").to_vec(),
             n(b.stadium),
-            b"  TABELLE ".to_vec(),
+            text!(b"  TABELLE ").to_vec(),
             signed(b.table),
         ]
         .concat(),
         [
-            b"WERBUNG ".to_vec(),
+            text!(b"WERBUNG ").to_vec(),
             signed(b.advertising),
-            b"  FANS ".to_vec(),
+            text!(b"  FANS ").to_vec(),
             n(i32::from(b.fans)),
         ]
         .concat(),
@@ -243,18 +246,18 @@ pub(crate) fn contract_sums(c: &[i32; 9]) -> (i32, i32) {
 /// Origin: BMMAIN.EXE 362f:25a2..362f:269a (contract_info_line)
 pub(crate) fn contract_head_text(n: u8, years: bool, fmt: NumberFormat) -> Vec<u8> {
     if n == 0 {
-        return CANCELLABLE.to_vec();
+        return text!(CANCELLABLE).to_vec();
     }
-    let mut t = CONTRACT.to_vec();
+    let mut t = text!(CONTRACT).to_vec();
     t.extend(format_long_thousands(i32::from(n), fmt));
+    let plural = n > 1;
     if years {
-        // `UI[221] + 1 - DS:224d` (`DS:2252 != 3`, the shipped data).
-        t.extend_from_slice(&YEARS[1..]);
+        // `UI[221] + 1 - DS:224d` (`DS:2252 != 3`, the shipped data): the unit without its
+        // first character, the blank, which a translation keeps.
+        let unit = super::counted(YEARS, text!(YEARS), PLURAL, plural);
+        t.extend_from_slice(unit.get(1..).unwrap_or_default());
     } else {
-        t.extend_from_slice(MONTHS);
-    }
-    if n > 1 {
-        t.extend_from_slice(PLURAL);
+        t.extend_from_slice(&super::counted(MONTHS, text!(MONTHS), PLURAL, plural));
     }
     t
 }
@@ -408,7 +411,7 @@ fn advertising_offer_panel(host: &mut Host, pics: &Pics, state: &GameState, kind
         ui_draw_text_centered_shadow(
             &mut host.g,
             &mut host.rp,
-            NO_INTEREST,
+            text!(NO_INTEREST),
             0xd9,
             0x139,
             0x4e,
@@ -484,12 +487,14 @@ fn haggle_dialogs(
     kind: u8,
     offer: i8,
 ) -> Run<Option<Haggle>> {
-    let [more, ok] = HAGGLE_BUTTONS;
+    // i18n: asked HAGGLE_BUTTONS, HAGGLE_ROUND_LINES, HAGGLE_WALKED_AWAY
+    let [more, ok] = HAGGLE_BUTTONS.map(|t| text!(t));
     let auto = host.auto_play;
     let who = state.managers[manager(state)].name().to_vec();
     let amount = offer_amount(state, kind, offer);
     let mut percent = 0;
-    for (round, [head, l2, l3]) in HAGGLE_ROUND_LINES.into_iter().enumerate() {
+    for (round, lines) in HAGGLE_ROUND_LINES.into_iter().enumerate() {
+        let [head, l2, l3] = lines.map(|t| text!(t));
         let l1 = [head, &haggle_amount_text(amount, percent, host.mod2026)[..]].concat();
         if dialog_two_choice(host, auto, &who, &l1, l2, l3, more, ok)? != 1 {
             return Ok((percent > 0).then_some(Haggle::Raise(percent)));
@@ -499,7 +504,7 @@ fn haggle_dialogs(
             Haggle::Raise(p) => percent = p,
             Haggle::WalkAway => {
                 set_offer_amount(state, kind, offer, 0);
-                let [a, b] = HAGGLE_WALKED_AWAY;
+                let [a, b] = HAGGLE_WALKED_AWAY.map(|t| text!(t));
                 ui_dialog_box(host, a, b)?;
                 return Ok(Some(Haggle::WalkAway));
             }
@@ -507,10 +512,10 @@ fn haggle_dialogs(
     }
     let last = [
         &haggle_amount_text(amount, percent, host.mod2026)[..],
-        b" pro Monat",
+        text!(b" pro Monat"),
     ]
     .concat();
-    ui_dialog_box(host, HAGGLE_LAST_WORD, &last)?;
+    ui_dialog_box(host, text!(HAGGLE_LAST_WORD), &last)?;
     Ok(Some(Haggle::Raise(percent)))
 }
 
@@ -605,7 +610,8 @@ pub fn screen_manager_contract(
                             offer_mode = false;
                         }
                         Accept::StillBound => {
-                            let [a, b] = STILL_BOUND;
+                            // i18n: asked STILL_BOUND
+                            let [a, b] = STILL_BOUND.map(|t| text!(t));
                             ui_dialog_box(host, a, b)?;
                         }
                     },

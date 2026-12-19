@@ -14,6 +14,7 @@ use bmp_game::squad::{
 use bmp_game::state::{BOARD_UNPLACED, GameState, SquadPlayer, TRANSFER_LIST};
 use bmp_game::stats::INJURY_NAMES;
 use bmp_game::transfer::player_value_of;
+use bmp_i18n::text;
 
 use super::negotiation::{Browse, contract_negotiation_browse};
 use super::stats_screens::cup_names;
@@ -71,73 +72,81 @@ const AUTO_LINEUP: &[u8] = b"Auto-Aufstellung";
 /// (MOD2026, PRD R42).
 pub(super) fn injury_text(mod2026: bool, kind: u8) -> Vec<u8> {
     text_to_upper_de(if mod2026 {
-        bmp_game::stats::mod_injury_name(kind)
+        text!(bmp_game::stats::mod_injury_name(kind))
     } else {
         ui_string(53 + i16::from(kind))
     })
 }
 
 pub(super) fn ui_string(k: i16) -> &'static [u8] {
+    // Every use of the table draws its text, so the table itself asks the language layer.
     match k {
-        4 => b"TOR",
-        5 => b"ABW",
-        6 => b"MIT",
-        7 => b"ANG",
-        8 => b"GESP.",
-        9 => b"VERL.",
+        4 => text!(b"TOR"),
+        5 => text!(b"ABW"),
+        6 => text!(b"MIT"),
+        7 => text!(b"ANG"),
+        8 => text!(b"GESP."),
+        9 => text!(b"VERL."),
         10 => b" ",
-        11 => b"IM TEAM",
-        12 => b"RESERVE",
+        11 => text!(b"IM TEAM"),
+        12 => text!(b"RESERVE"),
         13 => b"-",
         14 => b"O",
         15 => b"+",
-        16 => b"LIGA",
-        17 => b"SPIELER",
-        20 => b"R]CKENNUMMER DES SPIELERS",
-        21 => b"ART DES SPIELERS: ",
-        22 => b"NAME: ",
-        23 => b"ANZAHL DER LIGASPIELE",
-        24 => b"ANZAHL DER SPIELE IM DFB-POKAL",
-        25 => b"ANZAHL DER SPIELE IM EUROPAPOKAL",
-        26 => b"SPIELE GESAMT (LIGA U. POKAL)",
-        27 => b"KONDITION,TECHNIK,FORM ",
-        28 => b"DURCHSCHNTTS-ST[RKE",
-        29 => b"ANZAHL DER TORE IN DER LIGA",
-        30 => b"ANZAHL DER TORE IM DFB-POKAL",
-        31 => b"ANZAHL DER TORE IM EUROPAPOKAL",
-        32 => b"TORE GESAMT (LIGA U. POKAL)",
-        33 => b"ANZAHL DER GELBEN UND ROTEN KARTEN",
-        34 => b"MOMENTANER STATUS DES SPIELERS",
-        35 => b"TENDENZ DES SPIELERS: ",
-        36 => b"DAUER DES VERTRAGES MIT DEM SPIELER (IN SAISONS)",
-        37 => b"MONATLICHES GEHALT DES SPIELERS",
-        38 => b"TORWART",
-        39 => b"ABWEHRSPIELER",
-        40 => b"MITTELFELDSPIELER",
-        41 => b"ANGREIFER",
-        53..=70 => INJURY_NAMES[(k - 53) as usize],
-        128..=130 => cup_names()[(k - 127) as usize],
-        131 => b"VERLETZT ",
-        132 => b"GESPERRT.",
-        133 => b"FALLEND.",
-        134 => b"KONSTANT.",
-        135 => b"STEIGEND.",
-        216 => b"NOCH ",
-        217 => b" SPIELE ",
-        221 => b" JAHR",
+        16 => text!(b"LIGA"),
+        17 => text!(b"SPIELER"),
+        20 => text!(b"R]CKENNUMMER DES SPIELERS"),
+        21 => text!(b"ART DES SPIELERS: "),
+        22 => text!(b"NAME: "),
+        23 => text!(b"ANZAHL DER LIGASPIELE"),
+        24 => text!(b"ANZAHL DER SPIELE IM DFB-POKAL"),
+        25 => text!(b"ANZAHL DER SPIELE IM EUROPAPOKAL"),
+        26 => text!(b"SPIELE GESAMT (LIGA U. POKAL)"),
+        27 => text!(b"KONDITION,TECHNIK,FORM "),
+        28 => text!(b"DURCHSCHNTTS-ST[RKE"),
+        29 => text!(b"ANZAHL DER TORE IN DER LIGA"),
+        30 => text!(b"ANZAHL DER TORE IM DFB-POKAL"),
+        31 => text!(b"ANZAHL DER TORE IM EUROPAPOKAL"),
+        32 => text!(b"TORE GESAMT (LIGA U. POKAL)"),
+        33 => text!(b"ANZAHL DER GELBEN UND ROTEN KARTEN"),
+        34 => text!(b"MOMENTANER STATUS DES SPIELERS"),
+        35 => text!(b"TENDENZ DES SPIELERS: "),
+        36 => text!(b"DAUER DES VERTRAGES MIT DEM SPIELER (IN SAISONS)"),
+        37 => text!(b"MONATLICHES GEHALT DES SPIELERS"),
+        38 => text!(b"TORWART"),
+        39 => text!(b"ABWEHRSPIELER"),
+        40 => text!(b"MITTELFELDSPIELER"),
+        41 => text!(b"ANGREIFER"),
+        53..=70 => text!(INJURY_NAMES[(k - 53) as usize]),
+        128..=130 => text!(cup_names()[(k - 127) as usize]),
+        131 => text!(b"VERLETZT "),
+        132 => text!(b"GESPERRT."),
+        133 => text!(b"FALLEND."),
+        134 => text!(b"KONSTANT."),
+        135 => text!(b"STEIGEND."),
+        216 => text!(b"NOCH "),
+        217 => text!(b" SPIELE "),
+        // i18n: forms
+        221 => text!(b" JAHR"),
         222 => b"E",
-        302 => b" (AUSGEL.)",
-        303 => b" JAHRE)",
-        304 => b"STATUS: ",
-        305 => b"H[NGT HALT SO RUM...",
-        306 => b" (ERSCH|PFUNG:",
-        307 => b"TRANSFERMARKT",
-        308 => b"IHRE MANNSCHAFT",
-        309 => b"Nicht mehr als ",
-        310 => b"ST[RKE:",
-        311 => b" JAHRE",
+        302 => text!(b" (AUSGEL.)"),
+        303 => text!(b" JAHRE)"),
+        304 => text!(b"STATUS: "),
+        305 => text!(b"H[NGT HALT SO RUM..."),
+        306 => text!(b" (ERSCH|PFUNG:"),
+        307 => text!(b"TRANSFERMARKT"),
+        308 => text!(b"IHRE MANNSCHAFT"),
+        309 => text!(b"Nicht mehr als "),
+        310 => text!(b"ST[RKE:"),
+        311 => text!(b" JAHRE"),
         _ => b"",
     }
+}
+
+/// Entry `k` of [`ui_string`] as the German edition writes it, whatever language is
+/// selected: the unit [`super::counted`] compares the shown one with.
+fn ui_string_german(k: i16) -> &'static [u8] {
+    bmp_i18n::with_language(None, || ui_string(k))
 }
 
 /// Substitution counters of a live match (`FAR:5396`, `FAR:90c6`), needed when
@@ -340,12 +349,14 @@ pub(super) fn squad_list_draw(
             }
             if si == -1 && first != last {
                 let mut h = if col == 17 && transfer {
-                    VALUE_HEADER.to_vec()
+                    text!(VALUE_HEADER).to_vec()
                 } else {
-                    COLUMN_HEADERS[col].to_vec()
+                    text!(COLUMN_HEADERS[col]).to_vec()
                 };
                 if col == 2 && mode != 0 {
-                    h.truncate(h.len() - 3);
+                    // The German head ends in a run of blanks; a shorter text of another
+                    // language is cut to nothing instead of underflowing.
+                    h.truncate(h.len().saturating_sub(3));
                 }
                 buf.extend_from_slice(&h);
                 continue;
@@ -454,10 +465,9 @@ pub(super) fn squad_list_draw(
                 16 => {
                     host.number_pad = 1;
                     let mut s = num(host, i32::from(r.contract_years));
-                    s.extend_from_slice(ui_string(221));
-                    if (s[0] as i8) > b'1' as i8 {
-                        s.extend_from_slice(ui_string(222));
-                    }
+                    let plural = (s[0] as i8) > b'1' as i8;
+                    let (year, shown) = (ui_string_german(221), ui_string(221));
+                    s.extend_from_slice(&super::counted(year, shown, ui_string(222), plural));
                     text = Some(s);
                 }
                 _ => {
@@ -788,7 +798,7 @@ fn auto_lineup_disable(host: &mut Host, state: &mut GameState, board_open: bool)
             host.ui
                 .draw_button(&mut host.g, &mut host.rp, x, 0xc0, 0, 0x2000, false, 8);
         }
-        ui_dialog_box(host, AUTO_LINEUP, b"ist deaktiviert !")?;
+        ui_dialog_box(host, text!(AUTO_LINEUP), text!(b"ist deaktiviert !"))?;
         state.lineup_state[g][0] = 1;
     }
     Ok(())
@@ -1334,20 +1344,22 @@ pub fn screen_squad_lineup(
             let i = si as usize;
             let g = group(state);
             if state.lineup_state[g][0] as i8 > 1 {
-                ui_dialog_box(host, AUTO_LINEUP, b"ist aktiviert !")?;
+                ui_dialog_box(host, text!(AUTO_LINEUP), text!(b"ist aktiviert !"))?;
                 skip_redraw = true;
             } else {
                 let r = rec(state, i).clone();
                 let st = r.status & 3;
                 let outfield = usize::from(state.players[r.player_id as usize].position_value != 0);
                 if (st == 1 && !rules.suspended_allowed) || st == 2 {
-                    msg = ui_dialog_box(host, b"Spieler ist", ui_string(133 - i16::from(st)))?;
+                    msg =
+                        ui_dialog_box(host, text!(b"Spieler ist"), ui_string(133 - i16::from(st)))?;
                 }
                 if p1 != 0 && r.lineup_position == 0 {
-                    msg = ui_dialog_box(host, b"Spieler ist", b"nicht aufgestellt")?;
+                    msg = ui_dialog_box(host, text!(b"Spieler ist"), text!(b"nicht aufgestellt"))?;
                 }
                 if p1 != 0 && subs.as_ref().is_some_and(|s| s.remaining[outfield] == 0) {
-                    msg = ui_dialog_box(host, b"Keine Auswechslung", b"mehr m|glich")?;
+                    msg =
+                        ui_dialog_box(host, text!(b"Keine Auswechslung"), text!(b"mehr m|glich"))?;
                 }
                 if !msg {
                     let slot = r.lineup_position;
@@ -1360,9 +1372,9 @@ pub fn screen_squad_lineup(
                     {
                         // Take the player out of the eleven (2ecd:1d2d).
                         if i16::from(maxp) > starters && slot != 0 && slot < 12 {
-                            let mut l1 = b"Nicht weniger als ".to_vec();
+                            let mut l1 = text!(b"Nicht weniger als ").to_vec();
                             l1.extend(num(host, i32::from(maxp) - 1));
-                            msg = ui_dialog_box(host, &l1, b"Spieler einsetzen !")?;
+                            msg = ui_dialog_box(host, &l1, text!(b"Spieler einsetzen !"))?;
                         } else {
                             if slot < 12 {
                                 saved_col = r.board_col as u8;
@@ -1379,9 +1391,9 @@ pub fn screen_squad_lineup(
                     } else if p1 == 0 && host.button == RIGHT_DOWN && comp == 0xff && slot == 0 {
                         // Put the player on the bench (2ecd:1ec3).
                         if rules.max_lineup_slot < next_res as i8 {
-                            let mut l1 = b"Maximal ".to_vec();
+                            let mut l1 = text!(b"Maximal ").to_vec();
                             l1.extend(num(host, i32::from(rules.max_lineup_slot) - 11));
-                            ui_dialog_box(host, &l1, b"Reservespieler !")?;
+                            ui_dialog_box(host, &l1, text!(b"Reservespieler !"))?;
                             skip_redraw = true;
                         } else {
                             let rm = rec_mut(state, i);
@@ -1399,7 +1411,7 @@ pub fn screen_squad_lineup(
                         if i16::from(maxp) - 1 < starters {
                             let mut l1 = ui_string(309).to_vec();
                             l1.extend(num(host, i32::from(maxp)));
-                            msg = ui_dialog_box(host, &l1, b"Spieler einsetzen !")?;
+                            msg = ui_dialog_box(host, &l1, text!(b"Spieler einsetzen !"))?;
                         } else {
                             if p1 != 0 {
                                 if let Some(s) = subs.as_deref_mut() {

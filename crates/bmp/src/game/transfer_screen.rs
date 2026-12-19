@@ -20,6 +20,7 @@ use bmp_game::transfer::{
     market_fee_offer_accepted, offer_compensation, purchase_cancel, purchase_complete,
     purchase_insert, squad_player_offer,
 };
+use bmp_i18n::text;
 
 use super::negotiation::contract_negotiation_single;
 use super::scorers::screen_player_info;
@@ -81,8 +82,8 @@ fn money_text(v: i32, fmt: NumberFormat, tail: &[u8], mod2026: bool) -> Vec<u8> 
 /// Origin: BMMAIN.EXE 3277:1b5f (transfer_offer_received)
 fn transfer_offer_received(host: &mut Host, fee: &mut i32, len: i32) -> Run<usize> {
     host.number_no_separators = false;
-    text_at(host, b"Angebot", 0xa5, 0x8e, 1);
-    text_at(host, b"Abl|se", 0xa5, 0x98, 1);
+    text_at(host, text!(b"Angebot"), 0xa5, 0x8e, 1);
+    text_at(host, text!(b"Abl|se"), 0xa5, 0x98, 1);
     let mut s = b": ".to_vec();
     s.extend(money(host, *fee, b"."));
     text_at(host, &s, 0xd9, 0x8e, 1);
@@ -93,8 +94,8 @@ fn transfer_offer_received(host: &mut Host, fee: &mut i32, len: i32) -> Run<usiz
     text_at(host, &s, 0xd9, 0x98, 1);
     ui_draw_line(&mut host.g, &mut host.rp, 0xa3, 0x9a, 0x13a, 0x9a, 0xb);
     let mut icons = TextButtons::default();
-    icons.register(host, 0xaf, 0x6e, b"BEHALTEN", 1);
-    icons.register(host, 0xf5, 0x6e, b"VERKAUFEN", 0x12);
+    icons.register(host, 0xaf, 0x6e, text!(b"BEHALTEN"), 1);
+    icons.register(host, 0xf5, 0x6e, text!(b"VERKAUFEN"), 0x12);
     loop {
         host.input_poll_mouse()?;
         let (mx, my) = host.mouse_xy();
@@ -121,18 +122,18 @@ fn sponsor_subsidy_offer(
     let amt =
         (base / 100).wrapping_mul(i32::from(session.rng.random_range(20, 65))) / 10000 * 10000;
     host.number_no_separators = false;
-    let text = money(host, amt, b" AN ?");
+    let text = money(host, amt, text!(b" AN ?"));
     let m = state.current_manager as usize;
     let who = state.managers[m].name().to_vec();
     if dialog_two_choice(
         host,
         session.auto_play,
         &who,
-        b"NEHMEN SIE EINEN SPONSOR-",
-        b"ZUSCHU~ VON",
+        text!(b"NEHMEN SIE EINEN SPONSOR-"),
+        text!(b"ZUSCHU~ VON"),
         &text,
-        b"ABER IMMER!",
-        b"LIEBER NICHT.",
+        text!(b"ABER IMMER!"),
+        text!(b"LIEBER NICHT."),
     )? == 1
     {
         state.managers[m].balance = state.managers[m].balance.wrapping_add(amt);
@@ -189,7 +190,11 @@ fn own_player_click(
     let m = state.current_manager as usize;
     let p = state.squads[m][slot as usize].clone();
     if p.negotiation & 0x80 != 0 {
-        ui_dialog_box(host, b"Dieser Spieler h|rt", b"am Saisonende auf.")?;
+        ui_dialog_box(
+            host,
+            text!(b"Dieser Spieler h|rt"),
+            text!(b"am Saisonende auf."),
+        )?;
         return Ok(());
     }
     if p.status & 0x40 != 0 {
@@ -222,10 +227,18 @@ fn own_player_click(
             mk.redraw_own = true;
         }
         Err(ListRejected::ThreeListed) => {
-            ui_dialog_box(host, b"Schon 3 Spieler auf", b"dem Transfermarkt")?;
+            ui_dialog_box(
+                host,
+                text!(b"Schon 3 Spieler auf"),
+                text!(b"dem Transfermarkt"),
+            )?;
         }
         Err(ListRejected::OnLoan) => {
-            ui_dialog_box(host, b"Dieser Spieler ist", b"nur ausgeliehen")?;
+            ui_dialog_box(
+                host,
+                text!(b"Dieser Spieler ist"),
+                text!(b"nur ausgeliehen"),
+            )?;
         }
         Err(ListRejected::Insert(e)) => insert_rejected(host, e)?,
     }
@@ -235,10 +248,14 @@ fn own_player_click(
 /// The message of `transfer_list_add` 2ecd:37d8 when it refuses a player.
 fn insert_rejected(host: &mut Host, e: InsertRejected) -> Run<()> {
     match e {
-        InsertRejected::TransferListFull => {
-            ui_dialog_box(host, b"Schon 12 Mann auf", b"dem Transfermarkt")?
+        InsertRejected::TransferListFull => ui_dialog_box(
+            host,
+            text!(b"Schon 12 Mann auf"),
+            text!(b"dem Transfermarkt"),
+        )?,
+        InsertRejected::SquadFull => {
+            ui_dialog_box(host, text!(b"Schon 24 Mann"), text!(b"im Team"))?
         }
-        InsertRejected::SquadFull => ui_dialog_box(host, b"Schon 24 Mann", b"im Team")?,
     };
     Ok(())
 }
@@ -273,7 +290,7 @@ fn market_click(
     let mut reclaim = false;
     let bid = market_bid(state, idx);
     if bid == MarketBid::AlreadyRejected {
-        ui_dialog_box(host, b"Angebot wurde", b"bereits abgelehnt")?;
+        ui_dialog_box(host, text!(b"Angebot wurde"), text!(b"bereits abgelehnt"))?;
         return unhighlight(host, mk);
     }
     host.set_font(1);
@@ -300,7 +317,7 @@ fn market_click(
         // first use (transfer.md §7); the port starts it at 0.
         MarketBid::RepeatLastOffer => {}
         MarketBid::EnterBid => {
-            text_at(host, b"Ihr Angebot:", 0xa5, 0x8c, 1);
+            text_at(host, text!(b"Ihr Angebot:"), 0xa5, 0x8c, 1);
             ui_draw_line(&mut host.g, &mut host.rp, 0xa3, 0x8e, 0x13a, 0x8e, 1);
             let v = ui_input_number(host, 0xa7, 0x98, 7, 1, 8)?;
             mk.offer = v.wrapping_mul(GAME_OPTION_A) / GAME_OPTION_B;
@@ -312,7 +329,7 @@ fn market_click(
     let balance = state.managers[m].balance;
     if !((offer != 0 && balance >= offer) || reclaim) {
         if offer != 0 {
-            ui_dialog_box(host, b"Sie haben nicht", b"genug Geld")?;
+            ui_dialog_box(host, text!(b"Sie haben nicht"), text!(b"genug Geld"))?;
         }
         return clear_box(host, mk);
     }
@@ -327,20 +344,20 @@ fn market_click(
                 host,
                 session.auto_play,
                 &who,
-                b"DIESER BETRAG LIEGT",
-                b"AU~ERHALB DES ERLAUBTEN !",
+                text!(b"DIESER BETRAG LIEGT"),
+                text!(b"AU~ERHALB DES ERLAUBTEN !"),
                 b"",
-                b"NIE",
-                b"NEIN",
+                text!(b"NIE"),
+                text!(b"NEIN"),
             )?;
             mk.refused_msg = true;
         } else {
             // The amount has no thousands dots: the flag is still set from the balance (3277:0760).
-            let mut l1 = b"NEHMEN SIE DAS ANGEBOT (".to_vec();
+            let mut l1 = text!(b"NEHMEN SIE DAS ANGEBOT (").to_vec();
             l1.extend(money(host, offer, b")"));
-            let mut l2 = b"F]R ".to_vec();
+            let mut l2 = text!(b"F]R ").to_vec();
             l2.extend_from_slice(state.players[pid].name());
-            l2.extend_from_slice(b" AN ?");
+            l2.extend_from_slice(text!(b" AN ?"));
             if dialog_two_choice(
                 host,
                 session.auto_play,
@@ -348,8 +365,8 @@ fn market_click(
                 &l1,
                 &l2,
                 b"",
-                b"NA GUT.",
-                b"NEIN !",
+                text!(b"NA GUT."),
+                text!(b"NEIN !"),
             )? == 1
             {
                 proceed = true;
@@ -362,7 +379,7 @@ fn market_click(
             || reclaim
             || market_fee_offer_accepted(state, &mut session.rng, idx, offer, mk.loan));
     if !accepted {
-        ui_dialog_box(host, b"Ihr Angebot", b"wurde abgelehnt")?;
+        ui_dialog_box(host, text!(b"Ihr Angebot"), text!(b"wurde abgelehnt"))?;
         if !from_human && !mk.refused_msg {
             mark_bid_rejected(state, idx);
         }
@@ -380,7 +397,7 @@ fn market_click(
     if !reclaim && !loan && !contract_negotiation_single(host, session, state, purchase.squad_slot)?
     {
         purchase_cancel(state, purchase);
-        ui_dialog_box(host, b"Der Transfer", b"findet nicht statt")?;
+        ui_dialog_box(host, text!(b"Der Transfer"), text!(b"findet nicht statt"))?;
         if !from_human && !mk.refused_msg {
             mark_bid_rejected(state, idx);
         }
@@ -461,7 +478,7 @@ pub fn screen_transfer_market(
     host.ui.draw_button(g, rp, 0xa1, 0x83, 0x9b, 0x31, false, 8);
     let btns = [r1, r2];
     host.set_font(1);
-    text_at(host, b"Kontostand:", 0xa5, 0xa4, 0xb);
+    text_at(host, text!(b"Kontostand:"), 0xa5, 0xa4, 0xb);
     ui_draw_line(&mut host.g, &mut host.rp, 0xa3, 0xa6, 0x13a, 0xa6, 0xb);
     let mut lh = ListHover::new(rules.suspended_allowed);
     let mut own_cnt: i8 = 0;
@@ -471,12 +488,12 @@ pub fn screen_transfer_market(
             fill(host, 0xa3, 0x84, 0x13a, 0x9b, 8);
             let mut icons = TextButtons::default();
             let loan = u8::from(mk.loan);
-            icons.register(host, 0xaf, 0x6e, b"LEIHEN", 0x11 * loan + 1);
+            icons.register(host, 0xaf, 0x6e, text!(b"LEIHEN"), 0x11 * loan + 1);
             icons.register(
                 host,
                 0xf5,
                 0x6e,
-                b"KAUFEN",
+                text!(b"KAUFEN"),
                 0xefu8.wrapping_mul(loan).wrapping_add(0x12),
             );
             host.set_font(2);
@@ -549,7 +566,7 @@ pub fn screen_transfer_market(
                     mk.hover = r;
                     let pid = state.squads[MARKET][(r - 1) as usize].player_id as usize;
                     let pl = &state.players[pid];
-                    let mut s = b"VON ".to_vec();
+                    let mut s = text!(b"VON ").to_vec();
                     if pl.owner_manager == MARKET as u8 {
                         s.extend_from_slice(state.clubs[pl.team as usize].name());
                     } else {

@@ -11,6 +11,7 @@ use bmp_game::state::GameState;
 use bmp_game::transfer::{
     ContractDialog, ContractHit, ContractOffer, contract_decision, contract_salary_suggestion,
 };
+use bmp_i18n::text;
 
 use super::scorers::screen_player_info;
 use super::squad_screen::{
@@ -85,7 +86,7 @@ fn draw_list(
 /// `"GEHALT PRO MONAT (IN DM)"` of the negotiation panel.
 fn salary_label(mod2026: bool) -> Vec<u8> {
     // MOD2026: the mod's salaries are in euros.
-    [b"GEHALT PRO MONAT (IN", currency(mod2026), b")"].concat()
+    [text!(b"GEHALT PRO MONAT (IN"), currency(mod2026), b")"].concat()
 }
 
 /// The negotiation panel for record `slot` and its input loop. Returns the
@@ -103,9 +104,9 @@ fn negotiate_input(
     let mut s = pl.name().to_vec();
     s.extend_from_slice(b", ");
     s.extend(num(host, i32::from(pl.age)));
-    s.extend_from_slice(b" JAHRE ALT, ");
+    s.extend_from_slice(text!(b" JAHRE ALT, "));
     s.extend(num(host, i32::from(p.appearances[0])));
-    s.extend_from_slice(b" LIGASPIELE");
+    s.extend_from_slice(text!(b" LIGASPIELE"));
     let (btn_id, _) = host
         .ui
         .draw_button(&mut host.g, &mut host.rp, 4, 0xc7, 0xee, 0x1f, true, 8);
@@ -115,7 +116,7 @@ fn negotiate_input(
     ui_draw_line(&mut host.g, &mut host.rp, 8, 0xd1, 0xb4, 0xd1, 1);
     text_at(host, &s, 8, 0xcf, 1);
     let shown_len = |p_len: u8| i32::from(if forced != 0 { forced as u8 } else { p_len });
-    text_at(host, b"VERTRAGSDAUER (IN SAISONS)", 8, 0xd9, 2);
+    text_at(host, text!(b"VERTRAGSDAUER (IN SAISONS)"), 8, 0xd9, 2);
     text_at(host, b":", 0x82, 0xd9, 2);
     let t = num(host, shown_len(p.contract_years));
     text_at(host, &t, 0x87, 0xd9, 2);
@@ -124,8 +125,8 @@ fn negotiate_input(
     let t = num(host, shown_salary(p.market_value));
     text_at(host, &t, 0x87, 0xe1, 2);
     let mut buttons = TextButtons::default();
-    buttons.register(host, 0xb8, 0xca, b"NEUER VERTRAG", 0x12);
-    buttons.register(host, 0xb8, 0xd8, b"ABBRUCH", 1);
+    buttons.register(host, 0xb8, 0xca, text!(b"NEUER VERTRAG"), 0x12);
+    buttons.register(host, 0xb8, 0xd8, text!(b"ABBRUCH"), 1);
     let mut offer = ContractOffer {
         len: 0,
         salary: 0,
@@ -178,20 +179,24 @@ fn show_dialog(host: &mut Host, name: &[u8], d: ContractDialog) -> Run<()> {
     match d {
         ContractDialog::TooLong => dialog_okay(
             host,
-            b"Wer wird sich denn SO",
-            b"lange verpflichten ?",
-            b"(Mal abgesehen",
-            b"von Bundi's)",
+            text!(b"Wer wird sich denn SO"),
+            text!(b"lange verpflichten ?"),
+            text!(b"(Mal abgesehen"),
+            text!(b"von Bundi's)"),
         )?,
-        ContractDialog::NotFooled => {
-            dialog_okay(host, b"So dumm", b"ist", name, b"leider nicht...")?
-        }
+        ContractDialog::NotFooled => dialog_okay(
+            host,
+            text!(b"So dumm"),
+            text!(b"ist"),
+            name,
+            text!(b"leider nicht..."),
+        )?,
         ContractDialog::NotInterested => dialog_okay(
             host,
             name,
-            b"ist nicht an",
-            b"Ihrem Angebot",
-            b"interessiert.",
+            text!(b"ist nicht an"),
+            text!(b"Ihrem Angebot"),
+            text!(b"interessiert."),
         )?,
     };
     Ok(())
@@ -230,7 +235,7 @@ fn negotiate(
         ui_draw_text_centered_shadow(
             &mut host.g,
             &mut host.rp,
-            b"Ihr Angebot wurde angenommen !",
+            text!(b"Ihr Angebot wurde angenommen !"),
             6,
             0xf4,
             0xda,
@@ -363,15 +368,21 @@ pub(super) fn contract_negotiation_browse(
                 let mut go = true;
                 if p.loan != 0 {
                     let club = state.clubs[usize::from(p.loan & 0x7f)].name().to_vec();
-                    dialog_okay(host, &name, b"ist leider von", &club, b"nur ausgeliehen.")?;
+                    dialog_okay(
+                        host,
+                        &name,
+                        text!(b"ist leider von"),
+                        &club,
+                        text!(b"nur ausgeliehen."),
+                    )?;
                     go = false;
                 } else if forced & 0x80 != 0 {
                     dialog_okay(
                         host,
                         &name,
-                        b"wird sich mit",
-                        b"Ablauf des Vertrages",
-                        b"zur Ruhe setzen.",
+                        text!(b"wird sich mit"),
+                        text!(b"Ablauf des Vertrages"),
+                        text!(b"zur Ruhe setzen."),
                     )?;
                     go = false;
                 } else if forced > 99 {
@@ -380,9 +391,9 @@ pub(super) fn contract_negotiation_browse(
                     dialog_okay(
                         host,
                         &name,
-                        b"ist im Moment",
-                        b"nicht verhandlungs-",
-                        b"bereit.",
+                        text!(b"ist im Moment"),
+                        text!(b"nicht verhandlungs-"),
+                        text!(b"bereit."),
                     )?;
                     host.delay_ticks(30)?;
                     // A pointer in the top left corner (0, 0) bypasses the refusal.
