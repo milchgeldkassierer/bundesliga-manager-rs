@@ -202,6 +202,21 @@ pub fn check(
             }
         }
     }
+    if source.field("slots").is_some() {
+        // The game fills names and numbers in the order the German text has them.
+        let order = |t: &str| -> String { t.chars().filter(|c| "$#".contains(*c)).collect() };
+        if order(german) != order(translation)
+            && german.matches(['$', '#']).count() == translation.matches(['$', '#']).count()
+        {
+            report(
+                Severity::Error,
+                format!(
+                    "'$' and '#' must stay in the German order {}",
+                    order(german)
+                ),
+            );
+        }
+    }
     let known = brace_slots(german);
     for slot in brace_slots(translation) {
         if !known.contains(&slot) {

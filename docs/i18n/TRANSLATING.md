@@ -88,21 +88,39 @@ knows. The German original abbreviates a lot too (`ABW`, `MIT`, `ANG`, `V.DAUER`
   title must start where the German one starts; shorten the titles and fill up with blanks. The
   check prints the positions.
 * **Capitals stay capitals.** Many texts are in capitals because their font has nothing else.
+* **A unit after a number** (`forms:` in the entry, for example `" JAHR"`): German joins a
+  plural ending in the code. Write the singular and the plural with a bar between them and
+  the same blanks on both, `" ANNO| ANNI"`, `" YEAR| YEARS"`; one form without a bar serves
+  both.
+* **The mark after an ordinal number** (German text `.`, context `...|ordinal-day`,
+  `ordinal-place` and so on; the note says what follows the number). Write the mark of your
+  language: `th` gives the English `1st 2nd 3rd 4th`, `e` the French `1re 2e`; anything else is
+  written as it is, so Italian writes `ª` before a feminine noun, `º` before a masculine one,
+  or keeps the `.`.
+* **Single letters** that head a column or stand for a word (`S U N` for won, drawn, lost;
+  `EFPRV`, the initials of five texts of the training camps; the twelve initials of the
+  months): keep the number of letters.
+* **The sign between thousands** is a line of the file's header, `X-Thousands-Separator: ,`
+  (allowed: `.` `,` `'` and a blank); without the line it is the German full stop.
 
-## Letters the classic fonts cannot show yet
+## Letters
 
 The original fonts have the letters of ASCII and the German `ä ö ü ß Ä Ö Ü`, plus the euro sign
-in Mod 2026. They have **no accented letters** (`à è é ì ò ù ç ñ` ...).
+in Mod 2026. The port has drawn the letters Italian needs for all three fonts and for the HD
+view: **`à è é ì ò ù À È É Ì Ò Ù`** and the ordinal marks **`ª º`**
+(`crates/bmp-formats/data/accent_glyphs.txt`). Write them normally.
 
-* Write correct text with accents all the same. Until the fonts get these letters, the game
-  draws the letter without its accent; in Italian it adds an apostrophe (`PERCHE'`, `CITTA'`).
-  The check measures what is really drawn, so an accented letter costs the width of the
-  apostrophe as well.
-* The characters `[ ] { } | ~ \` cannot be drawn at all (their places in the fonts hold the
-  German letters).
+* Any other accented letter (`ç ñ â ê ô ü` in capitals ...) has no glyph yet: the game draws
+  the letter without its accent (in Italian with an apostrophe after it), and the check
+  measures what is really drawn and lists the letter. French and Spanish need their letters
+  drawn first.
+* The characters `[ ] { } ~ \` cannot be drawn at all (their places in the fonts hold the
+  German letters), and `|` only parts the two forms of a unit.
 * The headline font `newbold` has capitals, digits and `- . :` only: no apostrophe, comma,
-  `!` or `?`. The check warns when a text uses a sign its font does not have.
-* The HD view's typeface has every letter of the Latin alphabets.
+  `!` or `?`; an accented small letter is drawn as its capital. The check warns when a text
+  uses a sign its font does not have.
+* In the smallest font the accents are one or two pixels; say so if a word becomes hard to
+  read, a synonym without accent may be the better choice there.
 
 ## What not to translate
 
@@ -134,8 +152,15 @@ a table head moved. The last line counts reviewed entries, drafts and untranslat
 
 To see your text in the game, start it from the repository's folder with your language:
 `bmp --lang it run` (the program reads `translations/it.po` from the folder it is started in).
-**Only the first screen, the choice between the original and Mod 2026, uses the language
-files so far**; the other screens follow as they are converted (`docs/i18n/PLAN.md`).
+With `--lang-choice` the first screen shows the languages as buttons and remembers the one
+you click. The screens of the game, of Mod 2026 and of the team editor use the language
+files; what stays German is listed at the end.
+
+**Where a wording comes from.** The game was sold abroad as *The Manager* (English, 1992) and
+in an Italian edition (1992). Where their wording could be read from public screenshots,
+magazine scans or the English manual, the entry uses it and says so in a line
+`# source: ...` above it. Such a wording is the authors' own; change it only if it is wrong
+on this screen. Everything without that line is a draft.
 
 ## What to look at first
 
@@ -202,7 +227,11 @@ such lines are translator comments and are kept.
   does not give good text. Each language will get sentences of its own
   (`docs/i18n/PLAN.md`, 3.7). Do not translate that file.
 * **Words inside pictures** of the original (the captions of the icons, "OK"/"NEIN" buttons,
-  the newspaper's masthead ...): they are part of the original's picture files.
+  the newspaper's masthead ...): they are part of the original's picture files. The captions
+  Mod 2026 paints below its own icons in the original look are made when its data is built
+  and stay German too; the HD view writes its captions itself and translates them.
+* **Texts kept from before.** Messages in the inbox are stored as written: a saved game keeps
+  the language its messages were written in.
 
 ---
 
@@ -210,5 +239,6 @@ such lines are translator comments and are kept.
 indica la larghezza massima in pixel (e, in modo approssimativo, in caratteri): `measured` è un
 limite rigido, `derived` è la larghezza del testo tedesco e va verificata sullo schermo. Non
 toccare `msgid`, `$`, `#`, `^`, `{a}` e gli spazi iniziali o finali. Togliere `fuzzy` quando una
-voce è corretta. Le lettere accentate si scrivono normalmente: per ora il gioco le disegna come
-`E'`. Controllo: `python3 tools/i18n.py check it`.
+voce è corretta. Le lettere accentate (`à è é ì ò ù`, anche maiuscole, e `ª º`) si scrivono
+normalmente: il gioco le disegna. Una riga `# source:` indica che il termine viene dall'edizione
+italiana o inglese del 1992. Controllo: `python3 tools/i18n.py check it`.

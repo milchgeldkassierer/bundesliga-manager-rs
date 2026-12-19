@@ -58,7 +58,11 @@ UTF8_TEXT_FILES = {
     "crates/bmp/src/intro/hd.rs",
 }
 # Constants of other files that hold UTF-8 texts.
-UTF8_TEXT_ITEMS = {("crates/bmp/src/game/start_menu.rs", "LEVEL_LABELS"), ("crates/bmp/src/game/start_menu.rs", "MODE_ROWS")}
+UTF8_TEXT_ITEMS = {
+    ("crates/bmp/src/game/start_menu.rs", "LEVEL_LABELS"),
+    ("crates/bmp/src/game/start_menu.rs", "MODE_ROWS"),
+    ("crates/bmp/src/hd.rs", "new"),
+}
 # Mod 2026 files whose module doc does not start with the marker.
 MOD_PREFIXES = ("crates/bmp-game/src/mod", "crates/bmp/src/hd", "crates/bmp/src/intro/hd.rs", "crates/bmp-game/src/match_report", "crates/bmp/src/moddata.rs")
 # The command line and the tools: English, not part of the game's screens.
@@ -77,6 +81,9 @@ DATA_ITEMS = {
     ("crates/bmp/src/lang.rs", "CHOICES"),
     # The ordinal marks of the original's English and French editions.
     ("crates/bmp/src/game/mod.rs", "append_ordinal_suffix"),
+    # Invented company names on the HD view's advertising boards; a file name in a test.
+    ("crates/bmp/src/hd/facilities.rs", "sponsors"),
+    ("crates/bmp/src/intro/hd.rs", "intro_hd_follows_original"),
 }
 DIAGNOSTIC_MACROS = {
     "eprintln", "println", "print", "eprint", "format", "panic", "assert", "assert_eq", "assert_ne",
@@ -1060,6 +1067,11 @@ def check_entry(fonts: textenc.Fonts, lang: str, e: PoEntry) -> list[tuple[str, 
     for sym in "$#^" if e.field_of("slots") else "":
         if de.count(sym) != tr.count(sym):
             out.append(("error", f"{tr.count(sym)} x '{sym}' instead of {de.count(sym)}"))
+    if e.field_of("slots"):
+        # The game fills names and numbers in the order the German text has them.
+        order = lambda t: "".join(c for c in t if c in "$#")
+        if order(de) != order(tr) and len(order(de)) == len(order(tr)):
+            out.append(("error", f"'$' and '#' must stay in the German order {order(de)}"))
     slots_de, slots_tr = set(textenc.SLOT_BRACES.findall(de)), set(textenc.SLOT_BRACES.findall(tr))
     if slots_tr - slots_de:
         out.append(("error", "unknown slots " + " ".join(sorted(slots_tr - slots_de))))

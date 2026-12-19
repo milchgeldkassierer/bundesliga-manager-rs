@@ -1598,7 +1598,7 @@ msgstr "in corso."
 #. note: DS:25c4, DS:25d4, DS:26b0, DS:26b4, DS:26b8, DS:5371.
 #. max: 62 px | about 10 characters | font flow | derived: width of the German text
 #. German: 62 px, 10 characters
-#: crates/bmp/src/game/cup_screens.rs:50
+#: crates/bmp/src/game/cup_screens.rs:48
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "Relegation"
@@ -1608,7 +1608,7 @@ msgstr "Spareggio"
 #. use: const MINUTE
 #. max: 38 px | about 6 characters | font flow | derived: width of the German text
 #. German: 38 px, 6 characters
-#: crates/bmp/src/game/cup_screens.rs:51
+#: crates/bmp/src/game/cup_screens.rs:49
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "Minute"
@@ -1618,7 +1618,7 @@ msgstr "Minuto"
 #. use: const VERSUS; centred between x=0 and x=280
 #. max: 280 px | about 60 characters | font micro4 | measured: centred between x=0 and x=280
 #. German: 23 px, 5 characters
-#: crates/bmp/src/game/cup_screens.rs:52
+#: crates/bmp/src/game/cup_screens.rs:50
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "GEGEN"
@@ -1629,11 +1629,31 @@ msgstr "CONTRO"
 #. note: The heading of a DFB-Pokal group k (1..6), e.g
 #. max: 27 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 27 px, 7 characters
-#: crates/bmp/src/game/cup_screens.rs:230
+#: crates/bmp/src/game/cup_screens.rs:228
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid " GEGEN "
 msgstr " CONTRO "
+
+#. id: e039e896 · Mod 2026 · Cups (draws, rounds, results)
+#. use: fn cup_list_draw
+#. note: mark after the number of the match day of a European cup's league phase (what follows: 'Spieltag ' and the cup's name)
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text
+#. German: 3 px, 1 characters
+#: crates/bmp/src/game/cup_screens.rs:625
+msgctxt "bmp::game::cup_screens|ordinal-day"
+msgid "."
+msgstr ""
+
+#. id: 5a5ca867 · Mod 2026 · Cups (draws, rounds, results)
+#. use: fn cup_list_draw
+#. note: mark after the number of the minute of the match (what follows: 'Minute')
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text
+#. German: 3 px, 1 characters
+#: crates/bmp/src/game/cup_screens.rs:641
+msgctxt "bmp::game::cup_screens|ordinal-minute"
+msgid "."
+msgstr ""
 
 #. id: f7be4762 · Mod 2026 · Cups (draws, rounds, results)
 #. use: const LEAGUE_DAY; part of a line: keep the blanks at its start and end
@@ -1746,7 +1766,7 @@ msgstr "QUAL."
 #. note: DS:269c, DS:4da0, DS:4d7c10, DS:4d7c26, DS:4d7c0x17, DS:4ddc, DS:4de0: the draw question ("]" is Ü, "|" Ö in the game font).
 #. max: 151 px | about 29 characters | font flow | measured: title of a question box
 #. German: 41 px, 8 characters
-#: crates/bmp/src/game/cup_screens.rs:1059
+#: crates/bmp/src/game/cup_screens.rs:1060
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "An Alle:"
@@ -1756,7 +1776,7 @@ msgstr "A tutti:"
 #. use: const ASK_LINE1; line of a question box
 #. max: 151 px | about 35 characters | font micro4 | measured: line of a question box
 #. German: 131 px, 31 characters
-#: crates/bmp/src/game/cup_screens.rs:1060
+#: crates/bmp/src/game/cup_screens.rs:1061
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "MöCHTEN SIE DEM UNÜBERTROFFENEM"
@@ -1766,7 +1786,7 @@ msgstr "VOLETE ASSISTERE A UN SORTEGGIO"
 #. use: const ASK_LINE2_DFB; line of a question box
 #. max: 151 px | about 37 characters | font micro4 | measured: line of a question box
 #. German: 109 px, 27 characters
-#: crates/bmp/src/game/cup_screens.rs:1061
+#: crates/bmp/src/game/cup_screens.rs:1062
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "SCHAUSPIEL EINER DFB-POKAL-"
@@ -1776,7 +1796,7 @@ msgstr "DI COPPA DI GERMANIA -"
 #. use: const ASK_LINE2_EURO; line of a question box
 #. max: 151 px | about 37 characters | font micro4 | measured: line of a question box
 #. German: 122 px, 30 characters
-#: crates/bmp/src/game/cup_screens.rs:1062
+#: crates/bmp/src/game/cup_screens.rs:1063
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "SCHAUSPIEL EINER EUROPA-POKAL-"
@@ -1786,7 +1806,7 @@ msgstr "DI COPPA EUROPEA -"
 #. use: const ASK_LINE3; line of a question box
 #. max: 151 px | about 34 characters | font micro4 | measured: line of a question box
 #. German: 91 px, 21 characters
-#: crates/bmp/src/game/cup_screens.rs:1063
+#: crates/bmp/src/game/cup_screens.rs:1064
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "AUSLOSUNG BEIWOHNEN ?"
@@ -1796,7 +1816,7 @@ msgstr "SPETTACOLO INSUPERATO ?"
 #. use: const ASK_YES; button of a question box (57x12)
 #. max: 56 px | about 14 characters | font micro4 | measured: button of a question box (57x12)
 #. German: 35 px, 9 characters
-#: crates/bmp/src/game/cup_screens.rs:1064
+#: crates/bmp/src/game/cup_screens.rs:1065
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "ABER KLAR"
@@ -1806,7 +1826,7 @@ msgstr "MA CERTO"
 #. use: const ASK_NO; button of a question box (57x12)
 #. max: 56 px | about 13 characters | font micro4 | measured: button of a question box (57x12)
 #. German: 51 px, 12 characters
-#: crates/bmp/src/game/cup_screens.rs:1065
+#: crates/bmp/src/game/cup_screens.rs:1066
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "KEIN GEDANKE"
@@ -1817,7 +1837,7 @@ msgstr "NON CI PENSO"
 #. note: DS:26a0.
 #. max: 147 px | about 35 characters | font micro4 | measured: centred between x=90 and x=237
 #. German: 54 px, 13 characters
-#: crates/bmp/src/game/cup_screens.rs:1067
+#: crates/bmp/src/game/cup_screens.rs:1068
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "TASTE DRÜCKEN"
@@ -3935,44 +3955,44 @@ msgid "TILGUNG VON "
 msgstr ""
 
 #. id: 4a1d9a95 · original game · Goal scenes
-#. use: const TORE_DISK_ERROR; line of the four-line message box
+#. use: const TORE_DISK_ERROR
 #. note: LBL307..310 (DS:4f34..4f42): the lines of the goal-scene disk error box.
-#. max: 185 px | about 27 characters | font flow | measured: line of the four-line message box
+#. max: 153 px | about 23 characters | font flow | derived: width of the German text; font assumed
 #. German: 153 px, 23 characters
-#: crates/bmp/src/game/goal_scene.rs:232
+#: crates/bmp/src/game/goal_scene.rs:233
 #, fuzzy
 msgctxt "bmp::game::goal_scene"
 msgid "Ihre Torszenen-Diskette"
 msgstr "Il dischetto delle azioni"
 
 #. id: aa4ac3d5 · original game · Goal scenes
-#. use: const TORE_DISK_ERROR; line of the four-line message box
+#. use: const TORE_DISK_ERROR
 #. note: LBL307..310 (DS:4f34..4f42): the lines of the goal-scene disk error box.
-#. max: 185 px | about 29 characters | font flow | measured: line of the four-line message box
+#. max: 153 px | about 24 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 126 px, 20 characters
-#: crates/bmp/src/game/goal_scene.rs:233
+#: crates/bmp/src/game/goal_scene.rs:234
 #, fuzzy
 msgctxt "bmp::game::goal_scene"
 msgid "ist offenbar defekt."
 msgstr "da gol sembra difettoso."
 
 #. id: 0003bd70 · original game · Goal scenes
-#. use: const TORE_DISK_ERROR; line of the four-line message box
+#. use: const TORE_DISK_ERROR
 #. note: LBL307..310 (DS:4f34..4f42): the lines of the goal-scene disk error box.
-#. max: 185 px | about 29 characters | font flow | measured: line of the four-line message box
+#. max: 153 px | about 24 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 106 px, 17 characters
-#: crates/bmp/src/game/goal_scene.rs:234
+#: crates/bmp/src/game/goal_scene.rs:235
 #, fuzzy
 msgctxt "bmp::game::goal_scene"
 msgid "Bitte nach diesem"
 msgstr "Sostituirlo dopo"
 
 #. id: dcd913b7 · original game · Goal scenes
-#. use: const TORE_DISK_ERROR; line of the four-line message box
+#. use: const TORE_DISK_ERROR
 #. note: LBL307..310 (DS:4f34..4f42): the lines of the goal-scene disk error box.
-#. max: 185 px | about 30 characters | font flow | measured: line of the four-line message box
+#. max: 153 px | about 25 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 116 px, 19 characters
-#: crates/bmp/src/game/goal_scene.rs:235
+#: crates/bmp/src/game/goal_scene.rs:236
 #, fuzzy
 msgctxt "bmp::game::goal_scene"
 msgid "Spiel austauschen !"
@@ -4634,7 +4654,7 @@ msgstr "PIÙ PAREGGI"
 #. note: DS:25d4, DS:26c8.
 #. max: 38 px | about 6 characters | font flow | derived: width of the German text
 #. German: 38 px, 6 characters
-#: crates/bmp/src/game/live_match.rs:52
+#: crates/bmp/src/game/live_match.rs:53
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Minute"
@@ -4644,7 +4664,7 @@ msgstr "Minuto"
 #. use: const PENALTY; start of a centred between x=4 and x=320
 #. max: 56 px | about 8 characters | font flow | derived: width of the German text
 #. German: 56 px, 8 characters
-#: crates/bmp/src/game/live_match.rs:53
+#: crates/bmp/src/game/live_match.rs:54
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "ELFMETER"
@@ -4655,7 +4675,7 @@ msgstr "RIGORE"
 #. note: DS:26dc: the attendance of an away match.
 #. max: 28 px | about 7 characters | font micro4 | derived: width of the German text
 #. German: 28 px, 7 characters
-#: crates/bmp/src/game/live_match.rs:55
+#: crates/bmp/src/game/live_match.rs:56
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "(AUSW.)"
@@ -4666,7 +4686,7 @@ msgstr "(FUORI)"
 #. note: DS:4bdc, DS:4be0, DS:4be4, DS:4be8, DS:4bec, DS:4bf0.
 #. max: 82 px | about 13 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 82 px, 13 characters
-#: crates/bmp/src/game/live_match.rs:57
+#: crates/bmp/src/game/live_match.rs:58
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Elfmeter fÜr "
@@ -4676,7 +4696,7 @@ msgstr "Rigore per "
 #. use: const CHANCE_FOR; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 71 px | about 11 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 71 px, 11 characters
-#: crates/bmp/src/game/live_match.rs:58
+#: crates/bmp/src/game/live_match.rs:59
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Chance fÜr "
@@ -4686,7 +4706,7 @@ msgstr "Chance per "
 #. use: const SCORER; part of a line: keep the blanks at its start and end
 #. max: 77 px | about 12 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
 #. German: 77 px, 12 characters
-#: crates/bmp/src/game/live_match.rs:59
+#: crates/bmp/src/game/live_match.rs:60
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Torschütze: "
@@ -4696,7 +4716,7 @@ msgstr "Marcatore: "
 #. use: const MISSED; part of a line: keep the blanks at its start and end
 #. max: 109 px | about 17 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
 #. German: 109 px, 17 characters
-#: crates/bmp/src/game/live_match.rs:60
+#: crates/bmp/src/game/live_match.rs:61
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Chance vergeben: "
@@ -4706,7 +4726,7 @@ msgstr "Chance fallita: "
 #. use: const OWN_GOAL
 #. max: 60 px | about 10 characters | font flow | derived: width of the German text; font assumed
 #. German: 60 px, 10 characters
-#: crates/bmp/src/game/live_match.rs:61
+#: crates/bmp/src/game/live_match.rs:62
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Eigentor !"
@@ -4716,7 +4736,7 @@ msgstr "Autogol !"
 #. use: const ASSIST; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 106 px | about 17 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
 #. German: 106 px, 17 characters
-#: crates/bmp/src/game/live_match.rs:62
+#: crates/bmp/src/game/live_match.rs:63
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "nach Vorlage von "
@@ -4727,7 +4747,7 @@ msgstr "su assist di "
 #. note: DS:26e0, DS:26e4, DS:26e8, DS:26ec.
 #. max: 74 px | about 12 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 74 px, 12 characters
-#: crates/bmp/src/game/live_match.rs:64
+#: crates/bmp/src/game/live_match.rs:65
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Rote Karte: "
@@ -4737,7 +4757,7 @@ msgstr "Espulso: "
 #. use: const YELLOW_RED_CARD; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 104 px | about 17 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 104 px, 17 characters
-#: crates/bmp/src/game/live_match.rs:65
+#: crates/bmp/src/game/live_match.rs:66
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Gelb-Rote Karte: "
@@ -4747,7 +4767,7 @@ msgstr "Doppio giallo: "
 #. use: const YELLOW_CARD; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 77 px | about 13 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 77 px, 13 characters
-#: crates/bmp/src/game/live_match.rs:66
+#: crates/bmp/src/game/live_match.rs:67
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Gelbe Karte: "
@@ -4757,40 +4777,40 @@ msgstr "Ammonito: "
 #. use: const INJURED; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 59 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 59 px, 10 characters
-#: crates/bmp/src/game/live_match.rs:67
+#: crates/bmp/src/game/live_match.rs:68
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Verletzt: "
 msgstr "Infortunio: "
 
 #. id: 7ae6ba5a · original game · Match day (live match, ticker)
-#. use: const SCENE_AUTHOR; line of the four-line message box
+#. use: const SCENE_AUTHOR
 #. note: DS:3911, DS:3921, DS:3934 (the pointers DS:4e44..4e4c): the first three lines of the goal-scene author box of a right click in the live match.
-#. max: 185 px | about 28 characters | font flow | measured: line of the four-line message box
+#. max: 111 px | about 16 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 99 px, 15 characters
-#: crates/bmp/src/game/live_match.rs:70
+#: crates/bmp/src/game/live_match.rs:71
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Der Erbauer der"
 msgstr "Autore dell'ultima"
 
 #. id: 3de3e7cb · original game · Match day (live match, ticker)
-#. use: const SCENE_AUTHOR; line of the four-line message box
+#. use: const SCENE_AUTHOR
 #. note: DS:3911, DS:3921, DS:3934 (the pointers DS:4e44..4e4c): the first three lines of the goal-scene author box of a right click in the live match.
-#. max: 185 px | about 30 characters | font flow | measured: line of the four-line message box
+#. max: 111 px | about 18 characters | font flow | derived: width of the German text; font assumed
 #. German: 111 px, 18 characters
-#: crates/bmp/src/game/live_match.rs:70
+#: crates/bmp/src/game/live_match.rs:71
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "letzten gespielten"
 msgstr "azione da gol"
 
 #. id: 9f9266a4 · original game · Match day (live match, ticker)
-#. use: const SCENE_AUTHOR; line of the four-line message box; part of a line: keep the blanks at its start and end
+#. use: const SCENE_AUTHOR; part of a line: keep the blanks at its start and end
 #. note: DS:3911, DS:3921, DS:3934 (the pointers DS:4e44..4e4c): the first three lines of the goal-scene author box of a right click in the live match.
-#. max: 185 px | about 28 characters | font flow | measured: line of the four-line message box
+#. max: 111 px | about 16 characters | font flow | derived: width of the widest German text of this list; joined with other text on the same line; font assumed
 #. German: 85 px, 13 characters
-#: crates/bmp/src/game/live_match.rs:70
+#: crates/bmp/src/game/live_match.rs:71
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Torszene war:"
@@ -4801,7 +4821,7 @@ msgstr "mostrata:"
 #. note: MOD2026: the name of a computer club's player whom MANA.DAT does not hold.
 #. max: 62 px | about 11 characters | font flow | derived: width of the German text
 #. German: 62 px, 11 characters
-#: crates/bmp/src/game/live_match.rs:78
+#: crates/bmp/src/game/live_match.rs:79
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Ein Spieler"
@@ -4812,18 +4832,28 @@ msgstr "Un giocatore"
 #. note: MOD2026: appended to the injury text of a computer club's player who is replaced.
 #. max: 61 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 61 px, 10 characters
-#: crates/bmp/src/game/live_match.rs:80
+#: crates/bmp/src/game/live_match.rs:81
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid " (Wechsel)"
 msgstr " (cambio)"
+
+#. id: ec0a05d2 · original game · Match day (live match, ticker)
+#. use: fn match_ticker_minute
+#. note: mark after the number of the minute of the match in the ticker (what follows: 'Minute')
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text
+#. German: 3 px, 1 characters
+#: crates/bmp/src/game/live_match.rs:273
+msgctxt "bmp::game::live_match|ordinal-minute"
+msgid "."
+msgstr ""
 
 #. id: c3f1cd45 · original game · Match day (live match, ticker)
 #. use: const SHOOTOUT_TITLE; centred between x=0 and x=320 (through `shootout_clubs_screen`); table head: the columns are placed by the blanks, keep every column where it is
 #. note: DS:26cc, DS:26d0, DS:26d4, DS:0102, DS:26d8: the texts of the penalty shoot-out screens.
 #. max: 320 px | about 31 characters | font newbold | measured: centred between x=0 and x=320 (through `shootout_clubs_screen`)
 #. German: 277 px, 27 characters
-#: crates/bmp/src/game/live_match.rs:903
+#: crates/bmp/src/game/live_match.rs:906
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "!    Elfmeterschiessen    !"
@@ -4833,7 +4863,7 @@ msgstr "!    Calci di rigore    !"
 #. use: const VERSUS; centred between x=0 and x=320
 #. max: 320 px | about 23 characters | font newbold | measured: centred between x=0 and x=320
 #. German: 68 px, 5 characters
-#: crates/bmp/src/game/live_match.rs:904
+#: crates/bmp/src/game/live_match.rs:907
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "gegen"
@@ -4843,7 +4873,7 @@ msgstr "contro"
 #. use: const FINAL_SCORE; centred between x=0 and x=320 (through `shootout_clubs_screen`); part of a line: keep the blanks at its start and end
 #. max: 320 px | about 26 characters | font newbold | measured: centred between x=0 and x=320 (through `shootout_clubs_screen`)
 #. German: 144 px, 12 characters
-#: crates/bmp/src/game/live_match.rs:905
+#: crates/bmp/src/game/live_match.rs:908
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Endergebnis:"
@@ -4854,7 +4884,7 @@ msgstr "Risultato finale:"
 #. note: UI strings of the title screens.
 #. max: 271 px | about 22 characters | font newbold | derived: width of the German text
 #. German: 271 px, 22 characters
-#: crates/bmp/src/game/live_match.rs:1618
+#: crates/bmp/src/game/live_match.rs:1621
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Deutsche Meisterschaft"
@@ -4864,7 +4894,7 @@ msgstr "Bundesliga"
 #. use: const WINS_THE_F
 #. max: 136 px | about 11 characters | font newbold | derived: width of the German text
 #. German: 136 px, 11 characters
-#: crates/bmp/src/game/live_match.rs:1619
+#: crates/bmp/src/game/live_match.rs:1622
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "gewinnt die"
@@ -4874,7 +4904,7 @@ msgstr "vince la"
 #. use: const WINS_THE_M
 #. max: 147 px | about 11 characters | font newbold | derived: width of the German text
 #. German: 147 px, 11 characters
-#: crates/bmp/src/game/live_match.rs:1620
+#: crates/bmp/src/game/live_match.rs:1623
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "gewinnt den"
@@ -5998,7 +6028,7 @@ msgstr "in automatico !"
 #. note: UI190..=192: the competition columns.
 #. max: 38 px | about 8 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 17 px, 4 characters
-#: crates/bmp/src/game/scorers.rs:28
+#: crates/bmp/src/game/scorers.rs:29
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "LIGA"
@@ -6009,7 +6039,7 @@ msgstr "LEGA"
 #. note: UI190..=192: the competition columns.
 #. max: 38 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 37 px, 9 characters
-#: crates/bmp/src/game/scorers.rs:28
+#: crates/bmp/src/game/scorers.rs:29
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "DFB-POKAL"
@@ -6020,7 +6050,7 @@ msgstr "DFB-POKAL"
 #. note: UI190..=192: the competition columns.
 #. max: 38 px | about 9 characters | font micro4 | derived: width of the German text
 #. German: 38 px, 9 characters
-#: crates/bmp/src/game/scorers.rs:28
+#: crates/bmp/src/game/scorers.rs:29
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "EUROPACUP"
@@ -6031,7 +6061,7 @@ msgstr "EUROPA"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 13 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 39 px, 9 characters
-#: crates/bmp/src/game/scorers.rs:31
+#: crates/bmp/src/game/scorers.rs:32
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "KONDITION"
@@ -6042,7 +6072,7 @@ msgstr "CONDIZIONE"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 13 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 30 px, 7 characters
-#: crates/bmp/src/game/scorers.rs:32
+#: crates/bmp/src/game/scorers.rs:33
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TECHNIK"
@@ -6053,7 +6083,7 @@ msgstr "TECNICA"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 12 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 18 px, 4 characters
-#: crates/bmp/src/game/scorers.rs:33
+#: crates/bmp/src/game/scorers.rs:34
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "FORM"
@@ -6064,7 +6094,7 @@ msgstr "FORMA"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 14 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 44 px, 11 characters
-#: crates/bmp/src/game/scorers.rs:34
+#: crates/bmp/src/game/scorers.rs:35
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "ROTE KARTEN"
@@ -6075,7 +6105,7 @@ msgstr "ESPULSIONI"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 14 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 49 px, 12 characters
-#: crates/bmp/src/game/scorers.rs:35
+#: crates/bmp/src/game/scorers.rs:36
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GELBE KARTEN"
@@ -6086,7 +6116,7 @@ msgstr "AMMONIZIONI"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 15 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 46 px, 12 characters
-#: crates/bmp/src/game/scorers.rs:36
+#: crates/bmp/src/game/scorers.rs:37
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GELB-ROTE K."
@@ -6097,7 +6127,7 @@ msgstr "DOPPI GIALLI"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 14 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 32 px, 8 characters
-#: crates/bmp/src/game/scorers.rs:37
+#: crates/bmp/src/game/scorers.rs:38
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "SEITE(N)"
@@ -6108,7 +6138,7 @@ msgstr "ZONA"
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 13 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 38 px, 9 characters
-#: crates/bmp/src/game/scorers.rs:38
+#: crates/bmp/src/game/scorers.rs:39
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GEHALT/M."
@@ -6119,7 +6149,7 @@ msgstr "INGAGGIO/M."
 #. note: UI193..=201: the labels of the "DATEN" block.
 #. max: 58 px | about 13 characters | font micro4 | measured: centred in a box 58 px wide
 #. German: 57 px, 13 characters
-#: crates/bmp/src/game/scorers.rs:39
+#: crates/bmp/src/game/scorers.rs:40
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "VERTRAGSDAUER"
@@ -6130,7 +6160,7 @@ msgstr "CONTRATTO"
 #. note: UI202..=205: the age categories.
 #. max: 70 px | about 16 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 58 px, 14 characters
-#: crates/bmp/src/game/scorers.rs:43
+#: crates/bmp/src/game/scorers.rs:44
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(GRüNSCHNABEL)"
@@ -6141,7 +6171,7 @@ msgstr "(PIVELLO)"
 #. note: UI202..=205: the age categories.
 #. max: 70 px | about 18 characters | font micro4 | derived: width of the German text
 #. German: 70 px, 18 characters
-#: crates/bmp/src/game/scorers.rs:44
+#: crates/bmp/src/game/scorers.rs:45
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(NOCH GANZ FRISCH)"
@@ -6152,7 +6182,7 @@ msgstr "(ANCORA FRESCO)"
 #. note: UI202..=205: the age categories.
 #. max: 70 px | about 17 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 52 px, 13 characters
-#: crates/bmp/src/game/scorers.rs:45
+#: crates/bmp/src/game/scorers.rs:46
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(MITTELALTER)"
@@ -6163,7 +6193,7 @@ msgstr "(MEZZA ETÀ)"
 #. note: UI202..=205: the age categories.
 #. max: 70 px | about 18 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 54 px, 14 characters
-#: crates/bmp/src/game/scorers.rs:46
+#: crates/bmp/src/game/scorers.rs:47
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(FAST AM ENDE)"
@@ -6174,7 +6204,7 @@ msgstr "(AL CAPOLINEA)"
 #. note: UI206..=208: the preferred side.
 #. max: 25 px | about 5 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 23 px, 5 characters
-#: crates/bmp/src/game/scorers.rs:49
+#: crates/bmp/src/game/scorers.rs:50
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "LINKS"
@@ -6185,7 +6215,7 @@ msgstr "SINISTRA"
 #. note: UI206..=208: the preferred side.
 #. max: 25 px | about 5 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 22 px, 5 characters
-#: crates/bmp/src/game/scorers.rs:49
+#: crates/bmp/src/game/scorers.rs:50
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "MITTE"
@@ -6196,7 +6226,7 @@ msgstr "CENTRO"
 #. note: UI206..=208: the preferred side.
 #. max: 25 px | about 6 characters | font micro4 | derived: width of the German text
 #. German: 25 px, 6 characters
-#: crates/bmp/src/game/scorers.rs:49
+#: crates/bmp/src/game/scorers.rs:50
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "RECHTS"
@@ -6207,7 +6237,7 @@ msgstr "DESTRA"
 #. note: UI225..=226: the list modes.
 #. max: 41 px | about 6 characters | font flow | derived: width of the widest German text of this list
 #. German: 24 px, 4 characters
-#: crates/bmp/src/game/scorers.rs:51
+#: crates/bmp/src/game/scorers.rs:52
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Liga"
@@ -6218,18 +6248,18 @@ msgstr "lega"
 #. note: UI225..=226: the list modes.
 #. max: 41 px | about 7 characters | font flow | derived: width of the German text
 #. German: 41 px, 7 characters
-#: crates/bmp/src/game/scorers.rs:51
+#: crates/bmp/src/game/scorers.rs:52
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Spieler"
 msgstr "rosa"
 
 #. id: a9a4555b · Mod 2026 · Scorers and player statistics
-#. use: fn data_text; part of a line: keep the blanks at its start and end
-#. note: The value v of entry i of the "DATEN" block
+#. use: const YEAR; part of a line: keep the blanks at its start and end
+#. forms: follows a number; write singular|plural, e.g. " ANNO| ANNI", or one form for both
 #. max: 18 px | about 5 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 18 px, 5 characters
-#: crates/bmp/src/game/scorers.rs:103
+#: crates/bmp/src/game/scorers.rs:105
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid " JAHR"
@@ -6350,7 +6380,7 @@ msgstr " GARE "
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
 #. max: 19 px | about 5 characters | font micro4 | derived: width of the German text; joined with other text on the same line | screen edge at 228 px
 #. German: 19 px, 5 characters
-#: crates/bmp/src/game/scorers.rs:178
+#: crates/bmp/src/game/scorers.rs:179
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TORE:"
@@ -6361,7 +6391,7 @@ msgstr "GOL:"
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
 #. max: 28 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line | screen edge at 228 px
 #. German: 28 px, 7 characters
-#: crates/bmp/src/game/scorers.rs:187
+#: crates/bmp/src/game/scorers.rs:188
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "SPIELE:"
@@ -6372,7 +6402,7 @@ msgstr "GARE:"
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
 #. max: 24 px | about 6 characters | font micro4 | derived: width of the German text; joined with other text on the same line | screen edge at 228 px
 #. German: 24 px, 6 characters
-#: crates/bmp/src/game/scorers.rs:195
+#: crates/bmp/src/game/scorers.rs:196
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "DATEN:"
@@ -6383,7 +6413,7 @@ msgstr "DATI:"
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text | screen edge at 193 px
 #. German: 30 px, 7 characters
-#: crates/bmp/src/game/scorers.rs:213
+#: crates/bmp/src/game/scorers.rs:214
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TENDENZ"
@@ -6394,7 +6424,7 @@ msgstr "TREND"
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
 #. max: 49 px | about 11 characters | font micro4 | derived: width of the German text | screen edge at 86 px
 #. German: 49 px, 11 characters
-#: crates/bmp/src/game/scorers.rs:237
+#: crates/bmp/src/game/scorers.rs:238
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "ERSCHöPFUNG"
@@ -6405,7 +6435,7 @@ msgstr "STANCHEZZA"
 #. note: The top scorers of the current manager's league
 #. max: 92 px | about 15 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 92 px, 15 characters
-#: crates/bmp/src/game/scorers.rs:343
+#: crates/bmp/src/game/scorers.rs:344
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Die Besten der "
@@ -6416,7 +6446,7 @@ msgstr "I migliori della "
 #. note: The top scorers of the current manager's league
 #. max: 102 px | about 34 characters | font micro4 | derived: width of the German text | screen edge at 282 px
 #. German: 102 px, 34 characters
-#: crates/bmp/src/game/scorers.rs:347
+#: crates/bmp/src/game/scorers.rs:350
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "PL. SPIELER                 VEREIN"
@@ -6427,7 +6457,7 @@ msgstr "POS. MARCATORE          CLUB"
 #. note: The top scorers of the current manager's league
 #. max: 72 px | about 21 characters | font micro4 | derived: width of the German text | screen edge at 110 px
 #. German: 72 px, 21 characters
-#: crates/bmp/src/game/scorers.rs:348
+#: crates/bmp/src/game/scorers.rs:355
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TORE       TORE/SPIEL"
@@ -6438,7 +6468,7 @@ msgstr "RETI       RETI/GARA"
 #. note: The top scorers of the current manager's league
 #. max: 250 px | about 63 characters | font micro4 | measured: centred between x=35 and x=285
 #. German: 126 px, 32 characters
-#: crates/bmp/src/game/scorers.rs:441
+#: crates/bmp/src/game/scorers.rs:448
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "NOCH KEINE EINTRÄGE VORHANDEN..."
@@ -9487,8 +9517,8 @@ msgstr "Europa League"
 #. note: UI42..44 (DS:2388): league names.
 #. max: 52 px | about 11 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 46 px, 10 characters
-#: crates/bmp/src/game/tables.rs:28
-#: crates/bmp/src/game/tables.rs:30
+#: crates/bmp/src/game/tables.rs:29
+#: crates/bmp/src/game/tables.rs:31
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Bundesliga"
@@ -9499,8 +9529,8 @@ msgstr "Bundesliga"
 #. note: UI42..44 (DS:2388): league names.
 #. max: 52 px | about 12 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 45 px, 11 characters
-#: crates/bmp/src/game/tables.rs:28
-#: crates/bmp/src/game/tables.rs:30
+#: crates/bmp/src/game/tables.rs:29
+#: crates/bmp/src/game/tables.rs:31
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Zweite Liga"
@@ -9511,7 +9541,7 @@ msgstr "2. Bundesliga"
 #. note: UI42..44 (DS:2388): league names.
 #. max: 52 px | about 12 characters | font micro4 | derived: width of the German text
 #. German: 52 px, 12 characters
-#: crates/bmp/src/game/tables.rs:28
+#: crates/bmp/src/game/tables.rs:29
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Am.-Oberliga"
@@ -9522,7 +9552,7 @@ msgstr "Oberliga"
 #. note: MOD2026: the league names of a mod game, whose third tier is the 3. Liga.
 #. max: 46 px | about 12 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 26 px, 7 characters
-#: crates/bmp/src/game/tables.rs:30
+#: crates/bmp/src/game/tables.rs:31
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "3. Liga"
@@ -9533,7 +9563,7 @@ msgstr "3. Liga"
 #. note: LBL75..77 (DS:4b94): league table modes.
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
 #. German: 18 px, 4 characters
-#: crates/bmp/src/game/tables.rs:42
+#: crates/bmp/src/game/tables.rs:45
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HEIM"
@@ -9544,8 +9574,8 @@ msgstr "CASA"
 #. note: LBL75..77 (DS:4b94): league table modes.
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
 #. German: 28 px, 6 characters
-#: crates/bmp/src/game/tables.rs:42
-#: crates/bmp/src/game/tables.rs:65
+#: crates/bmp/src/game/tables.rs:45
+#: crates/bmp/src/game/tables.rs:68
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "GESAMT"
@@ -9556,7 +9586,7 @@ msgstr "TOTALE"
 #. note: LBL75..77 (DS:4b94): league table modes.
 #. max: 56 px | about 11 characters | font micro4 | measured: text button (57x12)
 #. German: 38 px, 8 characters
-#: crates/bmp/src/game/tables.rs:42
+#: crates/bmp/src/game/tables.rs:45
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUSWÄRTS"
@@ -9567,7 +9597,7 @@ msgstr "TRASFERTA"
 #. note: LBL78: league table column header.
 #. max: 297 px | about 105 characters | font micro4 | derived: width of the German text | screen edge at 311 px
 #. German: 297 px, 105 characters
-#: crates/bmp/src/game/tables.rs:44
+#: crates/bmp/src/game/tables.rs:47
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN                           BILANZ         SP       S-U-N      PUNKTE     TORE      TORDIFF."
@@ -9578,7 +9608,7 @@ msgstr "POS.  SQUADRA                         BILANCIO     PG       V-N-P      P
 #. note: LBL79, LBL80.
 #. max: 45 px | about 8 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 45 px, 8 characters
-#: crates/bmp/src/game/tables.rs:46
+#: crates/bmp/src/game/tables.rs:49
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Tabelle "
@@ -9588,7 +9618,7 @@ msgstr "Classifica "
 #. use: const MATCHDAY
 #. max: 56 px | about 8 characters | font flow | derived: width of the German text
 #. German: 56 px, 8 characters
-#: crates/bmp/src/game/tables.rs:47
+#: crates/bmp/src/game/tables.rs:50
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "SPIELTAG"
@@ -9599,7 +9629,7 @@ msgstr "GIORNATA"
 #. note: LBL70..73.
 #. max: 50 px | about 8 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 50 px, 8 characters
-#: crates/bmp/src/game/tables.rs:54
+#: crates/bmp/src/game/tables.rs:57
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "SPIELE  "
@@ -9609,7 +9639,7 @@ msgstr "GARE  "
 #. use: const FIXTURES_MATCHDAY; part of a line: keep the blanks at its start and end
 #. max: 64 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 64 px, 10 characters
-#: crates/bmp/src/game/tables.rs:55
+#: crates/bmp/src/game/tables.rs:58
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "SPIELTAG  "
@@ -9619,7 +9649,7 @@ msgstr "GIORNATA  "
 #. use: const FIXTURES_RESCHEDULED; part of a line: keep the blanks at its start and end
 #. max: 99 px | about 15 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 99 px, 15 characters
-#: crates/bmp/src/game/tables.rs:56
+#: crates/bmp/src/game/tables.rs:59
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NACHHOLSPIELE  "
@@ -9629,7 +9659,7 @@ msgstr "RECUPERI  "
 #. use: const FIXTURES_MINUTE
 #. max: 42 px | about 6 characters | font flow | derived: width of the German text
 #. German: 42 px, 6 characters
-#: crates/bmp/src/game/tables.rs:57
+#: crates/bmp/src/game/tables.rs:60
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "MINUTE"
@@ -9640,7 +9670,7 @@ msgstr "MINUTO"
 #. note: LBL74.
 #. max: 54 px | about 14 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 54 px, 14 characters
-#: crates/bmp/src/game/tables.rs:61
+#: crates/bmp/src/game/tables.rs:64
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PLATZ, STÄRKE "
@@ -9651,7 +9681,7 @@ msgstr "POSTO, FORZA "
 #. note: LBL81, LBL82..85 (DS:4bb0), LBL86.
 #. max: 178 px | about 56 characters | font micro4 | derived: width of the German text | screen edge at 255 px
 #. German: 178 px, 56 characters
-#: crates/bmp/src/game/tables.rs:64
+#: crates/bmp/src/game/tables.rs:67
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN               KONDITION   TECHNIK    FORM"
@@ -9661,7 +9691,7 @@ msgstr "POS.  SQUADRA             CONDIZIONE  TECNICA  FORMA"
 #. use: const STRENGTH_PARTS; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
 #. German: 26 px, 6 characters
-#: crates/bmp/src/game/tables.rs:65
+#: crates/bmp/src/game/tables.rs:68
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ABWEHR"
@@ -9671,7 +9701,7 @@ msgstr "DIFESA"
 #. use: const STRENGTH_PARTS; text button (57x12)
 #. max: 56 px | about 13 characters | font micro4 | measured: text button (57x12)
 #. German: 42 px, 10 characters
-#: crates/bmp/src/game/tables.rs:65
+#: crates/bmp/src/game/tables.rs:68
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "MITTELFELD"
@@ -9681,7 +9711,7 @@ msgstr "CENTROCAMPO"
 #. use: const STRENGTH_PARTS; text button (57x12)
 #. max: 56 px | about 11 characters | font micro4 | measured: text button (57x12)
 #. German: 24 px, 5 characters
-#: crates/bmp/src/game/tables.rs:65
+#: crates/bmp/src/game/tables.rs:68
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "STURM"
@@ -9691,7 +9721,7 @@ msgstr "ATTACCO"
 #. use: const STRENGTH_TITLE; start of a centred between x=61 and x=248; part of a line: keep the blanks at its start and end
 #. max: 53 px | about 8 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 53 px, 8 characters
-#: crates/bmp/src/game/tables.rs:66
+#: crates/bmp/src/game/tables.rs:69
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "STÄRKEN "
@@ -9702,7 +9732,7 @@ msgstr "VALORI "
 #. note: UI408, LBL43..69: opponent info texts.
 #. max: 56 px | about 14 characters | font micro4 | measured: text button (57x12)
 #. German: 40 px, 10 characters
-#: crates/bmp/src/game/tables.rs:69
+#: crates/bmp/src/game/tables.rs:72
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "REICHT MIR"
@@ -9712,7 +9742,7 @@ msgstr "MI BASTA"
 #. use: const INFO_TITLE; start of a centred in a box 224 px wide; part of a line: keep the blanks at its start and end
 #. max: 64 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 64 px, 10 characters
-#: crates/bmp/src/game/tables.rs:70
+#: crates/bmp/src/game/tables.rs:73
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Info Über "
@@ -9722,7 +9752,7 @@ msgstr "Info su "
 #. use: const INFO_FOREIGN
 #. max: 173 px | about 42 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 117 px, 29 characters
-#: crates/bmp/src/game/tables.rs:72
+#: crates/bmp/src/game/tables.rs:75
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "IHRE SPÄHER KöNNEN LEIDER NUR"
@@ -9732,7 +9762,7 @@ msgstr "GLI OSSERVATORI POSSONO PURTROPPO"
 #. use: const INFO_FOREIGN
 #. max: 173 px | about 45 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 123 px, 32 characters
-#: crates/bmp/src/game/tables.rs:73
+#: crates/bmp/src/game/tables.rs:76
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUF DEUTSCHEM BODEN OPERIEREN..."
@@ -9742,7 +9772,7 @@ msgstr "OPERARE SOLO SUL SUOLO TEDESCO..."
 #. use: const INFO_FOREIGN
 #. max: 173 px | about 42 characters | font micro4 | derived: width of the German text
 #. German: 173 px, 42 characters
-#: crates/bmp/src/game/tables.rs:74
+#: crates/bmp/src/game/tables.rs:77
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "WILL SAGEN: KEINE INFORMATIONEN VERFÜGBAR."
@@ -9752,7 +9782,7 @@ msgstr "IN PAROLE POVERE: NESSUNA INFORMAZIONE."
 #. use: const INFO_FIXTURES; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
 #. German: 54 px, 12 characters
-#: crates/bmp/src/game/tables.rs:76
+#: crates/bmp/src/game/tables.rs:79
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "RESTPROGRAMM"
@@ -9762,7 +9792,7 @@ msgstr "CALENDARIO"
 #. use: const INFO_SHOW; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
 #. German: 35 px, 8 characters
-#: crates/bmp/src/game/tables.rs:77
+#: crates/bmp/src/game/tables.rs:80
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ANZEIGEN"
@@ -9772,7 +9802,7 @@ msgstr "MOSTRA"
 #. use: const INFO_PLACE; part of a line: keep the blanks at its start and end
 #. max: 49 px | about 14 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 49 px, 14 characters
-#: crates/bmp/src/game/tables.rs:80
+#: crates/bmp/src/game/tables.rs:83
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " PLATZ IN DER "
@@ -9782,7 +9812,7 @@ msgstr " POSTO IN "
 #. use: const INFO_STRENGTH; part of a line: keep the blanks at its start and end
 #. max: 37 px | about 10 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 37 px, 10 characters
-#: crates/bmp/src/game/tables.rs:81
+#: crates/bmp/src/game/tables.rs:84
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid ", STÄRKE: "
@@ -9792,7 +9822,7 @@ msgstr ", FORZA: "
 #. use: const INFO_HOME_RECORD; part of a line: keep the blanks at its start and end
 #. max: 46 px | about 11 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 46 px, 11 characters
-#: crates/bmp/src/game/tables.rs:82
+#: crates/bmp/src/game/tables.rs:85
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HEIMBILANZ:"
@@ -9802,7 +9832,7 @@ msgstr "IN CASA:"
 #. use: const INFO_WINS; part of a line: keep the blanks at its start and end
 #. max: 29 px | about 8 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 29 px, 8 characters
-#: crates/bmp/src/game/tables.rs:83
+#: crates/bmp/src/game/tables.rs:86
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " SIEGE, "
@@ -9812,7 +9842,7 @@ msgstr " VINTE, "
 #. use: const INFO_DRAWS; part of a line: keep the blanks at its start and end
 #. max: 32 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 32 px, 9 characters
-#: crates/bmp/src/game/tables.rs:84
+#: crates/bmp/src/game/tables.rs:87
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " UNENT., "
@@ -9822,7 +9852,7 @@ msgstr " PARI, "
 #. use: const INFO_LOSSES; part of a line: keep the blanks at its start and end
 #. max: 21 px | about 6 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 21 px, 6 characters
-#: crates/bmp/src/game/tables.rs:85
+#: crates/bmp/src/game/tables.rs:88
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " NIED."
@@ -9832,7 +9862,7 @@ msgstr " PERSE"
 #. use: const INFO_AWAY_RECORD; part of a line: keep the blanks at its start and end
 #. max: 66 px | about 15 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 66 px, 15 characters
-#: crates/bmp/src/game/tables.rs:86
+#: crates/bmp/src/game/tables.rs:89
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUSWÄRTSBILANZ:"
@@ -9842,7 +9872,7 @@ msgstr "IN TRASFERTA:"
 #. use: const INFO_LAST_GAMES; left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 73 px | about 19 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 73 px, 19 characters
-#: crates/bmp/src/game/tables.rs:87
+#: crates/bmp/src/game/tables.rs:90
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "DIE LETZTEN SPIELE:"
@@ -9852,7 +9882,7 @@ msgstr "ULTIME PARTITE:"
 #. use: const INFO_GOALS_PER_GAME; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 55 px | about 15 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 55 px, 15 characters
-#: crates/bmp/src/game/tables.rs:88
+#: crates/bmp/src/game/tables.rs:91
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "TORE PRO SPIEL "
@@ -9862,7 +9892,7 @@ msgstr "GOL A PARTITA "
 #. use: const INFO_SERIES; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 28 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 28 px, 7 characters
-#: crates/bmp/src/game/tables.rs:89
+#: crates/bmp/src/game/tables.rs:92
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "SERIEN "
@@ -9872,7 +9902,7 @@ msgstr "SERIE "
 #. use: const INFO_IN_A_ROW; part of a line: keep the blanks at its start and end
 #. max: 63 px | about 17 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 63 px, 17 characters
-#: crates/bmp/src/game/tables.rs:90
+#: crates/bmp/src/game/tables.rs:93
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " SPIELE IN FOLGE "
@@ -9882,7 +9912,7 @@ msgstr " PARTITE DI FILA "
 #. use: const INFO_NO_SERIES; left-aligned text
 #. max: 154 px | about 37 characters | font micro4 | derived: width of the German text
 #. German: 154 px, 37 characters
-#: crates/bmp/src/game/tables.rs:91
+#: crates/bmp/src/game/tables.rs:94
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KEINE BEMERKENSWERTE SERIE VORHANDEN."
@@ -9892,7 +9922,7 @@ msgstr "NESSUNA SERIE DEGNA DI NOTA."
 #. use: const INFO_HISTORY; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 119 px | about 29 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 119 px, 29 characters
-#: crates/bmp/src/game/tables.rs:94
+#: crates/bmp/src/game/tables.rs:97
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HISTORISCHE ERGEBNISSE GEGEN "
@@ -9902,7 +9932,7 @@ msgstr "PRECEDENTI CONTRO "
 #. use: const INFO_HISTORY_NONE; part of a line: keep the blanks at its start and end
 #. max: 43 px | about 11 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 43 px, 11 characters
-#: crates/bmp/src/game/tables.rs:96
+#: crates/bmp/src/game/tables.rs:99
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " NOCH KEINE"
@@ -9912,7 +9942,7 @@ msgstr " NESSUNO"
 #. use: const INFO_ETERNAL; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 117 px | about 30 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 117 px, 30 characters
-#: crates/bmp/src/game/tables.rs:98
+#: crates/bmp/src/game/tables.rs:101
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PUNKTE IN DER EWIGEN TABELLE: "
@@ -9922,7 +9952,7 @@ msgstr "PUNTI IN CLASSIFICA PERPETUA: "
 #. use: const INFO_ETERNAL_NONE
 #. max: 89 px | about 23 characters | font micro4 | derived: width of the German text
 #. German: 89 px, 23 characters
-#: crates/bmp/src/game/tables.rs:99
+#: crates/bmp/src/game/tables.rs:102
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NOCH KEINEN EINZIGEN..."
@@ -9933,7 +9963,7 @@ msgstr "NEANCHE UNO..."
 #. note: LBL26..28: where a streak happened (total, home, away); used only by the English game option (DS:224e != DS:2252), after the category.
 #. max: 40 px | about 9 characters | font micro4 | derived: width of the widest German text of this list; joined with other text on the same line
 #. German: 33 px, 8 characters
-#: crates/bmp/src/game/tables.rs:102
+#: crates/bmp/src/game/tables.rs:105
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ZUHAUSE "
@@ -9944,7 +9974,7 @@ msgstr "IN CASA "
 #. note: LBL26..28: where a streak happened (total, home, away); used only by the English game option (DS:224e != DS:2252), after the category.
 #. max: 40 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 40 px, 9 characters
-#: crates/bmp/src/game/tables.rs:102
+#: crates/bmp/src/game/tables.rs:105
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUSWÄRTS "
@@ -9955,7 +9985,7 @@ msgstr "IN TRASF. "
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 12 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 38 px, 8 characters
-#: crates/bmp/src/game/tables.rs:105
+#: crates/bmp/src/game/tables.rs:108
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "GEWONNEN"
@@ -9966,7 +9996,7 @@ msgstr "VINTE"
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 13 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 35 px, 8 characters
-#: crates/bmp/src/game/tables.rs:106
+#: crates/bmp/src/game/tables.rs:109
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "VERLOREN"
@@ -9977,7 +10007,7 @@ msgstr "PERSE"
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 13 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 57 px, 13 characters
-#: crates/bmp/src/game/tables.rs:107
+#: crates/bmp/src/game/tables.rs:110
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "UNENTSCHIEDEN"
@@ -9988,7 +10018,7 @@ msgstr "PAREGGIATE"
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 14 characters | font micro4 | derived: width of the German text
 #. German: 61 px, 14 characters
-#: crates/bmp/src/game/tables.rs:108
+#: crates/bmp/src/game/tables.rs:111
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NICHT GEWONNEN"
@@ -9999,7 +10029,7 @@ msgstr "SENZA VINCERE"
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 14 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 58 px, 14 characters
-#: crates/bmp/src/game/tables.rs:109
+#: crates/bmp/src/game/tables.rs:112
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NICHT VERLOREN"
@@ -10010,7 +10040,7 @@ msgstr "SENZA PERDERE"
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 14 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 54 px, 13 characters
-#: crates/bmp/src/game/tables.rs:110
+#: crates/bmp/src/game/tables.rs:113
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "OHNE GEGENTOR"
@@ -10021,7 +10051,7 @@ msgstr "SENZA GOL PRESI"
 #. note: LBL29..35: streak categories.
 #. max: 61 px | about 15 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 56 px, 14 characters
-#: crates/bmp/src/game/tables.rs:111
+#: crates/bmp/src/game/tables.rs:114
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "OHNE TORERFOLG"
@@ -10032,7 +10062,7 @@ msgstr "SENZA SEGNARE"
 #. note: LBL36..38: column suffix by side (home, away, total).
 #. max: 51 px | about 14 characters | font micro4 | derived: width of the widest German text of this list; joined with other text on the same line
 #. German: 31 px, 9 characters
-#: crates/bmp/src/game/tables.rs:114
+#: crates/bmp/src/game/tables.rs:117
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "(HEIM):  "
@@ -10043,7 +10073,7 @@ msgstr "(CASA):  "
 #. note: LBL36..38: column suffix by side (home, away, total).
 #. max: 51 px | about 13 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 51 px, 13 characters
-#: crates/bmp/src/game/tables.rs:114
+#: crates/bmp/src/game/tables.rs:117
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "(AUSWÄRTS):  "
@@ -10054,7 +10084,7 @@ msgstr "(TRASFERTA):  "
 #. note: LBL36..38: column suffix by side (home, away, total).
 #. max: 51 px | about 13 characters | font micro4 | derived: width of the widest German text of this list; joined with other text on the same line
 #. German: 41 px, 11 characters
-#: crates/bmp/src/game/tables.rs:114
+#: crates/bmp/src/game/tables.rs:117
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "(GESAMT):  "
@@ -10065,7 +10095,7 @@ msgstr "(TOTALE):  "
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 17 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 62 px, 15 characters
-#: crates/bmp/src/game/tables.rs:119
+#: crates/bmp/src/game/tables.rs:122
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER H-SIEG"
@@ -10076,7 +10106,7 @@ msgstr "MAX VITT. CASA"
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 18 characters | font micro4 | derived: width of the German text
 #. German: 71 px, 18 characters
-#: crates/bmp/src/game/tables.rs:120
+#: crates/bmp/src/game/tables.rs:123
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE H-NIEDERL."
@@ -10087,7 +10117,7 @@ msgstr "MAX SCONF. CASA"
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 18 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 58 px, 15 characters
-#: crates/bmp/src/game/tables.rs:121
+#: crates/bmp/src/game/tables.rs:124
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE H-TORE"
@@ -10098,7 +10128,7 @@ msgstr "GOL FATTI CASA"
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 17 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 65 px, 16 characters
-#: crates/bmp/src/game/tables.rs:122
+#: crates/bmp/src/game/tables.rs:125
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE H-TORE"
@@ -10109,7 +10139,7 @@ msgstr "GOL SUBITI CASA"
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 17 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 62 px, 15 characters
-#: crates/bmp/src/game/tables.rs:123
+#: crates/bmp/src/game/tables.rs:126
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER A-SIEG"
@@ -10120,7 +10150,7 @@ msgstr "MAX VITT. TRASF."
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 18 characters | font micro4 | derived: width of the German text
 #. German: 71 px, 18 characters
-#: crates/bmp/src/game/tables.rs:124
+#: crates/bmp/src/game/tables.rs:127
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE A-NIEDERL."
@@ -10131,7 +10161,7 @@ msgstr "MAX SCONF. TRASF."
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 18 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 58 px, 15 characters
-#: crates/bmp/src/game/tables.rs:125
+#: crates/bmp/src/game/tables.rs:128
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE A-TORE"
@@ -10142,7 +10172,7 @@ msgstr "GOL FATTI TRASF."
 #. note: UI101..108: record labels of slots 0..7.
 #. max: 71 px | about 17 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 65 px, 16 characters
-#: crates/bmp/src/game/tables.rs:126
+#: crates/bmp/src/game/tables.rs:129
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE A-TORE"
@@ -10153,7 +10183,7 @@ msgstr "GOL SUBITI TRASF."
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
 #. max: 63 px | about 15 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 54 px, 13 characters
-#: crates/bmp/src/game/tables.rs:130
+#: crates/bmp/src/game/tables.rs:133
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER SIEG"
@@ -10164,7 +10194,7 @@ msgstr "MAX VITTORIA"
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
 #. max: 63 px | about 16 characters | font micro4 | derived: width of the German text
 #. German: 63 px, 16 characters
-#: crates/bmp/src/game/tables.rs:131
+#: crates/bmp/src/game/tables.rs:134
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE NIEDERL."
@@ -10175,7 +10205,7 @@ msgstr "MAX SCONFITTA"
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
 #. max: 63 px | about 16 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 50 px, 13 characters
-#: crates/bmp/src/game/tables.rs:132
+#: crates/bmp/src/game/tables.rs:135
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE TORE"
@@ -10186,7 +10216,7 @@ msgstr "GOL FATTI"
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
 #. max: 63 px | about 15 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 57 px, 14 characters
-#: crates/bmp/src/game/tables.rs:133
+#: crates/bmp/src/game/tables.rs:136
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE TORE"
@@ -10197,18 +10227,50 @@ msgstr "GOL SUBITI"
 #. note: LBL69.
 #. max: 90 px | about 22 characters | font micro4 | derived: width of the German text
 #. German: 90 px, 22 characters
-#: crates/bmp/src/game/tables.rs:136
+#: crates/bmp/src/game/tables.rs:139
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NOCH KEINE EINTRAGUNG."
 msgstr "ANCORA NESSUN DATO."
+
+#. id: 82cdcfac · original game · League tables, fixtures, strengths, opponent info
+#. use: fn format_position_strength, fn draw_opponent_info_body
+#. note: mark after the number of the place in the table (what follows: ' PLATZ IN DER ' and the league's name)
+#. max: 2 px | about 1 characters | font micro4 | derived: width of the German text
+#. German: 2 px, 1 characters
+#: crates/bmp/src/game/tables.rs:295
+#: crates/bmp/src/game/tables.rs:1256
+msgctxt "bmp::game::tables|ordinal-place"
+msgid "."
+msgstr ""
+
+#. id: ca51e936 · original game · League tables, fixtures, strengths, opponent info
+#. use: fn screen_league_table, fn screen_fixtures
+#. note: mark after the number of the match day (what follows: 'SPIELTAG  ')
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text
+#. German: 3 px, 1 characters
+#: crates/bmp/src/game/tables.rs:589
+#: crates/bmp/src/game/tables.rs:708
+msgctxt "bmp::game::tables|ordinal-day"
+msgid "."
+msgstr ""
+
+#. id: 3ef07a7c · original game · League tables, fixtures, strengths, opponent info
+#. use: fn screen_fixtures
+#. note: mark after the number of the minute of the match (what follows: 'MINUTE')
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text
+#. German: 3 px, 1 characters
+#: crates/bmp/src/game/tables.rs:730
+msgctxt "bmp::game::tables|ordinal-minute"
+msgid "."
+msgstr ""
 
 #. id: ef46194d · original game · League tables, fixtures, strengths, opponent info
 #. use: const HALF_ICONS; text button (57x12); part of a line: keep the blanks at its start and end
 #. note: DS:292c, DS:2934..2956, DS:2958, DS:295c: the texts of the remaining fixtures.
 #. max: 56 px | about 13 characters | font micro4 | measured: text button (57x12)
 #. German: 42 px, 10 characters
-#: crates/bmp/src/game/tables.rs:1031
+#: crates/bmp/src/game/tables.rs:1058
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "RÜCKRUNDE "
@@ -10219,7 +10281,7 @@ msgstr "RITORNO "
 #. note: DS:292c, DS:2934..2956, DS:2958, DS:295c: the texts of the remaining fixtures.
 #. max: 56 px | about 13 characters | font micro4 | measured: text button (57x12)
 #. German: 37 px, 9 characters
-#: crates/bmp/src/game/tables.rs:1031
+#: crates/bmp/src/game/tables.rs:1058
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HINRUNDE "
@@ -10229,7 +10291,7 @@ msgstr "ANDATA "
 #. use: const HALF_TITLES; start of a centred in a box 224 px wide
 #. max: 28 px | about 4 characters | font flow | derived: width of the widest German text of this list
 #. German: 17 px, 3 characters
-#: crates/bmp/src/game/tables.rs:1032
+#: crates/bmp/src/game/tables.rs:1059
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Hin"
@@ -10239,7 +10301,7 @@ msgstr "Andata"
 #. use: const HALF_TITLES; start of a centred in a box 224 px wide
 #. max: 28 px | about 4 characters | font flow | derived: width of the German text
 #. German: 28 px, 4 characters
-#: crates/bmp/src/game/tables.rs:1032
+#: crates/bmp/src/game/tables.rs:1059
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "Rück"
@@ -10249,7 +10311,7 @@ msgstr "Ritorno"
 #. use: const FIXTURES_TITLE; part of a line: keep the blanks at its start and end
 #. max: 38 px | about 7 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 38 px, 7 characters
-#: crates/bmp/src/game/tables.rs:1033
+#: crates/bmp/src/game/tables.rs:1060
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "spiele "
@@ -10259,7 +10321,7 @@ msgstr ": "
 #. use: const FIXTURES_INFO; text button (57x12)
 #. max: 56 px | about 13 characters | font micro4 | measured: text button (57x12)
 #. German: 17 px, 4 characters
-#: crates/bmp/src/game/tables.rs:1034
+#: crates/bmp/src/game/tables.rs:1061
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "INFO"
@@ -10269,7 +10331,7 @@ msgstr "INFO"
 #. use: const FIXTURES_HEADERS; left-aligned text; centred text
 #. max: 55 px | about 12 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 27 px, 6 characters
-#: crates/bmp/src/game/tables.rs:1035
+#: crates/bmp/src/game/tables.rs:1062
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "GEGNER"
@@ -10279,7 +10341,7 @@ msgstr "AVVERSARIO"
 #. use: const FIXTURES_HEADERS; left-aligned text; centred text
 #. max: 55 px | about 14 characters | font micro4 | derived: width of the German text
 #. German: 55 px, 14 characters
-#: crates/bmp/src/game/tables.rs:1035
+#: crates/bmp/src/game/tables.rs:1062
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PLATZ (STÄRKE)"
@@ -10289,7 +10351,7 @@ msgstr "POSTO (FORZA)"
 #. use: const FIXTURES_HEADERS; left-aligned text; centred text
 #. max: 55 px | about 11 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 23 px, 5 characters
-#: crates/bmp/src/game/tables.rs:1035
+#: crates/bmp/src/game/tables.rs:1062
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "DATUM"
@@ -10299,7 +10361,7 @@ msgstr "DATA"
 #. use: const FIXTURES_HEADERS; left-aligned text; centred text
 #. max: 55 px | about 12 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 35 px, 8 characters
-#: crates/bmp/src/game/tables.rs:1035
+#: crates/bmp/src/game/tables.rs:1062
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERGEBNIS"
@@ -10992,111 +11054,11 @@ msgctxt "bmp::game::widgets"
 msgid "OKAY"
 msgstr "OK"
 
-#. id: cfc266ff · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 13 characters
-#: crates/bmp/src/hd/facilities.rs:129
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "Software 2000"
-msgstr "Software 2000"
-
-#. id: 68cd6b75 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 4 characters
-#: crates/bmp/src/hd/facilities.rs:130
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "Foto"
-msgstr "Foto"
-
-#. id: f6bbbf79 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 3 characters
-#: crates/bmp/src/hd/facilities.rs:131
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "Oka"
-msgstr "Oka"
-
-#. id: 4ac9a1bc · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 3 characters
-#: crates/bmp/src/hd/facilities.rs:132
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "KBC"
-msgstr "KBC"
-
-#. id: 0b2562b5 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 8 characters
-#: crates/bmp/src/hd/facilities.rs:133
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "Stahl KG"
-msgstr "Stahl KG"
-
-#. id: 72279fc9 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 6 characters
-#: crates/bmp/src/hd/facilities.rs:134
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "V-Bank"
-msgstr "V-Bank"
-
-#. id: e5f8a3f0 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 6 characters
-#: crates/bmp/src/hd/facilities.rs:135
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "Studio"
-msgstr "Studio"
-
-#. id: ba99ff4d · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 6 characters
-#: crates/bmp/src/hd/facilities.rs:136
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "Chemie"
-msgstr "Chemie"
-
-#. id: b978a298 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 4 characters
-#: crates/bmp/src/hd/facilities.rs:137
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "KRON"
-msgstr "KRON"
-
-#. id: 342dbaca · Mod 2026 · HD view: labels painted into menu sheets and the stadium
-#. use: fn sponsors; label painted into HD artwork
-#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 8 characters
-#: crates/bmp/src/hd/facilities.rs:138
-#, fuzzy
-msgctxt "bmp::hd::facilities"
-msgid "SOFTWARE"
-msgstr "SOFTWARE"
-
 #. id: 7e47d01c · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 9 characters
-#: crates/bmp/src/hd/facilities.rs:305
+#: crates/bmp/src/hd/facilities.rs:328
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Zuschauer"
@@ -11106,7 +11068,7 @@ msgstr "Spettatori"
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 12 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 12 characters
-#: crates/bmp/src/hd/facilities.rs:310
+#: crates/bmp/src/hd/facilities.rs:337
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Gelbe Karten"
@@ -11114,9 +11076,9 @@ msgstr "Ammonizioni"
 
 #. id: 913cf4f3 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
-#. max: 12 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 11 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 11 characters
-#: crates/bmp/src/hd/facilities.rs:311
+#: crates/bmp/src/hd/facilities.rs:338
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Rote Karten"
@@ -11124,9 +11086,9 @@ msgstr "Espulsioni"
 
 #. id: 63f21534 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
-#. max: 12 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 8 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 8 characters
-#: crates/bmp/src/hd/facilities.rs:312
+#: crates/bmp/src/hd/facilities.rs:339
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Verletzt"
@@ -11134,9 +11096,9 @@ msgstr "Infortunati"
 
 #. id: 017a6dc1 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
-#. max: 12 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 7 characters
-#: crates/bmp/src/hd/facilities.rs:313
+#: crates/bmp/src/hd/facilities.rs:340
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Spieler"
@@ -11144,9 +11106,9 @@ msgstr "Giocatori"
 
 #. id: 8824179d · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
-#. max: 12 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 7 characters
-#: crates/bmp/src/hd/facilities.rs:314
+#: crates/bmp/src/hd/facilities.rs:341
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Chancen"
@@ -11156,7 +11118,7 @@ msgstr "Occasioni"
 #. use: fn menu; label painted into HD artwork
 #. max: 16 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 16 characters
-#: crates/bmp/src/hd/facilities.rs:404
+#: crates/bmp/src/hd/facilities.rs:439
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Sportnachrichten"
@@ -11166,7 +11128,7 @@ msgstr "Notizie sportive"
 #. use: fn menu; label painted into HD artwork
 #. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 7 characters
-#: crates/bmp/src/hd/facilities.rs:409
+#: crates/bmp/src/hd/facilities.rs:446
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Fu~ball"
@@ -11176,7 +11138,7 @@ msgstr "Calcio"
 #. use: fn menu; label painted into HD artwork
 #. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 7 characters
-#: crates/bmp/src/hd/facilities.rs:410
+#: crates/bmp/src/hd/facilities.rs:453
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "AUSGABE"
@@ -11186,7 +11148,7 @@ msgstr "NUMERO"
 #. use: fn menu; label painted into HD artwork
 #. max: 2 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 2 characters
-#: crates/bmp/src/hd/facilities.rs:415
+#: crates/bmp/src/hd/facilities.rs:462
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "OK"
@@ -11196,7 +11158,7 @@ msgstr "OK"
 #. use: fn menu; label painted into HD artwork
 #. max: 4 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 4 characters
-#: crates/bmp/src/hd/facilities.rs:416
+#: crates/bmp/src/hd/facilities.rs:465
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "NEIN"
@@ -11204,9 +11166,9 @@ msgstr "NO"
 
 #. id: 1d50c4de · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
-#. max: 3 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 2 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 2 characters
-#: crates/bmp/src/hd/facilities.rs:527
+#: crates/bmp/src/hd/facilities.rs:581
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "AN"
@@ -11216,7 +11178,7 @@ msgstr "ON"
 #. use: fn menu; label painted into HD artwork
 #. max: 3 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 3 characters
-#: crates/bmp/src/hd/facilities.rs:527
+#: crates/bmp/src/hd/facilities.rs:581
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "AUS"
@@ -11226,7 +11188,7 @@ msgstr "OFF"
 #. use: fn menu; label painted into HD artwork
 #. max: 35 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 35 characters
-#: crates/bmp/src/hd/facilities.rs:552
+#: crates/bmp/src/hd/facilities.rs:607
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "BUNDESLIGA MANAGER   /   HIGHSCORES"
@@ -11236,7 +11198,7 @@ msgstr "BUNDESLIGA MANAGER   /   RECORD"
 #. use: fn menu; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 9 characters
-#: crates/bmp/src/hd/facilities.rs:575
+#: crates/bmp/src/hd/facilities.rs:632
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "SPONSOREN"
@@ -11246,7 +11208,7 @@ msgstr "SPONSOR"
 #. use: fn menu; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 9 characters
-#: crates/bmp/src/hd/facilities.rs:576
+#: crates/bmp/src/hd/facilities.rs:639
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "EINNAHMEN"
@@ -11256,7 +11218,7 @@ msgstr "ENTRATE"
 #. use: fn menu; label painted into HD artwork
 #. max: 8 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 8 characters
-#: crates/bmp/src/hd/facilities.rs:577
+#: crates/bmp/src/hd/facilities.rs:646
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "AUSGABEN"
@@ -11264,9 +11226,9 @@ msgstr "USCITE"
 
 #. id: d4bcb02a · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
-#. max: 14 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 13 characters
-#: crates/bmp/src/hd/facilities.rs:579
+#: crates/bmp/src/hd/facilities.rs:652
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Trikotwerbung"
@@ -11274,9 +11236,9 @@ msgstr "Sponsor maglia"
 
 #. id: 43befe10 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
-#. max: 14 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 13 characters
-#: crates/bmp/src/hd/facilities.rs:580
+#: crates/bmp/src/hd/facilities.rs:653
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Bandenwerbung"
@@ -11286,7 +11248,7 @@ msgstr "Bordo campo"
 #. use: fn menu; label painted into HD artwork
 #. max: 14 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 14 characters
-#: crates/bmp/src/hd/facilities.rs:581
+#: crates/bmp/src/hd/facilities.rs:654
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "TV-]bertragung"
@@ -11294,9 +11256,9 @@ msgstr "Diritti TV"
 
 #. id: 8c5afcd4 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
-#. max: 14 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 13 characters
-#: crates/bmp/src/hd/facilities.rs:582
+#: crates/bmp/src/hd/facilities.rs:655
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Werbeausgaben"
@@ -11304,9 +11266,9 @@ msgstr "Spese pubblic."
 
 #. id: 64d71429 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
-#. max: 14 characters | derived: length of the longest German text in this place; drawn into a picture
+#. max: 5 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 5 characters
-#: crates/bmp/src/hd/facilities.rs:583
+#: crates/bmp/src/hd/facilities.rs:656
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Summe"
@@ -11316,9 +11278,9 @@ msgstr "Totale"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 8 characters
-#: crates/bmp/src/hd/office_art.rs:189
-#: crates/bmp/src/hd/office_art.rs:192
-#: crates/bmp/src/hd/office_art.rs:195
+#: crates/bmp/src/hd/office_art.rs:190
+#: crates/bmp/src/hd/office_art.rs:193
+#: crates/bmp/src/hd/office_art.rs:196
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "BUNDESL."
@@ -11328,9 +11290,9 @@ msgstr "BUNDESL."
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:190
-#: crates/bmp/src/hd/office_art.rs:193
-#: crates/bmp/src/hd/office_art.rs:196
+#: crates/bmp/src/hd/office_art.rs:191
+#: crates/bmp/src/hd/office_art.rs:194
+#: crates/bmp/src/hd/office_art.rs:197
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "2.LIGA"
@@ -11340,9 +11302,9 @@ msgstr "2.LIGA"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:191
-#: crates/bmp/src/hd/office_art.rs:194
-#: crates/bmp/src/hd/office_art.rs:197
+#: crates/bmp/src/hd/office_art.rs:192
+#: crates/bmp/src/hd/office_art.rs:195
+#: crates/bmp/src/hd/office_art.rs:198
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "3.LIGA"
@@ -11352,7 +11314,7 @@ msgstr "3.LIGA"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 5 characters
-#: crates/bmp/src/hd/office_art.rs:204
+#: crates/bmp/src/hd/office_art.rs:205
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "DFB\nPOKAL"
@@ -11362,7 +11324,7 @@ msgstr "COPPA DI\nGERMANIA"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:205
+#: crates/bmp/src/hd/office_art.rs:206
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "CHAMP.\nLEAGUE"
@@ -11372,7 +11334,7 @@ msgstr "CHAMP.\nLEAGUE"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:206
+#: crates/bmp/src/hd/office_art.rs:207
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "CONF.\nLEAGUE"
@@ -11382,7 +11344,7 @@ msgstr "CONF.\nLEAGUE"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:207
+#: crates/bmp/src/hd/office_art.rs:208
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "EUROPA\nLEAGUE"
@@ -11392,7 +11354,7 @@ msgstr "EUROPA\nLEAGUE"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 9 characters
-#: crates/bmp/src/hd/office_art.rs:210
+#: crates/bmp/src/hd/office_art.rs:211
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "HIGHSCORE"
@@ -11402,7 +11364,7 @@ msgstr "RECORD"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 5 characters
-#: crates/bmp/src/hd/office_art.rs:212
+#: crates/bmp/src/hd/office_art.rs:213
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "HAUPT\nMENU"
@@ -11412,7 +11374,7 @@ msgstr "MENU\nINIZIALE"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:213
+#: crates/bmp/src/hd/office_art.rs:214
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "WEITER"
@@ -11422,7 +11384,7 @@ msgstr "AVANTI"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 3 characters
-#: crates/bmp/src/hd/office_art.rs:215
+#: crates/bmp/src/hd/office_art.rs:216
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "NEU"
@@ -11432,7 +11394,7 @@ msgstr "NUOVO"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 9 characters
-#: crates/bmp/src/hd/office_art.rs:219
+#: crates/bmp/src/hd/office_art.rs:220
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "STATISTIK"
@@ -11442,7 +11404,7 @@ msgstr "STATIST."
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 7 characters
-#: crates/bmp/src/hd/office_art.rs:220
+#: crates/bmp/src/hd/office_art.rs:221
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "5-JAHRE\nWERTUNG"
@@ -11452,7 +11414,7 @@ msgstr "RANKING\n5 ANNI"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd/office_art.rs:221
+#: crates/bmp/src/hd/office_art.rs:222
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "ARCHIV"
@@ -11462,52 +11424,51 @@ msgstr "ARCHIVIO"
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 8 characters
-#: crates/bmp/src/hd/office_art.rs:222
+#: crates/bmp/src/hd/office_art.rs:223
 msgctxt "bmp::hd::office_art"
 msgid "FINANZEN"
 msgstr ""
 
 #. id: 9ffaa695 · Mod 2026 · HD view: labels painted into pictures
-#. use: const sk; label painted into HD artwork
-#. max: 3 characters | derived: length of the longest German text in this place; drawn into a picture
+#. use: fn labels; label painted into HD artwork
+#. max: 2 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 2 characters
-#: crates/bmp/src/hd/typeface.rs:222
-#: crates/bmp/src/hd/typeface.rs:224
+#: crates/bmp/src/hd/typeface.rs:246
+#: crates/bmp/src/hd/typeface.rs:248
 #, fuzzy
 msgctxt "bmp::hd::typeface"
 msgid "AN"
 msgstr "ON"
 
 #. id: 106d5da8 · Mod 2026 · HD view: labels painted into pictures
-#. use: const sk; label painted into HD artwork
+#. use: fn labels; label painted into HD artwork
 #. max: 3 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 3 characters
-#: crates/bmp/src/hd/typeface.rs:223
-#: crates/bmp/src/hd/typeface.rs:225
+#: crates/bmp/src/hd/typeface.rs:247
+#: crates/bmp/src/hd/typeface.rs:249
 #, fuzzy
 msgctxt "bmp::hd::typeface"
 msgid "AUS"
 msgstr "OFF"
 
 #. id: 8f41875c · Mod 2026 · HD view: labels painted into pictures
-#. use: const sk; label painted into HD artwork
+#. use: fn labels; label painted into HD artwork
 #. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 7 characters
-#: crates/bmp/src/hd/typeface.rs:227
+#: crates/bmp/src/hd/typeface.rs:251
 #, fuzzy
 msgctxt "bmp::hd::typeface"
 msgid "EINSATZ"
 msgstr "IMPEGNO"
 
-#. id: 3db4e86e · Mod 2026 · HD view: title
-#. use: fn intro_hd_follows_original; label painted into HD artwork
-#. max: 2 characters | derived: length of the longest German text in this place; drawn into a picture
-#. German: 2 characters
-#: crates/bmp/src/intro/hd.rs:154
-#, fuzzy
-msgctxt "bmp::intro::hd"
-msgid "HD"
-msgstr "HD"
+#. id: c32c211f · Mod 2026 · HD view
+#. use: fn new; label painted into HD artwork
+#. max: 6 characters | derived: length of the longest German text in this place; drawn into a picture
+#. German: 6 characters
+#: crates/bmp/src/hd.rs:717
+msgctxt "bmp::hd"
+msgid "JUGEND"
+msgstr ""
 
 #. id: 0e4607bc · original game · Team editor: club page
 #. use: fn edit_panel; line of the team editor's message box
@@ -12751,7 +12712,7 @@ msgstr "Dicembre"
 #. note: Lays out the sidebar
 #. max: 30 px | about 5 characters | font flow | derived: width of the German text; font assumed
 #. German: 30 px, 5 characters
-#: crates/bmp-game/src/news.rs:1027
+#: crates/bmp-game/src/news.rs:1028
 #, fuzzy
 msgctxt "bmp_game::news"
 msgid ".MIN)"
@@ -12760,9 +12721,9 @@ msgstr "')"
 #. id: 43254c25 · original game · Season messages
 #. use: fn hooligan_damage
 #. note: Hooligans of the last home game (flag set at kick-off) damage the stadium
-#. max: 175 px | about 28 characters | font flow | derived: width of the widest German text of this list; font assumed
+#. max: 133 px | about 22 characters | font flow | derived: width of the German text; font assumed
 #. German: 133 px, 22 characters
-#: crates/bmp-game/src/season.rs:408
+#: crates/bmp-game/src/season.rs:409
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Randalierer im Stadion"
@@ -12773,7 +12734,7 @@ msgstr "I teppisti allo stadio"
 #. note: Hooligans of the last home game (flag set at kick-off) damage the stadium
 #. max: 175 px | about 27 characters | font flow | derived: width of the German text; font assumed
 #. German: 175 px, 27 characters
-#: crates/bmp-game/src/season.rs:409
+#: crates/bmp-game/src/season.rs:410
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "richteten einen Sachschaden"
@@ -12784,7 +12745,7 @@ msgstr "hanno causato danni"
 #. note: The third line of the hooligan message
 #. max: 25 px | about 4 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
 #. German: 25 px, 4 characters
-#: crates/bmp-game/src/season.rs:419
+#: crates/bmp-game/src/season.rs:420
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "von "
@@ -12795,7 +12756,7 @@ msgstr "per "
 #. note: The third line of the hooligan message
 #. max: 21 px | about 4 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
 #. German: 21 px, 4 characters
-#: crates/bmp-game/src/season.rs:424
+#: crates/bmp-game/src/season.rs:425
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid " an."
@@ -12806,7 +12767,7 @@ msgstr " in tutto."
 #. note: A Bundesliga stadium's comfort is graded down with chance 1 / (443 - 52 * comfort).
 #. max: 196 px | about 29 characters | font flow | derived: width of the German text; font assumed
 #. German: 196 px, 29 characters
-#: crates/bmp-game/src/season.rs:438
+#: crates/bmp-game/src/season.rs:439
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "In der neuen Komfortbewertung"
@@ -12815,9 +12776,9 @@ msgstr "Nella nuova valutazione"
 #. id: 65ff823a · original game · Season messages
 #. use: fn comfort_downgrade
 #. note: A Bundesliga stadium's comfort is graded down with chance 1 / (443 - 52 * comfort).
-#. max: 196 px | about 32 characters | font flow | derived: width of the widest German text of this list; font assumed
+#. max: 174 px | about 29 characters | font flow | derived: width of the German text; font assumed
 #. German: 174 px, 29 characters
-#: crates/bmp-game/src/season.rs:439
+#: crates/bmp-game/src/season.rs:440
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "wird ihr Stadion um eine Note"
@@ -12826,9 +12787,9 @@ msgstr "del comfort lo stadio"
 #. id: 722d1a78 · original game · Season messages
 #. use: fn comfort_downgrade
 #. note: A Bundesliga stadium's comfort is graded down with chance 1 / (443 - 52 * comfort).
-#. max: 196 px | about 32 characters | font flow | derived: width of the widest German text of this list; font assumed
+#. max: 128 px | about 21 characters | font flow | derived: width of the German text; font assumed
 #. German: 128 px, 21 characters
-#: crates/bmp-game/src/season.rs:440
+#: crates/bmp-game/src/season.rs:441
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "schlechter beurteilt."
@@ -12839,7 +12800,7 @@ msgstr "perde un voto."
 #. note: Per player of manager m during the season
 #. max: 136 px | about 23 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
 #. German: 136 px, 23 characters
-#: crates/bmp-game/src/season.rs:471
+#: crates/bmp-game/src/season.rs:472
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Verletzung im Training:"
@@ -12850,7 +12811,7 @@ msgstr "Stop in allenamento:"
 #. note: The report line of a promotion into the 2. Bundesliga and its bonus.
 #. max: 233 px | about 38 characters | font flow | derived: width of the German text; font assumed
 #. German: 233 px, 38 characters
-#: crates/bmp-game/src/season.rs:2559
+#: crates/bmp-game/src/season.rs:2560
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (800.000 DM)."
@@ -12861,7 +12822,7 @@ msgstr "Promozione, complimenti (800.000 DM)."
 #. note: The report line of a promotion into the 2. Bundesliga and its bonus.
 #. max: 233 px | about 38 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 226 px, 37 characters
-#: crates/bmp-game/src/season.rs:2560
+#: crates/bmp-game/src/season.rs:2561
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (800.000 €)."
@@ -12872,7 +12833,7 @@ msgstr "Promozione, complimenti (800.000 €)."
 #. note: The report line of a promotion into the Bundesliga and its bonus.
 #. max: 243 px | about 40 characters | font flow | derived: width of the German text; font assumed
 #. German: 243 px, 40 characters
-#: crates/bmp-game/src/season.rs:2567
+#: crates/bmp-game/src/season.rs:2568
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (1.600.000 DM)."
@@ -12883,7 +12844,7 @@ msgstr "Promozione, complimenti (1.600.000 DM)."
 #. note: The report line of a promotion into the Bundesliga and its bonus.
 #. max: 243 px | about 40 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 236 px, 39 characters
-#: crates/bmp-game/src/season.rs:2568
+#: crates/bmp-game/src/season.rs:2569
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (1.600.000 €)."
@@ -12894,7 +12855,7 @@ msgstr "Promozione, complimenti (1.600.000 €)."
 #. note: The report lines of the season-end flags 2, 4 and 8 (crate::state::Manager::value_140).
 #. max: 249 px | about 40 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 237 px, 39 characters
-#: crates/bmp-game/src/season.rs:2574
+#: crates/bmp-game/src/season.rs:2575
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ihr Abstieg erschÜttert Millionen Fans."
@@ -12905,7 +12866,7 @@ msgstr "La retrocessione scuote milioni di tifosi."
 #. note: The report lines of the season-end flags 2, 4 and 8 (crate::state::Manager::value_140).
 #. max: 249 px | about 42 characters | font flow | derived: width of the German text; font assumed
 #. German: 249 px, 42 characters
-#: crates/bmp-game/src/season.rs:2575
+#: crates/bmp-game/src/season.rs:2576
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "DFB verweigert die Lizenz. Sie steigen ab."
@@ -12916,7 +12877,7 @@ msgstr "La DFB nega la licenza. Retrocessione."
 #. note: The report lines of the season-end flags 2, 4 and 8 (crate::state::Manager::value_140).
 #. max: 249 px | about 41 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 190 px, 32 characters
-#: crates/bmp-game/src/season.rs:2576
+#: crates/bmp-game/src/season.rs:2577
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Sie beginnen neu mit 500.000 DM."
@@ -12927,7 +12888,7 @@ msgstr "Si riparte con 500.000 DM."
 #. note: MOD2026: the report line of RESTARTED in euros.
 #. max: 183 px | about 31 characters | font flow | derived: width of the German text; font assumed
 #. German: 183 px, 31 characters
-#: crates/bmp-game/src/season.rs:2581
+#: crates/bmp-game/src/season.rs:2582
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Sie beginnen neu mit 500.000 €."
@@ -12938,7 +12899,7 @@ msgstr "Si riparte con 500.000 €."
 #. note: The report line and the bonus of the league's top scorer.
 #. max: 288 px | about 45 characters | font flow | derived: width of the German text; font assumed
 #. German: 288 px, 45 characters
-#: crates/bmp-game/src/season.rs:2585
+#: crates/bmp-game/src/season.rs:2586
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "TorschÜtzenkönig aus Ihrem Team (250.000 DM)."
@@ -12949,7 +12910,7 @@ msgstr "Capocannoniere della Sua squadra (250.000 DM)."
 #. note: The report line and the bonus of the league's top scorer.
 #. max: 288 px | about 45 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 281 px, 44 characters
-#: crates/bmp-game/src/season.rs:2586
+#: crates/bmp-game/src/season.rs:2587
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "TorschÜtzenkönig aus Ihrem Team (250.000 €)."
@@ -12960,7 +12921,7 @@ msgstr "Capocannoniere della Sua squadra (250.000 €)."
 #. note: The report line of a European cup place.
 #. max: 247 px | about 42 characters | font flow | derived: width of the German text; font assumed
 #. German: 247 px, 42 characters
-#: crates/bmp-game/src/season.rs:2598
+#: crates/bmp-game/src/season.rs:2599
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Sie sind für den Europapokal qualifiziert."
@@ -12971,7 +12932,7 @@ msgstr "Qualificazione alle coppe europee."
 #. note: The report line of a youth player.
 #. max: 252 px | about 42 characters | font flow | derived: width of the German text; font assumed
 #. German: 252 px, 42 characters
-#: crates/bmp-game/src/season.rs:2600
+#: crates/bmp-game/src/season.rs:2601
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ein Jugendspieler steigt in den Kader auf."
@@ -12982,7 +12943,7 @@ msgstr "Un giovane del vivaio entra in rosa."
 #. note: The report line of a season without events.
 #. max: 180 px | about 30 characters | font flow | derived: width of the German text; font assumed
 #. German: 180 px, 30 characters
-#: crates/bmp-game/src/season.rs:2602
+#: crates/bmp-game/src/season.rs:2603
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Keine besonderen Ereignisse..."
@@ -12993,7 +12954,7 @@ msgstr "Nessun evento particolare..."
 #. note: MOD2026: the report line of the success bonuses.
 #. max: 256 px | about 40 characters | font flow | derived: width of the German text; font assumed
 #. German: 256 px, 40 characters
-#: crates/bmp-game/src/season.rs:2812
+#: crates/bmp-game/src/season.rs:2815
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ihre Werbepartner zahlen Erfolgsprämien."
@@ -13004,7 +12965,7 @@ msgstr "Gli sponsor pagano i premi di risultato."
 #. note: MOD2026: the report line of the promotion clause.
 #. max: 265 px | about 41 characters | font flow | derived: width of the German text; font assumed
 #. German: 265 px, 41 characters
-#: crates/bmp-game/src/season.rs:2814
+#: crates/bmp-game/src/season.rs:2817
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ihre Werbepartner zahlen 20 Prozent mehr."
@@ -13015,7 +12976,7 @@ msgstr "Gli sponsor pagano il 20 per cento in più."
 #. note: MOD2026: the report line of the relegation clause.
 #. max: 255 px | about 39 characters | font flow | derived: width of the German text; font assumed
 #. German: 255 px, 39 characters
-#: crates/bmp-game/src/season.rs:2816
+#: crates/bmp-game/src/season.rs:2819
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ihre Werbepartner kÜrzen um 25 Prozent."
@@ -13482,6 +13443,61 @@ msgstr "Frattura dell'alluce"
 msgctxt "bmp_game::stats"
 msgid "Rückenprobleme"
 msgstr "Mal di schiena"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "Software 2000"
+#~ msgstr "Software 2000"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "Foto"
+#~ msgstr "Foto"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "Oka"
+#~ msgstr "Oka"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "KBC"
+#~ msgstr "KBC"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "Stahl KG"
+#~ msgstr "Stahl KG"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "V-Bank"
+#~ msgstr "V-Bank"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "Studio"
+#~ msgstr "Studio"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "Chemie"
+#~ msgstr "Chemie"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "KRON"
+#~ msgstr "KRON"
+
+#, fuzzy
+#~ msgctxt "bmp::hd::facilities"
+#~ msgid "SOFTWARE"
+#~ msgstr "SOFTWARE"
+
+#, fuzzy
+#~ msgctxt "bmp::intro::hd"
+#~ msgid "HD"
+#~ msgstr "HD"
 
 #, fuzzy
 #~ msgctxt "bmp::game::league_stats"
