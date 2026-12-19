@@ -14,6 +14,7 @@ use bmp_game::rng::{NumberFormat, format_long_thousands};
 use bmp_game::season::calendar_compute_date;
 use bmp_game::squad::{LineupRules, auto_lineup};
 use bmp_game::state::{GameState, Manager, RESCHEDULED_GAMES_DAY};
+use bmp_i18n::text;
 
 use super::archive_screens::screen_archive;
 use super::contract::screen_manager_contract;
@@ -37,8 +38,7 @@ use super::training::{screen_training, screen_training_camp};
 use super::transfer_screen::screen_transfer_market;
 use super::widgets::{dialog_okay_auto, ui_dialog_box, ui_wait_right_click_button};
 use super::{
-    GAME_OPTION_A, GAME_OPTION_B, SEASON_START_DAY, Session, append_ordinal_suffix,
-    office_show_cached_background,
+    GAME_OPTION_A, GAME_OPTION_B, SEASON_START_DAY, Session, office_show_cached_background,
 };
 use crate::gfx::{BitmapId, Gfx, Ui, ui_draw_line, ui_draw_text_centered_shadow};
 use crate::host::{Host, LEFT_DOWN, Quit, RIGHT_DOWN, Run};
@@ -209,22 +209,23 @@ pub fn office_banner(
     let text = if arg == 0xff
         || (i32::from(SEASON_START_DAY) + 0x14 == state.day_of_month && state.month == 5)
     {
-        SEASON_END.to_vec()
+        text!(SEASON_END).to_vec()
     } else if tier < 3 && (wk >> tier) & 1 != 0 {
         let round = state.competition_rounds[tier];
         let mut buf = format_long_thousands(i32::from(round as i8), fmt);
-        append_ordinal_suffix(&mut buf, round, GAME_OPTION_A, GAME_OPTION_B);
-        buf.extend_from_slice(MATCHDAY);
+        // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows: ' Spieltag')"
+        super::append_ordinal(&mut buf, round, text!("ordinal-day", b"."));
+        buf.extend_from_slice(text!(MATCHDAY));
         buf
     } else if state.event_state[0] == m.values_132[0] && wk == 8 {
         cup_day = true;
-        CUP.to_vec()
+        text!(CUP).to_vec()
     } else if (0..2).any(|t| {
         // MOD2026: every play-off of the layout (the original's is the Bundesliga's).
         layout().relegation_playoff[t] && relegation_playoff_pairing(state, t).contains(&m.team)
     }) && wk == 0x10
     {
-        RELEGATION.to_vec()
+        text!(RELEGATION).to_vec()
     } else {
         // MOD2026 (PRD R20): with a league phase a day may leave a cup out, and the first
         // eight of a table have no match in the play-offs.
@@ -238,11 +239,11 @@ pub fn office_banner(
         if euro && wk & 0x70 != 0 && wk != 0x10 {
             max_lineup_slot = 15;
             cup_day = true;
-            EURO_CUP.to_vec()
+            text!(EURO_CUP).to_vec()
         } else if rescheduled(state) && wk & RESCHEDULED_GAMES_DAY != 0 {
-            RESCHEDULED.to_vec()
+            text!(RESCHEDULED).to_vec()
         } else {
-            NO_MATCH_TODAY.to_vec()
+            text!(NO_MATCH_TODAY).to_vec()
         }
     };
     Banner {
@@ -311,8 +312,8 @@ pub fn office_curve(games: i8, day_counter: i32, history: impl Fn(usize) -> u8) 
 pub fn office_draw_date_panel(host: &mut Host, state: &GameState) {
     host.number_no_separators = true;
     host.set_font(1);
-    let weekday = WEEKDAYS[(state.day_counter.wrapping_add(5)).rem_euclid(7) as usize];
-    let month = MONTHS[state.month.rem_euclid(12) as usize];
+    let weekday = text!(WEEKDAYS[(state.day_counter.wrapping_add(5)).rem_euclid(7) as usize]);
+    let month = text!(MONTHS[state.month.rem_euclid(12) as usize]);
     let (g, rp) = (&mut host.g, &mut host.rp);
     ui_draw_text_centered_shadow(g, rp, weekday, 0xed, 0x138, 0x3c, 4, 7);
     ui_draw_text_centered_shadow(g, rp, month, 0xed, 0x138, 0x5a, 4, 7);
@@ -322,11 +323,11 @@ pub fn office_draw_date_panel(host: &mut Host, state: &GameState) {
     host.set_font(3);
     let mut day = format_long_thousands(state.day_of_month, host.number_format());
     if GAME_OPTION_B != 3 {
-        append_ordinal_suffix(
+        // i18n: ctx=ordinal-date note="mark after the day of the month on the calendar sheet (nothing follows on the line; the month's name stands below it)"
+        super::append_ordinal(
             &mut day,
             state.day_of_month as u8,
-            GAME_OPTION_A,
-            GAME_OPTION_B,
+            text!("ordinal-date", b"."),
         );
     }
     ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, &day, 0xf3, 0x130, 0x4f, 6, 8);
@@ -458,15 +459,19 @@ fn matchday_info_panel(host: &mut Host, auto: bool) -> Run<()> {
         (&INFO_PANEL_LABELS, 0, 0x91, 0x1a),
         (&INFO_PANEL_NAMES, 0x7a, 0x91, 0x19),
     ];
+    // i18n: asked INFO_PANEL_TOP_LABELS, INFO_PANEL_TOP_NAMES, INFO_PANEL_LABELS, INFO_PANEL_NAMES
     for (texts, x, y0, color) in columns {
         for (i, t) in texts.iter().enumerate() {
             let text = string_xor_copy(t, INFO_PANEL_KEY);
+            let text = bmp_i18n::tr_dyn(module_path!(), &text);
             let (g, rp) = (&mut host.g, &mut host.rp);
             crate::gfx::ui_draw_text_at(g, rp, &text, x, y0 + 10 * i as i16, color);
         }
     }
     host.set_font(2);
+    // i18n: asked INFO_PANEL_FOOTER
     let footer = string_xor_copy(INFO_PANEL_FOOTER, INFO_PANEL_KEY);
+    let footer = bmp_i18n::tr_dyn(module_path!(), &footer);
     ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, &footer, 0, 0x13f, 0xee, 0x1a, 0);
     host.screen_fade(1)?;
     super::widgets::input_wait_click(host, auto)?;
@@ -491,7 +496,7 @@ fn office_handle_free_click(
     }
     let (mx, my) = host.mouse_xy();
     if my == 0 && mx == 0 && auto {
-        ui_dialog_box(host, b"Spiele nicht", b"alleine !")?;
+        ui_dialog_box(host, text!(b"Spiele nicht"), text!(b"alleine !"))?;
         session.auto_play = false;
         host.auto_play = false;
         return Ok(0);
@@ -502,7 +507,7 @@ fn office_handle_free_click(
         return Ok(1);
     }
     if my == 1 && mx == 1 && !auto {
-        ui_dialog_box(host, b"Spiele automatisch", b"weiter !")?;
+        ui_dialog_box(host, text!(b"Spiele automatisch"), text!(b"weiter !"))?;
         session.auto_play = true;
         host.auto_play = true;
         state.match_options = 0x47;

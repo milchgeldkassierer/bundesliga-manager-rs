@@ -171,6 +171,19 @@ pub fn text_to_upper_de(text: &[u8]) -> Vec<u8> {
         .collect()
 }
 
+/// [`append_ordinal_suffix`] where the game's text may be in another language
+/// (`docs/i18n/PLAN.md`): `mark` is the German full stop as the language layer gives it
+/// back, `text!("ordinal", b".")`. While it is the full stop the game writes what its
+/// edition writes; a language's own mark replaces it (`th` stands for the English marks,
+/// `e` for the French ones, anything else is written as it is).
+pub fn append_ordinal(buf: &mut Vec<u8>, n: u8, mark: &'static [u8]) {
+    if mark == b"." {
+        append_ordinal_suffix(buf, n, GAME_OPTION_A, GAME_OPTION_B);
+    } else {
+        buf.extend_from_slice(bmp_i18n::ordinal_mark(n, mark));
+    }
+}
+
 /// Appends the ordinal suffix of `n` for the language selected by the game
 /// options: `"st"/"nd"/"rd"/"th"` (option A = 4), `"re"/"e"` (option B = 3) or `"."`.
 ///

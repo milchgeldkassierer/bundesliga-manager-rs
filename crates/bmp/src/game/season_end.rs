@@ -9,6 +9,7 @@
 use bmp_game::rng::{NumberFormat, format_long_thousands};
 use bmp_game::season::SeasonEndEvent;
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::messages::screen_messages;
 use super::season::ScreenSeason;
@@ -16,8 +17,7 @@ use super::squad_screen::squad_list_draw;
 use super::tables::league_names;
 use super::widgets::{dialog_okay, input_wait_click};
 use super::{
-    GAME_OPTION_A, GAME_OPTION_B, append_ordinal_suffix, currency, office_show_cached_background,
-    text_to_upper_de,
+    GAME_OPTION_A, GAME_OPTION_B, currency, office_show_cached_background, text_to_upper_de,
 };
 use crate::gfx::{BitmapId, ui_draw_line, ui_draw_text_centered_shadow, ui_fill_rect};
 use crate::host::{Host, Run};
@@ -134,13 +134,14 @@ fn office_redraw_with_header(ui: &mut ScreenSeason<'_>, state: &GameState) -> Ru
 /// The rank line of the report: "15.Platz der ZWEITE LIGA".
 fn rank_text(host: &Host, rank: i32, tier: u8) -> Vec<u8> {
     let mut buf = format_long_thousands(rank, host.number_format());
-    append_ordinal_suffix(&mut buf, rank as u8, GAME_OPTION_A, GAME_OPTION_B);
-    buf.extend_from_slice(PLACE_OF);
+    // i18n: ctx=ordinal-place note="mark after the number of the place in the table (what follows: 'Platz der ' and the league's name)"
+    super::append_ordinal(&mut buf, rank as u8, text!("ordinal-place", b"."));
+    buf.extend_from_slice(text!(PLACE_OF));
     let name = league_names()
         .get(usize::from(tier))
         .copied()
         .unwrap_or(b"");
-    buf.extend(text_to_upper_de(name));
+    buf.extend(text_to_upper_de(text!(name)));
     buf
 }
 
@@ -198,13 +199,18 @@ pub(super) fn season_end_event(
         }
         SeasonEndEvent::Stays { pid } => {
             let name = state.players[usize::from(pid)].name().to_vec();
-            okay(ui.host, auto, [&name, STAYS[0], STAYS[1], STAYS[2]])
+            let [a, b, c] = [text!(STAYS[0]), text!(STAYS[1]), text!(STAYS[2])];
+            okay(ui.host, auto, [&name, a, b, c])
         }
         SeasonEndEvent::Leaves { pid, fee } => {
             let name = state.players[usize::from(pid)].name().to_vec();
-            okay(ui.host, auto, [&name, LEAVES[0], LEAVES[1], b""])?;
+            okay(
+                ui.host,
+                auto,
+                [&name, text!(LEAVES[0]), text!(LEAVES[1]), b""],
+            )?;
             let buf = fee_text(fee, ui.host.number_format(), ui.host.mod2026);
-            okay(ui.host, auto, [FEE[0], FEE[1], &buf, b""])
+            okay(ui.host, auto, [text!(FEE[0]), text!(FEE[1]), &buf, b""])
         }
         SeasonEndEvent::ContractDone { .. } => {
             fill(ui.host, 3, 8, 0xef, 0xb8, 8);
@@ -260,7 +266,7 @@ fn season_end_report(
     state: &GameState,
     rank: i32,
     tier: u8,
-    lines: &[&[u8]],
+    lines: &[&'static [u8]],
     sponsors_released: bool,
     joke: bool,
 ) -> Run<()> {
@@ -272,26 +278,29 @@ fn season_end_report(
     host.ui
         .draw_button(&mut host.g, &mut host.rp, 0x0a, 0x7e, 0x127, 0x52, false, 8);
     host.set_font(1);
-    centered(host, YOU_FINISHED, 0x17, 0xf5, 0x21, 0x0b, 0xff);
+    centered(host, text!(YOU_FINISHED), 0x17, 0xf5, 0x21, 0x0b, 0xff);
     ui_draw_line(&mut host.g, &mut host.rp, 0x18, 0x24, 0xf4, 0x24, 0x0b);
-    centered(host, EVENTS, 0x0a, 0x131, 0x86, 0x0b, 0xff);
+    centered(host, text!(EVENTS), 0x0a, 0x131, 0x86, 0x0b, 0xff);
     ui_draw_line(&mut host.g, &mut host.rp, 0x0b, 0x89, 0x130, 0x89, 0x0b);
     let buf = rank_text(host, rank, tier);
     centered(host, &buf, 0x17, 0xf5, 0x3c, 1, 0xff);
     let mut y = FIRST_LINE_Y;
-    for (i, line) in lines.iter().enumerate() {
-        centered(host, line, 0x0a, 0x131, y, 0x0b, 0xff);
+    for (i, &line) in lines.iter().enumerate() {
+        // The lines are texts of `bmp_game::season`, drawn here.
+        centered(host, text!(line), 0x0a, 0x131, y, 0x0b, 0xff);
         y += LINE_STEP;
         // The promotion line comes first; its dialog shows before the other lines.
         if i == 0 && sponsors_released {
-            okay(host, auto, SPONSORS_RELEASED)?;
+            // i18n: asked SPONSORS_RELEASED
+            okay(host, auto, SPONSORS_RELEASED.map(|t| text!(t)))?;
             host.set_font(1);
         }
     }
     host.screen_fade(1)?;
     if joke {
-        okay(host, auto, JOKE[0])?;
-        okay(host, auto, JOKE[1])?;
+        // i18n: asked JOKE
+        okay(host, auto, JOKE[0].map(|t| text!(t)))?;
+        okay(host, auto, JOKE[1].map(|t| text!(t)))?;
     }
     input_wait_click(host, auto)?;
     host.screen_fade(0)?;
@@ -305,7 +314,7 @@ fn season_end_report(
 pub(super) fn game_end_screen(host: &mut Host, auto: bool) -> Run<()> {
     fill(host, 0, 0, 0x13f, 0xef, 0);
     host.set_font(3);
-    centered(host, THE_END, 8, 0x13f, 0x73, 1, 0xff);
+    centered(host, text!(THE_END), 8, 0x13f, 0x73, 1, 0xff);
     input_wait_click(host, auto)
 }
 

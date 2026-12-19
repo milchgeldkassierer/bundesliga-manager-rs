@@ -1,12 +1,15 @@
 //! Start menu: club carousel, four manager slots with portraits and names, then the
 //! new-game options dialog. Spec: `docs/re/logic/flow.md` §4.
 
+use std::borrow::Cow;
+
 use bmp_game::newgame::{
     GameOptions, MODE_ENDLESS, MODE_HISTORICAL, MODE_LENGTHS, MODE_ONE_YEAR, MODE_THREE_YEARS,
     ManagerChoice, MenuChoices,
 };
 use bmp_game::rng::format_long_thousands;
 use bmp_game::state::{Club, GameState, NO_TEAM};
+use bmp_i18n::text_str;
 
 use super::disk::copy_protection;
 use super::{Session, load_game, office_show_cached_background};
@@ -619,6 +622,16 @@ pub(crate) const MODE_ROWS: [(&str, u8); 4] = [
     ("Histor. Start", MODE_HISTORICAL),
 ];
 
+/// The UTF-8 label `shown` of the dialog, as the language layer gives it back, in the bytes
+/// the fonts of the page draw: the label's own bytes while the game is German.
+fn page_label(shown: &'static str) -> Cow<'static, [u8]> {
+    if bmp_i18n::translated() {
+        Cow::Owned(bmp_i18n::encode::encode(shown, bmp_i18n::language(), false).0)
+    } else {
+        Cow::Borrowed(shown.as_bytes())
+    }
+}
+
 /// §4.7: level and game-mode dialog of a new game. Returns `(level, flags)`.
 fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
     let dlg = host.load_picture(0x21)?;
@@ -637,7 +650,7 @@ fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
         ui_draw_text_centered_shadow(
             &mut host.g,
             &mut host.rp,
-            LEVEL_LABELS[i as usize].as_bytes(),
+            &page_label(text_str!(LEVEL_LABELS[i as usize])),
             0x4f,
             0xb9,
             i * 0x12 + 0x57,
@@ -652,7 +665,7 @@ fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
         ui_draw_text_centered_shadow(
             &mut host.g,
             &mut host.rp,
-            MODE_ROWS[i as usize].0.as_bytes(),
+            &page_label(text_str!(MODE_ROWS[i as usize].0)),
             0x4f,
             0xb9,
             i * 0x12 + 0x92,

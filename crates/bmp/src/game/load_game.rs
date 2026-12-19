@@ -8,6 +8,7 @@ use bmp_formats::savegame::{self, SaveGame};
 use bmp_game::league_layout::{is_mod2026, layout, saved_layout};
 use bmp_game::rng::format_long_thousands;
 use bmp_game::state::{GameState, StateError};
+use bmp_i18n::text;
 
 use super::disk::disk_error_dialog;
 use super::start_menu::Pictures;
@@ -289,7 +290,7 @@ pub fn file_selector(
     let mut labels: Vec<&[u8]> = (0..7)
         .map(|i| if i < LOGICAL_DRIVES { DRIVES[i] } else { b"" })
         .collect();
-    labels.push(DELETE_LABEL);
+    labels.push(text!(DELETE_LABEL));
     let mut buttons = TextButtons::default();
     for row in 0..2i16 {
         for col in 0..4i16 {
@@ -308,7 +309,7 @@ pub fn file_selector(
         } else {
             list_directory(&saves.path(&data))
         };
-        let mut text = b"VERZEICHNIS: ".to_vec();
+        let mut text = text!(b"VERZEICHNIS: ").to_vec();
         // DEVIATION: on a floppy drive `getcwd` fails and the original shows what
         // the caller's uninitialised stack buffer holds (often the last directory,
         // also "" or garbage such as "U.07"); the port shows the C: directory.
@@ -318,7 +319,7 @@ pub fn file_selector(
         ui_fill_rect(g, rp, 0xa, 0xa5, 0xf0, 0xab, 8);
         ui_draw_text_at(g, rp, &text, 0xa, 0xaa, 1);
         ui_fill_rect(g, rp, 0xa, 0xaf, 0xf2, 0xb5, 8);
-        ui_draw_text_at(g, rp, b"FILENAME      :", 0xa, 0xb4, 1);
+        ui_draw_text_at(g, rp, text!(b"FILENAME      :"), 0xa, 0xb4, 1);
         if !name.is_empty() {
             let shown = fitting(g, rp, &name, NAME_WIDTH);
             ui_draw_text_at(g, rp, shown, 0x3f, 0xb4, 1);
@@ -327,7 +328,7 @@ pub fn file_selector(
             let mut hl_row: i16 = -1;
             let mut hl_col: i16 = -1;
             ui_fill_rect(&mut host.g, &mut host.rp, 0xd2, 0xaf, 0xf2, 0xb5, 8);
-            let mut text = b"SEITE: ".to_vec();
+            let mut text = text!(b"SEITE: ").to_vec();
             text.extend(format_long_thousands(
                 (first / PAGE + 1) as i32,
                 host.number_format(),
@@ -463,12 +464,14 @@ pub fn file_selector(
                 let slot = buttons.hit(px, py);
                 if ev == LEFT_DOWN && slot != 0 {
                     if slot == 8 && !name.is_empty() {
-                        let [l3, yes, no] = DELETE_QUESTION;
+                        // i18n: asked DELETE_QUESTION
+                        let [l3, yes, no] = DELETE_QUESTION.map(|t| text!(t));
                         // Automatic play (`DS:05d4`) cannot be on here: the
                         // selector is only reached from menus the player opens.
                         let shown = fitting(&host.g, &host.rp, &name, NAME_WIDTH).to_vec();
+                        let file = text!(DELETE_FILE);
                         let answer =
-                            dialog_two_choice(host, false, who, DELETE_FILE, &shown, l3, yes, no)?;
+                            dialog_two_choice(host, false, who, file, &shown, l3, yes, no)?;
                         if answer != 0 {
                             if !saves.on_floppy() {
                                 delete_file(&saves.path(&data), &name);
@@ -617,10 +620,14 @@ fn cheat_screen(host: &mut Host) -> Run<()> {
     ui_fill_rect(&mut host.g, &mut host.rp, 0, 0, 0x13f, 0xef, 0);
     host.set_font(3);
     let (g, rp) = (&mut host.g, &mut host.rp);
-    ui_draw_text_centered_shadow(g, rp, b"DER GROSSE MOGELGURU", 0, 0x13f, 0x19, 0x12, 0xff);
-    ui_draw_text_centered_shadow(g, rp, b"VERABSCHEUT IHRE TATEN", 0, 0x13f, 0x2d, 0x12, 0xff);
+    let guru = text!(b"DER GROSSE MOGELGURU");
+    ui_draw_text_centered_shadow(g, rp, guru, 0, 0x13f, 0x19, 0x12, 0xff);
+    let deeds = text!(b"VERABSCHEUT IHRE TATEN");
+    ui_draw_text_centered_shadow(g, rp, deeds, 0, 0x13f, 0x2d, 0x12, 0xff);
     host.set_font(2);
-    for (i, line) in LINES.iter().enumerate() {
+    // i18n: asked LINES
+    for (i, &line) in LINES.iter().enumerate() {
+        let line = text!(line);
         let y = (i as i16 + 9) * 10;
         ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, line, 0, 0x13f, y, 1, 0xff);
     }
@@ -668,7 +675,7 @@ pub fn screen_load_game(
         }
     }
     host.set_font(3);
-    let title = text_to_upper_de(b"Spielstand Laden");
+    let title = text_to_upper_de(text!(b"Spielstand Laden"));
     ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, &title, 0, 0x140, 0x14, 0xb, 0);
     let name = file_selector(host, &mut session.saves, arg, who)?;
     if name.is_empty() {
@@ -682,12 +689,14 @@ pub fn screen_load_game(
             return Ok(None);
         }
         Err(LoadError::Corrupt) => {
-            let [a, b, c, d] = CORRUPT_SAVE;
+            // i18n: asked CORRUPT_SAVE
+            let [a, b, c, d] = CORRUPT_SAVE.map(|t| text!(t));
             dialog_okay(host, a, b, c, d)?;
             return Ok(None);
         }
         Err(LoadError::OtherLayout) => {
-            let [a, b, c, d] = OTHER_LAYOUT_SAVE;
+            // i18n: asked OTHER_LAYOUT_SAVE
+            let [a, b, c, d] = OTHER_LAYOUT_SAVE.map(|t| text!(t));
             dialog_okay(host, a, b, c, d)?;
             return Ok(None);
         }
@@ -699,7 +708,8 @@ pub fn screen_load_game(
             return Ok(None);
         }
         Err(LoadError::NotASave) => {
-            let [a, b, c, d] = NOT_A_SAVE;
+            // i18n: asked NOT_A_SAVE
+            let [a, b, c, d] = NOT_A_SAVE.map(|t| text!(t));
             dialog_okay(host, a, b, c, d)?;
             return Ok(None);
         }
@@ -708,11 +718,11 @@ pub fn screen_load_game(
         // save id, so a refused load from the office loses the running game's
         // messages. The port keeps them.
         Err(LoadError::WrongVersion) => {
-            ui_dialog_box(host, WRONG_VERSION[0], WRONG_VERSION[1])?;
+            ui_dialog_box(host, text!(WRONG_VERSION[0]), text!(WRONG_VERSION[1]))?;
             return Ok(None);
         }
         Err(LoadError::AlreadyLoaded) => {
-            ui_dialog_box(host, ALREADY_LOADED[0], ALREADY_LOADED[1])?;
+            ui_dialog_box(host, text!(ALREADY_LOADED[0]), text!(ALREADY_LOADED[1]))?;
             return Ok(None);
         }
     };
@@ -803,7 +813,9 @@ fn v1_level_question(host: &mut Host) -> Run<u8> {
     host.screen_fade(0)?;
     host.g.rastport_clear(&host.rp, 8);
     host.set_font(1);
-    for (line, y) in V1_LOADED.iter().zip([0x14, 0x1e]) {
+    // i18n: asked V1_LOADED
+    for (&line, y) in V1_LOADED.iter().zip([0x14, 0x1e]) {
+        let line = text!(line);
         ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, line, 0, 0x13f, y, 1, 0);
     }
     host.screen_fade(1)?;

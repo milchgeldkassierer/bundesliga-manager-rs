@@ -14,6 +14,7 @@ use bmp_game::mod_mail::{ModSwitches, News};
 use bmp_game::newgame::game_end_year;
 use bmp_game::rng::{NumberFormat, Rng, format_long_thousands};
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::load_game::{SaveSession, file_in, file_selector, find_case_insensitive};
 use super::widgets::{
@@ -152,7 +153,8 @@ pub(crate) fn mod_trailer(session: &Session) -> Vec<u8> {
 ///
 /// Origin: BMMAIN.EXE 422b:0006 (disk_error_dialog)
 pub(crate) fn disk_error_dialog(host: &mut Host) -> Run<()> {
-    let [a, b, c, d] = DISK_ERROR;
+    // i18n: asked DISK_ERROR
+    let [a, b, c, d] = DISK_ERROR.map(|t| text!(t));
     dialog_okay(host, a, b, c, d)?;
     Ok(())
 }
@@ -192,7 +194,7 @@ pub fn screen_save_game(
     let path = if fixed_name.is_empty() {
         copy_protection(host, session)?;
         host.set_font(3);
-        let title = text_to_upper_de(SAVE_TITLE);
+        let title = text_to_upper_de(text!(SAVE_TITLE));
         ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, &title, 0, 0x140, 0x14, 0xb, 0);
         let cur = (state.current_manager as usize).min(3);
         let who = state.managers[cur].name().to_vec();
@@ -202,7 +204,8 @@ pub fn screen_save_game(
         }
         let path = save_path(host, &session.saves, &name);
         if path.is_file() {
-            let [l1, l2, l3, yes, no] = FILE_EXISTS;
+            // i18n: asked FILE_EXISTS
+            let [l1, l2, l3, yes, no] = FILE_EXISTS.map(|t| text!(t));
             if dialog_two_choice(host, session.auto_play, &who, l1, l2, l3, yes, no)? == 0 {
                 return Ok(());
             }
@@ -251,7 +254,8 @@ pub fn quit_game_confirm(host: &mut Host, session: &Session, state: &GameState) 
     host.g.free(pic);
     let cur = (state.current_manager as usize).min(3);
     let who = state.managers[cur].name().to_vec();
-    let [l1, l2, l3, yes, no] = QUIT_QUESTION;
+    // i18n: asked QUIT_QUESTION
+    let [l1, l2, l3, yes, no] = QUIT_QUESTION.map(|t| text!(t));
     if dialog_two_choice(host, session.auto_play, &who, l1, l2, l3, yes, no)? != 0 {
         return Err(crate::host::Quit);
     }
@@ -316,14 +320,18 @@ const CHARGE_TOGGLE_X: i16 = 0xcd;
 /// MOD2026 (PRD R45, R50): the panels with the switches of the mails about news and of the
 /// charge on a high balance.
 fn draw_mod_panels(host: &mut Host, pic: crate::gfx::BitmapId, switches: ModSwitches) {
+    // i18n: asked NEWS_HEAD, CHARGE_HEAD
     for ([x, y, w, h], head) in [(NEWS_PANEL, NEWS_HEAD), (CHARGE_PANEL, CHARGE_HEAD)] {
+        let head = text!(head);
         host.ui
             .draw_button(&mut host.g, &mut host.rp, x, y, w, h, false, 8);
         host.set_font(2);
         ui_draw_text_at(&mut host.g, &mut host.rp, head, x + 3, 0xc9, 3);
     }
     host.set_font(1);
+    // i18n: asked NEWS_LABELS, CHARGE_LABEL
     for (text, x0, x1) in NEWS_LABELS.into_iter().chain([CHARGE_LABEL]) {
+        let text = text!(text);
         let (g, rp) = (&mut host.g, &mut host.rp);
         ui_draw_text_centered_shadow(g, rp, text, x0, x1, NEWS_LABEL_Y, 0x1d, 0);
     }
@@ -416,9 +424,12 @@ fn settings_cheat(session: &mut Session, state: &mut GameState, key: u8) -> bool
 /// MOD2026: a mod game names the version of this program instead of the DOS game's 2.0.
 fn version_line(mod2026: bool) -> Vec<u8> {
     if mod2026 {
-        format!("{} - ENDE: ", super::PROGRAM_VERSION).into_bytes()
+        let mut line = super::PROGRAM_VERSION.as_bytes().to_vec();
+        // i18n: note="follows the program's version (V1.3.0) at the start of the settings screen's version line; the end year or ' NIE.' comes after it"
+        line.extend_from_slice(text!(b" - ENDE: "));
+        line
     } else {
-        VERSION_LINE.to_vec()
+        text!(VERSION_LINE).to_vec()
     }
 }
 
@@ -426,7 +437,7 @@ fn end_year_text(state: &GameState, mod2026: bool, fmt: NumberFormat) -> Vec<u8>
     // MOD2026: a mod game shows its real end year, not the original's code.
     match game_end_year(state, mod2026) {
         Some(year) => format_long_thousands(i32::from(year), fmt),
-        None => NEVER.to_vec(),
+        None => text!(NEVER).to_vec(),
     }
 }
 
@@ -451,21 +462,25 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
     let mut line = version_line(session.rt.mod2026);
     let fmt = host.number_format();
     line.extend(end_year_text(state, session.rt.mod2026, fmt));
-    line.extend_from_slice(LEVEL);
+    line.extend_from_slice(text!(LEVEL));
     line.extend(format_long_thousands(5 - i32::from(state.level as i8), fmt));
     line.push(b')');
     ui_draw_text_at(&mut host.g, &mut host.rp, &line, 0x10, 0x17, 3);
     host.set_font(1);
+    // i18n: asked ROW_LABELS
     for (text, x0, x1, y) in ROW_LABELS {
+        let text = text!(text);
         ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, text, x0, x1, y, 0x1d, 0);
     }
+    // i18n: asked LEAGUE_COLUMNS
     for (text, x) in LEAGUE_COLUMNS {
+        let text = text!(text);
         ui_draw_text_at(&mut host.g, &mut host.rp, text, x, 0x1d, 1);
     }
     let (g, rp) = (&mut host.g, &mut host.rp);
     Gfx::rastport_move_to(rp, 0x10, 0x11);
     g.rastport_line_to(rp, 0x130, 0x11);
-    ui_draw_text_centered_shadow(g, rp, SPEED, 0xb6, 0x12c, 0x96, 0x1d, 0);
+    ui_draw_text_centered_shadow(g, rp, text!(SPEED), 0xb6, 0x12c, 0x96, 0x1d, 0);
     Gfx::rastport_move_to(rp, 0x10, 0x62);
     g.rastport_line_to(rp, 0x130, 0x62);
     Gfx::rastport_move_to(rp, 0x10, 0xb4);
@@ -694,7 +709,7 @@ pub fn highscore_screen(
         let (g, rp) = (&mut host.g, &mut host.rp);
         ui_draw_text_at(g, rp, e.manager_name(), 0x38, y, color);
         ui_draw_text_at(g, rp, e.club_name(), 0x68, y, color);
-        let mut text = POINTS.to_vec();
+        let mut text = text!(POINTS).to_vec();
         host.number_pad = 5;
         text.extend(format_long_thousands(
             i32::from(e.score),

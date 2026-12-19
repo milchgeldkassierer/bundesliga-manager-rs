@@ -8,6 +8,7 @@ use bmp_game::rng::{NumberFormat, format_long_thousands, ldiv};
 use bmp_game::season::SpecialDate;
 use bmp_game::sponsors::{RenewalOffer, Slot};
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::messages::screen_messages;
 use super::office_show_cached_background;
@@ -33,7 +34,7 @@ pub fn winter_break(host: &mut Host, auto: bool) -> Run<()> {
         return Ok(());
     }
     host.screen_fade(0)?;
-    super::live_match::matchday_show_title(host, WINTER_BREAK, auto)?;
+    super::live_match::matchday_show_title(host, text!(WINTER_BREAK), auto)?;
     crate::gfx::Gfx::rastport_set_color(&mut host.rp, WINTER_BREAK_MARK as u8);
     host.g.rastport_put_pixel(&host.rp, 1, 1);
     Ok(())
@@ -78,20 +79,20 @@ fn bonus_line(fmt: NumberFormat, prefix: &[u8], amount: i32, suffix: &[u8]) -> V
 pub fn christmas_bonus_lines(fmt: NumberFormat, bonus: i32, mod2026: bool) -> [Vec<u8>; 2] {
     // MOD2026: the mod's bonuses are in euros.
     let unit = currency(mod2026);
-    let mut l1 = bonus_line(fmt, b"BUNDESLIGA: ", bonus, unit);
-    l1.extend(bonus_line(fmt, b", 2.LIGA: ", bonus >> 1, unit));
+    let mut l1 = bonus_line(fmt, text!(b"BUNDESLIGA: "), bonus, unit);
+    l1.extend(bonus_line(fmt, text!(b", 2.LIGA: "), bonus >> 1, unit));
     l1.push(b',');
     // MOD2026: a mod game names its third tier the 3. Liga.
     let third = if mod2026 {
-        [text_to_upper_de(league_names()[2]), b": ".to_vec()].concat()
+        [text_to_upper_de(text!(league_names()[2])), b": ".to_vec()].concat()
     } else {
-        b"AMATEUR-OBERLIGA: ".to_vec()
+        text!(b"AMATEUR-OBERLIGA: ").to_vec()
     };
     let l2 = bonus_line(
         fmt,
         &third,
         ldiv(bonus, 3),
-        &[unit, b" (INCL. MWST.)"].concat(),
+        &[unit, text!(b" (INCL. MWST.)")].concat(),
     );
     [l1, l2]
 }
@@ -122,7 +123,7 @@ pub fn special_date_screen(
     }
     host.set_font(1);
     let weekday =
-        super::office::WEEKDAYS[(state.day_counter.wrapping_add(4)).rem_euclid(7) as usize];
+        text!(super::office::WEEKDAYS[(state.day_counter.wrapping_add(4)).rem_euclid(7) as usize]);
     let mut line = weekday.to_vec();
     line.extend_from_slice(b", ");
     line.extend(format_long_thousands(
@@ -130,15 +131,18 @@ pub fn special_date_screen(
         host.number_format(),
     ));
     line.extend_from_slice(b". ");
-    line.extend_from_slice(super::office::MONTHS[state.month.rem_euclid(12) as usize]);
+    line.extend_from_slice(text!(
+        super::office::MONTHS[state.month.rem_euclid(12) as usize]
+    ));
     centered(host, &line, 8, 0x0b);
     if !birthday {
-        centered(host, b"Frohe Weihnachten !", 0x23, 0x13);
+        centered(host, text!(b"Frohe Weihnachten !"), 0x23, 0x13);
         host.set_font(1);
         if let Some(bonus) = date.christmas_bonus {
             host.number_no_separators = false;
-            for (i, l) in CHRISTMAS_LINES.iter().enumerate() {
-                centered(host, l, 0x8c + 11 * i as i16, 0x0b);
+            // i18n: asked CHRISTMAS_LINES
+            for (i, &l) in CHRISTMAS_LINES.iter().enumerate() {
+                centered(host, text!(l), 0x8c + 11 * i as i16, 0x0b);
             }
             host.set_font(2);
             let [l1, l2] = christmas_bonus_lines(host.number_format(), bonus, host.mod2026);
@@ -146,12 +150,13 @@ pub fn special_date_screen(
             centered(host, &l2, 0xe6, 0x0b);
         }
     } else {
-        centered(host, b"Oh happy day !!!", 0x21, 0x13);
+        centered(host, text!(b"Oh happy day !!!"), 0x21, 0x13);
         host.set_font(1);
-        for (i, l) in BIRTHDAY_LINES.iter().enumerate() {
-            let mut text = l.to_vec();
+        // i18n: asked BIRTHDAY_LINES
+        for (i, &l) in BIRTHDAY_LINES.iter().enumerate() {
+            let mut text = text!(l).to_vec();
             if i == 3 {
-                text.extend_from_slice(PROGRAMMERS[usize::from(date.idx != 1)]);
+                text.extend_from_slice(text!(PROGRAMMERS[usize::from(date.idx != 1)]));
             }
             centered(host, &text, 0x7d + 11 * i as i16, 0x0b);
         }
@@ -172,8 +177,8 @@ pub fn special_date_screen(
         }
     }
     if !timed_out && birthday {
-        centered(host, b"Das war keine Minute !", 0xe4, 0x0b);
-        centered(host, b"Sch{men Sie Sich !", 0xee, 0x0b);
+        centered(host, text!(b"Das war keine Minute !"), 0xe4, 0x0b);
+        centered(host, text!(b"Sch{men Sie Sich !"), 0xee, 0x0b);
         host.delay_ticks(150)?;
     }
     Ok(())
@@ -192,8 +197,8 @@ pub fn forfeit_dialog(host: &mut Host, state: &GameState, m: u8, auto: bool) -> 
         host,
         auto,
         &name,
-        b"Ihr Spiel wird mit 0:2",
-        b"gewertet. Sie zahlen",
+        text!(b"Ihr Spiel wird mit 0:2"),
+        text!(b"gewertet. Sie zahlen"),
         &forfeit_fine_line(host.mod2026),
     )?;
     Ok(())
@@ -202,7 +207,7 @@ pub fn forfeit_dialog(host: &mut Host, state: &GameState, m: u8, auto: bool) -> 
 /// The fine line of [`forfeit_dialog`], `"200.000 DM Strafe"`.
 fn forfeit_fine_line(mod2026: bool) -> Vec<u8> {
     // MOD2026: the mod's fine is in euros.
-    [b"200.000", currency(mod2026), b" Strafe"].concat()
+    [b"200.000", currency(mod2026), text!(b" Strafe")].concat()
 }
 
 /// The bitmaps [`ui_draw_manager_header`] takes from: the portraits and the club crests.
@@ -255,7 +260,7 @@ pub fn finance_dialogs(
             FinanceEvent::SponsorRenewal(_) => continue,
         };
         let who = if lender == BANK {
-            b"der Bank".to_vec()
+            text!(b"der Bank").to_vec()
         } else {
             state.managers[lender].name().to_vec()
         };
@@ -266,9 +271,9 @@ pub fn finance_dialogs(
         dialog_okay_auto(
             host,
             auto,
-            b"Ihr Kredit von",
+            text!(b"Ihr Kredit von"),
             &who,
-            b"wurde heute f{llig.",
+            text!(b"wurde heute f{llig."),
             b"",
         )?;
     }
@@ -279,8 +284,8 @@ pub fn finance_dialogs(
 fn renewal_head(slot: Slot) -> &'static [u8] {
     // i18n: font=micro4 box=151 note="first line of the question box of a sponsor's extension offer"
     match slot {
-        Slot::Shirt => b"IHR TRIKOTSPONSOR WILL",
-        Slot::Board(_) => b"IHR BANDENPARTNER WILL",
+        Slot::Shirt => text!(b"IHR TRIKOTSPONSOR WILL"),
+        Slot::Board(_) => text!(b"IHR BANDENPARTNER WILL"),
     }
 }
 
@@ -288,7 +293,7 @@ fn renewal_head(slot: Slot) -> &'static [u8] {
 pub(crate) fn renewal_lines(offer: &RenewalOffer, mod2026: bool) -> [Vec<u8>; 3] {
     let years = [
         format_long_thousands(i32::from(offer.years), NumberFormat::default()),
-        b" JAHRE VERL[NGERN:".to_vec(),
+        text!(b" JAHRE VERL[NGERN:").to_vec(),
     ]
     .concat();
     let fmt = NumberFormat {
@@ -299,7 +304,7 @@ pub(crate) fn renewal_lines(offer: &RenewalOffer, mod2026: bool) -> [Vec<u8>; 3]
     let amount = [
         format_long_thousands(offer.amount, fmt),
         currency(mod2026).to_vec(),
-        b" PRO MONAT".to_vec(),
+        text!(b" PRO MONAT").to_vec(),
     ]
     .concat();
     [renewal_head(offer.slot).to_vec(), years, amount]
@@ -326,7 +331,17 @@ pub fn sponsor_renewal_dialogs(
         let [l1, l2, l3] = renewal_lines(offer, host.mod2026);
         // The office background is drawn with the screen off: the question switches it on
         // (without that the game waited for the answer on a black screen).
-        let r = dialog_two_choice_on(host, auto, &name, &l1, &l2, &l3, b"JA", b"NEIN", true)?;
+        let r = dialog_two_choice_on(
+            host,
+            auto,
+            &name,
+            &l1,
+            &l2,
+            &l3,
+            text!(b"JA"),
+            text!(b"NEIN"),
+            true,
+        )?;
         answers.push(r != 0);
     }
     Ok(answers)
