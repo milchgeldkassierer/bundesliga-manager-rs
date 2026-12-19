@@ -63,6 +63,13 @@ play. A click on a tile starts it:
 | ![Mod 2026: sponsor negotiation](docs/screenshots/mod2026-sponsor-negotiation.png) | ![Mod 2026: stadium](docs/screenshots/mod2026-stadium.png) |
 | *Haggling with a sponsor, round by round* | *The stadium by night, with covered stands and a video wall* |
 
+The same screen sets the language: **Deutsch**, **Italiano** or **English**, for the original
+and for Mod 2026; the game remembers the choice. The Italian and English texts are drafts that
+no native speaker has reviewed yet; captions that are part of a picture and the newspaper
+reports of Mod 2026 stay German. Much of the Italian wording comes from TM2027, the Italian
+rework of the game by TheRuler76, who sent it to be built in. [`docs/i18n/TRANSLATING.md`](docs/i18n/TRANSLATING.md) shows how to
+improve a text or add a language.
+
 The mod's pictures are taken from its window: the screens are the original's, doubled, and
 only the crests, portraits, sponsor logos and the stadium picture are finer than that.
 
@@ -235,7 +242,7 @@ cd bundesliga-manager-rs
 
 The default branch `main` holds everything: one program plays the original game and Mod
 2026. The tag `v1.0.0` is the 1:1 port before the mod, `v1.1.0` the first release with the
-mod, `v1.3.0` the current one.
+mod, `v1.4.0` the current one.
 
 ### Building
 
