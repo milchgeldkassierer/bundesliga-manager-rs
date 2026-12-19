@@ -1,4 +1,5 @@
 //! Modern menu sheets. Dimensions and offsets are logical VGA coordinates.
+use super::typeface::{Label, both};
 use super::{office_art::paint, sk, typeface};
 type Image = sk::Pixmap;
 const WHITE: u32 = 0xf1f5ff;
@@ -43,6 +44,26 @@ pub(super) fn label(dst: &mut Image, text: &str, [cx, cy, w, h]: [f32; 4], rgb: 
             );
         }
     }
+}
+
+/// The width of the box of a label whose box was measured `w` wide for its German word: a
+/// translation gets the width its letters take at the size of the German ones, at most 1.4
+/// times the German width, so that a long word is squeezed instead of running over what
+/// stands beside it.
+fn width_tr((german, shown): Label, w: f32) -> f32 {
+    if shown == german {
+        return w;
+    }
+    // `label` paints in the middle size.
+    let letters = |text| typeface::shares(text, 1) as f32;
+    (w * letters(shown) / letters(german)).min(1.4 * w)
+}
+
+/// [`label`] for a German word of the program in the selected language
+/// (`both!(text_str!("NEIN"))`): around the same centre, in a box as wide as [`width_tr`]
+/// gives. German is painted exactly as by [`label`].
+pub(super) fn label_tr(dst: &mut Image, text: Label, [cx, cy, w, h]: [f32; 4], rgb: u32, s: u32) {
+    label(dst, text.1, [cx, cy, width_tr(text, w), h], rgb, s);
 }
 
 use super::{BOARD_SIZES, LAMP_SIZES};
@@ -302,23 +323,37 @@ fn scoreboard(sheets: &mut [Option<Image>], s: u32) {
         sk::Transform::from_scale(s as f32, s as f32),
         None,
     );
-    label(&mut img, "Zuschauer", [27., 85., 43., 7.], WHITE, s);
+    label_tr(
+        &mut img,
+        both!(text_str!("Zuschauer")),
+        [27., 85., 43., 7.],
+        WHITE,
+        s,
+    );
     // PIC 38: the leaders end at x=115, the colon at x=118. Keep their
     // spacing independent of the font's advance and the two live values.
     let mut dots = sk::PathBuilder::new();
     for (i, (text, count)) in [
-        ("Gelbe Karten", 2),
-        ("Rote Karten", 3),
-        ("Verletzt", 11),
-        ("Spieler", 14),
-        ("Chancen", 10),
+        (both!(text_str!("Gelbe Karten")), 2),
+        (both!(text_str!("Rote Karten")), 3),
+        (both!(text_str!("Verletzt")), 11),
+        (both!(text_str!("Spieler")), 14),
+        (both!(text_str!("Chancen")), 10),
     ]
     .into_iter()
     .enumerate()
     {
         let y = 80.5 + 7. * i as f32;
-        let w = 117. - 2. * count as f32 - 62.;
-        label(&mut img, text, [61. + w / 2., y, w, 6.], WHITE, s);
+        let german = 117. - 2. * count as f32 - 62.;
+        // A translation starts at the same left edge, ends before the colon at the latest
+        // and is followed by as many leaders as still fit.
+        let w = width_tr(text, german).min(55.);
+        let count = if w == german {
+            count
+        } else {
+            ((55. - w) / 2.) as i32
+        };
+        label(&mut img, text.1, [61. + w / 2., y, w, 6.], WHITE, s);
         for j in 0..count {
             dots.push_circle(115.5 - 2. * j as f32, y + 2., 0.53);
         }
@@ -399,21 +434,39 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
                 );
             }
             39 => {
-                label(
+                label_tr(
                     &mut img,
-                    "Sportnachrichten",
+                    both!(text_str!("Sportnachrichten")),
                     [144., 10., 144., 15.],
                     0x172334,
                     s,
                 );
-                label(&mut img, "Fu~ball", [144., 22., 46., 9.], 0xa32a27, s);
-                label(&mut img, "AUSGABE", [33., 9., 38., 7.], 0xa32a27, s);
+                label_tr(
+                    &mut img,
+                    both!(text_str!("Fu~ball")),
+                    [144., 22., 46., 9.],
+                    0xa32a27,
+                    s,
+                );
+                label_tr(
+                    &mut img,
+                    both!(text_str!("AUSGABE")),
+                    [33., 9., 38., 7.],
+                    0xa32a27,
+                    s,
+                );
             }
             31 => {
                 for k in 0..2 {
                     let x = 24. + 48. * k as f32;
-                    label(&mut img, "OK", [x, 55., 14., 7.], GOLD, s);
-                    label(&mut img, "NEIN", [x, 71., 25., 7.], WHITE, s);
+                    label_tr(&mut img, both!(text_str!("OK")), [x, 55., 14., 7.], GOLD, s);
+                    label_tr(
+                        &mut img,
+                        both!(text_str!("NEIN")),
+                        [x, 71., 25., 7.],
+                        WHITE,
+                        s,
+                    );
                 }
             }
             32 => sponsors(&mut img, s),
@@ -524,32 +577,34 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
             }
             44 => {
                 use crate::game::start_menu::{LEVEL_LABELS, MODE_ROWS};
-                let keys = ["0", "1", "2", "3", "4", "5", "AN", "AUS"];
-                for (column, key) in keys.into_iter().enumerate() {
+                let keys = ["0", "1", "2", "3", "4", "5"].map(|level| (level, level));
+                let switch = [both!(text_str!("AN")), both!(text_str!("AUS"))];
+                for (column, key) in keys.into_iter().chain(switch).enumerate() {
                     let cx = 12. + column as f32 * 24.;
                     let w = if column < 6 {
                         6.
                     } else {
-                        4.65 * key.len() as f32
+                        4.65 * key.0.len() as f32
                     };
-                    label(&mut img, key, [cx, 8.5, w, 7.], WHITE, s);
-                    label(&mut img, key, [cx, 25.5, w, 7.], 0x101b36, s);
+                    label_tr(&mut img, key, [cx, 8.5, w, 7.], WHITE, s);
+                    label_tr(&mut img, key, [cx, 25.5, w, 7.], 0x101b36, s);
                 }
                 // The panel starts below the two 17-pixel rows of key caps.
                 // Align the labels to the button centres at a common monospace advance.
-                let mut row = |text: &str, y: f32| {
-                    let width = text.len() as f32 * 6.1;
-                    label(&mut img, text, [53., 34. + y, width, 7.], 0xe0eaff, s);
+                let mut row = |text: Label, y: f32| {
+                    let width = text.0.len() as f32 * 6.1;
+                    label_tr(&mut img, text, [53., 34. + y, width, 7.], 0xe0eaff, s);
                 };
-                row(LEVEL_LABELS[0], 14.5);
-                for (i, (text, _)) in MODE_ROWS.iter().enumerate() {
-                    row(text, 73.5 + 18. * i as f32);
+                row(both!(text_str!(LEVEL_LABELS[0])), 14.5);
+                // i18n: asked MODE_ROWS
+                for (i, &(text, _)) in MODE_ROWS.iter().enumerate() {
+                    row(both!(text_str!(text)), 73.5 + 18. * i as f32);
                 }
             }
             45 => {
-                label(
+                label_tr(
                     &mut img,
-                    "BUNDESLIGA MANAGER   /   HIGHSCORES",
+                    both!(text_str!("BUNDESLIGA MANAGER   /   HIGHSCORES")),
                     [160., 18., 174., 7.],
                     GOLD,
                     s,
@@ -572,17 +627,37 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
                     [1, 1, 516, 938],
                     [6 * s, 60 * s, 104 * s, 169 * s],
                 );
-                label(&mut img, "SPONSOREN", [160., 9., 64., 6.], GOLD, s);
-                label(&mut img, "EINNAHMEN", [216., 119., 64., 6.], GOLD, s);
-                label(&mut img, "AUSGABEN", [216., 179., 56., 6.], GOLD, s);
+                label_tr(
+                    &mut img,
+                    both!(text_str!("SPONSOREN")),
+                    [160., 9., 64., 6.],
+                    GOLD,
+                    s,
+                );
+                label_tr(
+                    &mut img,
+                    both!(text_str!("EINNAHMEN")),
+                    [216., 119., 64., 6.],
+                    GOLD,
+                    s,
+                );
+                label_tr(
+                    &mut img,
+                    both!(text_str!("AUSGABEN")),
+                    [216., 179., 56., 6.],
+                    GOLD,
+                    s,
+                );
                 for (name, y, w) in [
-                    ("Trikotwerbung", 133., 80.),
-                    ("Bandenwerbung", 147., 88.),
-                    ("TV-]bertragung", 161., 88.),
-                    ("Werbeausgaben", 190., 84.),
-                    ("Summe", 215., 36.),
+                    (both!(text_str!("Trikotwerbung")), 133., 80.),
+                    (both!(text_str!("Bandenwerbung")), 147., 88.),
+                    (both!(text_str!("TV-]bertragung")), 161., 88.),
+                    (both!(text_str!("Werbeausgaben")), 190., 84.),
+                    (both!(text_str!("Summe")), 215., 36.),
                 ] {
-                    label(&mut img, name, [120. + w / 2., y, w, 6.], WHITE, s);
+                    // The rows keep their common left edge.
+                    let w = width_tr(name, w);
+                    label(&mut img, name.1, [120. + w / 2., y, w, 6.], WHITE, s);
                 }
             }
             _ => {}

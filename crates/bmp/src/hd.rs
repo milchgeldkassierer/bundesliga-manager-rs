@@ -712,9 +712,9 @@ impl Atlas {
             }
             typeface::labels(&mut image, id, scale);
             if id == 37 {
-                facilities::label(
+                facilities::label_tr(
                     &mut image,
-                    "JUGEND",
+                    typeface::both!(text_str!("JUGEND")),
                     [25., 60.5, 35., 7.],
                     0xf4f7ff,
                     scale as u32,

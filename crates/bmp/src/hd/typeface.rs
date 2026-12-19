@@ -196,7 +196,7 @@ pub(super) fn line(
     width: f32,
 ) -> impl Iterator<Item = (Option<&'static sk::Path>, f32, f32)> {
     let slot = move |c: char| size * SLOTS + slot_of(c);
-    let total = text.chars().map(|c| share(slot(c))).sum::<usize>() as f32;
+    let total = shares(text, size) as f32;
     let mut left = 0.;
     text.chars().map(move |b| {
         let i = slot(b);
@@ -207,34 +207,63 @@ pub(super) fn line(
     })
 }
 
+/// The shares of the letters of `text` in font `size` together: the whole that [`line`]
+/// divides its width by.
+pub(super) fn shares(text: &str, size: usize) -> usize {
+    text.chars().map(|c| share(size * SLOTS + slot_of(c))).sum()
+}
+
 pub(super) fn path(i: usize) -> Option<&'static sk::Path> {
     letters()[i].path.as_ref()
 }
+
+/// A word that is painted into a picture: its German wording, for which its place was
+/// measured, and the text the language layer shows for it (the German slice itself while
+/// the game is German).
+pub(super) type Label = (&'static str, &'static str);
+
+/// The [`Label`] of a German word: `both!(text_str!("AUS"))`. The request to the language
+/// layer is written out at the word, where a reader and `tools/i18n.py coverage` look for
+/// it; the macro makes that request and keeps the German wording beside the answer.
+macro_rules! both {
+    (text_str!($german:expr)) => {{
+        let german: &'static str = $german;
+        (german, ::bmp_i18n::text_str!(german))
+    }};
+}
+pub(super) use both;
 
 pub(super) fn labels(image: &mut sk::Pixmap, id: usize, s: usize) {
     let white = [242, 247, 255];
     let grey = [184, 199, 228];
     let gold = [17, 33, 65];
-    let labels: &[(&str, f32, f32, [u8; 3])] = match id {
+    let labels: &[(Label, f32, f32, [u8; 3])] = match id {
         33 => &[
-            ("L", 6., 1., white),
-            ("S", 95., 1., white),
-            ("AN", 112., 1., grey),
-            ("AUS", 136., 1., grey),
-            ("AN", 160., 1., gold),
-            ("AUS", 184., 1., gold),
+            // The ends of the speed slider (langsam, schnell): single letters, which the
+            // language files do not hold.
+            (("L", "L"), 6., 1., white),
+            (("S", "S"), 95., 1., white),
+            (both!(text_str!("AN")), 112., 1., grey),
+            (both!(text_str!("AUS")), 136., 1., grey),
+            (both!(text_str!("AN")), 160., 1., gold),
+            (both!(text_str!("AUS")), 184., 1., gold),
         ],
-        37 => &[("EINSATZ", 25., 1.1, white)],
+        37 => &[(both!(text_str!("EINSATZ")), 25., 1.1, white)],
         _ => return,
     };
-    for &(text, center, size, [r, g, b]) in labels {
+    for &((german, text), center, size, [r, g, b]) in labels {
         let mut paint = sk::Paint::default();
         paint.set_color_rgba8(r, g, b, 255);
-        let width = text.len() as f32 * 4. * size;
+        // Four pixels a letter; a long translation is squeezed into 1.4 times the room of
+        // the German word, which keeps it off the label beside it.
+        let room = |text: &str| text.chars().count() as f32 * 4. * size;
+        let width = room(text).min(1.4 * room(german));
         let scale = s as f32;
         for (letter, x, stretch) in line(text, 0, width) {
+            // A blank between two words of a translation has no outline.
+            let Some(letter) = letter else { continue };
             image.fill_path(
-                letter.unwrap(),
+                letter,
                 &paint,
                 sk::FillRule::Winding,
                 sk::Transform::from_row(

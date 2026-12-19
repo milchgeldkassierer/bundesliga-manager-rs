@@ -1,5 +1,6 @@
 //! Modern artwork for PIC/0, PIC/3 and PIC/4. The DOS sheet indices and hit areas stay unchanged.
 use super::{sk, slate, typeface};
+use bmp_i18n::text_str;
 
 // 4 and 5 are reserved for dynamic panels and disabled buttons in Cell.
 pub(super) const TITLE: u8 = 6;
@@ -223,7 +224,9 @@ const LABELS: [&str; 46] = [
 ];
 
 fn caption(sheet: &mut sk::Pixmap, label: &str, x: u32, y: u32, s: u32) {
-    let width = (label.len() as f32 * typeface::advance(0) as f32 * 1.05).min(30.);
+    // By letters, not bytes: an accented letter of a translation is two bytes.
+    let letters = label.chars().count();
+    let width = (letters as f32 * typeface::advance(0) as f32 * 1.05).min(30.);
     let left = x as f32 + (32. - width) / 2.;
     let mut paint = sk::Paint::default();
     paint.set_color_rgba8(252, 244, 221, 255);
@@ -256,7 +259,9 @@ pub(super) fn icons(scale: usize) -> sk::Pixmap {
     let s = scale as u32;
     let mut atlas = sk::Pixmap::new(197 * s, 191 * s).unwrap();
     atlas.fill(sk::Color::from_rgba8(0, 0, 81, 255));
+    // i18n: asked LABELS
     for (idx, &label) in LABELS.iter().enumerate() {
+        let label = text_str!(label);
         let motif = match idx {
             12..=14 => 14,
             15..=17 | 27..=30 => 15,
