@@ -262,7 +262,13 @@ pub fn format_long_thousands(value: i32, fmt: NumberFormat) -> Vec<u8> {
     }
     while v != 0 {
         if !fmt.no_separators && (d == 3 || d == 7 || d == 11) {
-            mem[d as usize] = if fmt.comma_separator { b',' } else { b'.' };
+            // A selected language may write another sign than the full stop
+            // (`docs/i18n/PLAN.md`); German and the edition's own comma are as they were.
+            mem[d as usize] = if fmt.comma_separator {
+                b','
+            } else {
+                bmp_i18n::thousands()
+            };
             d += 1;
         }
         let digit = lrem(v, 10);

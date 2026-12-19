@@ -33,6 +33,13 @@ pub struct Catalog {
     code: String,
     /// Translation by (module, German text in Unicode).
     entries: HashMap<(String, String), String>,
+    /// Translation by German text alone, where every module that translates the text
+    /// translates it the same way: for a text that is drawn by another module than the
+    /// one it stands in.
+    anywhere: HashMap<String, Option<String>>,
+    /// The sign between the thousands of a number (`X-Thousands-Separator` of the file's
+    /// header), `.` as in German unless the language says otherwise.
+    thousands: u8,
     /// Translations of byte texts already encoded, by the address of the German literal
     /// and of the module name: a lookup after the first allocates nothing.
     encoded: Mutex<HashMap<Place, &'static [u8]>>,
@@ -52,9 +59,29 @@ impl Catalog {
     /// are left out; drafts (marked `fuzzy`) are used like any other translation.
     pub fn from_po(code: &str, files: &[&str]) -> Result<Catalog, String> {
         let mut entries = HashMap::new();
+        let mut anywhere: HashMap<String, Option<String>> = HashMap::new();
+        let mut thousands = b'.';
         for text in files {
+            if let Some(sign) = po::header_field(text, "X-Thousands-Separator") {
+                thousands = match sign.as_bytes() {
+                    [sign @ (b'.' | b',' | b' ' | b'\'')] => *sign,
+                    _ => {
+                        return Err(format!(
+                            "X-Thousands-Separator: {sign:?} is not . , ' or a blank"
+                        ));
+                    }
+                };
+            }
             for e in po::parse(text)? {
                 if !e.obsolete && !e.msgstr.is_empty() {
+                    anywhere
+                        .entry(e.msgid.clone())
+                        .and_modify(|known| {
+                            if known.as_deref() != Some(e.msgstr.as_str()) {
+                                *known = None;
+                            }
+                        })
+                        .or_insert_with(|| Some(e.msgstr.clone()));
                     entries.insert((e.ctxt, e.msgid), e.msgstr);
                 }
             }
@@ -62,6 +89,8 @@ impl Catalog {
         Ok(Catalog {
             code: code.to_string(),
             entries,
+            anywhere,
+            thousands,
             encoded: Mutex::default(),
             strings: Mutex::default(),
         })
@@ -81,11 +110,25 @@ impl Catalog {
         self.entries.is_empty()
     }
 
-    /// The translation of the German text `german` (in Unicode) of module `ctxt`.
+    /// The translation of the German text `german` (in Unicode) of module `ctxt`. A text
+    /// the module has no entry for (it is drawn by another module than the one it stands
+    /// in, or by a module inside a file) takes the translation the other modules agree on;
+    /// a named use (`module|name`) is only ever its own entry.
     pub fn get(&self, ctxt: &str, german: &str) -> Option<&str> {
         self.entries
             .get(&(ctxt.to_string(), german.to_string()))
+            .or_else(|| {
+                if ctxt.contains('|') {
+                    return None;
+                }
+                self.anywhere.get(german)?.as_ref()
+            })
             .map(String::as_str)
+    }
+
+    /// The sign between the thousands of a number.
+    pub fn thousands(&self) -> u8 {
+        self.thousands
     }
 
     /// The translation of the German byte text `german` in the game's bytes, written with
@@ -132,6 +175,53 @@ pub fn with_language<R>(catalog: Option<&'static Catalog>, f: impl FnOnce() -> R
     }
     let _restore = Restore(ACTIVE.with(|a| a.replace(catalog)));
     f()
+}
+
+/// Whether a language other than German is selected.
+pub fn translated() -> bool {
+    catalog().is_some()
+}
+
+/// The sign between the thousands of a number in the selected language (`.` in German).
+pub fn thousands() -> u8 {
+    catalog().map_or(b'.', Catalog::thousands)
+}
+
+/// The byte that separates the singular of a translation from its plural
+/// (`" ANNO| ANNI"` in the language file; `|` itself is the glyph of `ö`).
+pub const FORMS: u8 = 0;
+
+/// The form of the translated text `text` for the count `n`: the part before [`FORMS`]
+/// for one, the part after it for any other count; a text without forms is itself.
+pub fn count_form(text: &[u8], n: i32) -> &[u8] {
+    match text.iter().position(|&b| b == FORMS) {
+        Some(at) if n == 1 => &text[..at],
+        Some(at) => &text[at + 1..],
+        None => text,
+    }
+}
+
+/// Whether the translated text `text` has a singular and a plural ([`count_form`]).
+pub fn has_forms(text: &[u8]) -> bool {
+    text.contains(&FORMS)
+}
+
+/// The mark that makes the number `n` an ordinal, from the translation `mark` of the
+/// German full stop: `th` stands for the English marks (`1st`, `2nd`, `3rd`, `4th`,
+/// `11th`), `e` for the French ones (`1re`, `2e`); any other mark is written as it is
+/// (`.`, `ª`, `º`).
+pub fn ordinal_mark(n: u8, mark: &'static [u8]) -> &'static [u8] {
+    match mark {
+        b"th" => match (n % 10, n % 100) {
+            (_, 11..=13) => b"th",
+            (1, _) => b"st",
+            (2, _) => b"nd",
+            (3, _) => b"rd",
+            _ => b"th",
+        },
+        b"e" if n == 1 => b"re",
+        _ => mark,
+    }
 }
 
 fn key(ctxt: &'static str, ptr: *const u8, len: usize) -> Place {
@@ -250,14 +340,14 @@ msgstr "Gli ospiti"
         with_language(Some(catalog), || {
             assert_eq!(language(), "it");
             // The slot spelling of the German letters and the CP437 one are one entry.
-            assert_eq!(text!(b"[NDERN"), b"PERCHE'");
-            assert_eq!(text!(b"\x8eNDERN"), b"PERCHE'");
+            assert_eq!(text!(b"[NDERN"), b"PERCH\x90");
+            assert_eq!(text!(b"\x8eNDERN"), b"PERCH\x90");
             // No translation, an obsolete one, an unknown text: German.
             assert_eq!(text!(b"Zur}ck"), b"Zur}ck");
             assert_eq!(text!(b"ALT"), b"ALT");
             assert_eq!(text!(b"NEU"), b"NEU");
             assert_eq!(text_str!("Die Gäste"), "Gli ospiti");
-            assert_eq!(tr_dyn("bmp_i18n::tests", b"[NDERN").as_ref(), b"PERCHE'");
+            assert_eq!(tr_dyn("bmp_i18n::tests", b"[NDERN").as_ref(), b"PERCH\x90");
             // The second lookup returns the same slice.
             const AGAIN: &[u8] = b"[NDERN";
             assert!(std::ptr::eq(text!(AGAIN), text!(AGAIN)));
@@ -268,10 +358,60 @@ msgstr "Gli ospiti"
         assert_eq!(text!(b"[NDERN"), b"[NDERN");
     }
 
+    /// A text drawn by another module than its own takes the one translation there is;
+    /// two modules that translate it differently leave it German there.
     #[test]
-    fn another_module_is_another_text() {
+    fn another_module_takes_the_translation_all_agree_on() {
         with_language(Some(sample()), || {
-            assert_eq!(tr("bmp::game::office", b"[NDERN"), b"[NDERN");
+            assert_eq!(tr("bmp::game::office", b"[NDERN"), b"PERCH\x90");
         });
+        let two = r#"
+msgid ""
+msgstr ""
+"X-Thousands-Separator: ,\n"
+
+msgctxt "a"
+msgid "TORE"
+msgstr "GOALS"
+
+msgctxt "b"
+msgid "TORE"
+msgstr "GATES"
+
+msgctxt "a"
+msgid " JAHR"
+msgstr " YEAR| YEARS"
+
+msgctxt "a|ordinal"
+msgid "."
+msgstr "th"
+"#;
+        let catalog: &'static Catalog =
+            Box::leak(Box::new(Catalog::from_po("en", &[two]).unwrap()));
+        assert_eq!(thousands(), b'.');
+        with_language(Some(catalog), || {
+            assert!(translated());
+            assert_eq!(tr("a", b"TORE"), b"GOALS");
+            assert_eq!(tr("b", b"TORE"), b"GATES");
+            assert_eq!(tr("c", b"TORE"), b"TORE");
+            assert_eq!(thousands(), b',');
+            let years = tr("a", b" JAHR");
+            assert!(has_forms(years));
+            assert_eq!(count_form(years, 1), b" YEAR");
+            assert_eq!(count_form(years, 2), b" YEARS");
+            assert_eq!(count_form(b" JAHR", 2), b" JAHR");
+            let mark = tr("a|ordinal", b".");
+            let marks: Vec<&[u8]> = [1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111]
+                .map(|n| ordinal_mark(n, mark))
+                .to_vec();
+            let want: [&[u8]; 11] = [
+                b"st", b"nd", b"rd", b"th", b"th", b"th", b"th", b"st", b"nd", b"st", b"th",
+            ];
+            assert_eq!(marks, want);
+            assert_eq!(ordinal_mark(1, b"e"), b"re");
+            assert_eq!(ordinal_mark(2, b"e"), b"e");
+            assert_eq!(ordinal_mark(2, b"."), b".");
+        });
+        assert!(!translated());
     }
 }

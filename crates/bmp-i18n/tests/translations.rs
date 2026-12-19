@@ -19,6 +19,8 @@ use bmp_i18n::{Catalog, encode};
 struct GameFonts {
     widths: [Vec<u32>; 3],
     euro: [u32; 3],
+    /// The letters drawn for other languages, by byte code.
+    accents: [Vec<(u8, u32)>; 3],
 }
 
 fn font_id(font: Font) -> FontId {
@@ -40,6 +42,12 @@ impl GameFonts {
                     .collect()
             }),
             euro: fonts.map(|f| u32::from(hires_font::euro(font_id(f)).width) / 2),
+            accents: fonts.map(|f| {
+                bmp_formats::font::accent_glyphs(font_id(f))
+                    .iter()
+                    .map(|(code, g)| (*code, u32::from(g.width)))
+                    .collect()
+            }),
         }
     }
 }
@@ -51,7 +59,10 @@ impl Metrics for GameFonts {
         text.iter()
             .map(|&c| match c {
                 EURO => self.euro[k],
-                c => self.widths[k][usize::from(map_char(c))],
+                c => match self.accents[k].iter().find(|a| a.0 == c) {
+                    Some(a) => a.1,
+                    None => self.widths[k][usize::from(map_char(c))],
+                },
             })
             .sum()
     }
@@ -86,6 +97,16 @@ fn language_files() -> Vec<(String, String)> {
         .collect();
     files.sort();
     files
+}
+
+/// The encoder writes the letters of other languages by the codes the game has glyphs for.
+#[test]
+fn the_accent_codes_are_the_fonts() {
+    let fonts: Vec<(u8, char)> = bmp_formats::font::ACCENT_CODES
+        .iter()
+        .map(|&(c, code)| (code, c))
+        .collect();
+    assert_eq!(fonts, encode::ACCENTS);
 }
 
 #[test]

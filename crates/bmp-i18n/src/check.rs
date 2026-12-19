@@ -231,6 +231,16 @@ pub fn check(
             ),
         );
     }
+    // Singular and plural of a unit after a number (`crate::count_form`): each is drawn
+    // alone. Anywhere else the sign cannot be written.
+    let forms = source.field("forms").is_some();
+    if translation.contains('|') && !forms {
+        report(
+            Severity::Error,
+            "cannot be drawn: | (it parts singular and plural, and this text has no forms)"
+                .to_string(),
+        );
+    }
     let (_, missing) = encode::encode(translation, lang, cp437);
     let undrawable: String = missing
         .into_iter()
@@ -239,7 +249,11 @@ pub fn check(
     if !undrawable.is_empty() {
         report(Severity::Error, format!("cannot be drawn: {undrawable}"));
     }
-    let wide = width(metrics, font, translation, lang, cp437);
+    let wide = translation
+        .split(if forms { '|' } else { '\0' })
+        .map(|part| width(metrics, font, part, lang, cp437))
+        .max()
+        .unwrap_or(0);
     if limit.px != 0 && wide > limit.px {
         let hard = limit.source == Source::Measured || (limit.edge != 0 && wide > limit.edge);
         report(
@@ -345,9 +359,11 @@ mod tests {
         );
         // Beyond the screen edge the text is cut: an error.
         assert_eq!(errors(&soft, "CONTINUARE!")[0].0, Severity::Error);
-        // An accented letter is drawn with the fallback, which is what is measured.
+        // A letter the port drew a glyph for is one letter wide.
+        assert_eq!(errors(&soft, "PERCHÈ"), []);
+        // Any other accented letter is drawn with the fallback, which is what is measured.
         assert_eq!(
-            errors(&soft, "PERCHÈ"),
+            errors(&soft, "PERCHÊ"),
             [(
                 Severity::Warning,
                 "42 px in flow, room is 36 px: 6 px too wide".to_string()

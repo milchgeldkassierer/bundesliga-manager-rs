@@ -21,6 +21,12 @@ CP437 = {0x8E: "Ä", 0x99: "Ö", 0x9A: "Ü", 0x84: "ä", 0x94: "ö", 0x81: "ü",
 TO_SLOT = {v: k for k, v in SLOTS.items()} | {"Ö": 0x99, "€": EURO}
 TO_CP437 = {v: k for k, v in CP437.items()} | {"€": EURO}
 
+# The letters other languages need that the port drew glyphs for
+# (crates/bmp-formats/data/accent_glyphs.txt), by their byte codes (code page 850).
+ACCENTS = {0x85: "à", 0x8A: "è", 0x82: "é", 0x8D: "ì", 0x95: "ò", 0x97: "ù", 0xB7: "À", 0xD4: "È",
+           0x90: "É", 0xDE: "Ì", 0xE3: "Ò", 0xEB: "Ù", 0xA6: "ª", 0xA7: "º"}
+TO_ACCENT = {v: k for k, v in ACCENTS.items()}
+
 # What a language writes when the fonts have no glyph for an accented letter
 # (docs/i18n/PLAN.md, "Glyphs"): Italian puts an apostrophe after the vowel, as Italian
 # text without accents traditionally does; the others drop the accent.
@@ -39,6 +45,8 @@ def decode(value: bytes) -> str | None:
             out.append(CP437[b])
         elif b == EURO:
             out.append("€")
+        elif b in ACCENTS:
+            out.append(ACCENTS[b])
         elif 0x20 <= b < 0x7F or b == 10:
             out.append(chr(b))
         else:
@@ -63,6 +71,8 @@ def encode(text: str, lang: str = "de", cp437: bool = False) -> tuple[bytes, lis
     for ch in text:
         if ch in table:
             out.append(table[ch])
+        elif ch in TO_ACCENT:
+            out.append(TO_ACCENT[ch])
         elif ch in "[]{|}~" and not cp437:
             # These ASCII characters cannot be drawn: their slots hold the German letters.
             missing.append(ch)
@@ -106,15 +116,26 @@ class Fonts:
             self.width[num] = {c: len(rows[0]) // 2 for c, rows in glyphs.items()}
             self.blank[num] = {c for c, rows in glyphs.items() if not any("#" in r for r in rows)}
             self.height[num] = len(glyphs[0x41]) // 2
+        # The letters of other languages are drawn at 1x.
+        font, cur = 0, None
+        self.accent: dict = {num: {} for num in FONT_NAMES}
+        for line in (root / "crates/bmp-formats/data/accent_glyphs.txt").read_text().split("\n"):
+            if line.startswith("font "):
+                font = {v: k for k, v in FONT_NAMES.items()}[line.split()[1].removesuffix(".font")]
+            elif line.startswith("glyph "):
+                cur = int(line.split()[1], 16)
+            elif cur is not None and line[:1] in (".", "#") and cur not in self.accent[font]:
+                self.accent[font][cur] = len(line)
 
     def px(self, font: int, data: bytes) -> int:
         """`Gfx::text_width` with the mod's euro glyph installed."""
         w = self.width[font]
-        return sum(w[EURO] if b == EURO else w[0x20 + map_char(b)] for b in data)
+        a = self.accent[font]
+        return sum(w[EURO] if b == EURO else a[b] if b in a else w[0x20 + map_char(b)] for b in data)
 
     def invisible(self, font: int, data: bytes) -> set:
         """Bytes of `data` other than blanks that the font draws as nothing."""
-        return {chr(b) for b in data if b not in (0x20, EURO) and 0x20 + map_char(b) in self.blank[font] and b >= 0x21}
+        return {chr(b) for b in data if b not in (0x20, EURO) and b not in self.accent[font] and 0x20 + map_char(b) in self.blank[font] and b >= 0x21}
 
 
 def cmap(ttf: Path) -> set:

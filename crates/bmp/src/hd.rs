@@ -420,9 +420,24 @@ fn glyphs() -> &'static [Glyph] {
         FontId::ALL
             .into_iter()
             .flat_map(|id| {
+                // Another language's letters follow the euro sign; the spare slots are blank.
+                let height = [6, 8, 16][id as usize - 1];
+                let accents = bmp_formats::font::accent_glyphs(id);
+                let extra = (96..typeface::SLOTS).map(move |slot| {
+                    let code = bmp_formats::font::ACCENT_CODES.get(slot - 96);
+                    let glyph = code.and_then(|c| accents.iter().find(|a| a.0 == c.1));
+                    match glyph {
+                        Some((_, g)) => hires_font::scale2x(g, height),
+                        None => Glyph {
+                            width: 2,
+                            bits: vec![0; 2 * height],
+                        },
+                    }
+                });
                 hires_font::glyphs(id)
                     .into_iter()
                     .chain([hires_font::euro(id)])
+                    .chain(extra)
             })
             .collect()
     })
@@ -431,6 +446,9 @@ fn glyphs() -> &'static [Glyph] {
 // A VGA column can straddle two letters. Save its fractional position so the
 // renderer can sample both outlines at monitor resolution without rounding advances.
 const ONE: usize = 4096;
+/// The slots of one size of the typeface, as the id of a letter counts them.
+pub const SLOTS: u16 = typeface::SLOTS as u16;
+pub(crate) use typeface::extra_slot;
 #[derive(Clone, Copy)]
 pub struct Column {
     id: u16,
@@ -445,10 +463,10 @@ pub fn layout(chars: &[(u16, u8)]) -> Vec<Column> {
     while !rest.is_empty() {
         // Leading/trailing spaces and multi-space table stops keep their old offsets.
         let mut n = 1;
-        if !rest[0].0.is_multiple_of(96) {
+        if !rest[0].0.is_multiple_of(SLOTS) {
             while n < rest.len() {
-                if rest[n].0.is_multiple_of(96)
-                    && (n + 1 == rest.len() || rest[n + 1].0.is_multiple_of(96))
+                if rest[n].0.is_multiple_of(SLOTS)
+                    && (n + 1 == rest.len() || rest[n + 1].0.is_multiple_of(SLOTS))
                 {
                     break;
                 }
@@ -461,11 +479,11 @@ pub fn layout(chars: &[(u16, u8)]) -> Vec<Column> {
         let share = |at: usize| typeface::share(run[at].0 as usize);
         let total = (0..n).map(share).sum::<usize>();
         // A single letter or a very short word is not drawn out; it stands in the middle.
-        let size = run[0].0 as usize / 96;
+        let size = (run[0].0 / SLOTS) as usize;
         let ink = outer.min((total * typeface::WIDEST[size]).div_ceil(1000));
         let before = (outer - ink) / 2;
         let blank = Column {
-            id: run[0].0 / 96 * 96,
+            id: run[0].0 / SLOTS * SLOTS,
             next: 0,
             phase: 0,
             step: 0,
@@ -481,7 +499,7 @@ pub fn layout(chars: &[(u16, u8)]) -> Vec<Column> {
             let own = share(at) * width;
             result.push(Column {
                 id: run[at].0,
-                next: run.get(at + 1).map_or(0, |v| (v.0 % 96) as u8),
+                next: run.get(at + 1).map_or(0, |v| (v.0 % SLOTS) as u8),
                 phase: ((x * total - start * width) * ONE / own) as u16,
                 step: (total * ONE / own) as u16,
             });
@@ -506,7 +524,7 @@ pub fn letters(cols: &[Column], fg: u8, bg: u8, bits: &[u8], heading_shadow: boo
         .enumerate()
         .map(|(i, bit)| {
             let col = cols[i % cols.len()];
-            let ink = if !col.id.is_multiple_of(96)
+            let ink = if !col.id.is_multiple_of(SLOTS)
                 || col.phase as usize + col.step as usize > ONE
                 || *bit != 0
             {
@@ -1144,7 +1162,8 @@ impl View {
                         // The rest of the column belongs to the next letter with its own width.
                         let (mask, phase) = if phase >= ONE {
                             let this = glyph.id as usize - 1;
-                            let next = this / 96 * 96 + glyph.next as usize;
+                            let next =
+                                this / typeface::SLOTS * typeface::SLOTS + glyph.next as usize;
                             let rest =
                                 (phase - ONE) * typeface::share(this) / typeface::share(next);
                             (&atlas.masks[next], rest.min(ONE - 1))

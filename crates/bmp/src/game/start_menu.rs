@@ -468,7 +468,10 @@ fn manager_field(host: &mut Host, left: i16, name: &[u8], cursor: bool) {
         .iter()
         .map(|&c| {
             let w = host.g.rastport_text_width(&host.rp, &[c]) as u8;
-            (96 + u16::from(bmp_formats::font::map_char(c)), w)
+            (
+                crate::hd::SLOTS + u16::from(bmp_formats::font::map_char(c)),
+                w,
+            )
         })
         .collect::<Vec<_>>();
     let cols = layout(&chars);

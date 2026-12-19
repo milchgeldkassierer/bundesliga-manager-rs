@@ -163,6 +163,9 @@ pub fn text_to_upper_de(text: &[u8]) -> Vec<u8> {
             0x81 => 0x9a,
             0x84 => 0x8e,
             0x94 => 0x99,
+            // Languages: the letters drawn for other languages have capitals too; the
+            // German game never writes them and draws their codes as blanks.
+            _ if bmp_i18n::translated() => bmp_formats::font::accent_upper(c),
             _ => c,
         })
         .collect()

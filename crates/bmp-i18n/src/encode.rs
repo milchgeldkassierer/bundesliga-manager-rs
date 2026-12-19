@@ -28,11 +28,35 @@ const CP437: [(u8, char); 7] = [
     (0xe1, 'ß'),
 ];
 
+/// The letters other languages need that the port drew glyphs for, and their byte codes
+/// (`bmp_formats::font::ACCENT_CODES`; IBM code page 850). The game installs the glyphs
+/// when a language is selected; German never writes these codes.
+pub const ACCENTS: [(u8, char); 14] = [
+    (0x85, 'à'),
+    (0x8a, 'è'),
+    (0x82, 'é'),
+    (0x8d, 'ì'),
+    (0x95, 'ò'),
+    (0x97, 'ù'),
+    (0xb7, 'À'),
+    (0xd4, 'È'),
+    (0x90, 'É'),
+    (0xde, 'Ì'),
+    (0xe3, 'Ò'),
+    (0xeb, 'Ù'),
+    (0xa6, 'ª'),
+    (0xa7, 'º'),
+];
+
 /// The characters of a byte text of the game; `None` when it holds a byte that is no text.
 pub fn decode(text: &[u8]) -> Option<String> {
     text.iter()
         .map(|&b| {
-            let german = SLOTS.iter().chain(&CP437).find(|&&(code, _)| code == b);
+            let german = SLOTS
+                .iter()
+                .chain(&CP437)
+                .chain(&ACCENTS)
+                .find(|&&(code, _)| code == b);
             match german {
                 Some(&(_, c)) => Some(c),
                 None if b == EURO => Some('€'),
@@ -50,10 +74,10 @@ pub fn uses_cp437(text: &[u8]) -> bool {
     text.iter().any(|b| CP437.iter().any(|(code, _)| code == b))
 }
 
-/// What is drawn for a character the fonts have no glyph for
-/// (`docs/i18n/PLAN.md`, "Glyphs"): the letter without its accent, in Italian followed by
-/// an apostrophe as Italian text without accented letters is traditionally written
-/// (`PERCHE'`). `None`: the character cannot be drawn at all.
+/// What is drawn for a character the fonts have no glyph for, i.e. one that is not in
+/// [`ACCENTS`] (`docs/i18n/PLAN.md`, "Glyphs"): the letter without its accent, in Italian
+/// followed by an apostrophe as Italian text without accented letters is traditionally
+/// written. `None`: the character cannot be drawn at all.
 pub fn fallback(c: char, lang: &str) -> Option<String> {
     let plain = match c {
         'œ' => "oe",
@@ -117,8 +141,13 @@ pub fn encode(text: &str, lang: &str, cp437: bool) -> (Vec<u8>, Vec<char>) {
         match german {
             Some(&(code, _)) => out.push(code),
             None if c == '€' => out.push(EURO),
+            None if ACCENTS.iter().any(|a| a.1 == c) => {
+                out.extend(ACCENTS.iter().find(|a| a.1 == c).map(|a| a.0));
+            }
+            // Between the singular and the plural of a translation (`crate::count_form`).
+            None if c == '|' => out.push(crate::FORMS),
             // The slots of these characters hold the German letters.
-            None if !cp437 && "[]{|}~".contains(c) => {
+            None if !cp437 && "[]{}~".contains(c) => {
                 missing.push(c);
                 out.push(b' ');
             }
@@ -177,11 +206,20 @@ mod tests {
 
     #[test]
     fn letters_without_a_glyph() {
+        // The letters the port drew glyphs for are written by their codes.
         assert_eq!(
-            encode("PERCHÉ è così", "it", false),
-            (b"PERCHE' e' cosi'".to_vec(), vec!['É', 'è', 'ì'])
+            encode("PERCHÉ è così 1ª", "it", false),
+            (b"PERCH\x90 \x8a cos\x8d 1\xa6".to_vec(), vec![])
         );
-        assert_eq!(encode("Équipe à l'œil", "fr", false).0, b"Equipe a l'oeil");
+        assert_eq!(decode(b"PERCH\x90 \x8a").unwrap(), "PERCHÉ è");
+        assert_eq!(
+            encode("Perchê î", "it", false),
+            (b"Perche' i'".to_vec(), vec!['ê', 'î'])
+        );
+        assert_eq!(
+            encode("Être âgé à l'œil", "fr", false).0,
+            b"Etre ag\x82 \x85 l'oeil"
+        );
         assert_eq!(encode("¿Año?", "es", false).0, b"?Ano?");
         // Brackets cannot be drawn: their glyphs are Ä and Ü.
         assert_eq!(

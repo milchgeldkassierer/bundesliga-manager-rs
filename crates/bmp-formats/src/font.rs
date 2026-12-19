@@ -34,6 +34,42 @@ pub const EURO: u8 = 0xd5;
 /// MOD2026: the euro glyphs of the three fonts as text art (`docs/mod2026/CHANGES.md`).
 const EURO_GLYPHS: &str = include_str!("../data/euro_glyphs.txt");
 
+/// Languages: the glyphs of the letters other languages need, as text art
+/// (`docs/i18n/PLAN.md`).
+const ACCENT_GLYPHS: &str = include_str!("../data/accent_glyphs.txt");
+
+/// Languages: the letters [`accent_glyphs`] has a glyph for and their byte codes (IBM code
+/// page 850). None is a code the German game draws: [`map_char`] makes each a blank.
+pub const ACCENT_CODES: [(char, u8); 14] = [
+    ('à', 0x85),
+    ('è', 0x8a),
+    ('é', 0x82),
+    ('ì', 0x8d),
+    ('ò', 0x95),
+    ('ù', 0x97),
+    ('À', 0xb7),
+    ('È', 0xd4),
+    ('É', 0x90),
+    ('Ì', 0xde),
+    ('Ò', 0xe3),
+    ('Ù', 0xeb),
+    ('ª', 0xa6),
+    ('º', 0xa7),
+];
+
+/// Languages: the capital of an accented small letter's byte code, or the code itself.
+pub fn accent_upper(c: u8) -> u8 {
+    const PAIRS: [(u8, u8); 6] = [
+        (0x85, 0xb7),
+        (0x8a, 0xd4),
+        (0x82, 0x90),
+        (0x8d, 0xde),
+        (0x95, 0xe3),
+        (0x97, 0xeb),
+    ];
+    PAIRS.iter().find(|p| p.0 == c).map_or(c, |p| p.1)
+}
+
 /// Screen width used by [`Font::draw_text`].
 pub const SCREEN_W: usize = 320;
 /// Screen height used by [`Font::draw_text`].
@@ -227,13 +263,18 @@ pub fn euro_glyph(id: FontId) -> Glyph {
             rows.push(line.as_bytes());
         }
     }
-    assert!(!rows.is_empty(), "no euro glyph for {}", id.name());
+    art_glyph(&rows, "euro", id)
+}
+
+/// The glyph of the text art `rows` (`#` set, `.` clear).
+fn art_glyph(rows: &[&[u8]], what: &str, id: FontId) -> Glyph {
+    assert!(!rows.is_empty(), "no {what} glyph for {}", id.name());
     let width = rows[0].len();
     assert!(
         rows.iter()
             .all(|r| r.len() == width && r.iter().all(|p| b"#.".contains(p)))
             && (1..=0xff).contains(&width),
-        "ragged euro glyph for {}",
+        "ragged {what} glyph for {}",
         id.name()
     );
     let mut bits = vec![0u8; rows.len() * width.div_ceil(8)];
@@ -248,6 +289,38 @@ pub fn euro_glyph(id: FontId) -> Glyph {
         width: width as u8,
         bits,
     }
+}
+
+/// Languages: the glyphs drawn for the port in the style of font `id` for the byte codes
+/// of [`ACCENT_CODES`] (`data/accent_glyphs.txt`), each with the font's cell height.
+pub fn accent_glyphs(id: FontId) -> Vec<(u8, Glyph)> {
+    let mut glyphs: Vec<(u8, Vec<&[u8]>)> = Vec::new();
+    let mut found = false;
+    for line in ACCENT_GLYPHS.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with("# ") {
+            continue;
+        }
+        if let Some(name) = line.strip_prefix("font ") {
+            found = name == id.name();
+        } else if !found {
+            continue;
+        } else if let Some(code) = line.strip_prefix("glyph 0x") {
+            let code = code.split(' ').next().unwrap_or_default();
+            let code = u8::from_str_radix(code, 16).expect("glyph code");
+            glyphs.push((code, Vec::new()));
+        } else {
+            glyphs
+                .last_mut()
+                .expect("a glyph line before the rows")
+                .1
+                .push(line.as_bytes());
+        }
+    }
+    glyphs
+        .into_iter()
+        .map(|(code, rows)| (code, art_glyph(&rows, "accent", id)))
+        .collect()
 }
 
 /// All glyph-carrying fonts of `BMMAIN.EXE`.
@@ -597,6 +670,41 @@ mod tests {
             let (lo, hi) = (ws.clone().min().unwrap(), ws.max().unwrap());
             assert!((lo..=hi).contains(&g.width), "{}: {lo}..={hi}", id.name());
         }
+    }
+
+    /// Languages: every font has a glyph for each code of [`ACCENT_CODES`], with the font's
+    /// cell height, a blank spacing column and a blank descent row; no code is one the
+    /// German game draws, and none is the euro's.
+    #[test]
+    fn accent_glyphs_fit_their_fonts() {
+        for (id, height) in [
+            (FontId::Micro4, 6),
+            (FontId::Flow, 8),
+            (FontId::Newbold, 16),
+        ] {
+            let glyphs = accent_glyphs(id);
+            let mut codes: Vec<u8> = glyphs.iter().map(|g| g.0).collect();
+            let mut want: Vec<u8> = ACCENT_CODES.iter().map(|c| c.1).collect();
+            codes.sort_unstable();
+            want.sort_unstable();
+            assert_eq!(codes, want, "{}", id.name());
+            for (code, g) in &glyphs {
+                let w = g.width as usize;
+                assert_eq!(g.bits.len(), height * g.row_bytes(), "{code:#x}");
+                assert!((0..height).any(|r| (0..w).any(|c| g.pixel(c, r))));
+                assert!((0..height).all(|r| !g.pixel(w - 1, r)), "{code:#x}");
+                assert!((0..w).all(|c| !g.pixel(c, height - 1)), "{code:#x}");
+            }
+        }
+        for (_, code) in ACCENT_CODES {
+            assert_eq!(map_char(code), map_char(b' '), "{code:#x}");
+            assert_ne!(code, EURO);
+            assert_eq!(accent_upper(accent_upper(code)), accent_upper(code));
+        }
+        let upper = |c: char| ACCENT_CODES.iter().find(|p| p.0 == c).unwrap().1;
+        assert_eq!(accent_upper(upper('à')), upper('À'));
+        assert_eq!(accent_upper(upper('é')), upper('É'));
+        assert_eq!(accent_upper(b'a'), b'a');
     }
 
     #[test]

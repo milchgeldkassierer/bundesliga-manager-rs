@@ -26,7 +26,7 @@ fn masthead(host: &mut Host, state: &GameState, paper: &Newspaper) {
             .enumerate()
             .map(|(i, &c)| {
                 (
-                    96 + u16::from(bmp_formats::font::map_char(c)),
+                    crate::hd::SLOTS + u16::from(bmp_formats::font::map_char(c)),
                     ((i + 1) * w / n - i * w / n) as u8,
                 )
             })

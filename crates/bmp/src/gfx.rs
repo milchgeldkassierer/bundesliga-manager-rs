@@ -287,6 +287,9 @@ pub struct Gfx {
     /// MOD2026: the 2x euro glyph of each font for the display layer
     /// ([`Gfx::set_hires_fonts`]); drawn only with the mod's euro glyph installed.
     hires_euro: [Option<Glyph>; 4],
+    /// Languages: the glyphs of the letters another language needs, by byte code, for each
+    /// font with its 2x glyph ([`Gfx::set_accent_glyphs`]); empty while the game is German.
+    accents: [Vec<(u8, Glyph, Glyph)>; 4],
     /// BIOS tick counter `0040:006C` (advanced by the host at 18.2 Hz).
     pub bios_ticks: u32,
     /// `CS:0038/003A`: timer deadline.
@@ -303,6 +306,31 @@ impl Default for Gfx {
 /// Font height, descent and per-character `(width, pixels, 2x display blocks)`
 /// expansions; the blocks only with the display layer on and a 2x glyph.
 type ExpandedText = (u16, u16, Vec<(u8, Vec<u8>, Option<Vec<Block>>)>);
+
+/// Development aid of the language layer (`tools/i18n.py drawn`): with
+/// `BMP_TEXT_LOG=<file>` in the environment every text that is drawn is appended to that
+/// file, one text a line, in Unicode. Without the variable nothing happens.
+fn log_drawn_text(text: &[u8]) {
+    use std::io::Write;
+    use std::sync::{Mutex, OnceLock};
+    static LOG: OnceLock<Option<Mutex<std::fs::File>>> = OnceLock::new();
+    let log = LOG.get_or_init(|| {
+        let path = std::env::var_os("BMP_TEXT_LOG")?;
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+            .ok()?;
+        Some(Mutex::new(file))
+    });
+    if let Some(file) = log
+        && let Ok(mut file) = file.lock()
+    {
+        let shown = bmp_i18n::encode::decode(text)
+            .unwrap_or_else(|| String::from_utf8_lossy(text).into_owned());
+        let _ = writeln!(file, "{shown}");
+    }
+}
 
 /// MOD2026: the 2x glyph `big` of a `w x h` glyph as one display block per 1x pixel,
 /// row by row, set pixels in `fg` and clear ones in `bg`.
@@ -486,6 +514,7 @@ impl Gfx {
             euro: [None, None, None, None],
             hires: Default::default(),
             hires_euro: Default::default(),
+            accents: Default::default(),
             bios_ticks: 0,
             deadline: 0,
             bitmaps: Vec::new(),
@@ -523,6 +552,33 @@ impl Gfx {
         }
     }
 
+    /// Languages: gives the three glyph fonts the letters another language needs
+    /// (`docs/i18n/PLAN.md`), which the German game draws as blanks. Their 2x glyphs are the
+    /// Scale2x images, as the 2x fonts are of the original glyphs.
+    pub fn set_accent_glyphs(&mut self) {
+        use bmp_formats::font::{FontId, accent_glyphs};
+        for id in FontId::ALL {
+            let height = match id {
+                FontId::Micro4 => 6,
+                FontId::Flow => 8,
+                FontId::Newbold => 16,
+            };
+            self.accents[id as usize] = accent_glyphs(id)
+                .into_iter()
+                .map(|(code, g)| {
+                    let big = bmp_formats::hires_font::scale2x(&g, height);
+                    (code, g, big)
+                })
+                .collect();
+        }
+    }
+
+    /// Languages: the glyph and the 2x glyph of byte `c` in font `font` when another
+    /// language installed one.
+    fn accent(&self, font: u16, c: u8) -> Option<&(u8, Glyph, Glyph)> {
+        self.accents.get(font as usize)?.iter().find(|a| a.0 == c)
+    }
+
     /// MOD2026: whether [`Gfx::set_hires_fonts`] installed the 2x fonts.
     pub fn hires_fonts_on(&self) -> bool {
         self.hires.iter().any(|glyphs| !glyphs.is_empty())
@@ -553,11 +609,13 @@ impl Gfx {
     }
 
     /// The font slot byte `c` in font `font` draws: [`map_char`]'s, or `None` for
-    /// [`EURO`] when the mod installed a euro glyph.
+    /// [`EURO`] when the mod installed a euro glyph and for a letter another language
+    /// installed.
     fn glyph_slot(&self, font: u16, c: u8) -> Option<usize> {
         // MOD2026: the euro code has its own glyph only with the mod flag.
         match self.euro.get(font as usize) {
             Some(Some(_)) if c == EURO => None,
+            _ if c >= 0x80 && self.accent(font, c).is_some() => None,
             _ => Some(map_char(c) as usize),
         }
     }
@@ -566,6 +624,9 @@ impl Gfx {
     /// glyph has its 2x glyph when its cell is exactly twice the installed euro glyph's.
     fn hires_glyph(&self, font: u16, c: u8) -> Option<&Glyph> {
         let Some(slot) = self.glyph_slot(font, c) else {
+            if let Some((_, _, big)) = self.accent(font, c) {
+                return Some(big);
+            }
             let euro = self.euro[font as usize].as_ref()?;
             let big = self.hires_euro[font as usize].as_ref()?;
             let fits = big.width as usize == 2 * euro.width as usize
@@ -577,9 +638,10 @@ impl Gfx {
 
     /// The glyph of byte `c` in font `font` (see [`Gfx::glyph_slot`]).
     fn glyph<'a>(&'a self, font: u16, f: &'a Font, c: u8) -> &'a Glyph {
-        match self.glyph_slot(font, c) {
-            Some(i) => &f.glyphs[i],
-            None => self.euro[font as usize]
+        match (self.glyph_slot(font, c), self.accent(font, c)) {
+            (Some(i), _) => &f.glyphs[i],
+            (None, Some((_, g, _))) => g,
+            (None, None) => self.euro[font as usize]
                 .as_ref()
                 .expect("installed euro glyph"),
         }
@@ -1958,6 +2020,7 @@ impl Gfx {
         mode: u8,
         text: &[u8],
     ) -> i16 {
+        log_drawn_text(text);
         let (bw, _, v) = self.dims(bm);
         let mut lazy = false;
         if v.is_some() && self.pointer.state == POINTER_VISIBLE {
@@ -2006,9 +2069,10 @@ impl Gfx {
                         let slot = if g.1.iter().all(|&b| b == 0) {
                             0
                         } else {
-                            self.glyph_slot(font, ch).unwrap_or(95)
+                            self.glyph_slot(font, ch)
+                                .unwrap_or_else(|| crate::hd::extra_slot(ch))
                         };
-                        ((font - 1) * 96 + slot as u16, g.0)
+                        ((font - 1) * crate::hd::SLOTS + slot as u16, g.0)
                     })
                     .collect::<Vec<_>>();
                 crate::hd::layout(&chars)

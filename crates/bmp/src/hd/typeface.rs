@@ -1,6 +1,7 @@
 //! Tektur with one baseline per size. A letter's outline fills a cell of its own share of
 //! the line: its ink and an even gap, so narrow letters leave no holes.
 use super::sk;
+use bmp_formats::font::ACCENT_CODES;
 use std::sync::OnceLock;
 use ttf_parser::{Face, OutlineBuilder, Tag};
 
@@ -23,12 +24,53 @@ impl OutlineBuilder for Builder {
     }
 }
 
+/// The slots of one size: the 95 of the game's fonts, the mod's euro sign, and the letters
+/// another language needs (`bmp_formats::font::ACCENT_CODES`, in that order) with two spare.
+pub(crate) const SLOTS: usize = 112;
+
+/// The slot of a letter that has no slot in the game's fonts: one of another language's
+/// letters by its byte code, else the euro sign.
+pub(crate) fn extra_slot(code: u8) -> usize {
+    ACCENT_CODES
+        .iter()
+        .position(|c| c.1 == code)
+        .map_or(95, |at| 96 + at)
+}
+
+/// The slot of a character of a label.
+fn slot_of(c: char) -> usize {
+    match c {
+        ' '..='~' => c as usize - 32,
+        'Ä' => (b'[' - 32) as usize,
+        'Ö' => (b'\\' - 32) as usize,
+        'Ü' => (b']' - 32) as usize,
+        'ä' => (b'{' - 32) as usize,
+        'ö' => (b'|' - 32) as usize,
+        'ü' => (b'}' - 32) as usize,
+        'ß' => (b'~' - 32) as usize,
+        '€' => 95,
+        _ => ACCENT_CODES
+            .iter()
+            .position(|a| a.0 == c)
+            .map_or(0, |at| 96 + at),
+    }
+}
+
 fn character(i: usize) -> char {
+    if i % SLOTS >= 96 {
+        let c = ACCENT_CODES.get(i % SLOTS - 96).map_or(' ', |c| c.0);
+        // The headline font has capitals only.
+        return if i >= 2 * SLOTS {
+            c.to_uppercase().next().unwrap()
+        } else {
+            c
+        };
+    }
     // Reverse the game's map_char, including the mod's additional euro slot.
-    let c = match (i % 96 + 32) as u8 {
+    let c = match (i % SLOTS + 32) as u8 {
         // Micro4 repurposes these slots for goal differences and empty results.
-        b'#' if i < 96 => '±',
-        b'@' if i < 96 => '–',
+        b'#' if i < SLOTS => '±',
+        b'@' if i < SLOTS => '–',
         b'[' => 'Ä',
         b'\\' => 'Ö',
         b']' => 'Ü',
@@ -40,7 +82,7 @@ fn character(i: usize) -> char {
         127 => '€',
         b => b as char,
     };
-    if i >= 192 && c != 'ß' {
+    if i >= 2 * SLOTS && c != 'ß' {
         c.to_uppercase().next().unwrap()
     } else {
         c
@@ -48,7 +90,7 @@ fn character(i: usize) -> char {
 }
 
 pub(super) fn advance(i: usize) -> usize {
-    [5, 7, 14][i / 96]
+    [5, 7, 14][i / SLOTS]
 }
 
 /// The gap beside a letter and the width of a space, in cap heights.
@@ -67,10 +109,10 @@ fn letters() -> &'static [Letter] {
     static CACHE: OnceLock<Vec<Letter>> = OnceLock::new();
     CACHE.get_or_init(|| {
         let mut face = Face::parse(crate::assets::bytes("Tektur.ttf"), 0).expect("Tektur");
-        (0..288)
+        (0..3 * SLOTS)
             .map(|i| {
-                if i % 96 == 0 {
-                    face.set_variation(Tag::from_bytes(b"wght"), [600., 600., 700.][i / 96])
+                if i % SLOTS == 0 {
+                    face.set_variation(Tag::from_bytes(b"wght"), [600., 600., 700.][i / SLOTS])
                         .expect("variable weight");
                 }
                 letter(&face, i)
@@ -107,7 +149,7 @@ fn letter(face: &Face, i: usize) -> Letter {
         _ => r.width(),
     };
     let want = ink / cap + GAP;
-    let size = i / 96;
+    let size = i / SLOTS;
     let width = advance(i) as f32;
     let base: f32 = [4.95, 6.65, 14.4][size];
     let sy = [4.6, 6.1, 13.2][size] / cap;
@@ -153,10 +195,10 @@ pub(super) fn line(
     size: usize,
     width: f32,
 ) -> impl Iterator<Item = (Option<&'static sk::Path>, f32, f32)> {
-    let slot = move |b: u8| size * 96 + (b - 32) as usize;
-    let total = text.bytes().map(|b| share(slot(b))).sum::<usize>() as f32;
+    let slot = move |c: char| size * SLOTS + slot_of(c);
+    let total = text.chars().map(|c| share(slot(c))).sum::<usize>() as f32;
     let mut left = 0.;
-    text.bytes().map(move |b| {
+    text.chars().map(move |b| {
         let i = slot(b);
         let own = share(i) as f32 / total * width;
         let x = left;
@@ -214,12 +256,15 @@ pub(super) fn labels(image: &mut sk::Pixmap, id: usize, s: usize) {
 fn raster_dimensions() {
     assert_eq!(character(3), '±');
     assert_eq!(character(32), '–');
+    assert_eq!(character(2 * SLOTS + 96), 'À');
+    assert_eq!(extra_slot(0x85), 96);
+    assert_eq!(extra_slot(bmp_formats::font::EURO), 95);
     for scale in [3, 5, 6, 9, 12] {
         let atlas = super::Atlas::new(scale);
-        assert_eq!(atlas.masks.len(), 288);
+        assert_eq!(atlas.masks.len(), 3 * SLOTS);
         for (i, m) in atlas.masks.iter().enumerate() {
             assert_eq!(m.width() as usize, advance(i) * scale * 3);
-            assert_eq!(m.height() as usize, [6, 8, 16][i / 96] * scale);
+            assert_eq!(m.height() as usize, [6, 8, 16][i / SLOTS] * scale);
             assert_eq!(
                 m.pixels().iter().any(|p| p.alpha() > 0),
                 character(i) != ' ',
@@ -233,7 +278,7 @@ fn raster_dimensions() {
 #[test]
 fn shares_follow_the_letters() {
     for size in 0..3 {
-        let share = |b: u8| share(size * 96 + (b - 32) as usize);
+        let share = |b: u8| share(size * SLOTS + (b - 32) as usize);
         assert!(share(b'I') < share(b'E') && share(b'E') < share(b'M'));
         assert!((b'0'..=b'9').all(|b| share(b) == share(b'0')));
     }

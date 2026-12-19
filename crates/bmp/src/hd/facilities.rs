@@ -10,12 +10,12 @@ pub(super) fn label(dst: &mut Image, text: &str, [cx, cy, w, h]: [f32; 4], rgb: 
     let (mut left, mut top) = (cx - w / 2., cy - h / 2.);
     if !text.is_empty() && text.bytes().all(|c| c.is_ascii_digit()) {
         let bounds = |c: u8| {
-            typeface::path(96 + (c - 32) as usize)
+            typeface::path(typeface::SLOTS + (c - 32) as usize)
                 .unwrap()
                 .compute_tight_bounds()
                 .unwrap()
         };
-        let advance = typeface::advance(96) as f32;
+        let advance = typeface::advance(typeface::SLOTS) as f32;
         let bytes = text.as_bytes();
         let before = bounds(bytes[0]).left();
         let after = advance - bounds(bytes[bytes.len() - 1]).right();

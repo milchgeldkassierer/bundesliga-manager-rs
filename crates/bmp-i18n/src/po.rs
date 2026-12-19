@@ -58,6 +58,23 @@ fn unquote(text: &str, line: usize) -> Result<String, String> {
     Ok(out)
 }
 
+/// The value of the field `name` in the header of the PO file `text` (the lines
+/// `"Name: value\n"` of its first entry, the one with the empty `msgid`).
+pub fn header_field(text: &str, name: &str) -> Option<String> {
+    let mut lines = text
+        .lines()
+        .map(str::trim)
+        .skip_while(|l| *l != "msgid \"\"");
+    lines.next()?;
+    lines
+        .take_while(|l| l.starts_with('"') || l.starts_with("msgstr"))
+        .filter_map(|l| unquote(l.strip_prefix("msgstr ").unwrap_or(l), 0).ok())
+        .find_map(|l| {
+            let value = l.strip_prefix(name)?.strip_prefix(':')?;
+            Some(value.trim().to_string())
+        })
+}
+
 /// The entries of the PO file `text`; the header entry (empty `msgid` without `msgctxt`)
 /// is left out.
 pub fn parse(text: &str) -> Result<Vec<Entry>, String> {

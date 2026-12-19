@@ -256,6 +256,10 @@ impl Host {
             // MOD2026: the fonts get the euro glyph.
             g.set_euro_glyphs();
         }
+        if bmp_i18n::translated() {
+            // Languages: the fonts get the letters German does not have.
+            g.set_accent_glyphs();
+        }
         let rp = g.screen_open();
         g.mouse_open(true, true);
         let mut ui = Ui::new(rp.bitmap);

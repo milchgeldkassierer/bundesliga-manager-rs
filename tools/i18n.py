@@ -196,7 +196,7 @@ def classify(lit: rustscan.Literal, slot_names: set) -> None:
     elif lit.kind == "bytes":
         if macro == "from_bytes":
             lit.reject = "diagnostic or code"
-        elif not LETTERS.search(v):
+        elif not LETTERS.search(v) and not re.search(r"\b(ctx=|forms\b)", lit.note):
             lit.reject = "no word"
         elif FILE_NAME.match(v):
             lit.reject = "magic number, setting or file name"
@@ -582,6 +582,8 @@ def extract() -> tuple[list, list]:
                 e.docs.insert(0, note["note"])
             if "free" in note:
                 e.tags.add("free")
+            if re.search(r"\bforms\b", l.note):
+                e.tags.add("forms")
             font = {v: k for k, v in textenc.FONT_NAMES.items()}.get(note.get("font", ""), 0)
             for f, px, edge, what in slot.get(id(l), ()):
                 font = font or f
@@ -761,6 +763,9 @@ class PoEntry:
         return lim
 
 
+HEADER_FIELDS: dict = {}  # language code -> the header lines a language file adds ("X-...: ...")
+
+
 def po_read(path: Path) -> tuple[list[str], list[PoEntry]]:
     """The header comment lines and the entries of a PO file (the header entry left out)."""
     head: list[str] = []
@@ -773,7 +778,10 @@ def po_read(path: Path) -> tuple[list[str], list[PoEntry]]:
         nonlocal cur, target
         if cur.msgid or cur.msgstr or cur.ctxt:
             if cur.msgid == "" and not cur.ctxt:
-                pass  # the header entry
+                # The header entry: the fields a language sets for itself are kept.
+                fields = [f for f in cur.msgstr.split("\n") if f]
+                code = next((f.split(":", 1)[1].strip() for f in fields if f.startswith("Language:")), "")
+                HEADER_FIELDS[code] = [f for f in fields if f.startswith("X-") and not f.startswith("X-Source-Language")]
             else:
                 entries.append(cur)
         cur, target = PoEntry(), None
@@ -813,7 +821,8 @@ def po_read(path: Path) -> tuple[list[str], list[PoEntry]]:
 def po_text(head: list[str], lang: str, entries: list[PoEntry]) -> str:
     out = list(head)
     out += ['msgid ""', 'msgstr ""', '"Project-Id-Version: bmp\\n"', f'"Language: {lang}\\n"', '"MIME-Version: 1.0\\n"',
-            '"Content-Type: text/plain; charset=UTF-8\\n"', '"Content-Transfer-Encoding: 8bit\\n"', '"X-Source-Language: de\\n"', ""]
+            '"Content-Type: text/plain; charset=UTF-8\\n"', '"Content-Transfer-Encoding: 8bit\\n"', '"X-Source-Language: de\\n"']
+    out += [f'"{f}\\n"' for f in HEADER_FIELDS.get(lang, [])] + [""]
     for e in entries:
         pre = "#~ " if e.obsolete else ""
         out += e.remarks
@@ -881,6 +890,8 @@ def template_entry(fonts: textenc.Fonts, e: Entry) -> PoEntry:
         comments.append("note: " + e.docs[0])
     if s := slots_note(e):
         comments.append("slots: " + s)
+    if "forms" in e.tags:
+        comments.append("forms: follows a number; write singular|plural, e.g. \" ANNO| ANNI\", or one form for both")
     own_px, own_chars = _px(fonts, e), _chars(e.msgid)
     if lim.kind == "free":
         comments.append(f"max: free | {lim.why}")
@@ -1029,6 +1040,9 @@ def check_entry(fonts: textenc.Fonts, lang: str, e: PoEntry) -> list[tuple[str, 
         lines_de, lines_tr = _lines(de), _lines(tr)
         if len(lines_tr) > len(lines_de):
             out.append(("error", f"{len(lines_tr)} lines instead of {len(lines_de)}"))
+        if e.field_of("forms"):
+            # Singular and plural: each is drawn alone.
+            lines_tr = [part for l in lines_tr for part in l.split("|")]
         missing: list = []
         widest = 0
         for l in lines_tr:
@@ -1245,6 +1259,89 @@ def cmd_glyphs(_args) -> int:
     return 0
 
 
+ASKING = {"text!", "text_str!", "tr", "tr_dyn", "tr_str"}
+
+
+def cmd_coverage(args) -> int:
+    """Which texts the code asks the language layer for. A literal counts when it stands
+    inside `text!(...)`; a text constant when its name does somewhere in its crate, or the
+    line that draws it carries the note `// i18n: asked` (for a text that reaches `text!`
+    through a local name the tool cannot follow)."""
+    sources, _ = extract()
+    asked_names: dict = defaultdict(set)  # crate -> names inside text!(...)
+    for s in sources:
+        crate = s.path.split("/")[1]
+        for c in s.calls:
+            if c.name in ASKING:
+                asked_names[crate].update(re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", s.text[c.start : c.end]))
+        for m in re.finditer(r"//\s*i18n:\s*asked\s+([A-Z0-9_ ,]+)", s.text):
+            asked_names[crate].update(x.strip() for x in m.group(1).split(","))
+    total = Counter()
+    left: dict = defaultdict(list)
+    for s in sources:
+        if args.paths and not any(s.path.endswith(p) or p in s.path for p in args.paths):
+            continue
+        crate = s.path.split("/")[1]
+        for l in s.literals:
+            if l.reject or module_of(l.path).startswith("bmp_game::match_report"):
+                continue
+            direct = any(f.name in ASKING for f in l.frames)
+            named = l.item_kind == "const" and l.item in asked_names[crate]
+            total[(s.path, direct or named)] += 1
+            if not (direct or named):
+                shown = l.value.decode("utf-8") if l.kind == "str" else textenc.decode(l.value)
+                left[s.path].append(f"  {l.path}:{l.line}  {l.item or '-'}  {shown!r}")
+    paths = sorted({p for p, _ in total})
+    done = sum(n for (_, ok), n in total.items() if ok)
+    for p in paths:
+        ok, no = total[(p, True)], total[(p, False)]
+        print(f"{p}: {ok} asked, {no} not")
+        if args.list or args.paths:
+            print("\n".join(left[p]))
+    print(f"total: {done} of {sum(total.values())} texts are asked through the language layer")
+    return 0
+
+
+def cmd_pseudo(args) -> int:
+    """Writes a language file in which every text is its German text with the letters
+    A..Z turned by 13 places: a text that shows up unturned in the game has not been asked
+    through the language layer."""
+    head, entries = po_read(OUT / "de.pot")
+    rot = lambda t: re.sub(r"\{[^}]*\}|[A-Za-z]", lambda m: m.group() if len(m.group()) > 1 else chr((ord(m.group()) - (65 if m.group() < "a" else 97) + 13) % 26 + (65 if m.group() < "a" else 97)), t)
+    for e in entries:
+        e.msgstr = rot(e.msgid)
+    po_write(Path(args.out), [l.replace("de.pot", "pseudo") for l in head], "xx", entries)
+    print(f"{args.out}: {len(entries)} entries")
+    return 0
+
+
+def cmd_drawn(args) -> int:
+    """Reads a log of the texts a run of the game drew (BMP_TEXT_LOG=<file>) in the language
+    of `tools/i18n.py pseudo` and lists those that still hold a German text of the template."""
+    _, entries = po_read(OUT / "de.pot")
+    words = {}
+    for e in entries:
+        for part in re.split(r"[\n^]", e.msgid):
+            core = part.strip(" :.!?()-=,")
+            if len(re.findall(r"[A-Za-zÄÖÜäöüß]", core)) >= 4 and not re.fullmatch(r"[\W\d]*", core):
+                words.setdefault(core, e)
+    seen: dict = {}
+    for line in Path(args.log).read_text(encoding="utf-8", errors="replace").split("\n"):
+        if line and line not in seen:
+            hits = [w for w in words if w in line]
+            if hits:
+                seen[line] = max(hits, key=len)
+    by: dict = defaultdict(list)
+    for line, w in seen.items():
+        by[words[w].ctxt].append((w, line))
+    for ctxt in sorted(by):
+        print(f"{ctxt}: {len(by[ctxt])}")
+        for w, line in sorted(by[ctxt])[: args.limit]:
+            print(f"   {w!r} in {line!r}")
+    print(f"{len(seen)} drawn texts still hold a German text of the template")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Translation tool of the game; see docs/i18n/TRANSLATING.md.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1265,6 +1362,17 @@ def main() -> int:
     p.add_argument("--rejects", action="store_true", help="the literals not counted, with the reason")
     p.set_defaults(fn=cmd_inventory)
     sub.add_parser("glyphs").set_defaults(fn=cmd_glyphs)
+    p = sub.add_parser("coverage")
+    p.add_argument("paths", nargs="*", help="only these files; lists their texts that are not asked")
+    p.add_argument("--list", action="store_true")
+    p.set_defaults(fn=cmd_coverage)
+    p = sub.add_parser("pseudo")
+    p.add_argument("out")
+    p.set_defaults(fn=cmd_pseudo)
+    p = sub.add_parser("drawn")
+    p.add_argument("log")
+    p.add_argument("--limit", type=int, default=40)
+    p.set_defaults(fn=cmd_drawn)
     p = sub.add_parser("worklist")
     p.add_argument("lang")
     p.add_argument("--part", help="k/n: the k-th of n equal parts")

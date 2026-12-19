@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 bmp-formats.workspace = true
+bmp-i18n.workspace = true
 png = "0.17"
 serde_json = "1.0"
 

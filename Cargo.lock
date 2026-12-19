@@ -63,6 +63,7 @@ name = "bmp-game"
 version = "1.3.0"
 dependencies = [
  "bmp-formats",
+ "bmp-i18n",
  "png",
  "serde_json",
 ]
