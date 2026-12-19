@@ -58,3 +58,16 @@ shot Aufstellung-Modern
 key tab
 shot Aufstellung-Classic
 key tab
+# Two players swap their places on the board (the 10 and the 11 of the two forwards): pick
+# up the first, click the second, take the pointer away.
+move 232 106
+wait 200
+click 232 106
+wait 300
+move 264 106
+wait 200
+click 264 106
+wait 300
+move 1 1
+wait 150
+shot Aufstellung-Tausch

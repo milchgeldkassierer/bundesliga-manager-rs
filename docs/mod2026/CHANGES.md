@@ -1637,6 +1637,13 @@ described in `uebergabe.md`, the pictures and how they were made in `HD.md` (bot
   panel cell, a block of another colour on it (the cursor of a text field) remembers its place,
   and `Gfx::fill_impl` restores the panel in the whole wiped rectangle when the rectangle touches
   it (below a closed number pad). Until 1.3.0 such an area turned plain and darker.
+- **Tactics board:** two players who swap their places show each other's number. The rule
+  of `hd::Cell::over` that keeps the number under a ring (the cursor, the mark of the player
+  picked up) took a numbered badge from the third on for a ring as well, so the badge drawn
+  over the other player kept the old number and its ring; a later move then put the same
+  number on the pitch twice. The rule now holds for the ring sprites only (rows 121..135 of
+  the board's picture). The data was right all the time, and so was the original look.
+  Reported by a player on 2026-12-19, in 1.3.0; `tests/hd/Aufstellung.txt` swaps the forwards.
 - **Typeface:** `hd/typeface.rs` outlines `HD/fonts/Tektur.ttf`. `share` is a letter's part of
   its line; `hd::layout` (game text) and `typeface::line` (captions painted into pictures) use
   it. `WIDEST` keeps single letters from being drawn out.

@@ -127,26 +127,19 @@ impl Cell {
         if transparent && self.sheet == 49 {
             return self;
         }
-        if transparent
-            && self.sheet == 41
-            && self.y >= 121
-            && self.x >= 26
-            && under.sheet == 41
-            && under.height >= 135
-        {
+        // The rings of the tactics board (the cursor and the mark of the player picked up)
+        // are the sprites in the rows 121..135 of its picture. The rows from 135 are the
+        // numbered badges: a badge drawn over another one, as when two players swap their
+        // places, replaces it and its ring.
+        let ring = transparent && self.sheet == 41 && (121..135).contains(&self.y) && self.x >= 26;
+        if ring && under.sheet == 41 && under.height >= 135 {
             return Self {
                 height: 148 + (under.height - 135) % 13,
                 ..under
             };
         }
         // Keep the number when a highlight ring is placed on a player.
-        if transparent
-            && self.sheet == 41
-            && self.y >= 121
-            && self.x >= 26
-            && under.sheet == 41
-            && (14..=26).contains(&under.width)
-        {
+        if ring && under.sheet == 41 && (14..=26).contains(&under.width) {
             return Self {
                 width: under.width + 52,
                 ..under
@@ -555,6 +548,10 @@ fn modern_overlays_keep_their_source() {
     let player = Cell::asset(41, 123, 141).over(grass, 0, 0, true);
     let ring = Cell::asset(41, 58, 127).over(player, 0, 0, true);
     assert_eq!((ring.width, ring.height), (124, 154));
+    // Two players swap their places: the badge of the other number replaces the ringed one.
+    let other = Cell::asset(41, 136, 141).over(ring, 0, 0, true);
+    assert_eq!((other.x, other.y), (grass.x, grass.y));
+    assert_eq!((other.width, other.height), (137, 141));
     let camp = Cell::asset(50, 137, 19);
     let closed = Cell::asset(43, 5, 17).over(camp, 0, 0, true);
     assert_eq!((closed.sheet, closed.x, closed.y), (51, 137, 19));

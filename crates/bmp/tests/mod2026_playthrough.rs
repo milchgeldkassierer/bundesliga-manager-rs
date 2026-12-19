@@ -169,6 +169,52 @@ fn the_hd_panel_keeps_its_shading_when_a_list_turns_its_page() {
     );
 }
 
+/// Two players who swap their places on the tactics board show each other's number in the HD
+/// view (PRD R49). Once the badge drawn over the other one kept the old number and its ring,
+/// so that a later move put the same number on the pitch twice.
+#[test]
+fn the_hd_board_swaps_the_numbers_of_two_players() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = Run {
+        data: temp_dir("hd-swap-data"),
+        shots: temp_dir("hd-swap-shots"),
+    };
+    bmp_game::mod2026::build(&original, &run.data).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_bmp"))
+        .env("BMP_HD_SHOTS", "3")
+        .arg("--data")
+        .arg(&run.data)
+        .args(["run", "--nosound", "--script"])
+        .arg(repo_file("tests/hd/Aufstellung.txt"))
+        .arg("--shots")
+        .arg(&run.shots)
+        .args(["--time", SEEDS[0], "--time2", SEEDS[1]])
+        .output()
+        .unwrap();
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{errors}");
+    let (width, _, before) = read_png(&run.shots.join("Aufstellung-Modern-hd.png"));
+    let (_, _, after) = read_png(&run.shots.join("Aufstellung-Tausch-hd.png"));
+    // The number in the middle of the badge in board cell (`col`, row 0): 7 by 5 pixels of
+    // the 320x240 picture, three times that in the HD picture. The grass does not show there.
+    let number = |pixels: &[u8], col: usize| -> Vec<u8> {
+        let (x, y) = (3 * (0xc2 + 16 * col + 3), 3 * (0x63 + 4));
+        (y..y + 15)
+            .flat_map(|row| {
+                let start = (row * width as usize + x) * 3;
+                pixels[start..start + 21 * 3].to_vec()
+            })
+            .collect()
+    };
+    // The forwards stand in the columns 2 and 4.
+    assert!(number(&before, 2) != number(&before, 4), "two numbers");
+    assert!(number(&after, 2) == number(&before, 4), "the left badge");
+    assert!(number(&after, 4) == number(&before, 2), "the right badge");
+}
+
 /// Runs the script `tests/mod2026/<script>.port.txt` headless on the original's data
 /// `original` with the choice between the games (`bmp run --select`, PRD R25) when `select`
 /// is set; `Run::data` is the mod data directory the choice may build, which does not exist
