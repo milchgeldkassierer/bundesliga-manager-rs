@@ -164,7 +164,10 @@ files; what stays German is listed at the end.
 in an Italian edition (1992). Where their wording could be read from public screenshots,
 magazine scans or the English manual, the entry uses it and says so in a line
 `# source: ...` above it. Such a wording is the authors' own; change it only if it is wrong
-on this screen. Everything without that line is a draft.
+on this screen. In the Italian file most such lines read `# source: TM2027 (TheRuler76)`:
+the wording of TM2027, an Italian rework of the game made in 2026 by Italian fans
+([`SOURCES.md`](SOURCES.md)); `adapted` marks a text changed for this game, which keeps the
+German leagues. Everything without a `# source:` line is a draft.
 
 ## What to look at first
 
@@ -180,20 +183,33 @@ on this screen. Everything without that line is a draft.
 
 The drafts had to pick one of several possible words in many places. These choices run
 through the whole file; changing one means changing it everywhere (search the file).
-Entries with a `# source:` line carry the wording of the 1992 edition
-([`SOURCES.md`](SOURCES.md) lists the sources): 91 in Italian (14 read clearly, 77 from
-blurry prints), 179 in English (92 read clearly, 54 blurry, 33 only from the manual).
+Entries with a `# source:` line carry the wording of an edition or of TM2027
+([`SOURCES.md`](SOURCES.md) lists the sources): in Italian 375 from TM2027 and 59 from the
+1992 edition (14 read clearly, 45 from blurry prints), in English 179 from the 1992 edition
+(92 read clearly, 54 blurry, 33 only from the manual).
 
 **Italian**
 
-* From the edition: `LA VOSTRA SQUADRA`, `IL VOSTRO SALDO:`, `Saldo:`, `Totale debiti:`,
-  `ATTUALE` / `DOPO I LAVORI`, `POSTI A SEDERE` / `IN PIEDI` / `AL COPERTO`, `RIFLETTORI`,
-  `TABELLA` (the scoreboard), `CONDIZIONE`, `POR` / `DIF` / `CEN` / `ATT`, `GOAL` (not `GOL`),
-  `PARTITE`, `SPESE`, `SALARIO` in the squad list and `STIPENDIO/M.` in the player window,
-  `PRESTARE` / `COMPRARE`. Doubtful and worth a native look: `TABELLA`, `FORZA` for the
-  commitment bar, `PRESTARE` for taking a player on loan, `SOMMA MASSIMA`.
-* The edition addresses the manager with `Voi`; the rest of the file is impersonal or uses
-  `Lei` in about eight entries. One form should win.
+* From TM2027: `GOL` (not the edition's `GOAL`), `MEGASCHERMO` (the scoreboard), `TITOLARE` /
+  `PANCHINA` / `ROTTO` in the squad list, `MANAGER` for the human players (`LEGA` / `MANAGER`
+  switches a list between the whole league and the managers' clubs), `PRESTITO` / `ACQUISTO`,
+  `Occasione per`, `Gol segnato da`, `Ammonizione per`, the training fields `Forma fisica`,
+  `Tecnica individuale`, `Finalizzazione`, `Tattiche di squadra`, the records `(C) MIGLIOR
+  VITT.` / `(F) PEGGIOR SCONF.` (C = casa, F = fuori, as in the list's head `T C F`; TM2027
+  writes them out and says `(T)` for trasferta), the months in small letters,
+  and most dialogs of the bank, the transfer market and the negotiations, which TM2027
+  rewrote freely and cheekily (`MI PARE OVVIO`, `ANCHE NO`, `GIAMMAI!`).
+* From the 1992 edition, where TM2027 has nothing that fits: `LA VOSTRA SQUADRA`, `IL VOSTRO
+  SALDO:`, `Saldo:`, `Totale debiti:`, `ATTUALE` / `DOPO I LAVORI`, `POSTI A SEDERE` / `IN
+  PIEDI` / `AL COPERTO`, `RIFLETTORI`, `CONDIZIONE`, `POR` / `DIF` / `CEN` / `ATT`, `PARTITE`,
+  `SPESE`, `SALARIO`. Doubtful and worth a native look: `FORZA` for the commitment bar,
+  `SOMMA MASSIMA`.
+* The form of address is mixed: TM2027 says `tu` in some dialogs and `voi` in others, the
+  1992 edition says `Voi`, the drafts are impersonal or use `Lei` in about eight entries. One
+  form should win.
+* Not taken from TM2027 on purpose: its Italian leagues and cups, `$`, the Italian names of
+  the training camps, `POSTI DISTINTI` / `POSTI IN CURVA` for seats and terraces, and
+  sentences longer than the boxes of this game ([`SOURCES.md`](SOURCES.md) has the rules).
 * Transfers are `Mercato` on buttons (`Calciomercato` does not fit); match day `Giornata`;
   table `Classifica`; `Ligaphase` is `fase campionato`, or `Girone` where that is too long.
 * Cards: `Ammonito` / `Espulso` / `Doppio giallo`, columns `AMM.` / `ESP.`.
@@ -256,5 +272,6 @@ indica la larghezza massima in pixel (e, in modo approssimativo, in caratteri): 
 limite rigido, `derived` è la larghezza del testo tedesco e va verificata sullo schermo. Non
 toccare `msgid`, `$`, `#`, `^`, `{a}` e gli spazi iniziali o finali. Togliere `fuzzy` quando una
 voce è corretta. Le lettere accentate (`à è é ì ò ù`, anche maiuscole, e `ª º`) si scrivono
-normalmente: il gioco le disegna. Una riga `# source:` indica che il termine viene dall'edizione
-italiana o inglese del 1992. Controllo: `python3 tools/i18n.py check it`.
+normalmente: il gioco le disegna. Una riga `# source:` indica da dove viene il testo: da TM2027
+di TheRuler76 (`adapted` = adattato a questo gioco, che resta in Germania) o dall'edizione del
+1992. Controllo: `python3 tools/i18n.py check it`.

@@ -13,7 +13,7 @@ What exists on this branch:
 |---|---|---|
 | Inventory and extraction tool | `tools/i18n.py`, `tools/i18n/` | works on the whole code; `coverage`, `pseudo` and `drawn` check the conversion |
 | German source texts with the room of each | `translations/de.pot`, `translations/de.newspaper.pot` | generated, complete |
-| Italian and English | `translations/it.po`, `translations/en.po` | **unreviewed machine drafts** of the interface; wording of the 1992 editions where it is known (8) |
+| Italian and English | `translations/it.po`, `translations/en.po` | **unreviewed drafts** of the interface; Italian with the wording of TM2027 in 375 entries, both with the wording of the 1992 editions where it is known (8) |
 | Language layer | `crates/bmp-i18n` | core, loader, plural forms, ordinal marks, separator, checks, tests |
 | Language switch | `bmp --lang <code>`, `BMP_LANG` | works |
 | Language choice on the first screen | `crates/bmp/src/lang.rs`, `game/edition.rs` | built, **switched off** (3.3, decision D9) |
@@ -545,12 +545,19 @@ cups and currencies; a term that does not fit its room here was left out.
 |---|---:|---:|
 | entries with a draft | 1250 | 1250 |
 | reviewed | 0 | 0 |
+| wording of TM2027 (305 as it stands, 56 adapted, 14 only `GOL`) | 375 | - |
 | wording of the 1992 edition, read from a clean screenshot | 14 | 91 |
-| the same, read from a blurry print | 77 | 53 |
+| the same, read from a blurry print | 45 | 53 |
 | the same, from the English manual only | 0 | 35 |
-| kept as in German (names, leagues, abbreviations) | 79 | 116 |
+| kept as in German (names, leagues, abbreviations) | 77 | 116 |
 | errors of `tools/i18n.py check` (wider than a measured box, lost slot or blank) | 0 | 0 |
-| warnings (mostly: wider than the German text in a derived room) | 172 | 133 |
+| warnings (mostly: wider than the German text in a derived room) | 198 | 133 |
+
+On 2026-12-19 the owner handed in TM2027, the Italian rework of the game by TheRuler76
+([`SOURCES.md`](SOURCES.md)). Its executable pairs every German text of the original with an
+Italian one, so 375 Italian entries carry its wording instead of the machine draft; what was
+left out and why is in `SOURCES.md`. The pictures named below were taken before that: the
+Italian screens have not been looked at again, only measured.
 
 What was looked at in the game: the pictures in `progress/i18n/` of the working copy (first
 screen, office, squad, account book, league table, stadium, bank, transfer market, training
@@ -559,7 +566,7 @@ languages. Everything else was only measured. The warnings are the places to loo
 above all the squad head in English (the edition's `TYPE` and `STRENGTH` push the later
 column titles up to seven pixels to the right) and the account book in Italian.
 
-Open in the wording: the Italian form of address (the edition says `Voi`, the drafts are
-impersonal with a few `Lei`), a few edition terms a native speaker may find odd (`TABELLA`
-for the scoreboard, `PRESTARE` for taking a player on loan, `STRUGGLE` for commitment), and
+Open in the wording: the Italian form of address (TM2027 says `tu` and `voi`, the edition
+`Voi`, the drafts are impersonal with a few `Lei`), a few edition terms a native speaker may
+find odd (`STRUGGLE` for commitment), TheRuler76's consent to the use of his wording, and
 everything section 5 lists as joined in the German order.

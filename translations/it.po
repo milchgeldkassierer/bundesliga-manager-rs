@@ -1,8 +1,11 @@
 # Italian translation of Bundesliga Manager Professional (Rust port) and Mod 2026.
 #
-# UNREVIEWED MACHINE DRAFT. Every entry marked "fuzzy" was written by a language model and
-# has not been read by a native speaker. Remove the mark ("Needs work" in Poedit) once an
-# entry is right. How to work on this file: docs/i18n/TRANSLATING.md.
+# UNREVIEWED DRAFT. An entry with a line "# source: TM2027 (TheRuler76)" carries the wording
+# of TM2027, the Italian rework of the game by TheRuler76 and others (docs/i18n/SOURCES.md);
+# "adapted" means it was changed for this game. Every other entry marked "fuzzy" was written
+# by a language model. Nobody has read the file on the screens of this game. Remove the mark
+# ("Needs work" in Poedit) once an entry is right. How to work on this file:
+# docs/i18n/TRANSLATING.md.
 #
 msgid ""
 msgstr ""
@@ -556,6 +559,7 @@ msgctxt "bmp::game::archive_screens|lost"
 msgid "N"
 msgstr "P"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 095d9491 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_players, const ALL_TIME_LISTS
 #. note: The final table of league.
@@ -569,7 +573,7 @@ msgstr "P"
 #, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "TORE"
-msgstr "GOAL"
+msgstr "GOL"
 
 #. id: 598c09e7 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_euro_table
@@ -813,6 +817,7 @@ msgctxt "bmp::game::archive_screens"
 msgid "POK."
 msgstr "COP."
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 8969f2b2 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: const ALL_TIME_LISTS
 #. note: The all-time lists in the order of their buttons.
@@ -822,7 +827,7 @@ msgstr "COP."
 #, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "Tore"
-msgstr "Goal"
+msgstr "Gol"
 
 #. id: 8e54f543 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: const ALL_TIME_LISTS
@@ -912,6 +917,7 @@ msgctxt "bmp::game::contract"
 msgid " JAHR"
 msgstr " ANNO| ANNI"
 
+# source: TM2027 (TheRuler76)
 #. id: 2de08ec2 · original game · Player contracts
 #. use: const CANCELLABLE
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text
@@ -920,7 +926,7 @@ msgstr " ANNO| ANNI"
 #, fuzzy
 msgctxt "bmp::game::contract"
 msgid "KüNDBAR"
-msgstr "RESCINDIBILE"
+msgstr "ANNULLABILE"
 
 #. id: 9f295041 · original game · Player contracts
 #. use: const NO_INTEREST; centred between x=217 and x=313
@@ -1174,7 +1180,7 @@ msgctxt "bmp::game::contract"
 msgid " pro Monat"
 msgstr " al mese"
 
-# source: The Manager (IT, 1992), screenshot it-ed-crediti.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 1388672d · original game · Bank (loans, credits)
 #. use: const DUE_ON; part of a line: keep the blanks at its start and end
 #. note: DS:2538..2558.
@@ -1184,7 +1190,7 @@ msgstr " al mese"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "FÄLLIG AM "
-msgstr "SCADE IL "
+msgstr "SCADE IL: "
 
 # source: The Manager (IT, 1992), screenshot it-ed-crediti.jpg, read-blurry
 #. id: db1c7f7a · original game · Bank (loans, credits)
@@ -1271,6 +1277,7 @@ msgctxt "bmp::game::credits"
 msgid "Zinsen/Monat:"
 msgstr "Interesse/Mese:"
 
+# source: TM2027 (TheRuler76)
 #. id: 002d3a27 · original game · Bank (loans, credits)
 #. use: const ASK_AMOUNT
 #. note: DS:290c..2914: the loan prompts on the status line.
@@ -1280,8 +1287,9 @@ msgstr "Interesse/Mese:"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Wie hoch soll der Kredit sein ?"
-msgstr "Quanto chiedere in prestito ?"
+msgstr "Quanto vuoi chiedere?"
 
+# source: TM2027 (TheRuler76)
 #. id: e12887d4 · original game · Bank (loans, credits)
 #. use: const ASK_MONTHS
 #. max: 184 px | about 30 characters | font flow | derived: width of the German text
@@ -1290,8 +1298,9 @@ msgstr "Quanto chiedere in prestito ?"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Laufzeit des Kredites (Mon.) ?"
-msgstr "Durata del prestito (mesi) ?"
+msgstr "Durata del prestito in mesi?"
 
+# source: TM2027 (TheRuler76)
 #. id: 20fb942f · original game · Bank (loans, credits)
 #. use: const ASK_RATE
 #. max: 169 px | about 26 characters | font flow | derived: width of the German text
@@ -1300,8 +1309,9 @@ msgstr "Durata del prestito (mesi) ?"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Prozentsatz des Kredites ?"
-msgstr "Tasso d'interesse ?"
+msgstr "Tasso d'interesse?"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 353669e7 · original game · Bank (loans, credits)
 #. use: fn limit_line
 #. note: The limit line of the refusal dialog
@@ -1311,8 +1321,9 @@ msgstr "Tasso d'interesse ?"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "maxmimal 4 Mio."
-msgstr "max 4 mln"
+msgstr "massimo 4 mln"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 7d24811e · original game · Bank (loans, credits)
 #. use: fn limit_line
 #. note: The limit line of the refusal dialog
@@ -1322,7 +1333,7 @@ msgstr "max 4 mln"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "maximal 1 Mio."
-msgstr "max 1 mln"
+msgstr "massimo 1 mln"
 
 #. id: b389fd79 · original game · Bank (loans, credits)
 #. use: fn usury_fine_line
@@ -1346,6 +1357,7 @@ msgctxt "bmp::game::credits"
 msgid " belegt."
 msgstr " tondi."
 
+# source: TM2027 (TheRuler76)
 #. id: d3c91be1 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1356,8 +1368,9 @@ msgstr " tondi."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "So viel Geld"
-msgstr "Tutti quei soldi"
+msgstr "Sarebbe molto contento"
 
+# source: TM2027 (TheRuler76)
 #. id: 209dc89d · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1368,8 +1381,9 @@ msgstr "Tutti quei soldi"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "besitzt"
-msgstr "non li ha"
+msgstr "di prestarti quei soldi, ma"
 
+# source: TM2027 (TheRuler76)
 #. id: 2a36023c · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1380,8 +1394,9 @@ msgstr "non li ha"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "gar nicht..."
-msgstr "nemmeno in sogno..."
+msgstr "non dispone di tale liquidità."
 
+# source: TM2027 (TheRuler76)
 #. id: 76dead3f · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1392,8 +1407,9 @@ msgstr "nemmeno in sogno..."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Sie können nur"
-msgstr "Si può chiedere"
+msgstr "Potete chiedere al"
 
+# source: TM2027 (TheRuler76)
 #. id: 50e0d90d · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1403,8 +1419,9 @@ msgstr "Si può chiedere"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Kredit von einem"
-msgstr "in prestito a un"
+msgstr "in prestito da un"
 
+# source: TM2027 (TheRuler76)
 #. id: 22ea3c3c · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1414,8 +1431,9 @@ msgstr "in prestito a un"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Mitspieler aufnehmen."
-msgstr "altro manager."
+msgstr "altro Manager."
 
+# source: TM2027 (TheRuler76)
 #. id: 69304e9d · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1425,8 +1443,9 @@ msgstr "altro manager."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Kredit von der"
-msgstr "in prestito"
+msgstr "in prestito dalla"
 
+# source: TM2027 (TheRuler76)
 #. id: 815ab9be · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1436,8 +1455,9 @@ msgstr "in prestito"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Bank aufnehmen."
-msgstr "alla banca."
+msgstr "Banca."
 
+# source: TM2027 (TheRuler76)
 #. id: 08f5726b · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the two-line message box (top right)
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1447,7 +1467,7 @@ msgstr "alla banca."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Maximal"
-msgstr "Al massimo"
+msgstr "Massimo"
 
 #. id: 8b2b6482 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the two-line message box (top right)
@@ -1460,6 +1480,7 @@ msgctxt "bmp::game::credits"
 msgid "24 Monate."
 msgstr "24 mesi."
 
+# source: TM2027 (TheRuler76)
 #. id: 57821078 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1469,8 +1490,9 @@ msgstr "24 mesi."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Wegen Wucher werden Sie"
-msgstr "Per usura scatta"
+msgstr "Sei stato denunciato per"
 
+# source: TM2027 (TheRuler76)
 #. id: 70a259ca · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1480,8 +1502,9 @@ msgstr "Per usura scatta"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "mit einer"
-msgstr "una"
+msgstr "usura e ti viene inflitta"
 
+# source: TM2027 (TheRuler76)
 #. id: 259c83a2 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1491,8 +1514,9 @@ msgstr "una"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Disziplinarstrafe von"
-msgstr "sanzione disciplinare"
+msgstr "una sanzione disciplinare"
 
+# source: TM2027 (TheRuler76)
 #. id: 2be20393 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1502,8 +1526,9 @@ msgstr "sanzione disciplinare"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Okay..."
-msgstr "Okay..."
+msgstr "OK dai, era uno scherzo."
 
+# source: TM2027 (TheRuler76)
 #. id: 3d5e0eb5 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1513,8 +1538,9 @@ msgstr "Okay..."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "War nur ein Scherz..."
-msgstr "Era solo uno scherzo..."
+msgstr "Resta il fatto che tu"
 
+# source: TM2027 (TheRuler76)
 #. id: 781eb99c · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1524,8 +1550,9 @@ msgstr "Era solo uno scherzo..."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Das war aber trotzdem"
-msgstr "Ma resta comunque"
+msgstr "non ti sia comportato"
 
+# source: TM2027 (TheRuler76)
 #. id: d9c261fe · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1535,8 +1562,9 @@ msgstr "Ma resta comunque"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "kein fairer Zug..."
-msgstr "una mossa scorretta..."
+msgstr "proprio bene bene..."
 
+# source: TM2027 (TheRuler76)
 #. id: 924f09e8 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box; part of a line: keep the blanks at its start and end
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1546,8 +1574,9 @@ msgstr "una mossa scorretta..."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Mindest-Prozentsatz:"
-msgstr "Tasso minimo:"
+msgstr "Esiste un minimo etico"
 
+# source: TM2027 (TheRuler76)
 #. id: 9390295c · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1557,8 +1586,9 @@ msgstr "Tasso minimo:"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "lücherliche"
-msgstr "un ridicolo"
+msgstr "anche tra gli strozzini."
 
+# source: TM2027 (TheRuler76)
 #. id: 99923173 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1568,8 +1598,9 @@ msgstr "un ridicolo"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "minimale"
-msgstr "misero"
+msgstr "Meno del 3% è"
 
+# source: TM2027 (TheRuler76)
 #. id: 16f0e0db · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the four-line message box
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1579,8 +1610,9 @@ msgstr "misero"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "3 Prozent."
-msgstr "3 per cento."
+msgstr "considerato regalo."
 
+# source: TM2027 (TheRuler76)
 #. id: c8f5a782 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the two-line message box (top right)
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1590,8 +1622,9 @@ msgstr "3 per cento."
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Schon 3 Kredite"
-msgstr "Già 3 prestiti"
+msgstr "Hai negoziato già"
 
+# source: TM2027 (TheRuler76)
 #. id: 23b86936 · Mod 2026 · Bank (loans, credits)
 #. use: fn take_loan; line of the two-line message box (top right)
 #. note: Asks for the amount (and, from a fellow manager, the duration and rate) of a loan from lender, takes it and moves the money
@@ -1601,7 +1634,7 @@ msgstr "Già 3 prestiti"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "aufgenommen."
-msgstr "in corso."
+msgstr "3 prestiti."
 
 #. id: bef7b0cf · original game · Cups (draws, rounds, results)
 #. use: const RELEGATION
@@ -1624,6 +1657,7 @@ msgctxt "bmp::game::cup_screens"
 msgid "Minute"
 msgstr "Minuto"
 
+# source: TM2027 (TheRuler76)
 #. id: 295c1d2d · original game · Cups (draws, rounds, results)
 #. use: const VERSUS; centred between x=0 and x=280
 #. max: 280 px | about 60 characters | font micro4 | measured: centred between x=0 and x=280
@@ -1632,8 +1666,9 @@ msgstr "Minuto"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "GEGEN"
-msgstr "CONTRO"
+msgstr "VS"
 
+# source: TM2027 (TheRuler76)
 #. id: 01fe8b32 · original game · Cups (draws, rounds, results)
 #. use: fn cup_tier_pairing_label; part of a line: keep the blanks at its start and end
 #. note: The heading of a DFB-Pokal group k (1..6), e.g
@@ -1643,7 +1678,7 @@ msgstr "CONTRO"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid " GEGEN "
-msgstr " CONTRO "
+msgstr " VS "
 
 #. id: e039e896 · Mod 2026 · Cups (draws, rounds, results)
 #. use: fn cup_list_draw
@@ -1773,6 +1808,7 @@ msgctxt "bmp::game::cup_screens"
 msgid "QUALI"
 msgstr "QUAL."
 
+# source: TM2027 (TheRuler76)
 #. id: 0a6239c0 · original game · Cups (draws, rounds, results)
 #. use: const ASK_TITLE; title of a question box; part of a line: keep the blanks at its start and end
 #. note: DS:269c, DS:4da0, DS:4d7c10, DS:4d7c26, DS:4d7c0x17, DS:4ddc, DS:4de0: the draw question ("]" is Ü, "|" Ö in the game font).
@@ -1782,8 +1818,9 @@ msgstr "QUAL."
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "An Alle:"
-msgstr "A tutti:"
+msgstr "Per tutti i Manager:"
 
+# source: TM2027 (TheRuler76)
 #. id: bfd35ade · original game · Cups (draws, rounds, results)
 #. use: const ASK_LINE1; line of a question box
 #. max: 151 px | about 35 characters | font micro4 | measured: line of a question box
@@ -1792,8 +1829,9 @@ msgstr "A tutti:"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "MöCHTEN SIE DEM UNÜBERTROFFENEM"
-msgstr "VOLETE ASSISTERE A UN SORTEGGIO"
+msgstr "STA PER SVOLGERSI IL SORTEGGIO"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: d517f893 · original game · Cups (draws, rounds, results)
 #. use: const ASK_LINE2_DFB; line of a question box
 #. max: 151 px | about 37 characters | font micro4 | measured: line of a question box
@@ -1802,8 +1840,9 @@ msgstr "VOLETE ASSISTERE A UN SORTEGGIO"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "SCHAUSPIEL EINER DFB-POKAL-"
-msgstr "DI COPPA DI GERMANIA -"
+msgstr "PER LA COPPA DI GERMANIA,"
 
+# source: TM2027 (TheRuler76)
 #. id: 8cb66abe · original game · Cups (draws, rounds, results)
 #. use: const ASK_LINE2_EURO; line of a question box
 #. max: 151 px | about 37 characters | font micro4 | measured: line of a question box
@@ -1812,8 +1851,9 @@ msgstr "DI COPPA DI GERMANIA -"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "SCHAUSPIEL EINER EUROPA-POKAL-"
-msgstr "DI COPPA EUROPEA -"
+msgstr "PER LE COPPE EUROPEE,"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 5c6449ac · original game · Cups (draws, rounds, results)
 #. use: const ASK_LINE3; line of a question box
 #. max: 151 px | about 34 characters | font micro4 | measured: line of a question box
@@ -1822,7 +1862,7 @@ msgstr "DI COPPA EUROPEA -"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "AUSLOSUNG BEIWOHNEN ?"
-msgstr "SPETTACOLO INSUPERATO ?"
+msgstr "SI DESIDERA ASSISTERE?"
 
 #. id: 1bd3f780 · original game · Cups (draws, rounds, results)
 #. use: const ASK_YES; button of a question box (57x12)
@@ -1834,6 +1874,7 @@ msgctxt "bmp::game::cup_screens"
 msgid "ABER KLAR"
 msgstr "MA CERTO"
 
+# source: TM2027 (TheRuler76)
 #. id: edb209b9 · original game · Cups (draws, rounds, results)
 #. use: const ASK_NO; button of a question box (57x12)
 #. max: 56 px | about 13 characters | font micro4 | measured: button of a question box (57x12)
@@ -1842,8 +1883,9 @@ msgstr "MA CERTO"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "KEIN GEDANKE"
-msgstr "NON CI PENSO"
+msgstr "NO, GRAZIE"
 
+# source: TM2027 (TheRuler76)
 #. id: 12e87861 · original game · Cups (draws, rounds, results)
 #. use: const PRESS_KEY; centred between x=90 and x=237
 #. note: DS:26a0.
@@ -1853,7 +1895,7 @@ msgstr "NON CI PENSO"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "TASTE DRÜCKEN"
-msgstr "PREMERE UN TASTO"
+msgstr "PREMI UN TASTO"
 
 #. id: d09a3c87 · original game · Disk menu (save, settings)
 #. use: const SAVE_TITLE; centred between x=0 and x=320
@@ -1899,6 +1941,7 @@ msgctxt "bmp::game::disk"
 msgid "ÜBERSCHREIBEN ?"
 msgstr "SOVRASCRIVO ?"
 
+# source: TM2027 (TheRuler76)
 #. id: 6edc6ec6 · original game · Disk menu (save, settings)
 #. use: const FILE_EXISTS
 #. note: LBL208..210, LBL218..219: the overwrite question.
@@ -1908,8 +1951,9 @@ msgstr "SOVRASCRIVO ?"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "ACH BITTE !"
-msgstr "PREGO !"
+msgstr "CERTAMENTE!"
 
+# source: TM2027 (TheRuler76)
 #. id: f8a2c3b1 · original game · Disk menu (save, settings)
 #. use: const FILE_EXISTS
 #. note: LBL208..210, LBL218..219: the overwrite question.
@@ -1919,8 +1963,9 @@ msgstr "PREGO !"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "BLOß NICHT !"
-msgstr "NON SIA MAI !"
+msgstr "PROPRIO NO!"
 
+# source: TM2027 (TheRuler76)
 #. id: 4654ad11 · original game · Disk menu (save, settings)
 #. use: const DISK_ERROR
 #. note: LBL139..142: the disk error message.
@@ -1930,8 +1975,9 @@ msgstr "NON SIA MAI !"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Achtung !"
-msgstr "Attenzione !"
+msgstr "Attenzione!"
 
+# source: TM2027 (TheRuler76)
 #. id: d896bff0 · original game · Disk menu (save, settings)
 #. use: const DISK_ERROR
 #. note: LBL139..142: the disk error message.
@@ -1941,8 +1987,9 @@ msgstr "Attenzione !"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Fehler beim"
-msgstr "Errore di accesso"
+msgstr "Errore di"
 
+# source: TM2027 (TheRuler76)
 #. id: 18b553cb · original game · Disk menu (save, settings)
 #. use: const DISK_ERROR
 #. note: LBL139..142: the disk error message.
@@ -1952,8 +1999,9 @@ msgstr "Errore di accesso"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Diskettenzugriff !"
-msgstr "al dischetto !"
+msgstr "accesso al disco"
 
+# source: TM2027 (TheRuler76)
 #. id: fbacd03a · original game · Disk menu (save, settings)
 #. use: const DISK_ERROR
 #. note: LBL139..142: the disk error message.
@@ -1963,7 +2011,7 @@ msgstr "al dischetto !"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Vorgang abgebrochen."
-msgstr "Operazione annullata."
+msgstr "Operazione interrotta."
 
 #. id: 337cbf0d · original game · Disk menu (save, settings)
 #. use: const QUIT_QUESTION
@@ -1998,6 +2046,7 @@ msgctxt "bmp::game::disk"
 msgid "BEENDEN ?"
 msgstr "DAL GIOCO ?"
 
+# source: TM2027 (TheRuler76)
 #. id: a5c3b66d · original game · Disk menu (save, settings)
 #. use: const QUIT_QUESTION
 #. note: DS:4d94..4dce: the quit question.
@@ -2007,8 +2056,9 @@ msgstr "DAL GIOCO ?"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "LEIDER JA"
-msgstr "PURTROPPO SÌ"
+msgstr "SÌ, PURTROPPO"
 
+# source: TM2027 (TheRuler76)
 #. id: c2424f11 · original game · Disk menu (save, settings)
 #. use: const QUIT_QUESTION
 #. note: DS:4d94..4dce: the quit question.
@@ -2018,7 +2068,7 @@ msgstr "PURTROPPO SÌ"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "KEIN GEDANKE"
-msgstr "NON CI PENSO"
+msgstr "GIAMMAI!"
 
 #. id: c439b5a0 · original game · Disk menu (save, settings)
 #. use: const VERSION_LINE; part of a line: keep the blanks at its start and end
@@ -2031,6 +2081,7 @@ msgctxt "bmp::game::disk"
 msgid "V2.0 - ENDE: "
 msgstr "V2.0 - FINE: "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: cef0ffe6 · original game · Disk menu (save, settings)
 #. use: const NEVER; part of a line: keep the blanks at its start and end
 #. max: 17 px | about 5 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -2041,6 +2092,7 @@ msgctxt "bmp::game::disk"
 msgid " NIE."
 msgstr " MAI."
 
+# source: TM2027 (TheRuler76)
 #. id: cbed2bdb · original game · Disk menu (save, settings)
 #. use: const LEVEL; part of a line: keep the blanks at its start and end
 #. max: 29 px | about 8 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -2049,7 +2101,7 @@ msgstr " MAI."
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid " (LEVEL "
-msgstr " (LIV. "
+msgstr " (DIFF. "
 
 #. id: a7096275 · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
@@ -2062,6 +2114,7 @@ msgctxt "bmp::game::disk"
 msgid "Halbzeitstände"
 msgstr "Primi tempi"
 
+# source: TM2027 (TheRuler76)
 #. id: 715d8cdb · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
 #. note: UI417..424, UI127: row labels left (x 0x16..0x79) and right (x 0xac..0xed) with their y.
@@ -2071,8 +2124,9 @@ msgstr "Primi tempi"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Ergebnisse"
-msgstr "Risultati"
+msgstr "Risultati finali"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 0074bb2f · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
 #. note: UI417..424, UI127: row labels left (x 0x16..0x79) and right (x 0xac..0xed) with their y.
@@ -2084,6 +2138,7 @@ msgctxt "bmp::game::disk"
 msgid "Tabelle"
 msgstr "Classifica"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: e1f34885 · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
 #. note: UI417..424, UI127: row labels left (x 0x16..0x79) and right (x 0xac..0xed) with their y.
@@ -2093,7 +2148,7 @@ msgstr "Classifica"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Torszenen"
-msgstr "Azioni da goal"
+msgstr "Scene dei gol"
 
 #. id: aa80dcf6 · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
@@ -2558,6 +2613,7 @@ msgctxt "bmp::game::edition"
 msgid "FEILSCHEN MIT DEN SPONSOREN"
 msgstr "TRATTATIVE CON GLI SPONSOR"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: f54200d0 · Mod 2026 · Start: choice between the original and Mod 2026
 #. use: const TILES
 #. note: list of a tile; a line that starts with a blank continues the entry above it
@@ -2567,7 +2623,7 @@ msgstr "TRATTATIVE CON GLI SPONSOR"
 #, fuzzy
 msgctxt "bmp::game::edition"
 msgid "TORSZENEN IN VEREINSFARBEN"
-msgstr "GOAL CON LE MAGLIE DEI CLUB"
+msgstr "GOL CON LE MAGLIE DEI CLUB"
 
 #. id: beebd079 · Mod 2026 · Start: choice between the original and Mod 2026
 #. use: const TILES
@@ -2679,6 +2735,7 @@ msgctxt "bmp::game::fatal"
 msgid "BildLade-Error"
 msgstr "Errore IMMAGINE"
 
+# source: TM2027 (TheRuler76)
 #. id: 598d3df5 · original game · Error screen
 #. use: const SAVED_NOTICE; centred between x=0 and x=320
 #. note: LBL348 (FAR:4f84 -> DS:3e08): the second line, drawn after the crash save.
@@ -2688,7 +2745,7 @@ msgstr "Errore IMMAGINE"
 #, fuzzy
 msgctxt "bmp::game::fatal"
 msgid "SPIELSTAND WURDE GESICHERT (ERROR.MAN) - <TASTE>"
-msgstr "PARTITA SALVATA (ERROR.MAN) - <TASTO>"
+msgstr "ERROR.MAN SALVATO, PREMI UN TASTO."
 
 #. id: 7b16529e · Mod 2026 · bmp::game::finance_screens
 #. use: const SEASON_TITLE; start of a (through `title`); start of a (through `right_text`); part of a line: keep the blanks at its start and end
@@ -3450,6 +3507,7 @@ msgctxt "bmp::game::finance_screens"
 msgid "FLUTLICHT"
 msgstr "RIFLETTORI"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: fee2a0e5 · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
 #. note: The stadium items of Text::Building.
@@ -3459,7 +3517,7 @@ msgstr "RIFLETTORI"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ANZEIGETAFEL"
-msgstr "TABELLA"
+msgstr "MEGASCHERMO"
 
 #. id: d717b3ca · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
@@ -4088,6 +4146,7 @@ msgctxt "bmp::game::goal_scene"
 msgid "Ihre Torszenen-Diskette"
 msgstr "Il dischetto delle azioni"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: aa4ac3d5 · original game · Goal scenes
 #. use: const TORE_DISK_ERROR
 #. note: LBL307..310 (DS:4f34..4f42): the lines of the goal-scene disk error box.
@@ -4097,7 +4156,7 @@ msgstr "Il dischetto delle azioni"
 #, fuzzy
 msgctxt "bmp::game::goal_scene"
 msgid "ist offenbar defekt."
-msgstr "da goal pare difettoso."
+msgstr "da gol pare difettoso."
 
 #. id: 0003bd70 · original game · Goal scenes
 #. use: const TORE_DISK_ERROR
@@ -4373,6 +4432,7 @@ msgctxt "bmp::game::league_stats"
 msgid "NOCH KEINE VORLAGEN"
 msgstr "NESSUN ASSIST"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 944f33d6 · Mod 2026 · League statistics (Mod 2026)
 #. use: const NO_GOALS
 #. max: 59 px | about 15 characters | font micro4 | derived: width of the German text
@@ -4381,7 +4441,7 @@ msgstr "NESSUN ASSIST"
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "NOCH KEINE TORE"
-msgstr "NESSUN GOAL"
+msgstr "NESSUN GOL"
 
 #. id: e097f86f · Mod 2026 · League statistics (Mod 2026)
 #. use: const TABLE_HEAD; left-aligned text
@@ -4463,6 +4523,7 @@ msgctxt "bmp::game::league_stats"
 msgid "VEREIN"
 msgstr "CLUB"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: f37285ed · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_scorers, fn draw_assists, fn draw_table
 #. note: The scorer list
@@ -4476,7 +4537,7 @@ msgstr "CLUB"
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "TORE"
-msgstr "GOAL"
+msgstr "GOL"
 
 #. id: 906e8967 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_scorers, fn draw_assists
@@ -4624,6 +4685,7 @@ msgctxt "bmp::game::league_stats"
 msgid " SPIELTAG ("
 msgstr " GIORNATA ("
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 0e35e132 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines; part of a line: keep the blanks at its start and end
 #. note: The lines (label, value) of the records page.
@@ -4633,7 +4695,7 @@ msgstr " GIORNATA ("
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid " TORE)"
-msgstr " GOAL)"
+msgstr " GOL)"
 
 #. id: b7ae90c8 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines
@@ -4712,6 +4774,7 @@ msgctxt "bmp::game::league_stats"
 msgid "HöCHSTER AUSW.-SIEG"
 msgstr "VITTORIA MAX FUORI"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 61e342bc · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines
 #. note: The lines (label, value) of the records page.
@@ -4721,8 +4784,9 @@ msgstr "VITTORIA MAX FUORI"
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "TORREICHSTES SPIEL"
-msgstr "PARTITA CON PIÙ GOAL"
+msgstr "PARTITA CON PIÙ GOL"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: b353262c · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines
 #. note: The lines (label, value) of the records page.
@@ -4732,7 +4796,7 @@ msgstr "PARTITA CON PIÙ GOAL"
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "TORREICHSTER SPIELTAG"
-msgstr "GIORNATA CON PIÙ GOAL"
+msgstr "GIORNATA CON PIÙ GOL"
 
 #. id: ff117346 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines
@@ -4821,6 +4885,7 @@ msgctxt "bmp::game::live_match"
 msgid "Elfmeter fÜr "
 msgstr "Rigore per "
 
+# source: TM2027 (TheRuler76)
 #. id: af7bb73c · original game · Match day (live match, ticker)
 #. use: const CHANCE_FOR; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 71 px | about 11 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -4829,8 +4894,9 @@ msgstr "Rigore per "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Chance fÜr "
-msgstr "Chance per "
+msgstr "Occasione per "
 
+# source: TM2027 (TheRuler76)
 #. id: 166c8436 · original game · Match day (live match, ticker)
 #. use: const SCORER; part of a line: keep the blanks at its start and end
 #. max: 77 px | about 12 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
@@ -4839,8 +4905,9 @@ msgstr "Chance per "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Torschütze: "
-msgstr "Marcatore: "
+msgstr "Gol segnato da "
 
+# source: TM2027 (TheRuler76)
 #. id: d9bd3b62 · original game · Match day (live match, ticker)
 #. use: const MISSED; part of a line: keep the blanks at its start and end
 #. max: 109 px | about 17 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
@@ -4849,8 +4916,9 @@ msgstr "Marcatore: "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Chance vergeben: "
-msgstr "Chance fallita: "
+msgstr "Occasione mancata da "
 
+# source: TM2027 (TheRuler76)
 #. id: 878d5965 · original game · Match day (live match, ticker)
 #. use: const OWN_GOAL
 #. max: 60 px | about 10 characters | font flow | derived: width of the German text; font assumed
@@ -4859,8 +4927,9 @@ msgstr "Chance fallita: "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Eigentor !"
-msgstr "Autogol !"
+msgstr "Autogol!"
 
+# source: TM2027 (TheRuler76)
 #. id: 91230e23 · original game · Match day (live match, ticker)
 #. use: const ASSIST; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 106 px | about 17 characters | font flow | derived: width of the German text; joined with other text on the same line; font assumed
@@ -4869,8 +4938,9 @@ msgstr "Autogol !"
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "nach Vorlage von "
-msgstr "su assist di "
+msgstr "su passaggio di "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 138e93d7 · original game · Match day (live match, ticker)
 #. use: const RED_CARD; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. note: DS:26e0, DS:26e4, DS:26e8, DS:26ec.
@@ -4880,8 +4950,9 @@ msgstr "su assist di "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Rote Karte: "
-msgstr "Espulso: "
+msgstr "Espulsione per "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 239648f4 · original game · Match day (live match, ticker)
 #. use: const YELLOW_RED_CARD; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 104 px | about 17 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -4890,8 +4961,9 @@ msgstr "Espulso: "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Gelb-Rote Karte: "
-msgstr "Doppio giallo: "
+msgstr "Doppio giallo per "
 
+# source: TM2027 (TheRuler76)
 #. id: 048ab05b · original game · Match day (live match, ticker)
 #. use: const YELLOW_CARD; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 77 px | about 13 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -4900,8 +4972,9 @@ msgstr "Doppio giallo: "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Gelbe Karte: "
-msgstr "Ammonito: "
+msgstr "Ammonizione per "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 951f95ac · original game · Match day (live match, ticker)
 #. use: const INJURED; start of a centred between x=0 and x=319; part of a line: keep the blanks at its start and end
 #. max: 59 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -4910,8 +4983,9 @@ msgstr "Ammonito: "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Verletzt: "
-msgstr "Infortunio: "
+msgstr "Infortunio per "
 
+# source: TM2027 (TheRuler76)
 #. id: 7ae6ba5a · original game · Match day (live match, ticker)
 #. use: const SCENE_AUTHOR
 #. note: DS:3911, DS:3921, DS:3934 (the pointers DS:4e44..4e4c): the first three lines of the goal-scene author box of a right click in the live match.
@@ -4921,8 +4995,9 @@ msgstr "Infortunio: "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Der Erbauer der"
-msgstr "Autore dell'ultima"
+msgstr "L'autore di questa"
 
+# source: TM2027 (TheRuler76)
 #. id: 3de3e7cb · original game · Match day (live match, ticker)
 #. use: const SCENE_AUTHOR
 #. note: DS:3911, DS:3921, DS:3934 (the pointers DS:4e44..4e4c): the first three lines of the goal-scene author box of a right click in the live match.
@@ -4932,8 +5007,9 @@ msgstr "Autore dell'ultima"
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "letzten gespielten"
-msgstr "azione da goal"
+msgstr "scena dei gol è"
 
+# source: TM2027 (TheRuler76)
 #. id: 9f9266a4 · original game · Match day (live match, ticker)
 #. use: const SCENE_AUTHOR; part of a line: keep the blanks at its start and end
 #. note: DS:3911, DS:3921, DS:3934 (the pointers DS:4e44..4e4c): the first three lines of the goal-scene author box of a right click in the live match.
@@ -4943,7 +5019,7 @@ msgstr "azione da goal"
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Torszene war:"
-msgstr "mostrata:"
+msgstr "il mitico"
 
 #. id: dff3c21a · Mod 2026 · Match day (live match, ticker)
 #. use: const UNKNOWN_PLAYER
@@ -5072,6 +5148,7 @@ msgctxt "bmp::game::load_game"
 msgid "WIRKLICH LöSCHEN ?"
 msgstr "ELIMINO DAVVERO ?"
 
+# source: TM2027 (TheRuler76)
 #. id: 2c2b2560 · original game · Loading and saving games
 #. use: const DELETE_QUESTION
 #. max: 75 px | about 18 characters | font micro4 | derived: width of the widest German text of this list
@@ -5080,8 +5157,9 @@ msgstr "ELIMINO DAVVERO ?"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "MACH SCHON!"
-msgstr "DAI, FALLO!"
+msgstr "SU!"
 
+# source: TM2027 (TheRuler76)
 #. id: a48cd6e4 · original game · Loading and saving games
 #. use: const DELETE_QUESTION
 #. max: 75 px | about 19 characters | font micro4 | derived: width of the widest German text of this list
@@ -5090,8 +5168,9 @@ msgstr "DAI, FALLO!"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "OH NEIN!"
-msgstr "OH NO!"
+msgstr "OH, NO!"
 
+# source: TM2027 (TheRuler76)
 #. id: 36d3d123 · original game · Loading and saving games
 #. use: const NOT_A_SAVE
 #. note: LBL285..288: the message for a file without the save signature.
@@ -5101,8 +5180,9 @@ msgstr "OH NO!"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "Kein"
-msgstr "Salvataggio"
+msgstr "Non è un"
 
+# source: TM2027 (TheRuler76)
 #. id: 4e59f2cc · original game · Loading and saving games
 #. use: const NOT_A_SAVE
 #. note: LBL285..288: the message for a file without the save signature.
@@ -5112,8 +5192,9 @@ msgstr "Salvataggio"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "Bundesliga Manager Prof."
-msgstr "Bundesliga Manager Prof."
+msgstr "salvataggio di"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: f9f4538e · original game · Loading and saving games
 #. use: const NOT_A_SAVE
 #. note: LBL285..288: the message for a file without the save signature.
@@ -5123,7 +5204,7 @@ msgstr "Bundesliga Manager Prof."
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "Spielstand."
-msgstr "non riconosciuto."
+msgstr "Bundesliga Manager Prof."
 
 #. id: 471797f4 · original game · Loading and saving games
 #. use: const WRONG_VERSION; line of the two-line message box (top right)
@@ -5191,6 +5272,7 @@ msgctxt "bmp::game::load_game"
 msgid "Bitte geben Sie den Spiel-Level (0-5) ein:"
 msgstr "Inserire il livello di gioco (0-5):"
 
+# source: TM2027 (TheRuler76)
 #. id: 062bb0a4 · Mod 2026 · Loading and saving games
 #. use: const CORRUPT_SAVE, const OTHER_LAYOUT_SAVE
 #. note: The message for LoadError::Corrupt; the original has none (it hangs later).
@@ -5201,7 +5283,7 @@ msgstr "Inserire il livello di gioco (0-5):"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "Achtung !"
-msgstr "Attenzione !"
+msgstr "Attenzione!"
 
 #. id: 6214eaf7 · original game · Loading and saving games
 #. use: const CORRUPT_SAVE
@@ -5225,6 +5307,7 @@ msgctxt "bmp::game::load_game"
 msgid "ist fehlerhaft !"
 msgstr "contiene errori !"
 
+# source: TM2027 (TheRuler76)
 #. id: 3a89c252 · Mod 2026 · Loading and saving games
 #. use: const CORRUPT_SAVE, const OTHER_LAYOUT_SAVE
 #. note: The message for LoadError::Corrupt; the original has none (it hangs later).
@@ -5235,7 +5318,7 @@ msgstr "contiene errori !"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "Vorgang abgebrochen."
-msgstr "Operazione annullata."
+msgstr "Operazione interrotta."
 
 #. id: 177f6f0d · Mod 2026 · Loading and saving games
 #. use: const OTHER_LAYOUT_SAVE
@@ -5292,6 +5375,7 @@ msgctxt "bmp::game::load_game"
 msgid "SEITE: "
 msgstr "PAG.: "
 
+# source: TM2027 (TheRuler76)
 #. id: 47167ee8 · original game · Loading and saving games
 #. use: const LINES
 #. max: 223 px | about 57 characters | font micro4 | derived: width of the German text
@@ -5300,8 +5384,9 @@ msgstr "PAG.: "
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "SOLLTE ES IHNEN ETWA PASSIERT SEIN, DAß SIE OHNE JEGLICHE"
-msgstr "PER CASO LE SAREBBE CAPITATO, SENZA CATTIVE INTENZIONI,"
+msgstr "NON È CHE PER CASO HAI CERCATO DI MANIPOLARE"
 
+# source: TM2027 (TheRuler76)
 #. id: d1a1cd61 · original game · Loading and saving games
 #. use: const LINES
 #. max: 223 px | about 54 characters | font micro4 | derived: width of the widest German text of this list
@@ -5310,8 +5395,9 @@ msgstr "PER CASO LE SAREBBE CAPITATO, SENZA CATTIVE INTENZIONI,"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "BöSE ABSICHT MIT EINEM MONITOR MANIPULIEREN WOLLTEN ?"
-msgstr "DI VOLER MANIPOLARE CON UN MONITOR ?"
+msgstr "UN SALVATAGGIO CON UN EDITOR ESADECIMALE, VERO?"
 
+# source: TM2027 (TheRuler76)
 #. id: ea3cfe94 · original game · Loading and saving games
 #. use: fn cheat_screen; centred between x=0 and x=319
 #. note: The endless "DER GROSSE MOGELGURU" screen shown for a manipulated save.
@@ -5321,8 +5407,9 @@ msgstr "DI VOLER MANIPOLARE CON UN MONITOR ?"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "DER GROSSE MOGELGURU"
-msgstr "IL GRANDE GURU DEI TRUCCHI"
+msgstr "IL GRANDE GURU DEGLI"
 
+# source: TM2027 (TheRuler76)
 #. id: b470d452 · original game · Loading and saving games
 #. use: fn cheat_screen; centred between x=0 and x=319
 #. note: The endless "DER GROSSE MOGELGURU" screen shown for a manipulated save.
@@ -5332,7 +5419,7 @@ msgstr "IL GRANDE GURU DEI TRUCCHI"
 #, fuzzy
 msgctxt "bmp::game::load_game"
 msgid "VERABSCHEUT IHRE TATEN"
-msgstr "ABORRE LE SUE GESTA"
+msgstr "IMBROGLI TI HA BECCATO..."
 
 #. id: 0f83a156 · original game · Loading and saving games
 #. use: fn screen_load_game; centred between x=0 and x=320
@@ -5345,6 +5432,7 @@ msgctxt "bmp::game::load_game"
 msgid "Spielstand Laden"
 msgstr "Carica Partita"
 
+# source: TM2027 (TheRuler76)
 #. id: db89e877 · original game · Messages and inbox
 #. use: const NO_MESSAGE; centred between x=58 and x=245
 #. note: DS:2694: the text of an empty inbox.
@@ -5354,7 +5442,7 @@ msgstr "Carica Partita"
 #, fuzzy
 msgctxt "bmp::game::messages"
 msgid "Keine Nachricht vorhanden."
-msgstr "Nessun messaggio presente."
+msgstr "Niente di nuovo."
 
 #. id: a447186d · Mod 2026 · Negotiations (transfers, sponsors)
 #. use: fn salary_label
@@ -5390,7 +5478,7 @@ msgctxt "bmp::game::negotiation"
 msgid " LIGASPIELE"
 msgstr " PRESENZE"
 
-# source: The Manager (IT, 1992), screenshot it-ed-calciomercato.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 64454f42 · original game · Negotiations (transfers, sponsors)
 #. use: fn negotiate_input; left-aligned text
 #. note: The negotiation panel for record slot and its input loop
@@ -5400,7 +5488,7 @@ msgstr " PRESENZE"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "VERTRAGSDAUER (IN SAISONS)"
-msgstr "DUR. DEL CONTRATTO (IN STAGIONI)"
+msgstr "DURATA CONTRATTO (STAGIONI)"
 
 # source: The Manager (IT, 1992), screenshot it-ed-calciomercato.jpg, read-blurry
 #. id: a3d53db8 · original game · Negotiations (transfers, sponsors)
@@ -5425,6 +5513,7 @@ msgctxt "bmp::game::negotiation"
 msgid "ABBRUCH"
 msgstr "ANNULLA"
 
+# source: TM2027 (TheRuler76)
 #. id: 7fbadda8 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5434,8 +5523,9 @@ msgstr "ANNULLA"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "Wer wird sich denn SO"
-msgstr "Chi mai si impegna COSÌ"
+msgstr "Chi mai si impegnerebbe"
 
+# source: TM2027 (TheRuler76)
 #. id: ea66b3f2 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5445,8 +5535,9 @@ msgstr "Chi mai si impegna COSÌ"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "lange verpflichten ?"
-msgstr "a lungo ?"
+msgstr "per così tanto tempo,"
 
+# source: TM2027 (TheRuler76)
 #. id: bee44a8f · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5456,8 +5547,9 @@ msgstr "a lungo ?"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "(Mal abgesehen"
-msgstr "(A parte i"
+msgstr "a parte militari"
 
+# source: TM2027 (TheRuler76)
 #. id: bdf737ac · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5467,8 +5559,9 @@ msgstr "(A parte i"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "von Bundi's)"
-msgstr "militari di carriera)"
+msgstr "e Manager?"
 
+# source: TM2027 (TheRuler76)
 #. id: 504ac828 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5478,8 +5571,9 @@ msgstr "militari di carriera)"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "So dumm"
-msgstr "Tanto scemo"
+msgstr "Ti piacerebbe..."
 
+# source: TM2027 (TheRuler76)
 #. id: 3ed0ea24 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5489,8 +5583,9 @@ msgstr "Tanto scemo"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "ist"
-msgstr "non è"
+msgstr "Purtroppo per te"
 
+# source: TM2027 (TheRuler76)
 #. id: 69d1dd32 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5500,8 +5595,9 @@ msgstr "non è"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "leider nicht..."
-msgstr "purtroppo..."
+msgstr "non è tanto stupido"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 1a32c8fc · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5511,8 +5607,9 @@ msgstr "purtroppo..."
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "ist nicht an"
-msgstr "non è interessato"
+msgstr "non è"
 
+# source: TM2027 (TheRuler76)
 #. id: 924c3e0c · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5522,8 +5619,9 @@ msgstr "non è interessato"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "Ihrem Angebot"
-msgstr "a questa"
+msgstr "interessato"
 
+# source: TM2027 (TheRuler76)
 #. id: a79a1aa1 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
 #. note: Shows the message box of a refused or impossible offer.
@@ -5533,8 +5631,9 @@ msgstr "a questa"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "interessiert."
-msgstr "offerta."
+msgstr "alla vostra offerta."
 
+# source: TM2027 (TheRuler76)
 #. id: 8005839a · original game · Negotiations (transfers, sponsors)
 #. use: fn negotiate; centred between x=6 and x=244
 #. note: Negotiates with record slot of the current squad and applies the result
@@ -5544,8 +5643,9 @@ msgstr "offerta."
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "Ihr Angebot wurde angenommen !"
-msgstr "Offerta accettata !"
+msgstr "La proposta è stata ACCETTATA!"
 
+# source: TM2027 (TheRuler76)
 #. id: 8b93ae4f · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5555,8 +5655,9 @@ msgstr "Offerta accettata !"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "ist leider von"
-msgstr "purtroppo è del club"
+msgstr "è in prestito da"
 
+# source: TM2027 (TheRuler76)
 #. id: 4d05f466 · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5566,8 +5667,9 @@ msgstr "purtroppo è del club"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "nur ausgeliehen."
-msgstr "ed è qui solo in prestito."
+msgstr "Non puoi negoziare con lui."
 
+# source: TM2027 (TheRuler76)
 #. id: fcbb301c · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5577,8 +5679,9 @@ msgstr "ed è qui solo in prestito."
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "wird sich mit"
-msgstr "si ritirerà"
+msgstr "ha già deciso di"
 
+# source: TM2027 (TheRuler76)
 #. id: ae721d74 · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5588,8 +5691,9 @@ msgstr "si ritirerà"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "Ablauf des Vertrages"
-msgstr "alla scadenza"
+msgstr "ritirarsi al termine"
 
+# source: TM2027 (TheRuler76)
 #. id: 9b7e132c · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5599,8 +5703,9 @@ msgstr "alla scadenza"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "zur Ruhe setzen."
-msgstr "del contratto."
+msgstr "del suo contratto."
 
+# source: TM2027 (TheRuler76)
 #. id: 1093c98e · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5610,8 +5715,9 @@ msgstr "del contratto."
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "ist im Moment"
-msgstr "al momento"
+msgstr "non è interessato"
 
+# source: TM2027 (TheRuler76)
 #. id: bae560f4 · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5621,8 +5727,9 @@ msgstr "al momento"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "nicht verhandlungs-"
-msgstr "non è disposto"
+msgstr "a negoziare il suo"
 
+# source: TM2027 (TheRuler76)
 #. id: b76e9958 · original game · Negotiations (transfers, sponsors)
 #. use: fn contract_negotiation_browse; line of the four-line message box
 #. note: The contracts tab of the squad screen
@@ -5632,7 +5739,7 @@ msgstr "non è disposto"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "bereit."
-msgstr "a trattare."
+msgstr "contratto, al momento."
 
 #. id: bc514482 · original game · Office (main screen, calendar, authors' panel)
 #. use: const SEASON_END
@@ -5705,6 +5812,7 @@ msgctxt "bmp::game::office"
 msgid "Spielfrei"
 msgstr "Riposo"
 
+# source: TM2027 (TheRuler76)
 #. id: 7eb3dabe · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5714,8 +5822,9 @@ msgstr "Riposo"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Montag"
-msgstr "Lunedì"
+msgstr "lunedì"
 
+# source: TM2027 (TheRuler76)
 #. id: 70e31b19 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5725,8 +5834,9 @@ msgstr "Lunedì"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Dienstag"
-msgstr "Martedì"
+msgstr "martedì"
 
+# source: TM2027 (TheRuler76)
 #. id: e3311b74 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5736,8 +5846,9 @@ msgstr "Martedì"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Mittwoch"
-msgstr "Mercoledì"
+msgstr "mercoledì"
 
+# source: TM2027 (TheRuler76)
 #. id: 3b0d6800 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5747,8 +5858,9 @@ msgstr "Mercoledì"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Donnerstag"
-msgstr "Giovedì"
+msgstr "giovedì"
 
+# source: TM2027 (TheRuler76)
 #. id: 5e17beca · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5758,8 +5870,9 @@ msgstr "Giovedì"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Freitag"
-msgstr "Venerdì"
+msgstr "venerdì"
 
+# source: TM2027 (TheRuler76)
 #. id: 744933d6 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5769,8 +5882,9 @@ msgstr "Venerdì"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Samstag"
-msgstr "Sabato"
+msgstr "sabato"
 
+# source: TM2027 (TheRuler76)
 #. id: 525c32f0 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5780,8 +5894,9 @@ msgstr "Sabato"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Sonntag"
-msgstr "Domenica"
+msgstr "domenica"
 
+# source: TM2027 (TheRuler76)
 #. id: 2404a4ba · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5790,8 +5905,9 @@ msgstr "Domenica"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Januar"
-msgstr "Gennaio"
+msgstr "gennaio"
 
+# source: TM2027 (TheRuler76)
 #. id: 4552f539 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5800,8 +5916,9 @@ msgstr "Gennaio"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Februar"
-msgstr "Febbraio"
+msgstr "febbraio"
 
+# source: TM2027 (TheRuler76)
 #. id: 27ed154f · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5810,8 +5927,9 @@ msgstr "Febbraio"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "März"
-msgstr "Marzo"
+msgstr "marzo"
 
+# source: TM2027 (TheRuler76)
 #. id: 40ef3522 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 13 characters | font flow | measured: centred between x=237 and x=312
@@ -5820,8 +5938,9 @@ msgstr "Marzo"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "April"
-msgstr "Aprile"
+msgstr "aprile"
 
+# source: TM2027 (TheRuler76)
 #. id: 5cd7c436 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 13 characters | font flow | measured: centred between x=237 and x=312
@@ -5830,8 +5949,9 @@ msgstr "Aprile"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Mai"
-msgstr "Maggio"
+msgstr "maggio"
 
+# source: TM2027 (TheRuler76)
 #. id: 8c5388ba · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 12 characters | font flow | measured: centred between x=237 and x=312
@@ -5840,8 +5960,9 @@ msgstr "Maggio"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Juni"
-msgstr "Giugno"
+msgstr "giugno"
 
+# source: TM2027 (TheRuler76)
 #. id: f92b1771 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 15 characters | font flow | measured: centred between x=237 and x=312
@@ -5850,8 +5971,9 @@ msgstr "Giugno"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Juli"
-msgstr "Luglio"
+msgstr "luglio"
 
+# source: TM2027 (TheRuler76)
 #. id: f91a94a8 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5860,8 +5982,9 @@ msgstr "Luglio"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "August"
-msgstr "Agosto"
+msgstr "agosto"
 
+# source: TM2027 (TheRuler76)
 #. id: 75c466a6 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5870,8 +5993,9 @@ msgstr "Agosto"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "September"
-msgstr "Settembre"
+msgstr "settembre"
 
+# source: TM2027 (TheRuler76)
 #. id: cd7e522a · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5880,8 +6004,9 @@ msgstr "Settembre"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Oktober"
-msgstr "Ottobre"
+msgstr "ottobre"
 
+# source: TM2027 (TheRuler76)
 #. id: da4d986f · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5890,8 +6015,9 @@ msgstr "Ottobre"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "November"
-msgstr "Novembre"
+msgstr "novembre"
 
+# source: TM2027 (TheRuler76)
 #. id: 2882dd36 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5900,7 +6026,7 @@ msgstr "Novembre"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Dezember"
-msgstr "Dicembre"
+msgstr "dicembre"
 
 #. id: 479c0418 · original game · Office (main screen, calendar, authors' panel)
 #. use: fn office_banner
@@ -6001,6 +6127,7 @@ msgctxt "bmp::game::office"
 msgid "Titelmusik"
 msgstr "Sigla"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: d299434b · original game · Office (main screen, calendar, authors' panel)
 #. use: const INFO_PANEL_LABELS; authors' panel (stored scrambled in the program)
 #. note: DS:50f2 (6 x 0x0c bytes): the left column of the lower block, scrambled.
@@ -6010,7 +6137,7 @@ msgstr "Sigla"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Torszenen"
-msgstr "Scene goal"
+msgstr "Scene gol"
 
 #. id: 2af715d9 · original game · Office (main screen, calendar, authors' panel)
 #. use: const INFO_PANEL_LABELS; authors' panel (stored scrambled in the program)
@@ -6181,7 +6308,7 @@ msgctxt "bmp::game::scorers"
 msgid "DFB-POKAL"
 msgstr "DFB-POKAL"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: bb838c0c · original game · Scorers and player statistics
 #. use: const COMPETITIONS
 #. note: UI190..=192: the competition columns.
@@ -6191,7 +6318,7 @@ msgstr "DFB-POKAL"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "EUROPACUP"
-msgstr "COPPA EUROPA"
+msgstr "COPPE EUROPEE"
 
 # source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
 #. id: 5ed544f8 · original game · Scorers and player statistics
@@ -6229,7 +6356,7 @@ msgctxt "bmp::game::scorers"
 msgid "FORM"
 msgstr "FORMA"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: f33b1a96 · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6239,9 +6366,9 @@ msgstr "FORMA"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "ROTE KARTEN"
-msgstr "CART.ROSSI"
+msgstr "CART. ROSSI"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 726796ca · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6251,8 +6378,9 @@ msgstr "CART.ROSSI"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GELBE KARTEN"
-msgstr "CART.GIALLI"
+msgstr "CART. GIALLI"
 
+# source: TM2027 (TheRuler76)
 #. id: a3d6e78d · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6262,7 +6390,7 @@ msgstr "CART.GIALLI"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GELB-ROTE K."
-msgstr "DOPPI GIALLI"
+msgstr "ESPULSIONI"
 
 #. id: 57c76701 · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
@@ -6275,7 +6403,7 @@ msgctxt "bmp::game::scorers"
 msgid "SEITE(N)"
 msgstr "ZONA"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: d5f1e6ed · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6285,9 +6413,9 @@ msgstr "ZONA"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GEHALT/M."
-msgstr "STIPENDIO/M."
+msgstr "SALARIO/M"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 89a992b2 · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6297,8 +6425,9 @@ msgstr "STIPENDIO/M."
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "VERTRAGSDAUER"
-msgstr "DUR.CONTRATTO"
+msgstr "CONTRATTO"
 
+# source: TM2027 (TheRuler76)
 #. id: a56ac7cd · original game · Scorers and player statistics
 #. use: const AGE_TEXT
 #. note: UI202..=205: the age categories.
@@ -6308,8 +6437,9 @@ msgstr "DUR.CONTRATTO"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(GRüNSCHNABEL)"
-msgstr "(PIVELLO)"
+msgstr "(PIVELLO!)"
 
+# source: TM2027 (TheRuler76)
 #. id: 9d9e0dab · original game · Scorers and player statistics
 #. use: const AGE_TEXT
 #. note: UI202..=205: the age categories.
@@ -6319,8 +6449,9 @@ msgstr "(PIVELLO)"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(NOCH GANZ FRISCH)"
-msgstr "(ANCORA FRESCO)"
+msgstr "(ANCORA FRESCO!)"
 
+# source: TM2027 (TheRuler76)
 #. id: 23cb9a8f · original game · Scorers and player statistics
 #. use: const AGE_TEXT
 #. note: UI202..=205: the age categories.
@@ -6330,8 +6461,9 @@ msgstr "(ANCORA FRESCO)"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(MITTELALTER)"
-msgstr "(MEZZA ETÀ)"
+msgstr "(RUDERE!)"
 
+# source: TM2027 (TheRuler76)
 #. id: a5ffe2d7 · original game · Scorers and player statistics
 #. use: const AGE_TEXT
 #. note: UI202..=205: the age categories.
@@ -6341,7 +6473,7 @@ msgstr "(MEZZA ETÀ)"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "(FAST AM ENDE)"
-msgstr "(AL CAPOLINEA)"
+msgstr "(SFINITO!)"
 
 #. id: f4621966 · original game · Scorers and player statistics
 #. use: const SIDE_TEXT
@@ -6376,6 +6508,7 @@ msgctxt "bmp::game::scorers"
 msgid "RECHTS"
 msgstr "DESTRA"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: d33e5d8c · original game · Scorers and player statistics
 #. use: const MODE_TEXT
 #. note: UI225..=226: the list modes.
@@ -6385,8 +6518,9 @@ msgstr "DESTRA"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Liga"
-msgstr "lega"
+msgstr "della lega"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 12fb60c1 · original game · Scorers and player statistics
 #. use: const MODE_TEXT
 #. note: UI225..=226: the list modes.
@@ -6396,7 +6530,7 @@ msgstr "lega"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Spieler"
-msgstr "rosa"
+msgstr "dei manager"
 
 #. id: a9a4555b · Mod 2026 · Scorers and player statistics
 #. use: const YEAR; part of a line: keep the blanks at its start and end
@@ -6465,6 +6599,7 @@ msgctxt "bmp::game::scorers"
 msgid "STATUS: "
 msgstr "STATO: "
 
+# source: TM2027 (TheRuler76)
 #. id: c05bb226 · original game · Scorers and player statistics
 #. use: fn screen_player_info
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
@@ -6474,7 +6609,7 @@ msgstr "STATO: "
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "IST FÜR'S NÄCHSTE SPIEL EINGEPLANT (NR."
-msgstr "TITOLARE NELLA PROSSIMA PARTITA (N."
+msgstr "GIOCHERÀ LA PROSSIMA PARTITA (NO."
 
 #. id: 1ccd371a · original game · Scorers and player statistics
 #. use: fn screen_player_info
@@ -6520,7 +6655,7 @@ msgctxt "bmp::game::scorers"
 msgid " SPIELE "
 msgstr " PARTITE "
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76), adapted
 #. id: aeb96356 · original game · Scorers and player statistics
 #. use: fn screen_player_info; left-aligned text; part of a line: keep the blanks at its start and end
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
@@ -6530,9 +6665,9 @@ msgstr " PARTITE "
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TORE:"
-msgstr "GOAL:"
+msgstr "GOL:"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 8404d5fd · original game · Scorers and player statistics
 #. use: fn screen_player_info; left-aligned text; part of a line: keep the blanks at its start and end
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
@@ -6542,7 +6677,7 @@ msgstr "GOAL:"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "SPIELE:"
-msgstr "PARTITE:"
+msgstr "PRESENZE:"
 
 # source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
 #. id: 388e7ba2 · original game · Scorers and player statistics
@@ -6556,6 +6691,7 @@ msgctxt "bmp::game::scorers"
 msgid "DATEN:"
 msgstr "DATI:"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 5e002d38 · original game · Scorers and player statistics
 #. use: fn screen_player_info; left-aligned text
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
@@ -6565,7 +6701,7 @@ msgstr "DATI:"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TENDENZ"
-msgstr "TREND"
+msgstr "TENDENZA"
 
 # source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
 #. id: ebcb1034 · original game · Scorers and player statistics
@@ -6579,6 +6715,7 @@ msgctxt "bmp::game::scorers"
 msgid "ERSCHöPFUNG"
 msgstr "STANCHEZZA"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 9639ada2 · original game · Scorers and player statistics
 #. use: fn screen_top_scorers; start of a centred between x=35 and x=285; part of a line: keep the blanks at its start and end
 #. note: The top scorers of the current manager's league
@@ -6588,7 +6725,7 @@ msgstr "STANCHEZZA"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Die Besten der "
-msgstr "I migliori della "
+msgstr "I migliori "
 
 #. id: d4ba7c33 · original game · Scorers and player statistics
 #. use: fn screen_top_scorers; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
@@ -6601,6 +6738,7 @@ msgctxt "bmp::game::scorers"
 msgid "PL. SPIELER                 VEREIN"
 msgstr "POS. MARCATORE          CLUB"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 2a751f9b · original game · Scorers and player statistics
 #. use: fn screen_top_scorers; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. note: The top scorers of the current manager's league
@@ -6610,8 +6748,9 @@ msgstr "POS. MARCATORE          CLUB"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TORE       TORE/SPIEL"
-msgstr "GOAL      GOAL/PART."
+msgstr "GOL      GOL/PART."
 
+# source: TM2027 (TheRuler76)
 #. id: f5b8f297 · original game · Scorers and player statistics
 #. use: fn screen_top_scorers; centred between x=35 and x=285
 #. note: The top scorers of the current manager's league
@@ -6621,8 +6760,9 @@ msgstr "GOAL      GOAL/PART."
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "NOCH KEINE EINTRÄGE VORHANDEN..."
-msgstr "ANCORA NESSUN DATO DISPONIBILE..."
+msgstr "NESSUN GOL ANCORA..."
 
+# source: TM2027 (TheRuler76)
 #. id: 52032de5 · original game · Season flow
 #. use: fn title; centred between x=0 and x=319 (through `matchday_show_title`)
 #. max: 319 px | about 29 characters | font newbold | measured: centred between x=0 and x=319 (through `matchday_show_title`)
@@ -6631,7 +6771,7 @@ msgstr "ANCORA NESSUN DATO DISPONIBILE..."
 #, fuzzy
 msgctxt "bmp::game::season"
 msgid "Ligaspiel"
-msgstr "Campionato"
+msgstr "Partita di campionato"
 
 #. id: 086f2a12 · original game · Season flow
 #. use: fn title; centred between x=0 and x=319 (through `matchday_show_title`)
@@ -6643,6 +6783,7 @@ msgctxt "bmp::game::season"
 msgid "DFB-Pokal"
 msgstr "DFB-Pokal"
 
+# source: TM2027 (TheRuler76)
 #. id: d0aad707 · original game · Season flow
 #. use: fn title; centred between x=0 and x=319 (through `matchday_show_title`)
 #. max: 319 px | about 22 characters | font newbold | measured: centred between x=0 and x=319 (through `matchday_show_title`)
@@ -6651,7 +6792,7 @@ msgstr "DFB-Pokal"
 #, fuzzy
 msgctxt "bmp::game::season"
 msgid "Europapokal"
-msgstr "Coppa europea"
+msgstr "Coppe europee"
 
 #. id: d42315f9 · original game · Season flow
 #. use: fn title; centred between x=0 and x=319 (through `matchday_show_title`)
@@ -6694,6 +6835,7 @@ msgctxt "bmp::game::season_end"
 msgid "Sie beendeten Ihre Saison"
 msgstr "Ha chiuso la stagione"
 
+# source: TM2027 (TheRuler76)
 #. id: 8de9bcaa · original game · End of the season (titles, promotion, high scores)
 #. use: const EVENTS; centred between x=10 and x=305
 #. max: 295 px | about 47 characters | font flow | measured: centred between x=10 and x=305
@@ -6702,7 +6844,7 @@ msgstr "Ha chiuso la stagione"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "Ereignisse"
-msgstr "Eventi"
+msgstr "Avvenimenti"
 
 #. id: 3470c0e4 · original game · End of the season (titles, promotion, high scores)
 #. use: const PLACE_OF; part of a line: keep the blanks at its start and end
@@ -6758,6 +6900,7 @@ msgctxt "bmp::game::season_end"
 msgid "bleiben solange erhalten."
 msgstr "le entrate restano."
 
+# source: TM2027 (TheRuler76)
 #. id: 71fb104d · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`)
 #. note: DS:4e08..4e24: the joke of the DM version.
@@ -6767,8 +6910,9 @@ msgstr "le entrate restano."
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "Ihre Spieler werden"
-msgstr "I giocatori diventano"
+msgstr "Lo sfacelo fisico dei vostri"
 
+# source: TM2027 (TheRuler76)
 #. id: 992b5d1c · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`)
 #. note: DS:4e08..4e24: the joke of the DM version.
@@ -6778,7 +6922,7 @@ msgstr "I giocatori diventano"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "älter und schwächer..."
-msgstr "più vecchi e deboli..."
+msgstr "giocatori è inesorabile."
 
 #. id: e4f3918c · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`)
@@ -6791,6 +6935,7 @@ msgctxt "bmp::game::season_end"
 msgid "Pech gehabt."
 msgstr "Che sfortuna."
 
+# source: TM2027 (TheRuler76)
 #. id: 7a6eb414 · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`)
 #. note: DS:4e08..4e24: the joke of the DM version.
@@ -6800,8 +6945,9 @@ msgstr "Che sfortuna."
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "Mit freundlichem Gruß"
-msgstr "Cordiali saluti"
+msgstr "Ci sei cascato!"
 
+# source: TM2027 (TheRuler76)
 #. id: e2784eaa · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`); part of a line: keep the blanks at its start and end
 #. note: DS:4e08..4e24: the joke of the DM version.
@@ -6811,8 +6957,9 @@ msgstr "Cordiali saluti"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "vom Bundesliga Manager I:"
-msgstr "dal Bundesliga Manager I:"
+msgstr "Bundesliga Manager 1"
 
+# source: TM2027 (TheRuler76)
 #. id: c1a06944 · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`)
 #. note: DS:4e08..4e24: the joke of the DM version.
@@ -6822,8 +6969,9 @@ msgstr "dal Bundesliga Manager I:"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "War nur ein"
-msgstr "Era solo uno"
+msgstr "ti manda i suoi saluti,"
 
+# source: TM2027 (TheRuler76)
 #. id: 3e7322f0 · original game · End of the season (titles, promotion, high scores)
 #. use: const JOKE; line of the four-line message box (through `okay`)
 #. note: DS:4e08..4e24: the joke of the DM version.
@@ -6833,7 +6981,7 @@ msgstr "Era solo uno"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "SCHERZ !!!"
-msgstr "SCHERZO !!!"
+msgstr "ERA SOLO UNO SCHERZO!"
 
 #. id: b7094049 · original game · End of the season (titles, promotion, high scores)
 #. use: const STAYS
@@ -6868,6 +7016,7 @@ msgctxt "bmp::game::season_end"
 msgid "erhalten."
 msgstr "stagione."
 
+# source: TM2027 (TheRuler76)
 #. id: 9b826db5 · original game · End of the season (titles, promotion, high scores)
 #. use: const LEAVES; line of the four-line message box (through `okay`)
 #. note: DS:4e28..4e2c: the player leaves.
@@ -6877,8 +7026,9 @@ msgstr "stagione."
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "kehrt Ihrem Verein"
-msgstr "volta le spalle"
+msgstr "non è contento dell'offerta"
 
+# source: TM2027 (TheRuler76)
 #. id: 958debf6 · original game · End of the season (titles, promotion, high scores)
 #. use: const LEAVES; line of the four-line message box (through `okay`)
 #. note: DS:4e28..4e2c: the player leaves.
@@ -6888,8 +7038,9 @@ msgstr "volta le spalle"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "den Rücken..."
-msgstr "al club..."
+msgstr "e lascia la società."
 
+# source: TM2027 (TheRuler76)
 #. id: eaef09be · original game · End of the season (titles, promotion, high scores)
 #. use: const FEE; line of the four-line message box (through `okay`)
 #. note: DS:4e30, DS:4e34, DS:4f64: the transfer fee.
@@ -6899,8 +7050,9 @@ msgstr "al club..."
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "Sie erhalten eine"
-msgstr "Per il cartellino"
+msgstr "Ricevete un'indennità"
 
+# source: TM2027 (TheRuler76)
 #. id: dad54e03 · original game · End of the season (titles, promotion, high scores)
 #. use: const FEE; line of the four-line message box (through `okay`)
 #. note: DS:4e30, DS:4e34, DS:4f64: the transfer fee.
@@ -6910,7 +7062,7 @@ msgstr "Per il cartellino"
 #, fuzzy
 msgctxt "bmp::game::season_end"
 msgid "Ablösesumme von"
-msgstr "il club incassa"
+msgstr "di fine contratto pari a"
 
 #. id: 87903e78 · original game · End of the season (titles, promotion, high scores)
 #. use: const THE_END; centred between x=8 and x=319
@@ -7000,6 +7152,7 @@ msgctxt "bmp::game::season_events"
 msgid "erspähen. Was für eine Freude !"
 msgstr "di fili argentati. Che gioia !"
 
+# source: TM2027 (TheRuler76)
 #. id: 7c6c9e5b · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7009,8 +7162,9 @@ msgstr "di fili argentati. Che gioia !"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Sehr geehrte Mitspieler !"
-msgstr "Egregi compagni di gioco !"
+msgstr "Cari compagni di gioco,"
 
+# source: TM2027 (TheRuler76)
 #. id: 7944ac43 · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7020,8 +7174,9 @@ msgstr "Egregi compagni di gioco !"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Heute ist ein äußerst denkwürdiger Tag."
-msgstr "Oggi è un giorno davvero memorabile."
+msgstr "oggi è un giorno memorabile!"
 
+# source: TM2027 (TheRuler76)
 #. id: 414d7915 · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7031,8 +7186,9 @@ msgstr "Oggi è un giorno davvero memorabile."
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Es ist der Geburtstag eines der beiden"
-msgstr "È il compleanno di uno dei due"
+msgstr "E' il compleanno di uno dei due"
 
+# source: TM2027 (TheRuler76)
 #. id: 7194059d · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES; part of a line: keep the blanks at its start and end
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7042,8 +7198,9 @@ msgstr "È il compleanno di uno dei due"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "glorreichen Programmierer: "
-msgstr "gloriosi programmatori: "
+msgstr "illustri programmatori, "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 0a2a1bc7 · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7053,8 +7210,9 @@ msgstr "gloriosi programmatori: "
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Laßt uns eine Minute in ehrerbietendem"
-msgstr "Osserviamo un minuto di rispettoso"
+msgstr "a cui dedichiamo UN MINUTO di silenzio"
 
+# source: TM2027 (TheRuler76)
 #. id: 7c6677db · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7064,8 +7222,9 @@ msgstr "Osserviamo un minuto di rispettoso"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Schweigen verharren und dem gedenken,"
-msgstr "silenzio in ricordo di colui senza il"
+msgstr "essendo colui senza il quale"
 
+# source: TM2027 (TheRuler76)
 #. id: 718a502a · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7075,8 +7234,9 @@ msgstr "silenzio in ricordo di colui senza il"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "ohne den dieses affenstarke Spiel nie"
-msgstr "quale questo gioco pazzesco non"
+msgstr "questo formidabile gioco"
 
+# source: TM2027 (TheRuler76)
 #. id: e5a249a9 · original game · Events during the season (offers, messages)
 #. use: const BIRTHDAY_LINES
 #. note: DS:2704: the birthday text; line 3 gets the programmer's name.
@@ -7086,7 +7246,7 @@ msgstr "quale questo gioco pazzesco non"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "das Licht der Welt erblickt hätte..."
-msgstr "avrebbe mai visto la luce..."
+msgstr "non sarebbe mai stato creato..."
 
 #. id: 673e30bd · original game · Events during the season (offers, messages)
 #. use: const PROGRAMMERS
@@ -7165,6 +7325,7 @@ msgctxt "bmp::game::season_events|ordinal-date"
 msgid "."
 msgstr "."
 
+# source: TM2027 (TheRuler76)
 #. id: ded27caa · original game · Events during the season (offers, messages)
 #. use: fn special_date_screen; centred between x=35 and x=19
 #. note: The screen of a special date (the logic decided that it happens and paid the Christmas bonus)
@@ -7174,7 +7335,7 @@ msgstr "."
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Frohe Weihnachten !"
-msgstr "Buon Natale !"
+msgstr "Buon Natale!"
 
 #. id: 30f2517d · original game · Events during the season (offers, messages)
 #. use: fn special_date_screen; centred between x=33 and x=19
@@ -7198,6 +7359,7 @@ msgctxt "bmp::game::season_events"
 msgid "Das war keine Minute !"
 msgstr "Non era un minuto !"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 0770c0ab · original game · Events during the season (offers, messages)
 #. use: fn special_date_screen; centred between x=238 and x=11
 #. note: The screen of a special date (the logic decided that it happens and paid the Christmas bonus)
@@ -7207,7 +7369,7 @@ msgstr "Non era un minuto !"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Schämen Sie Sich !"
-msgstr "Si vergogni !"
+msgstr "Vergognatevi!"
 
 #. id: 9e93738a · original game · Events during the season (offers, messages)
 #. use: fn forfeit_dialog; line of the four-line message box
@@ -7253,6 +7415,7 @@ msgctxt "bmp::game::season_events"
 msgid "der Bank"
 msgstr "la banca"
 
+# source: TM2027 (TheRuler76)
 #. id: 458d3a10 · original game · Events during the season (offers, messages)
 #. use: fn finance_dialogs; line of the four-line message box
 #. note: The screens of manager m's day of finances, in the order of events: * a construction that finished in the winter break or after the season's last day (stadium_construction_daily 1000:20e1, 1000:2295..234c)
@@ -7262,8 +7425,9 @@ msgstr "la banca"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "Ihr Kredit von"
-msgstr "Prestito scaduto oggi:"
+msgstr "Oggi scade il debito con"
 
+# source: TM2027 (TheRuler76)
 #. id: 924408f1 · original game · Events during the season (offers, messages)
 #. use: fn finance_dialogs; line of the four-line message box
 #. note: The screens of manager m's day of finances, in the order of events: * a construction that finished in the winter break or after the season's last day (stadium_construction_daily 1000:20e1, 1000:2295..234c)
@@ -7273,7 +7437,7 @@ msgstr "Prestito scaduto oggi:"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "wurde heute fällig."
-msgstr "rivuole i suoi soldi."
+msgstr "che rivuole i suoi soldi."
 
 #. id: 98b5fac6 · Mod 2026 · Events during the season (offers, messages)
 #. use: fn renewal_head
@@ -7330,6 +7494,7 @@ msgctxt "bmp::game::season_events"
 msgid "JA"
 msgstr "SÌ"
 
+# source: TM2027 (TheRuler76)
 #. id: 82a031b9 · Mod 2026 · Events during the season (offers, messages)
 #. use: fn sponsor_renewal_dialogs; button of a question box (57x12)
 #. note: MOD2026: manager m's answers to the extension offers of the contracts that ran out today, each asked over the office background with the manager's header ("JA" accepts, "NEIN" leaves the partner paying a tenth)
@@ -7339,7 +7504,7 @@ msgstr "SÌ"
 #, fuzzy
 msgctxt "bmp::game::season_events"
 msgid "NEIN"
-msgstr "NO"
+msgstr "NO!"
 
 #. id: fba0e5a4 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
@@ -7555,6 +7720,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "GESP."
 msgstr "SQUAL."
 
+# source: TM2027 (TheRuler76)
 #. id: 272507be · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 20 px | about 5 characters | font micro4 | derived: width of the German text
@@ -7563,9 +7729,9 @@ msgstr "SQUAL."
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "VERL."
-msgstr "INFORT."
+msgstr "ROTTO"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 96d73c79 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text
@@ -7574,9 +7740,9 @@ msgstr "INFORT."
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "IM TEAM"
-msgstr "SELEZION."
+msgstr "TITOLARE"
 
-# source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 0869c791 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 31 px | about 7 characters | font micro4 | derived: width of the German text
@@ -7585,7 +7751,7 @@ msgstr "SELEZION."
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "RESERVE"
-msgstr "RISERVE"
+msgstr "PANCHINA"
 
 #. id: 067d9912 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7597,6 +7763,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "LIGA"
 msgstr "LEGA"
 
+# source: TM2027 (TheRuler76)
 #. id: 1c3f4537 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 29 px | about 7 characters | font micro4 | derived: width of the German text
@@ -7605,8 +7772,9 @@ msgstr "LEGA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "SPIELER"
-msgstr "ROSA"
+msgstr "MANAGER"
 
+# source: TM2027 (TheRuler76)
 #. id: b9668a10 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 108 px | about 25 characters | font micro4 | derived: width of the German text
@@ -7615,8 +7783,9 @@ msgstr "ROSA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "RÜCKENNUMMER DES SPIELERS"
-msgstr "NUMERO DI MAGLIA DEL GIOCATORE"
+msgstr "NUMERO DI MAGLIA"
 
+# source: TM2027 (TheRuler76)
 #. id: 381df0b1 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 68 px | about 18 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7625,7 +7794,7 @@ msgstr "NUMERO DI MAGLIA DEL GIOCATORE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ART DES SPIELERS: "
-msgstr "RUOLO DEL GIOCATORE: "
+msgstr "RUOLO IN CAMPO: "
 
 #. id: ebf70e9c · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
@@ -7657,6 +7826,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "ANZAHL DER SPIELE IM DFB-POKAL"
 msgstr "PARTITE IN COPPA DI GERMANIA"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 09d9f725 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 126 px | about 32 characters | font micro4 | derived: width of the German text
@@ -7665,8 +7835,9 @@ msgstr "PARTITE IN COPPA DI GERMANIA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANZAHL DER SPIELE IM EUROPAPOKAL"
-msgstr "PARTITE IN COPPA EUROPA"
+msgstr "PARTITE NELLE COPPE EUROPEE"
 
+# source: TM2027 (TheRuler76)
 #. id: 04bb2c90 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 112 px | about 29 characters | font micro4 | derived: width of the German text
@@ -7675,8 +7846,9 @@ msgstr "PARTITE IN COPPA EUROPA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "SPIELE GESAMT (LIGA U. POKAL)"
-msgstr "PARTITE TOTALI (LEGA E COPPE)"
+msgstr "TOTALE PARTITE (CAMPIONATO + COPPE)"
 
+# source: TM2027 (TheRuler76)
 #. id: 88df84c0 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 95 px | about 23 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7685,8 +7857,9 @@ msgstr "PARTITE TOTALI (LEGA E COPPE)"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "KONDITION,TECHNIK,FORM "
-msgstr "CONDIZIONE,TECNICA,FORMA "
+msgstr "CONDIZIONE, TECNICA, FORMA "
 
+# source: TM2027 (TheRuler76)
 #. id: 699f52a3 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 83 px | about 19 characters | font micro4 | derived: width of the German text
@@ -7695,8 +7868,9 @@ msgstr "CONDIZIONE,TECNICA,FORMA "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "DURCHSCHNTTS-STÄRKE"
-msgstr "FORZA MEDIA"
+msgstr "VALORE MEDIO DI FORZA"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: a7a0a8ac · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 101 px | about 27 characters | font micro4 | derived: width of the German text
@@ -7705,8 +7879,9 @@ msgstr "FORZA MEDIA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANZAHL DER TORE IN DER LIGA"
-msgstr "GOAL IN CAMPIONATO"
+msgstr "GOL IN CAMPIONATO"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: a9534917 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 108 px | about 28 characters | font micro4 | derived: width of the German text
@@ -7715,8 +7890,9 @@ msgstr "GOAL IN CAMPIONATO"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANZAHL DER TORE IM DFB-POKAL"
-msgstr "GOAL IN COPPA DI GERMANIA"
+msgstr "GOL IN COPPA DI GERMANIA"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 5afd5e1d · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 117 px | about 30 characters | font micro4 | derived: width of the German text
@@ -7725,8 +7901,9 @@ msgstr "GOAL IN COPPA DI GERMANIA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANZAHL DER TORE IM EUROPAPOKAL"
-msgstr "GOAL IN COPPA EUROPA"
+msgstr "GOL NELLE COPPE EUROPEE"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: a5fe164e · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 103 px | about 27 characters | font micro4 | derived: width of the German text
@@ -7735,8 +7912,9 @@ msgstr "GOAL IN COPPA EUROPA"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "TORE GESAMT (LIGA U. POKAL)"
-msgstr "GOAL TOTALI (LEGA E COPPE)"
+msgstr "TOTALE GOL (CAMPIONATO + COPPE)"
 
+# source: TM2027 (TheRuler76)
 #. id: a757e51c · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 134 px | about 34 characters | font micro4 | derived: width of the German text
@@ -7745,7 +7923,7 @@ msgstr "GOAL TOTALI (LEGA E COPPE)"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANZAHL DER GELBEN UND ROTEN KARTEN"
-msgstr "AMMONIZIONI ED ESPULSIONI"
+msgstr "CARTELLINI GIALLI E ROSSI PRESI"
 
 #. id: f1619c22 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7757,6 +7935,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "MOMENTANER STATUS DES SPIELERS"
 msgstr "STATO ATTUALE DEL GIOCATORE"
 
+# source: TM2027 (TheRuler76)
 #. id: 7a07a2de · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 86 px | about 22 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7765,8 +7944,9 @@ msgstr "STATO ATTUALE DEL GIOCATORE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "TENDENZ DES SPIELERS: "
-msgstr "TREND DEL GIOCATORE: "
+msgstr "TENDENZA DEL GIOCATORE: "
 
+# source: TM2027 (TheRuler76)
 #. id: ef137b55 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 192 px | about 48 characters | font micro4 | derived: width of the German text
@@ -7775,8 +7955,9 @@ msgstr "TREND DEL GIOCATORE: "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "DAUER DES VERTRAGES MIT DEM SPIELER (IN SAISONS)"
-msgstr "DURATA DEL CONTRATTO (IN STAGIONI)"
+msgstr "DURATA DEL CONTRATTO (STAGIONI)"
 
+# source: TM2027 (TheRuler76)
 #. id: 17dcedfd · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 126 px | about 31 characters | font micro4 | derived: width of the German text
@@ -7785,7 +7966,7 @@ msgstr "DURATA DEL CONTRATTO (IN STAGIONI)"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "MONATLICHES GEHALT DES SPIELERS"
-msgstr "SALARIO MENSILE DEL GIOCATORE"
+msgstr "SALARIO MENSILE"
 
 #. id: 5966d871 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7908,6 +8089,7 @@ msgctxt "bmp::game::squad_screen"
 msgid " JAHR"
 msgstr " ANNO| ANNI"
 
+# source: TM2027 (TheRuler76)
 #. id: 3ef044fb · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 37 px | about 10 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7916,7 +8098,7 @@ msgstr " ANNO| ANNI"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid " (AUSGEL.)"
-msgstr " (IN PRESTITO)"
+msgstr " (PRESTATO)"
 
 #. id: 85bd1aa7 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
@@ -8010,6 +8192,7 @@ msgctxt "bmp::game::squad_screen"
 msgid " JAHRE"
 msgstr " ANNI"
 
+# source: TM2027 (TheRuler76)
 #. id: 7223ecba · original game · Squad, line-up and tactics
 #. use: fn auto_lineup_disable; line of the two-line message box (top right)
 #. note: Switches the automatic lineup off after a manual change (with a message)
@@ -8019,8 +8202,9 @@ msgstr " ANNI"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ist deaktiviert !"
-msgstr "disattivata !"
+msgstr "disattivata."
 
+# source: TM2027 (TheRuler76)
 #. id: a03b5d98 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8030,8 +8214,9 @@ msgstr "disattivata !"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ist aktiviert !"
-msgstr "attivata !"
+msgstr "attiva!"
 
+# source: TM2027 (TheRuler76)
 #. id: ae2225dc · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8042,8 +8227,9 @@ msgstr "attivata !"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Spieler ist"
-msgstr "Il giocatore è"
+msgstr "Calciatore"
 
+# source: TM2027 (TheRuler76)
 #. id: 6c3e58c4 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8053,8 +8239,9 @@ msgstr "Il giocatore è"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "nicht aufgestellt"
-msgstr "non schierato"
+msgstr "non in campo"
 
+# source: TM2027 (TheRuler76)
 #. id: e61b8994 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8064,8 +8251,9 @@ msgstr "non schierato"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Keine Auswechslung"
-msgstr "Niente più cambi"
+msgstr "Limite sostituzioni"
 
+# source: TM2027 (TheRuler76)
 #. id: 182552f9 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8075,7 +8263,7 @@ msgstr "Niente più cambi"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "mehr möglich"
-msgstr "disponibili"
+msgstr "raggiunto"
 
 #. id: d5dba01c · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; start of a line of the two-line message box (top right); part of a line: keep the blanks at its start and end
@@ -8088,6 +8276,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "Nicht weniger als "
 msgstr "Non meno di "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 1871bed6 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8098,8 +8287,9 @@ msgstr "Non meno di "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Spieler einsetzen !"
-msgstr "giocatori in campo !"
+msgstr "calciatori!"
 
+# source: TM2027 (TheRuler76)
 #. id: e6ea6845 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; start of a line of the two-line message box (top right); part of a line: keep the blanks at its start and end
 #. note: The squad / lineup screen
@@ -8109,8 +8299,9 @@ msgstr "giocatori in campo !"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Maximal "
-msgstr "Max "
+msgstr "Massimo "
 
+# source: TM2027 (TheRuler76)
 #. id: c628ea0d · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
 #. note: The squad / lineup screen
@@ -8120,7 +8311,7 @@ msgstr "Max "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Reservespieler !"
-msgstr "riserve !"
+msgstr "in panchina!"
 
 #. id: d2e0802f · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
@@ -8145,6 +8336,7 @@ msgctxt "bmp::game::stadium"
 msgid "STEHPLÄTZE AUSBAUEN"
 msgstr "DISPORRE POSTI IN PIEDI"
 
+# source: TM2027 (TheRuler76)
 #. id: fc710380 · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
 #. note: DS:2818: help text of the stadium rows 0..9 (and status line ids 0..9).
@@ -8154,8 +8346,9 @@ msgstr "DISPORRE POSTI IN PIEDI"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "PLÄTZE ÜBERDACHEN"
-msgstr "COPRIRE I POSTI"
+msgstr "AUMENTARE LA COPERTURA DEI POSTI"
 
+# source: TM2027 (TheRuler76)
 #. id: 7d376a4b · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
 #. note: DS:2818: help text of the stadium rows 0..9 (and status line ids 0..9).
@@ -8165,8 +8358,9 @@ msgstr "COPRIRE I POSTI"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "FLUTLICHTMASTEN AUSBAUEN"
-msgstr "POTENZIARE I RIFLETTORI"
+msgstr "COLLOCARE I RIFLETTORI"
 
+# source: TM2027 (TheRuler76)
 #. id: f0f93b90 · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
 #. note: DS:2818: help text of the stadium rows 0..9 (and status line ids 0..9).
@@ -8176,8 +8370,9 @@ msgstr "POTENZIARE I RIFLETTORI"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "ANZEIGETAFEL ERRICHTEN"
-msgstr "INSTALLARE LA TABELLA"
+msgstr "INSTALLARE IL MEGASCHERMO"
 
+# source: TM2027 (TheRuler76)
 #. id: 4e952116 · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
 #. note: DS:2818: help text of the stadium rows 0..9 (and status line ids 0..9).
@@ -8187,7 +8382,7 @@ msgstr "INSTALLARE LA TABELLA"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "STADION RENOVIEREN"
-msgstr "RISTRUTTURARE LO STADIO"
+msgstr "RINNOVARE LE STRUTTURE"
 
 #. id: dcfd6557 · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
@@ -8200,6 +8395,7 @@ msgctxt "bmp::game::stadium"
 msgid "KOMFORT VERBESSERN"
 msgstr "MIGLIORARE IL COMFORT"
 
+# source: TM2027 (TheRuler76)
 #. id: 6a8fe16c · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
 #. note: DS:2818: help text of the stadium rows 0..9 (and status line ids 0..9).
@@ -8209,8 +8405,9 @@ msgstr "MIGLIORARE IL COMFORT"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "EINTRITTSPREIS ÄNDERN"
-msgstr "CAMBIARE IL PREZZO D'INGRESSO"
+msgstr "CAMBIARE IL PREZZO DEL BIGLIETTO"
 
+# source: TM2027 (TheRuler76)
 #. id: 85f4ba39 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
 #. note: DS:283c: condition / comfort levels 0..6.
@@ -8220,8 +8417,9 @@ msgstr "CAMBIARE IL PREZZO D'INGRESSO"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "UNGENUEGEND"
-msgstr "PESSIMO"
+msgstr "INSUFFICIENTE"
 
+# source: TM2027 (TheRuler76)
 #. id: 5ced2659 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
 #. note: DS:283c: condition / comfort levels 0..6.
@@ -8231,7 +8429,7 @@ msgstr "PESSIMO"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "MANGELHAFT"
-msgstr "SCARSO"
+msgstr "MEDIOCRE"
 
 #. id: 3c01f792 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
@@ -8244,6 +8442,7 @@ msgctxt "bmp::game::stadium"
 msgid "AUSREICHEND"
 msgstr "SUFFICIENTE"
 
+# source: TM2027 (TheRuler76)
 #. id: 782dfeae · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
 #. note: DS:283c: condition / comfort levels 0..6.
@@ -8253,7 +8452,7 @@ msgstr "SUFFICIENTE"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "BEFRIEDIGEND"
-msgstr "DISCRETO"
+msgstr "ACCETTABILE"
 
 # source: The Manager (IT, 1992), screenshot it-ed-stadio.jpg, read-blurry
 #. id: bde90dc1 · original game · Stadium (stands, prices, building)
@@ -8383,7 +8582,7 @@ msgctxt "bmp::game::stadium"
 msgid "FLUTLICHT"
 msgstr "RIFLETTORI"
 
-# source: The Manager (IT, 1992), screenshot it-ed-stadio.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 891924db · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8393,7 +8592,7 @@ msgstr "RIFLETTORI"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "ANZEIGETAFEL"
-msgstr "TABELLA"
+msgstr "MEGASCHERMO"
 
 # source: The Manager (IT, 1992), screenshot it-ed-stadio.jpg, read-blurry
 #. id: 7a1a738c · original game · Stadium (stands, prices, building)
@@ -8431,6 +8630,7 @@ msgctxt "bmp::game::stadium"
 msgid "EINTRITTSPREIS"
 msgstr "PREZZO D'INGRESSO"
 
+# source: TM2027 (TheRuler76)
 #. id: cbba49db · original game · Stadium (stands, prices, building)
 #. use: const YES; text button (57x12)
 #. note: DS:28ac..28d4; PER_1000 and PER_POINT without their leading " DM", the currency.
@@ -8440,8 +8640,9 @@ msgstr "PREZZO D'INGRESSO"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "NA KLAR !"
-msgstr "MA CERTO !"
+msgstr "CERTAMENTE!"
 
+# source: TM2027 (TheRuler76)
 #. id: ff95763b · original game · Stadium (stands, prices, building)
 #. use: const NO
 #. max: 33 px | about 10 characters | font micro4 | derived: width of the German text
@@ -8450,7 +8651,7 @@ msgstr "MA CERTO !"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "ACH NEE..."
-msgstr "MA NO..."
+msgstr "ORA NO..."
 
 # source: The Manager (IT, 1992), screenshot it-ed-stadio.jpg, read-blurry
 #. id: e243a422 · original game · Stadium (stands, prices, building)
@@ -8708,7 +8909,7 @@ msgctxt "bmp::game::stadium"
 msgid "Verpflegung"
 msgstr "Vitto"
 
-# source: The Manager (IT, 1992), screenshot it-ed-crediti.jpg, read-blurry, middle unreadable, word order corrected
+# source: TM2027 (TheRuler76)
 #. id: b1522142 · original game · Stadium (stands, prices, building)
 #. use: fn status_line_show; part of a line: keep the blanks at its start and end
 #. note: Shows a help text centred on the status line (prompts left-aligned at x 2)
@@ -8718,8 +8919,9 @@ msgstr "Vitto"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Kredit zu "
-msgstr "Negoziare un prestito al "
+msgstr "Prestito dalla banca al "
 
+# source: TM2027 (TheRuler76)
 #. id: 30bd0ed8 · original game · Stadium (stands, prices, building)
 #. use: fn status_line_show
 #. note: Shows a help text centred on the status line (prompts left-aligned at x 2)
@@ -8729,8 +8931,9 @@ msgstr "Negoziare un prestito al "
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "% aufnehmen."
-msgstr "%."
+msgstr "% d'interesse."
 
+# source: TM2027 (TheRuler76)
 #. id: 0dc523a8 · original game · Stadium (stands, prices, building)
 #. use: fn status_line_show; part of a line: keep the blanks at its start and end
 #. note: Shows a help text centred on the status line (prompts left-aligned at x 2)
@@ -8740,8 +8943,9 @@ msgstr "%."
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Kredit von "
-msgstr "Chiedere a "
+msgstr "Negozia con "
 
+# source: TM2027 (TheRuler76)
 #. id: ca2a0bca · original game · Stadium (stands, prices, building)
 #. use: fn status_line_show; part of a line: keep the blanks at its start and end
 #. note: Shows a help text centred on the status line (prompts left-aligned at x 2)
@@ -8751,8 +8955,9 @@ msgstr "Chiedere a "
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid " aufnehmen."
-msgstr " un prestito."
+msgstr " un prestito"
 
+# source: TM2027 (TheRuler76)
 #. id: 5dfee38c · original game · Stadium (stands, prices, building)
 #. use: fn stadium_expansion_order; line of the two-line message box (top right)
 #. note: Asks to confirm an expansion of row aa by amount (places or the new level) for cost, with a random construction time
@@ -8762,8 +8967,9 @@ msgstr " un prestito."
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Zu wenig"
-msgstr "Pochi spiccioli"
+msgstr "Fondi disponibili"
 
+# source: TM2027 (TheRuler76)
 #. id: 7bef0f5b · original game · Stadium (stands, prices, building)
 #. use: fn stadium_expansion_order; line of the two-line message box (top right)
 #. note: Asks to confirm an expansion of row aa by amount (places or the new level) for cost, with a random construction time
@@ -8773,8 +8979,9 @@ msgstr "Pochi spiccioli"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Kleingeld vorhanden..."
-msgstr "in cassa..."
+msgstr "insufficienti."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 12ca7416 · original game · Stadium (stands, prices, building)
 #. use: fn handle_row; line of the two-line message box (top right)
 #. note: Handles a click on row aa (1..8) of the status table
@@ -8784,8 +8991,9 @@ msgstr "in cassa..."
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Im Moment keine"
-msgstr "Per ora nessuna"
+msgstr "La ditta edile"
 
+# source: TM2027 (TheRuler76)
 #. id: 8e76590d · original game · Stadium (stands, prices, building)
 #. use: fn handle_row; line of the two-line message box (top right)
 #. note: Handles a click on row aa (1..8) of the status table
@@ -8795,8 +9003,9 @@ msgstr "Per ora nessuna"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Baufirma aufzutreiben."
-msgstr "impresa edile libera."
+msgstr "non risponde al telefono"
 
+# source: TM2027 (TheRuler76)
 #. id: 839f6e1d · original game · Stadium (stands, prices, building)
 #. use: fn handle_row; line of the two-line message box (top right)
 #. note: Handles a click on row aa (1..8) of the status table
@@ -8806,8 +9015,9 @@ msgstr "impresa edile libera."
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Kein Geld für"
-msgstr "Niente soldi per"
+msgstr "Mancano i fondi per"
 
+# source: TM2027 (TheRuler76)
 #. id: bfc84e28 · original game · Stadium (stands, prices, building)
 #. use: fn handle_row; line of the two-line message box (top right)
 #. note: Handles a click on row aa (1..8) of the status table
@@ -8817,7 +9027,7 @@ msgstr "Niente soldi per"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "neue Plätze da..."
-msgstr "nuovi posti..."
+msgstr "realizzare i lavori."
 
 #. id: e22aad15 · original game · Stadium (stands, prices, building)
 #. use: fn choose_level; line of the two-line message box (top right)
@@ -8873,6 +9083,7 @@ msgctxt "bmp::game::start_menu"
 msgid "Spiel-Level"
 msgstr "Livello"
 
+# source: TM2027 (TheRuler76)
 #. id: 3c9e04f4 · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8882,8 +9093,9 @@ msgstr "Livello"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "Endlosspiel"
-msgstr "Gioco infinito"
+msgstr "Senza fine"
 
+# source: TM2027 (TheRuler76)
 #. id: 67eb1cd0 · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8893,8 +9105,9 @@ msgstr "Gioco infinito"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "1-Jahres-Spiel"
-msgstr "1 stagione"
+msgstr "1 anno"
 
+# source: TM2027 (TheRuler76)
 #. id: bd30673d · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8904,8 +9117,9 @@ msgstr "1 stagione"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "3-Jahres-Spiel"
-msgstr "3 stagioni"
+msgstr "3 anni"
 
+# source: TM2027 (TheRuler76)
 #. id: f61c3cbc · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8915,7 +9129,7 @@ msgstr "3 stagioni"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "Histor. Start"
-msgstr "Avvio storico"
+msgstr "Inizio storico"
 
 #. id: cd6f6ecb · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
@@ -8961,6 +9175,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "UNENTSCHIEDEN"
 msgstr "PAREGGI"
 
+# source: TM2027 (TheRuler76)
 #. id: 597f1cbf · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8970,8 +9185,9 @@ msgstr "PAREGGI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "NICHT GEWONNEN"
-msgstr "SENZA VITTORIE"
+msgstr "NON VINTE"
 
+# source: TM2027 (TheRuler76)
 #. id: 205317c7 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8981,8 +9197,9 @@ msgstr "SENZA VITTORIE"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "NICHT VERLOREN"
-msgstr "SENZA SCONFITTE"
+msgstr "NON PERSE"
 
+# source: TM2027 (TheRuler76)
 #. id: 569f8abc · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8992,8 +9209,9 @@ msgstr "SENZA SCONFITTE"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "OHNE GEGENTOR"
-msgstr "SENZA GOAL SUBITI"
+msgstr "PORTA INVIOLATA"
 
+# source: TM2027 (TheRuler76)
 #. id: e2923b56 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9003,8 +9221,9 @@ msgstr "SENZA GOAL SUBITI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "OHNE TORERFOLG"
-msgstr "SENZA GOAL SEGNATI"
+msgstr "DIGIUNO DI GOL"
 
+# source: TM2027 (TheRuler76)
 #. id: 1839be4a · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9014,8 +9233,9 @@ msgstr "SENZA GOAL SEGNATI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "TORE/SPIEL"
-msgstr "GOAL/PARTITA"
+msgstr "MEDIA GOL SEGNATI"
 
+# source: TM2027 (TheRuler76)
 #. id: b5c5b93a · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9025,8 +9245,9 @@ msgstr "GOAL/PARTITA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "GEGENTORE/SPIEL"
-msgstr "GOAL SUBITI/PARTITA"
+msgstr "MEDIA GOL SUBITI"
 
+# source: TM2027 (TheRuler76)
 #. id: a8e67083 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9036,8 +9257,9 @@ msgstr "GOAL SUBITI/PARTITA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "!REKORDE"
-msgstr "!RECORD"
+msgstr "!PRESTAZIONI"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: a002faa0 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9047,8 +9269,9 @@ msgstr "!RECORD"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTER H-SIEG"
-msgstr "VINTE IN CASA"
+msgstr "(C) MIGLIOR VITT."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 89e4b979 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9058,8 +9281,9 @@ msgstr "VINTE IN CASA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTE H-NIEDERL."
-msgstr "PERSE IN CASA"
+msgstr "(C) PEGGIOR SCONF."
 
+# source: TM2027 (TheRuler76)
 #. id: 21f26806 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9069,8 +9293,9 @@ msgstr "PERSE IN CASA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "ERZIELTE H-TORE"
-msgstr "GOAL SEGNATI IN CASA"
+msgstr "(C) PIÙ GOL SEGNATI"
 
+# source: TM2027 (TheRuler76)
 #. id: 5a79b014 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9080,8 +9305,9 @@ msgstr "GOAL SEGNATI IN CASA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "KASSIERTE H-TORE"
-msgstr "GOAL SUBITI IN CASA"
+msgstr "(C) PIÙ GOL SUBITI"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: f17b06fd · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9091,8 +9317,9 @@ msgstr "GOAL SUBITI IN CASA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTER A-SIEG"
-msgstr "VINTE FUORI CASA"
+msgstr "(F) MIGLIOR VITT."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 6d76844e · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9102,8 +9329,9 @@ msgstr "VINTE FUORI CASA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTE A-NIEDERL."
-msgstr "PERSE FUORI CASA"
+msgstr "(F) PEGGIOR SCONF."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 4befdeb8 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9113,8 +9341,9 @@ msgstr "PERSE FUORI CASA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "ERZIELTE A-TORE"
-msgstr "GOAL SEGNATI FC"
+msgstr "(F) PIÙ GOL SEGNATI"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 037767bf · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9124,7 +9353,7 @@ msgstr "GOAL SEGNATI FC"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "KASSIERTE A-TORE"
-msgstr "GOAL SUBITI FC"
+msgstr "(F) PIÙ GOL SUBITI"
 
 #. id: 9da0a1c2 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
@@ -9137,6 +9366,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "!ZUSCHAUER"
 msgstr "!SPETTATORI"
 
+# source: TM2027 (TheRuler76)
 #. id: 57a3cd60 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9146,8 +9376,9 @@ msgstr "!SPETTATORI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "BESUCHERZAHL"
-msgstr "TOTALE SPETTATORI"
+msgstr "SPETTATORI TOTALI"
 
+# source: TM2027 (TheRuler76)
 #. id: 1edbe126 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9157,7 +9388,7 @@ msgstr "TOTALE SPETTATORI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "SCHNITT/SPIEL"
-msgstr "MEDIA/PARTITA"
+msgstr "MEDIA SPETTATORI"
 
 #. id: 8c3f725e · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
@@ -9170,6 +9401,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "BENöTIGTER SCHNITT"
 msgstr "MEDIA NECESSARIA"
 
+# source: TM2027 (TheRuler76)
 #. id: 7f177271 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS; part of a line: keep the blanks at its start and end
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9179,8 +9411,9 @@ msgstr "MEDIA NECESSARIA"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "ZUSCHAUERREKORD: "
-msgstr "RECORD: "
+msgstr "RECORD AFFLUENZA: "
 
+# source: TM2027 (TheRuler76)
 #. id: e87d7714 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS; part of a line: keep the blanks at its start and end
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9190,7 +9423,7 @@ msgstr "RECORD: "
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "MINUSKULISSE: "
-msgstr "MINIMO: "
+msgstr "PEGGIOR AFFLUENZA: "
 
 #. id: 4a433693 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
@@ -9225,6 +9458,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "SCHULDEN GESAMT"
 msgstr "TOTALE DEBITI"
 
+# source: TM2027 (TheRuler76)
 #. id: 065603d5 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9234,7 +9468,7 @@ msgstr "TOTALE DEBITI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "!EINNAHMEN+AUSGABEN / MONAT"
-msgstr "!ENTRATE+SPESE / MESE"
+msgstr "!ENTRATE/USCITE MENSILI"
 
 #. id: 51f33f2b · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
@@ -9247,6 +9481,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "EINNAHMEN (SPENDEN, SPONSOREN)"
 msgstr "ENTRATE (DONAZIONI, SPONSOR)"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 2dec6fdc · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS, const DFB_STAGES; also drawn in font flow, where it must fit as well
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9257,7 +9492,7 @@ msgstr "ENTRATE (DONAZIONI, SPONSOR)"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "AUSGABEN (GEHÄLTER, REISEKOSTEN)"
-msgstr "SPESE (SALARI, TRASFERTE)"
+msgstr "USCITE (SALARI, TRASFERTE)"
 
 #. id: 0b453492 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_COLUMNS; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
@@ -9391,6 +9626,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "PUN."
 msgstr "PUNTI"
 
+# source: TM2027 (TheRuler76)
 #. id: f6c9aa4f · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_ROWS
 #. max: 22 px | about 5 characters | font micro4 | derived: width of the widest German text of this list
@@ -9399,7 +9635,7 @@ msgstr "PUNTI"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "TORE"
-msgstr "GOAL"
+msgstr "GOL"
 
 #. id: 986579e8 · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_ROWS
@@ -9441,6 +9677,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "Ewige Tabelle"
 msgstr "Classifica perpetua"
 
+# source: TM2027 (TheRuler76)
 #. id: 789eefe1 · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_TITLE; centred between x=145 and x=313
 #. max: 168 px | about 28 characters | font flow | measured: centred between x=145 and x=313
@@ -9449,8 +9686,9 @@ msgstr "Classifica perpetua"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "Ewige Bilanz"
-msgstr "Bilancio di sempre"
+msgstr "Bilancio generale"
 
+# source: TM2027 (TheRuler76)
 #. id: 44e9d7ba · original game · Statistics (finances, eternal table, history)
 #. use: const NOT_YET; part of a line: keep the blanks at its start and end
 #. max: 96 px | about 25 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -9459,7 +9697,7 @@ msgstr "Bilancio di sempre"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid " KOMMT VIELLEICHT NOCH..."
-msgstr " FORSE UN GIORNO..."
+msgstr " FORSE, UN GIORNO..."
 
 #. id: 7760c2a3 · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
@@ -9492,6 +9730,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "Gesamtentwicklung"
 msgstr "Andamento generale"
 
+# source: TM2027 (TheRuler76)
 #. id: 3ca1b33e · original game · Statistics (finances, eternal table, history)
 #. use: const HISTORY_EMPTY; centred between x=0 and x=320
 #. max: 320 px | about 82 characters | font micro4 | measured: centred between x=0 and x=320
@@ -9500,7 +9739,7 @@ msgstr "Andamento generale"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "NOCH HABEN SIE KEINE HISTORISCH SONDERLICH WICHTIGEN ERFOLGE ERZIELT..."
-msgstr "FINORA NESSUN SUCCESSO DI PARTICOLARE RILEVANZA STORICA..."
+msgstr "NON AVETE ANCORA OTTENUTO RISULTATI STORICI RILEVANTI..."
 
 #. id: 19ac99fb · original game · Statistics (finances, eternal table, history)
 #. use: const HISTORY_NOT_YET; left-aligned text
@@ -9532,6 +9771,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "SIEGER "
 msgstr "VINTA "
 
+# source: TM2027 (TheRuler76)
 #. id: 53d13ba9 · original game · Statistics (finances, eternal table, history)
 #. use: const NOT_TAKING_PART
 #. max: 85 px | about 19 characters | font micro4 | derived: width of the German text
@@ -9540,7 +9780,7 @@ msgstr "VINTA "
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "nicht im wettbewerb"
-msgstr "non qualificato"
+msgstr "non partecipante"
 
 #. id: fb2260f1 · Mod 2026 · Statistics (finances, eternal table, history)
 #. use: const DFB_STAGES, const MOD2026_DFB_STAGES; part of a line: keep the blanks at its start and end
@@ -9745,6 +9985,7 @@ msgctxt "bmp::game::tables"
 msgid "3. Liga"
 msgstr "3. Liga"
 
+# source: TM2027 (TheRuler76)
 #. id: 8b30ecf0 · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_MODES; text button (57x12)
 #. note: LBL75..77 (DS:4b94): league table modes.
@@ -9754,7 +9995,7 @@ msgstr "3. Liga"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HEIM"
-msgstr "CASA"
+msgstr "IN CASA"
 
 #. id: 8dfad7d7 · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_MODES, const STRENGTH_PARTS; text button (57x12)
@@ -9779,6 +10020,7 @@ msgctxt "bmp::game::tables"
 msgid "AUSWÄRTS"
 msgstr "TRASFERTA"
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: ccf8a059 · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. note: LBL78: league table column header.
@@ -9788,7 +10030,7 @@ msgstr "TRASFERTA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN                           BILANZ         SP       S-U-N      PUNKTE     TORE      TORDIFF."
-msgstr "POS.  SQUADRA                         BILANCIO     PG       V-N-P      PUNTI       GOAL      DIFF."
+msgstr "POS.  SQUADRA                         BILANCIO     PG       V-N-P      PUNTI       GOL      DIFF."
 
 #. id: aeaf92cb · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_TITLE; start of a centred between x=0 and x=268; start of a centred between x=5 and x=313; part of a line: keep the blanks at its start and end
@@ -9843,7 +10085,7 @@ msgctxt "bmp::game::tables"
 msgid "NACHHOLSPIELE  "
 msgstr "RECUPERI  "
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: bb327f0f · original game · League tables, fixtures, strengths, opponent info
 #. use: const FIXTURES_MINUTE
 #. max: 42 px | about 6 characters | font flow | derived: width of the German text
@@ -9852,9 +10094,9 @@ msgstr "RECUPERI  "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "MINUTE"
-msgstr "MIN."
+msgstr "MINUTO"
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: b3e47843 · original game · League tables, fixtures, strengths, opponent info
 #. use: const PLACE_STRENGTH; part of a line: keep the blanks at its start and end
 #. note: LBL74.
@@ -9864,7 +10106,7 @@ msgstr "MIN."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PLATZ, STÄRKE "
-msgstr "POSIZIONE, FORZA "
+msgstr "POSTO, FORZA "
 
 #. id: d5ef0f1a · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
@@ -9907,6 +10149,7 @@ msgctxt "bmp::game::tables"
 msgid "STURM"
 msgstr "ATTACCO"
 
+# source: TM2027 (TheRuler76)
 #. id: b3316204 · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_TITLE; start of a centred between x=61 and x=248; part of a line: keep the blanks at its start and end
 #. max: 53 px | about 8 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -9915,9 +10158,9 @@ msgstr "ATTACCO"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "STÄRKEN "
-msgstr "VALORI "
+msgstr "FORZA "
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 83321023 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_EXIT; text button (57x12)
 #. note: UI408, LBL43..69: opponent info texts.
@@ -9927,7 +10170,7 @@ msgstr "VALORI "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "REICHT MIR"
-msgstr "CONTINUA"
+msgstr "ESCI"
 
 # source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read
 #. id: 035ada0e · original game · League tables, fixtures, strengths, opponent info
@@ -9940,6 +10183,7 @@ msgctxt "bmp::game::tables"
 msgid "Info Über "
 msgstr "Info su "
 
+# source: TM2027 (TheRuler76)
 #. id: 035780e6 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_FOREIGN
 #. max: 173 px | about 42 characters | font micro4 | derived: width of the widest German text of this list
@@ -9948,8 +10192,9 @@ msgstr "Info su "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "IHRE SPÄHER KöNNEN LEIDER NUR"
-msgstr "GLI OSSERVATORI POSSONO PURTROPPO"
+msgstr "I NOSTRI OSSERVATORI OPERANO"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 507f7f46 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_FOREIGN
 #. max: 173 px | about 45 characters | font micro4 | derived: width of the widest German text of this list
@@ -9958,8 +10203,9 @@ msgstr "GLI OSSERVATORI POSSONO PURTROPPO"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUF DEUTSCHEM BODEN OPERIEREN..."
-msgstr "OPERARE SOLO SUL SUOLO TEDESCO..."
+msgstr "ESCLUSIVAMENTE SUL TERRITORIO TEDESCO."
 
+# source: TM2027 (TheRuler76)
 #. id: 73e3b05e · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_FOREIGN
 #. max: 173 px | about 42 characters | font micro4 | derived: width of the German text
@@ -9968,9 +10214,9 @@ msgstr "OPERARE SOLO SUL SUOLO TEDESCO..."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "WILL SAGEN: KEINE INFORMATIONEN VERFÜGBAR."
-msgstr "IN PAROLE POVERE: NESSUNA INFORMAZIONE."
+msgstr "OVVERO: INFORMAZIONI NON DISPONIBILI."
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: c7c21a38 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_FIXTURES; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
@@ -9979,9 +10225,9 @@ msgstr "IN PAROLE POVERE: NESSUNA INFORMAZIONE."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "RESTPROGRAMM"
-msgstr "RESTO D.PROGR."
+msgstr "PARTITE"
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: a6b1740f · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_SHOW; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
@@ -9990,8 +10236,9 @@ msgstr "RESTO D.PROGR."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ANZEIGEN"
-msgstr "MESSAGGI"
+msgstr "ANNUNCI"
 
+# source: TM2027 (TheRuler76)
 #. id: 12dc549c · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_PLACE; part of a line: keep the blanks at its start and end
 #. max: 49 px | about 14 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10000,7 +10247,7 @@ msgstr "MESSAGGI"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " PLATZ IN DER "
-msgstr " POSIZIONE IN "
+msgstr " POSTO IN "
 
 #. id: be0fca4e · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_STRENGTH; part of a line: keep the blanks at its start and end
@@ -10012,7 +10259,7 @@ msgctxt "bmp::game::tables"
 msgid ", STÄRKE: "
 msgstr ", FORZA: "
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 95928da0 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_HOME_RECORD; part of a line: keep the blanks at its start and end
 #. max: 46 px | about 11 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10021,9 +10268,9 @@ msgstr ", FORZA: "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HEIMBILANZ:"
-msgstr "RISULTATI IN CASA:"
+msgstr "PARTITE IN CASA:"
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: abe71361 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_WINS; part of a line: keep the blanks at its start and end
 #. max: 29 px | about 8 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10032,9 +10279,9 @@ msgstr "RISULTATI IN CASA:"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " SIEGE, "
-msgstr " VINT., "
+msgstr " VINTE, "
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: caedcb32 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_DRAWS; part of a line: keep the blanks at its start and end
 #. max: 32 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10043,9 +10290,9 @@ msgstr " VINT., "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " UNENT., "
-msgstr " PAREGG., "
+msgstr " PAREGGI, "
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 01b6acbe · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_LOSSES; part of a line: keep the blanks at its start and end
 #. max: 21 px | about 6 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10054,8 +10301,9 @@ msgstr " PAREGG., "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " NIED."
-msgstr " PERS."
+msgstr " PERSE"
 
+# source: TM2027 (TheRuler76)
 #. id: 2622b3fe · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_AWAY_RECORD; part of a line: keep the blanks at its start and end
 #. max: 66 px | about 15 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10064,7 +10312,7 @@ msgstr " PERS."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUSWÄRTSBILANZ:"
-msgstr "RISULTATI FUORI CASA:"
+msgstr "PARTITE IN TRASFERTA:"
 
 # source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
 #. id: fb875b48 · original game · League tables, fixtures, strengths, opponent info
@@ -10077,7 +10325,7 @@ msgctxt "bmp::game::tables"
 msgid "DIE LETZTEN SPIELE:"
 msgstr "ULTIME PARTITE:"
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: e8f0f1f5 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_GOALS_PER_GAME; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 55 px | about 15 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10086,7 +10334,7 @@ msgstr "ULTIME PARTITE:"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "TORE PRO SPIEL "
-msgstr "GOAL PER PARTITA "
+msgstr "GOL PER PARTITA "
 
 #. id: aa85722a · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_SERIES; start of a left-aligned text; part of a line: keep the blanks at its start and end
@@ -10098,6 +10346,7 @@ msgctxt "bmp::game::tables"
 msgid "SERIEN "
 msgstr "SERIE "
 
+# source: TM2027 (TheRuler76)
 #. id: 37c64fdd · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_IN_A_ROW; part of a line: keep the blanks at its start and end
 #. max: 63 px | about 17 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10106,9 +10355,9 @@ msgstr "SERIE "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " SPIELE IN FOLGE "
-msgstr " PARTITE DI FILA "
+msgstr " PARTITE CONSECUTIVE "
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: a83aa3f8 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_NO_SERIES; left-aligned text
 #. max: 154 px | about 37 characters | font micro4 | derived: width of the German text
@@ -10117,8 +10366,9 @@ msgstr " PARTITE DI FILA "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KEINE BEMERKENSWERTE SERIE VORHANDEN."
-msgstr "NESSUNA SERIE PARTICOLARE."
+msgstr "NESSUNA SERIE PARTICOLARE"
 
+# source: TM2027 (TheRuler76)
 #. id: d1df2ef1 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_HISTORY; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 119 px | about 29 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10127,7 +10377,7 @@ msgstr "NESSUNA SERIE PARTICOLARE."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HISTORISCHE ERGEBNISSE GEGEN "
-msgstr "PRECEDENTI CONTRO "
+msgstr "RISULTATI STORICI CONTRO "
 
 #. id: 5fe8ea47 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_HISTORY_NONE; part of a line: keep the blanks at its start and end
@@ -10139,6 +10389,7 @@ msgctxt "bmp::game::tables"
 msgid " NOCH KEINE"
 msgstr " NESSUNO"
 
+# source: TM2027 (TheRuler76)
 #. id: 667ed4a2 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_ETERNAL; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 117 px | about 30 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -10147,7 +10398,7 @@ msgstr " NESSUNO"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PUNKTE IN DER EWIGEN TABELLE: "
-msgstr "PUNTI IN CLASSIFICA PERPETUA: "
+msgstr "PUNTI NELLA CLASSIFICA PERPETUA: "
 
 #. id: ac1bd2ad · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_ETERNAL_NONE
@@ -10170,6 +10421,7 @@ msgctxt "bmp::game::tables"
 msgid "ZUHAUSE "
 msgstr "IN CASA "
 
+# source: TM2027 (TheRuler76)
 #. id: 1899ebe5 · original game · League tables, fixtures, strengths, opponent info
 #. use: const SERIES_PLACE; part of a line: keep the blanks at its start and end
 #. note: LBL26..28: where a streak happened (total, home, away); used only by the English game option (DS:224e != DS:2252), after the category.
@@ -10179,7 +10431,7 @@ msgstr "IN CASA "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUSWÄRTS "
-msgstr "FUORI CASA "
+msgstr "IN TRASFERTA "
 
 #. id: 07fb5539 · original game · League tables, fixtures, strengths, opponent info
 #. use: const SERIES_KIND
@@ -10214,6 +10466,7 @@ msgctxt "bmp::game::tables"
 msgid "UNENTSCHIEDEN"
 msgstr "PAREGGIATE"
 
+# source: TM2027 (TheRuler76)
 #. id: 58c83723 · original game · League tables, fixtures, strengths, opponent info
 #. use: const SERIES_KIND
 #. note: LBL29..35: streak categories.
@@ -10223,8 +10476,9 @@ msgstr "PAREGGIATE"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NICHT GEWONNEN"
-msgstr "SENZA VINCERE"
+msgstr "NON VINTE"
 
+# source: TM2027 (TheRuler76)
 #. id: 97ec7370 · original game · League tables, fixtures, strengths, opponent info
 #. use: const SERIES_KIND
 #. note: LBL29..35: streak categories.
@@ -10234,8 +10488,9 @@ msgstr "SENZA VINCERE"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NICHT VERLOREN"
-msgstr "SENZA PERDERE"
+msgstr "NON PERSE"
 
+# source: TM2027 (TheRuler76)
 #. id: d82ef98c · original game · League tables, fixtures, strengths, opponent info
 #. use: const SERIES_KIND
 #. note: LBL29..35: streak categories.
@@ -10245,8 +10500,9 @@ msgstr "SENZA PERDERE"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "OHNE GEGENTOR"
-msgstr "SENZA GOAL SUBITI"
+msgstr "A PORTA INVIOLATA"
 
+# source: TM2027 (TheRuler76)
 #. id: c62cf111 · original game · League tables, fixtures, strengths, opponent info
 #. use: const SERIES_KIND
 #. note: LBL29..35: streak categories.
@@ -10256,7 +10512,7 @@ msgstr "SENZA GOAL SUBITI"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "OHNE TORERFOLG"
-msgstr "SENZA SEGNARE"
+msgstr "A DIGIUNO DI GOL"
 
 #. id: ffa431d9 · original game · League tables, fixtures, strengths, opponent info
 #. use: const SIDE_SUFFIX; part of a line: keep the blanks at its start and end
@@ -10291,6 +10547,7 @@ msgctxt "bmp::game::tables"
 msgid "(GESAMT):  "
 msgstr "(TOTALE):  "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: d6f4ca67 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10300,8 +10557,9 @@ msgstr "(TOTALE):  "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER H-SIEG"
-msgstr "VINTE IN CASA"
+msgstr "(C) MIGLIOR VITT."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 4e528c13 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10311,8 +10569,9 @@ msgstr "VINTE IN CASA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE H-NIEDERL."
-msgstr "PERSE IN CASA"
+msgstr "(C) PEGGIOR SCONF."
 
+# source: TM2027 (TheRuler76)
 #. id: 2fe6beb9 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10322,8 +10581,9 @@ msgstr "PERSE IN CASA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE H-TORE"
-msgstr "GOAL SEGNATI IN CASA"
+msgstr "(C) PIÙ GOL SEGNATI"
 
+# source: TM2027 (TheRuler76)
 #. id: d5c046a3 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10333,9 +10593,9 @@ msgstr "GOAL SEGNATI IN CASA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE H-TORE"
-msgstr "GOAL SUBITI IN CASA"
+msgstr "(C) PIÙ GOL SUBITI"
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76), adapted
 #. id: bf5ac0ec · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10345,9 +10605,9 @@ msgstr "GOAL SUBITI IN CASA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER A-SIEG"
-msgstr "VINTE FUORI CASA"
+msgstr "(F) MIGLIOR VITT."
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76), adapted
 #. id: 26d21378 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10357,9 +10617,9 @@ msgstr "VINTE FUORI CASA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE A-NIEDERL."
-msgstr "PERSE FUORI CASA"
+msgstr "(F) PEGGIOR SCONF."
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76), adapted
 #. id: 5db8b59a · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10369,9 +10629,9 @@ msgstr "PERSE FUORI CASA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE A-TORE"
-msgstr "GOAL SEGNATI FC"
+msgstr "(F) PIÙ GOL SEGNATI"
 
-# source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
+# source: TM2027 (TheRuler76), adapted
 #. id: 0b3f127d · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10381,8 +10641,9 @@ msgstr "GOAL SEGNATI FC"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE A-TORE"
-msgstr "GOAL SUBITI FC"
+msgstr "(F) PIÙ GOL SUBITI"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 07fdbab9 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
@@ -10392,8 +10653,9 @@ msgstr "GOAL SUBITI FC"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER SIEG"
-msgstr "MAX VITTORIA"
+msgstr "MIGLIOR VITT."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 3af1f080 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
@@ -10403,8 +10665,9 @@ msgstr "MAX VITTORIA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE NIEDERL."
-msgstr "MAX SCONFITTA"
+msgstr "PEGGIOR SCONF."
 
+# source: TM2027 (TheRuler76)
 #. id: ef0f463f · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
@@ -10414,8 +10677,9 @@ msgstr "MAX SCONFITTA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE TORE"
-msgstr "GOAL SEGNATI"
+msgstr "PIÙ GOL SEGNATI"
 
+# source: TM2027 (TheRuler76)
 #. id: 56cbe3a7 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
 #. note: LBL39..42: record labels of the combined view (slots 4..7).
@@ -10425,7 +10689,7 @@ msgstr "GOAL SEGNATI"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE TORE"
-msgstr "GOAL SUBITI"
+msgstr "PIÙ GOL SUBITI"
 
 # source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
 #. id: 193119f8 · original game · League tables, fixtures, strengths, opponent info
@@ -10576,6 +10840,7 @@ msgctxt "bmp::game::tables"
 msgid "ERGEBNIS"
 msgstr "RISULTATO"
 
+# source: TM2027 (TheRuler76)
 #. id: 8239fc79 · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10585,8 +10850,9 @@ msgstr "RISULTATO"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Kondition"
-msgstr "Condizione"
+msgstr "Forma fisica"
 
+# source: TM2027 (TheRuler76)
 #. id: ef90add0 · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10596,8 +10862,9 @@ msgstr "Condizione"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Spiel"
-msgstr "Gioco"
+msgstr "Tecnica individuale"
 
+# source: TM2027 (TheRuler76)
 #. id: 6339c37b · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10607,8 +10874,9 @@ msgstr "Gioco"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Schuss"
-msgstr "Tiro"
+msgstr "Finalizzazione"
 
+# source: TM2027 (TheRuler76)
 #. id: a7d01ae5 · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10618,8 +10886,9 @@ msgstr "Tiro"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Taktik"
-msgstr "Tattica"
+msgstr "Tattiche di squadra"
 
+# source: TM2027 (TheRuler76)
 #. id: d96dae5d · original game · Training and training camp
 #. use: const GROUP_B; centred between x=208 and x=290
 #. note: DS:256c: the training kinds of group B.
@@ -10629,7 +10898,7 @@ msgstr "Tattica"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Tor"
-msgstr "Porta"
+msgstr "Portiere"
 
 #. id: f608a6f3 · original game · Training and training camp
 #. use: const GROUP_B; centred between x=208 and x=290
@@ -10766,6 +11035,7 @@ msgctxt "bmp::game::training"
 msgid "EFPRV"
 msgstr "RAQDV"
 
+# source: TM2027 (TheRuler76)
 #. id: 86c4093b · original game · Training and training camp
 #. use: fn screen_training_camp; line of the two-line message box (top right)
 #. note: The training camp screen
@@ -10775,7 +11045,7 @@ msgstr "RAQDV"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "hat nicht geöffnet..."
-msgstr "è chiuso..."
+msgstr "è al completo."
 
 #. id: 5d8c9ffa · original game · Training and training camp
 #. use: fn screen_training_camp; line of the two-line message box (top right)
@@ -10799,6 +11069,7 @@ msgctxt "bmp::game::training"
 msgid "Möglichkeit gegeben..."
 msgstr "finanziari..."
 
+# source: TM2027 (TheRuler76)
 #. id: 022d6dbc · original game · Training and training camp
 #. use: fn screen_training; centred between x=29 and x=193
 #. note: The training screen
@@ -10808,7 +11079,7 @@ msgstr "finanziari..."
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Intensität"
-msgstr "Intensità"
+msgstr "Intensità di allenamento"
 
 #. id: d0101515 · original game · Transfer market
 #. use: fn transfer_offer_received; left-aligned text
@@ -10832,6 +11103,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "Ablöse"
 msgstr "Costo"
 
+# source: TM2027 (TheRuler76)
 #. id: 780eb41e · original game · Transfer market
 #. use: fn transfer_offer_received; text button (57x12)
 #. note: The BEHALTEN / VERKAUFEN question for an offer of fee: shows the offer and the compensation for the len remaining contract seasons, reduces fee by it and returns the clicked icon (1 = keep, 2 = sell)
@@ -10841,7 +11113,7 @@ msgstr "Costo"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "BEHALTEN"
-msgstr "TENERE"
+msgstr "CONSERVARE"
 
 #. id: 5a74fe96 · original game · Transfer market
 #. use: fn transfer_offer_received; text button (57x12)
@@ -10866,6 +11138,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid " AN ?"
 msgstr " ?"
 
+# source: TM2027 (TheRuler76)
 #. id: f4c4d7d0 · original game · Transfer market
 #. use: fn sponsor_subsidy_offer; line of a question box
 #. note: The sponsor's offer after a purchase from a club
@@ -10875,8 +11148,9 @@ msgstr " ?"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "NEHMEN SIE EINEN SPONSOR-"
-msgstr "ACCETTARE UN CONTRIBUTO"
+msgstr "APPROFITTATE DI UN CONTRIBUTO"
 
+# source: TM2027 (TheRuler76)
 #. id: 7ac7d9c4 · original game · Transfer market
 #. use: fn sponsor_subsidy_offer; line of a question box
 #. note: The sponsor's offer after a purchase from a club
@@ -10886,8 +11160,9 @@ msgstr "ACCETTARE UN CONTRIBUTO"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "ZUSCHUß VON"
-msgstr "DELLO SPONSOR DI"
+msgstr "DI SPONSORIZZAZIONE DI"
 
+# source: TM2027 (TheRuler76)
 #. id: 1f91b808 · original game · Transfer market
 #. use: fn sponsor_subsidy_offer; button of a question box (57x12)
 #. note: The sponsor's offer after a purchase from a club
@@ -10897,8 +11172,9 @@ msgstr "DELLO SPONSOR DI"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "ABER IMMER!"
-msgstr "MA CERTO!"
+msgstr "MI PARE OVVIO"
 
+# source: TM2027 (TheRuler76)
 #. id: 85bf7b34 · original game · Transfer market
 #. use: fn sponsor_subsidy_offer; button of a question box (57x12)
 #. note: The sponsor's offer after a purchase from a club
@@ -10908,7 +11184,7 @@ msgstr "MA CERTO!"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "LIEBER NICHT."
-msgstr "MEGLIO DI NO."
+msgstr "ANCHE NO"
 
 #. id: 17d3e7b8 · original game · Transfer market
 #. use: fn own_player_click; line of the two-line message box (top right)
@@ -10932,6 +11208,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "am Saisonende auf."
 msgstr "a fine stagione."
 
+# source: TM2027 (TheRuler76)
 #. id: e51f35b0 · original game · Transfer market
 #. use: fn own_player_click; line of the two-line message box (top right)
 #. note: A click on row slot of the own list
@@ -10941,7 +11218,7 @@ msgstr "a fine stagione."
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Schon 3 Spieler auf"
-msgstr "Già 3 giocatori"
+msgstr "Hai già 3 giocatori"
 
 #. id: 9fed7fc9 · original game · Transfer market
 #. use: fn own_player_click, fn insert_rejected; line of the two-line message box (top right)
@@ -10955,6 +11232,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "dem Transfermarkt"
 msgstr "sul calciomercato"
 
+# source: TM2027 (TheRuler76)
 #. id: 89836478 · original game · Transfer market
 #. use: fn own_player_click; line of the two-line message box (top right)
 #. note: A click on row slot of the own list
@@ -10964,8 +11242,9 @@ msgstr "sul calciomercato"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Dieser Spieler ist"
-msgstr "Il giocatore è"
+msgstr "Questo calciatore"
 
+# source: TM2027 (TheRuler76)
 #. id: ce2c1684 · original game · Transfer market
 #. use: fn own_player_click; line of the two-line message box (top right)
 #. note: A click on row slot of the own list
@@ -10975,7 +11254,7 @@ msgstr "Il giocatore è"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "nur ausgeliehen"
-msgstr "solo in prestito"
+msgstr "è in prestito"
 
 #. id: f506cdce · original game · Transfer market
 #. use: fn insert_rejected; line of the two-line message box (top right)
@@ -10988,6 +11267,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "Schon 12 Mann auf"
 msgstr "Già 12 uomini"
 
+# source: TM2027 (TheRuler76)
 #. id: acfc555a · original game · Transfer market
 #. use: fn insert_rejected; line of the two-line message box (top right)
 #. note: The message of transfer_list_add 2ecd:37d8 when it refuses a player.
@@ -10997,8 +11277,9 @@ msgstr "Già 12 uomini"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Schon 24 Mann"
-msgstr "Già 24 uomini"
+msgstr "Hai già 24 calciatori"
 
+# source: TM2027 (TheRuler76)
 #. id: b654879f · original game · Transfer market
 #. use: fn insert_rejected; line of the two-line message box (top right)
 #. note: The message of transfer_list_add 2ecd:37d8 when it refuses a player.
@@ -11008,8 +11289,9 @@ msgstr "Già 24 uomini"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "im Team"
-msgstr "in rosa"
+msgstr "in squadra"
 
+# source: TM2027 (TheRuler76)
 #. id: f59c91d4 · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11019,8 +11301,9 @@ msgstr "in rosa"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Angebot wurde"
-msgstr "Offerta già"
+msgstr "L'offerta è stata"
 
+# source: TM2027 (TheRuler76)
 #. id: 315d8b50 · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11030,7 +11313,7 @@ msgstr "Offerta già"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "bereits abgelehnt"
-msgstr "rifiutata"
+msgstr "già rifiutata"
 
 # source: The Manager (IT, 1992), screenshot it-ed-calciomercato.jpg, read
 #. id: 970fa235 · original game · Transfer market
@@ -11044,6 +11327,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "Ihr Angebot:"
 msgstr "La vostra offerta:"
 
+# source: TM2027 (TheRuler76)
 #. id: f898751a · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11053,8 +11337,9 @@ msgstr "La vostra offerta:"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Sie haben nicht"
-msgstr "Non ci sono"
+msgstr "Non disponete"
 
+# source: TM2027 (TheRuler76)
 #. id: dc915573 · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11064,7 +11349,7 @@ msgstr "Non ci sono"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "genug Geld"
-msgstr "abbastanza soldi"
+msgstr "di tali fondi"
 
 #. id: 37bfc6ce · original game · Transfer market
 #. use: fn market_click; line of a question box
@@ -11099,6 +11384,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "NIE"
 msgstr "MAI"
 
+# source: TM2027 (TheRuler76)
 #. id: 59efa032 · original game · Transfer market
 #. use: fn market_click; button of a question box (57x12)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11108,8 +11394,9 @@ msgstr "MAI"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "NEIN"
-msgstr "NO"
+msgstr "NO!"
 
+# source: TM2027 (TheRuler76)
 #. id: 7fc8951e · original game · Transfer market
 #. use: fn market_click; start of a line of a question box
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11119,7 +11406,7 @@ msgstr "NO"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "NEHMEN SIE DAS ANGEBOT ("
-msgstr "ACCETTARE L'OFFERTA ("
+msgstr "ACCETTATE L'OFFERTA ("
 
 #. id: a855e85c · original game · Transfer market
 #. use: fn market_click; start of a line of a question box; part of a line: keep the blanks at its start and end
@@ -11132,6 +11419,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "FÜR "
 msgstr "PER "
 
+# source: TM2027 (TheRuler76)
 #. id: 9a4fedf1 · original game · Transfer market
 #. use: fn market_click; button of a question box (57x12)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11141,8 +11429,9 @@ msgstr "PER "
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "NA GUT."
-msgstr "E VA BENE."
+msgstr "OK"
 
+# source: TM2027 (TheRuler76)
 #. id: a8105cdc · original game · Transfer market
 #. use: fn market_click; button of a question box (57x12)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11152,7 +11441,7 @@ msgstr "E VA BENE."
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "NEIN !"
-msgstr "NO !"
+msgstr "NO!"
 
 #. id: 0cd91f81 · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
@@ -11176,6 +11465,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "wurde abgelehnt"
 msgstr "è stata rifiutata"
 
+# source: TM2027 (TheRuler76)
 #. id: 81cded48 · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11185,8 +11475,9 @@ msgstr "è stata rifiutata"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Der Transfer"
-msgstr "Il trasferimento"
+msgstr "Trasferimento"
 
+# source: TM2027 (TheRuler76)
 #. id: 2f4d4ee6 · original game · Transfer market
 #. use: fn market_click; line of the two-line message box (top right)
 #. note: A click on market record idx: info (right button, own listed players only), the offer for an own listed player, taking him back, or a bid with the purchase that follows
@@ -11196,7 +11487,7 @@ msgstr "Il trasferimento"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "findet nicht statt"
-msgstr "non va in porto"
+msgstr "annullato"
 
 # source: The Manager (IT, 1992), screenshot it-ed-crediti.jpg, read
 #. id: 4010fbcb · original game · Transfer market
@@ -11210,7 +11501,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "Kontostand:"
 msgstr "Saldo:"
 
-# source: The Manager (IT, 1992), screenshot it-ed-calciomercato.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 8bbd14dd · original game · Transfer market
 #. use: fn screen_transfer_market; text button (57x12)
 #. note: The transfer market screen
@@ -11220,9 +11511,9 @@ msgstr "Saldo:"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "LEIHEN"
-msgstr "PRESTARE"
+msgstr "PRESTITO"
 
-# source: The Manager (IT, 1992), screenshot it-ed-calciomercato.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: bd027d19 · original game · Transfer market
 #. use: fn screen_transfer_market; text button (57x12)
 #. note: The transfer market screen
@@ -11232,7 +11523,7 @@ msgstr "PRESTARE"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "KAUFEN"
-msgstr "COMPRARE"
+msgstr "ACQUISTO"
 
 #. id: 6c4191fa · original game · Transfer market
 #. use: fn screen_transfer_market; start of a centred between x=2 and x=155; part of a line: keep the blanks at its start and end
@@ -12150,6 +12441,7 @@ msgctxt "bmp_game::finance"
 msgid "Flutlichtmasten"
 msgstr "i riflettori"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: a51b5d45 · original game · Finance texts
 #. use: fn stadium_construction_daily
 #. note: Counts down the construction-firm locks (shared by all managers, so they tick once per manager and day) and the current manager's construction days; a finished item adds its pending amount to the current one, and its ...
@@ -12159,7 +12451,7 @@ msgstr "i riflettori"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "Anzeigetafel"
-msgstr "la tabella"
+msgstr "il megaschermo"
 
 #. id: 2908bd19 · original game · Finance texts
 #. use: fn stadium_construction_daily
@@ -12172,6 +12464,7 @@ msgctxt "bmp_game::finance"
 msgid "Stadion-Komforts"
 msgstr "dello stadio"
 
+# source: TM2027 (TheRuler76)
 #. id: 6c5e8980 · original game · Finance texts
 #. use: const CHANCE_LOST
 #. note: The third line of the messages that a season goal is out of reach.
@@ -12181,7 +12474,7 @@ msgstr "dello stadio"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "die letzte Chance verspielt,"
-msgstr "perso l'ultima chance"
+msgstr "perso la possibilità di"
 
 #. id: 9fd6ee19 · Mod 2026 · Finance texts
 #. use: const MOD2026_EUROPA_LOST
@@ -12216,6 +12509,7 @@ msgctxt "bmp_game::finance"
 msgid "den EUROPA-LEAGUE-PLATZ"
 msgstr "l'EUROPA LEAGUE"
 
+# source: TM2027 (TheRuler76)
 #. id: a3b1b232 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12225,8 +12519,9 @@ msgstr "l'EUROPA LEAGUE"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "Ihre Mannschaft"
-msgstr "La squadra"
+msgstr "La vostra squadra"
 
+# source: TM2027 (TheRuler76)
 #. id: 300e285e · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12236,8 +12531,9 @@ msgstr "La squadra"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "bestreitet das"
-msgstr "si gioca lo"
+msgstr "disputa la partita"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 99d92ea4 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12247,7 +12543,7 @@ msgstr "si gioca lo"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "Relegationsspiel."
-msgstr "spareggio."
+msgstr "di spareggio."
 
 #. id: 835cdb38 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
@@ -12315,6 +12611,7 @@ msgctxt "bmp_game::finance"
 msgid " hat"
 msgstr " ha"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 48ae7d38 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12324,8 +12621,9 @@ msgstr " ha"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "MEISTER zu werden."
-msgstr "per il TITOLO."
+msgstr "vincere il TITOLO."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: cf5c2593 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12335,8 +12633,9 @@ msgstr "per il TITOLO."
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den UEFA-CUP zu erreichen."
-msgstr "per la COPPA UEFA."
+msgstr "arrivare in Coppa UEFA."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 6f9b170e · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12346,8 +12645,9 @@ msgstr "per la COPPA UEFA."
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "AUFZUSTEIGEN."
-msgstr "PER SALIRE."
+msgstr "SALIRE DI CATEGORIA."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: f5d78b9a · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12357,8 +12657,9 @@ msgstr "PER SALIRE."
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "DIE KLASSE ZU ERHALTEN."
-msgstr "PER SALVARSI."
+msgstr "SALVARSI."
 
+# source: TM2027 (TheRuler76), adapted
 #. id: f2cd30ca · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12368,8 +12669,9 @@ msgstr "PER SALVARSI."
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "die MEISTERSCHAFT"
-msgstr "il TITOLO"
+msgstr "la vittoria del TITOLO"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 7d947d1c · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12379,8 +12681,9 @@ msgstr "il TITOLO"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den UEFA-CUP-PLATZ"
-msgstr "la COPPA UEFA"
+msgstr "l'entrata in Coppa UEFA"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 8cfae573 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12390,8 +12693,9 @@ msgstr "la COPPA UEFA"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den AUFSTIEG"
-msgstr "la PROMOZIONE"
+msgstr "la PROMOZIONE di categoria"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: dcccefe6 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12401,8 +12705,9 @@ msgstr "la PROMOZIONE"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den KLASSENERHALT"
-msgstr "la SALVEZZA"
+msgstr "la permanenza in categoria"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 577930c9 · Mod 2026 · Finance texts
 #. use: fn season_goal_messages
 #. note: The messages about the season goals the office shows once per turn of the current manager
@@ -12412,7 +12717,7 @@ msgstr "la SALVEZZA"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "auf jeden Fall gesichert."
-msgstr "in tasca, comunque vada."
+msgstr "garantita!"
 
 #. id: b9e2a671 · Mod 2026 · Captions drawn into the icon sheet, currency (Mod 2026)
 #. use: const N; part of a line: keep the blanks at its start and end; caption drawn into the icon sheet by the mod's data generator
@@ -12623,6 +12928,7 @@ msgctxt "bmp_game::mod_mail"
 msgid "schießt sein "
 msgstr "segna il suo "
 
+# source: wording GOL as in TM2027 (TheRuler76)
 #. id: 8945860a · Mod 2026 · Mails (Mod 2026)
 #. use: fn milestone_lines
 #. note: The three lines of the mail about milestone of the player name.
@@ -12632,7 +12938,7 @@ msgstr "segna il suo "
 #, fuzzy
 msgctxt "bmp_game::mod_mail"
 msgid ". Tor"
-msgstr "º goal"
+msgstr "º gol"
 
 #. id: 9517b6f8 · Mod 2026 · Mails (Mod 2026)
 #. use: fn milestone_lines; part of a line: keep the blanks at its start and end
@@ -12701,7 +13007,7 @@ msgctxt "bmp_game::mod_mail"
 msgid "für den Verein."
 msgstr "con il club."
 
-# source: The Manager (IT, 1992), screenshot it-ed-gazzetta.jpg, read-blurry
+# source: TM2027 (TheRuler76)
 #. id: 0d45f6f6 · original game · News and newspaper of the original
 #. use: const SIDEBAR_GOALS; part of a line: keep the blanks at its start and end
 #. note: DS:4bc40 (-> DS:2fc2) label of the goal line of the sidebar.
@@ -12711,8 +13017,9 @@ msgstr "con il club."
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "TORE: "
-msgstr "GOAL: "
+msgstr "GOL: "
 
+# source: TM2027 (TheRuler76)
 #. id: cb9de9bc · original game · News and newspaper of the original
 #. use: const SIDEBAR_NO_GOALS
 #. note: DS:4bc41 the goal line without goals.
@@ -12722,8 +13029,9 @@ msgstr "GOAL: "
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "FEHLANZEIGE"
-msgstr "NEANCHE UNO"
+msgstr "NESSUNO"
 
+# source: TM2027 (TheRuler76)
 #. id: 9593bf35 · original game · News and newspaper of the original
 #. use: const SIDEBAR_YELLOW; part of a line: keep the blanks at its start and end
 #. note: DS:4bc42 label of the yellow-card line.
@@ -12733,9 +13041,9 @@ msgstr "NEANCHE UNO"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "GELBE KARTEN: "
-msgstr "AMMONITI: "
+msgstr "AMMONIZIONI: "
 
-# source: The Manager (IT, 1992), screenshot it-ed-gazzetta.jpg, read-blurry, spelling corrected
+# source: TM2027 (TheRuler76)
 #. id: 2f79193e · original game · News and newspaper of the original
 #. use: const SIDEBAR_NONE
 #. note: DS:4bc43 a card line without cards.
@@ -12745,8 +13053,9 @@ msgstr "AMMONITI: "
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "KEINE"
-msgstr "NESSUNO"
+msgstr "NESSUNA"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: d8d8ab51 · original game · News and newspaper of the original
 #. use: const SIDEBAR_RED; table head: the columns are placed by the blanks, keep every column where it is; part of a line: keep the blanks at its start and end
 #. note: DS:4bc44 label of the red-card line.
@@ -12756,8 +13065,9 @@ msgstr "NESSUNO"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "ROTE KARTEN  : "
-msgstr "ESPULSI  : "
+msgstr "ESPULSIONI: "
 
+# source: TM2027 (TheRuler76), adapted
 #. id: fa131c52 · original game · News and newspaper of the original
 #. use: const MESSAGE_TEMPLATES
 #. note: DS:267c0..6 message templates: $ takes a text argument, # a number, ^ is the line break.
@@ -12768,8 +13078,9 @@ msgstr "ESPULSI  : "
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "$ bietet an,^von # auf #^Jahre zu verlängern.^"
-msgstr "$ propone di^prolungare da # a #^anni il contratto.^"
+msgstr "$ offre di^protrarre il suo contratto^da # a # anni.^"
 
+# source: TM2027 (TheRuler76)
 #. id: 74d63f29 · original game · News and newspaper of the original
 #. use: const MESSAGE_TEMPLATES
 #. note: DS:267c0..6 message templates: $ takes a text argument, # a number, ^ is the line break.
@@ -12780,7 +13091,7 @@ msgstr "$ propone di^prolungare da # a #^anni il contratto.^"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "$^ist an $^interessiert.^"
-msgstr "$^si interessa a^$.^"
+msgstr "$^è interessata a^$.^"
 
 #. id: c59d3ada · original game · News and newspaper of the original
 #. use: const MESSAGE_TEMPLATES
@@ -12794,6 +13105,7 @@ msgctxt "bmp_game::news::templates"
 msgid "$ hängt den^Fußballjob im Alter von^# Jahren an den Nagel.^"
 msgstr "$ appende^le scarpette al chiodo^all'età di # anni.^"
 
+# source: TM2027 (TheRuler76), adapted
 #. id: 07ba5b55 · original game · News and newspaper of the original
 #. use: const MESSAGE_TEMPLATES
 #. note: DS:267c0..6 message templates: $ takes a text argument, # a number, ^ is the line break.
@@ -12804,8 +13116,9 @@ msgstr "$ appende^le scarpette al chiodo^all'età di # anni.^"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "$ kündigt an,^daß er seinen Vertrag nicht^mehr verlängern wird.^"
-msgstr "$ annuncia^che non rinnoverà più^il suo contratto.^"
+msgstr "$ annuncia^che non rinnoverà^il suo contratto.^"
 
+# source: TM2027 (TheRuler76)
 #. id: c25447da · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12815,8 +13128,9 @@ msgstr "$ annuncia^che non rinnoverà più^il suo contratto.^"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Januar"
-msgstr "Gennaio"
+msgstr "gennaio"
 
+# source: TM2027 (TheRuler76)
 #. id: 3dcb1082 · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12826,8 +13140,9 @@ msgstr "Gennaio"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Februar"
-msgstr "Febbraio"
+msgstr "febbraio"
 
+# source: TM2027 (TheRuler76)
 #. id: c07510eb · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12837,8 +13152,9 @@ msgstr "Febbraio"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "März"
-msgstr "Marzo"
+msgstr "marzo"
 
+# source: TM2027 (TheRuler76)
 #. id: d24c395b · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12848,8 +13164,9 @@ msgstr "Marzo"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "April"
-msgstr "Aprile"
+msgstr "aprile"
 
+# source: TM2027 (TheRuler76)
 #. id: cab0ae26 · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12859,8 +13176,9 @@ msgstr "Aprile"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Mai"
-msgstr "Maggio"
+msgstr "maggio"
 
+# source: TM2027 (TheRuler76)
 #. id: 547ca43c · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12870,8 +13188,9 @@ msgstr "Maggio"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Juni"
-msgstr "Giugno"
+msgstr "giugno"
 
+# source: TM2027 (TheRuler76)
 #. id: b1b52639 · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12881,8 +13200,9 @@ msgstr "Giugno"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Juli"
-msgstr "Luglio"
+msgstr "luglio"
 
+# source: TM2027 (TheRuler76)
 #. id: 485a6479 · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12892,8 +13212,9 @@ msgstr "Luglio"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "August"
-msgstr "Agosto"
+msgstr "agosto"
 
+# source: TM2027 (TheRuler76)
 #. id: 9037894c · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12903,8 +13224,9 @@ msgstr "Agosto"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "September"
-msgstr "Settembre"
+msgstr "settembre"
 
+# source: TM2027 (TheRuler76)
 #. id: 1ac606e2 · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12914,8 +13236,9 @@ msgstr "Settembre"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Oktober"
-msgstr "Ottobre"
+msgstr "ottobre"
 
+# source: TM2027 (TheRuler76)
 #. id: e9dbc74a · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12925,8 +13248,9 @@ msgstr "Ottobre"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "November"
-msgstr "Novembre"
+msgstr "novembre"
 
+# source: TM2027 (TheRuler76)
 #. id: aa2d0239 · original game · News and newspaper of the original
 #. use: const MONTH_NAMES
 #. note: DS:23fc month names.
@@ -12936,7 +13260,7 @@ msgstr "Novembre"
 #, fuzzy
 msgctxt "bmp_game::news::templates"
 msgid "Dezember"
-msgstr "Dicembre"
+msgstr "dicembre"
 
 # source: The Manager (IT, 1992), screenshot it-ed-gazzetta.jpg, read-blurry
 #. id: eaeed106 · Mod 2026 · News of the original
@@ -12961,6 +13285,7 @@ msgctxt "bmp_game::news|ordinal-date"
 msgid "."
 msgstr "."
 
+# source: TM2027 (TheRuler76)
 #. id: 43254c25 · original game · Season messages
 #. use: fn hooligan_damage
 #. note: Hooligans of the last home game (flag set at kick-off) damage the stadium
@@ -12970,8 +13295,9 @@ msgstr "."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Randalierer im Stadion"
-msgstr "I teppisti allo stadio"
+msgstr "Tafferugli sugli spalti."
 
+# source: TM2027 (TheRuler76)
 #. id: 7c55c033 · original game · Season messages
 #. use: fn hooligan_damage
 #. note: Hooligans of the last home game (flag set at kick-off) damage the stadium
@@ -12981,8 +13307,9 @@ msgstr "I teppisti allo stadio"
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "richteten einen Sachschaden"
-msgstr "hanno causato danni"
+msgstr "I danni materiali ammontano"
 
+# source: TM2027 (TheRuler76)
 #. id: 376f9586 · original game · Season messages
 #. use: fn hooligan_damage_line; part of a line: keep the blanks at its start and end
 #. note: The third line of the hooligan message
@@ -12992,7 +13319,7 @@ msgstr "hanno causato danni"
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "von "
-msgstr "per "
+msgstr "a "
 
 #. id: 2b58cc9b · Mod 2026 · Season messages
 #. use: fn hooligan_damage_line; part of a line: keep the blanks at its start and end
@@ -13005,6 +13332,7 @@ msgctxt "bmp_game::season"
 msgid " an."
 msgstr " in tutto."
 
+# source: TM2027 (TheRuler76)
 #. id: 5e2bf4df · original game · Season messages
 #. use: fn comfort_downgrade
 #. note: A Bundesliga stadium's comfort is graded down with chance 1 / (443 - 52 * comfort).
@@ -13014,8 +13342,9 @@ msgstr " in tutto."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "In der neuen Komfortbewertung"
-msgstr "Nella nuova valutazione"
+msgstr "Nella nuova valutazione del"
 
+# source: TM2027 (TheRuler76)
 #. id: 65ff823a · original game · Season messages
 #. use: fn comfort_downgrade
 #. note: A Bundesliga stadium's comfort is graded down with chance 1 / (443 - 52 * comfort).
@@ -13025,8 +13354,9 @@ msgstr "Nella nuova valutazione"
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "wird ihr Stadion um eine Note"
-msgstr "del comfort lo stadio"
+msgstr "comfort, il vostro stadio"
 
+# source: TM2027 (TheRuler76)
 #. id: 722d1a78 · original game · Season messages
 #. use: fn comfort_downgrade
 #. note: A Bundesliga stadium's comfort is graded down with chance 1 / (443 - 52 * comfort).
@@ -13036,8 +13366,9 @@ msgstr "del comfort lo stadio"
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "schlechter beurteilt."
-msgstr "perde un voto."
+msgstr "è peggiorato di un punto."
 
+# source: TM2027 (TheRuler76)
 #. id: 3138629f · Mod 2026 · Season messages
 #. use: fn squad_week; part of a line: keep the blanks at its start and end
 #. note: Per player of manager m during the season
@@ -13047,7 +13378,7 @@ msgstr "perde un voto."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Verletzung im Training:"
-msgstr "Stop in allenamento:"
+msgstr "Infortunio in allenamento:"
 
 #. id: 53f86393 · original game · Season messages
 #. use: const PROMOTED_TO_SECOND
@@ -13093,6 +13424,7 @@ msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (1.600.000 €)."
 msgstr "Promozione, complimenti (1.600.000 €)."
 
+# source: TM2027 (TheRuler76)
 #. id: 1fde9fd6 · original game · Season messages
 #. use: const SEASON_END_FLAG_LINES
 #. note: The report lines of the season-end flags 2, 4 and 8 (crate::state::Manager::value_140).
@@ -13102,8 +13434,9 @@ msgstr "Promozione, complimenti (1.600.000 €)."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ihr Abstieg erschÜttert Millionen Fans."
-msgstr "La retrocessione scuote milioni di tifosi."
+msgstr "La vostra retrocessione ha deluso i tifosi"
 
+# source: TM2027 (TheRuler76)
 #. id: 849abd25 · original game · Season messages
 #. use: const SEASON_END_FLAG_LINES
 #. note: The report lines of the season-end flags 2, 4 and 8 (crate::state::Manager::value_140).
@@ -13113,7 +13446,7 @@ msgstr "La retrocessione scuote milioni di tifosi."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "DFB verweigert die Lizenz. Sie steigen ab."
-msgstr "La DFB nega la licenza. Retrocessione."
+msgstr "Troppi debiti! Retrocedete"
 
 #. id: c2831b89 · original game · Season messages
 #. use: const SEASON_END_FLAG_LINES
@@ -13159,6 +13492,7 @@ msgctxt "bmp_game::season"
 msgid "TorschÜtzenkönig aus Ihrem Team (250.000 €)."
 msgstr "Capocannoniere della Sua squadra (250.000 €)."
 
+# source: TM2027 (TheRuler76)
 #. id: 8b4f18a3 · original game · Season messages
 #. use: const EURO_QUALIFIED
 #. note: The report line of a European cup place.
@@ -13168,8 +13502,9 @@ msgstr "Capocannoniere della Sua squadra (250.000 €)."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Sie sind für den Europapokal qualifiziert."
-msgstr "Qualificazione alle coppe europee."
+msgstr "Siete qualificato per le coppe europee"
 
+# source: TM2027 (TheRuler76)
 #. id: 3b558cf5 · original game · Season messages
 #. use: const YOUTH_PLAYER
 #. note: The report line of a youth player.
@@ -13179,7 +13514,7 @@ msgstr "Qualificazione alle coppe europee."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Ein Jugendspieler steigt in den Kader auf."
-msgstr "Un giovane del vivaio entra in rosa."
+msgstr "Dal vostro vivaio pescate un talento"
 
 #. id: 466035fa · original game · Season messages
 #. use: const NO_EVENTS
@@ -13269,6 +13604,7 @@ msgctxt "bmp_game::sponsors"
 msgid " Banden frei: bis "
 msgstr " cartelloni: max "
 
+# source: TM2027 (TheRuler76)
 #. id: 2b911177 · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13278,8 +13614,9 @@ msgstr " cartelloni: max "
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Oberschenkelzerrung"
-msgstr "Stiramento alla coscia"
+msgstr "Lesione quadricipite"
 
+# source: TM2027 (TheRuler76)
 #. id: 6baabb3d · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13289,7 +13626,7 @@ msgstr "Stiramento alla coscia"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Prellung d. Knöchels"
-msgstr "Contusione al malleolo"
+msgstr "Contusione della caviglia"
 
 #. id: b0c6510d · original game · Statistics texts
 #. use: const INJURY_NAMES
@@ -13302,6 +13639,7 @@ msgctxt "bmp_game::stats"
 msgid "Platzwunde am Kopf"
 msgstr "Ferita alla testa"
 
+# source: TM2027 (TheRuler76)
 #. id: 8fe1f00e · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13311,8 +13649,9 @@ msgstr "Ferita alla testa"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Stauchung d. Fußgelenkes"
-msgstr "Storta alla caviglia"
+msgstr "Distorsione caviglia"
 
+# source: TM2027 (TheRuler76)
 #. id: f236e5ff · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13322,7 +13661,7 @@ msgstr "Storta alla caviglia"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Sprunggelenkprellung"
-msgstr "Contusione alla caviglia"
+msgstr "Contusione alla coscia"
 
 #. id: 2a69aeb4 · original game · Statistics texts
 #. use: const INJURY_NAMES
@@ -13335,6 +13674,7 @@ msgctxt "bmp_game::stats"
 msgid "Bänderdehnung"
 msgstr "Stiramento dei legamenti"
 
+# source: TM2027 (TheRuler76)
 #. id: 0f6832fe · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13344,8 +13684,9 @@ msgstr "Stiramento dei legamenti"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Bauchmuskelzerrung"
-msgstr "Stiramento addominale"
+msgstr "Strappo agli addominali"
 
+# source: TM2027 (TheRuler76)
 #. id: 3f736cd6 · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13355,8 +13696,9 @@ msgstr "Stiramento addominale"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Bluterguss am Knie"
-msgstr "Ematoma al ginocchio"
+msgstr "Versamento al ginocchio"
 
+# source: TM2027 (TheRuler76)
 #. id: 8eb513c5 · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13366,8 +13708,9 @@ msgstr "Ematoma al ginocchio"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Nasenbeinbruch"
-msgstr "Frattura del naso"
+msgstr "Frattura setto nasale"
 
+# source: TM2027 (TheRuler76)
 #. id: 0afe4936 · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13377,7 +13720,7 @@ msgstr "Frattura del naso"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Außenbandanriß"
-msgstr "Lesione del collaterale"
+msgstr "Strappo legamento est."
 
 #. id: bdb9c3f5 · original game · Statistics texts
 #. use: const INJURY_NAMES
@@ -13401,6 +13744,7 @@ msgctxt "bmp_game::stats"
 msgid "Muskelfaserriß"
 msgstr "Strappo muscolare"
 
+# source: TM2027 (TheRuler76)
 #. id: 4597e35b · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13410,8 +13754,9 @@ msgstr "Strappo muscolare"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Meniskusverletzung"
-msgstr "Lesione al menisco"
+msgstr "Lesione del menisco"
 
+# source: TM2027 (TheRuler76)
 #. id: 357a4f5a · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13421,7 +13766,7 @@ msgstr "Lesione al menisco"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Innenbandabriß"
-msgstr "Rottura del collaterale"
+msgstr "Lesione legamento int."
 
 #. id: 04a8a560 · original game · Statistics texts
 #. use: const INJURY_NAMES
@@ -13456,6 +13801,7 @@ msgctxt "bmp_game::stats"
 msgid "Leistenbruch"
 msgstr "Ernia inguinale"
 
+# source: TM2027 (TheRuler76)
 #. id: 7f023626 · original game · Statistics texts
 #. use: const INJURY_NAMES
 #. note: The injury names UI53..71, by injury type (SquadPlayer::injury).
@@ -13465,7 +13811,7 @@ msgstr "Ernia inguinale"
 #, fuzzy
 msgctxt "bmp_game::stats"
 msgid "Kreuzbandriß"
-msgstr "Rottura del crociato"
+msgstr "Strappo del crociato"
 
 #. id: 1b161aec · Mod 2026 · Statistics texts
 #. use: const MOD_INJURIES
