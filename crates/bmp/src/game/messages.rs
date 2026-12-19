@@ -8,6 +8,8 @@
 
 use bmp_game::state::GameState;
 
+use bmp_i18n::text;
+
 use crate::gfx::{
     BitmapId, ui_draw_frame, ui_draw_line, ui_draw_text_centered_shadow, ui_fill_rect,
 };
@@ -180,7 +182,7 @@ pub(super) fn screen_messages(
             ui_draw_text_centered_shadow(
                 &mut host.g,
                 &mut host.rp,
-                NO_MESSAGE,
+                text!(NO_MESSAGE),
                 0x3a,
                 0xf5,
                 0xb1,

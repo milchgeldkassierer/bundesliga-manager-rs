@@ -12,6 +12,7 @@ use bmp_game::runtime::Runtime;
 use bmp_game::season::{GameOver, SeasonEndEvent, SeasonUi, SpecialDate, Title};
 use bmp_game::sponsors::RenewalOffer;
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::cup_screens::DrawBoard;
 use super::disk::{HighscoreMode, highscore_load, highscore_save, highscore_screen};
@@ -162,12 +163,12 @@ impl SeasonUi for ScreenSeason<'_> {
     fn title(&mut self, _state: &GameState, title: Title) -> Result<(), Quit> {
         self.check()?;
         let text: &[u8] = match title {
-            Title::League => b"Ligaspiel",
-            Title::DfbCup => b"DFB-Pokal",
-            Title::EuropeanCup => b"Europapokal",
-            Title::Relegation => b"Relegationsspiel",
-            Title::Rescheduled => b"Nachholspiele",
-            Title::SeasonEnd => b"SAISONENDE",
+            Title::League => text!(b"Ligaspiel"),
+            Title::DfbCup => text!(b"DFB-Pokal"),
+            Title::EuropeanCup => text!(b"Europapokal"),
+            Title::Relegation => text!(b"Relegationsspiel"),
+            Title::Rescheduled => text!(b"Nachholspiele"),
+            Title::SeasonEnd => text!(b"SAISONENDE"),
         };
         let auto = self.session.auto_play;
         super::live_match::matchday_show_title(self.host, text, auto)

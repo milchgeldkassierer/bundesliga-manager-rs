@@ -1,6 +1,7 @@
 //! Small UI helpers of segment 4091 used by several screens.
 
 use bmp_game::rng::{format_long_thousands, spinner_round_bound};
+use bmp_i18n::text;
 
 use super::GAME_OPTION_A;
 use crate::gfx::{
@@ -139,7 +140,9 @@ const QUICK_PREFIX: &[u8] = b"Auto-";
 ///
 /// Origin: BMMAIN.EXE 176b:0e57 (ui_dialog_box)
 pub fn ui_dialog_box(host: &mut Host, line1: &[u8], line2: &[u8]) -> Run<bool> {
-    let quick = line1.len() >= QUICK_PREFIX.len() && line1[..QUICK_PREFIX.len()] == *QUICK_PREFIX;
+    // In another language the messages and the prefix are both translated.
+    let prefix = text!(QUICK_PREFIX);
+    let quick = line1.starts_with(prefix);
     let (start, full) = (
         (0xb3i16, 0x1bi16, 7i16, 3i16),
         (0xa4i16, 0x0ci16, 0x9di16, 0x21i16),
@@ -316,7 +319,7 @@ pub fn dialog_okay_auto(
         ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, line, 0x3c, 0xf5, y, 0x0a, 0xff);
     }
     let mut buttons = TextButtons::default();
-    buttons.register(host, 0xb2, 0xa0, OKAY, 0x1a);
+    buttons.register(host, 0xb2, 0xa0, text!(OKAY), 0x1a);
     let saved = host.mouse_xy();
     host.g.mouse_set_position(0xbf, 0xa5);
     host.screen_fade(1)?;

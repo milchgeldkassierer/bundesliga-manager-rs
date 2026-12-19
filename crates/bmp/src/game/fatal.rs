@@ -8,6 +8,7 @@
 //! state, and calls [`fatal_error_exit`] there.
 
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::Session;
 use super::disk::screen_save_game;
@@ -71,7 +72,7 @@ pub fn fatal_error_exit(
     ui_draw_text_centered_shadow(
         &mut host.g,
         &mut host.rp,
-        error_text(code),
+        text!(error_text(code)),
         0,
         0x140,
         0x78,
@@ -88,7 +89,7 @@ pub fn fatal_error_exit(
     ui_draw_text_centered_shadow(
         &mut host.g,
         &mut host.rp,
-        SAVED_NOTICE,
+        text!(SAVED_NOTICE),
         0,
         0x140,
         0x8c,
