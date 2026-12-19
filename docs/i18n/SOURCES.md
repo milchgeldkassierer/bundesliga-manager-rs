@@ -91,9 +91,10 @@ for `PRESTARE` / `COMPRARE`, `GOL` for `GOAL`).
 **Not used yet:** TM2027's Italian match reports. They are sentences of its own with its own
 conditions, a source for the Italian newspaper of `docs/i18n/PLAN.md`, 3.7.
 
-**Before this is published:** the wording is TheRuler76's work. He should be asked and named
-in the credits; that is the owner's step, and until then the Italian file stays a draft
-behind `--lang`.
+**Consent:** the wording is TheRuler76's work. He sent the archive to the owner to have it
+built into this game (the owner, 2026-12-19). He is named here and in each entry's `# source:`
+line; a line in the game's credits or the README is still to be written when the Italian
+version is published.
 
 ## What was not reached
 

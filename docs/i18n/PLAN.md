@@ -571,5 +571,6 @@ column titles up to seven pixels to the right) and the account book in Italian.
 
 Open in the wording: the Italian form of address (TM2027 says `tu` and `voi`, the edition
 `Voi`, the drafts are impersonal with a few `Lei`), a few edition terms a native speaker may
-find odd (`STRUGGLE` for commitment), TheRuler76's consent to the use of his wording, and
-everything section 5 lists as joined in the German order.
+find odd (`STRUGGLE` for commitment), and everything section 5 lists as joined in the German
+order. TheRuler76 sent his texts to the owner to be built in (`SOURCES.md`); naming him in the
+credits is open.
