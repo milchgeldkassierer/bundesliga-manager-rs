@@ -154,9 +154,13 @@ fn draw_look(host: &mut Host, hd: bool, available: bool) {
 /// display layer is on.
 fn embedded_crest(host: &mut Host, n: u16, png: &[u8], x: i16, y: i16) -> Result<(), String> {
     let image = mod2026::decode_crest(png)?;
-    let crest = match mod2026::hires_picture(n, &image) {
-        Some(high) if !host.g.art.is_empty() => host.own_picture(&image, &high),
-        _ => host.g.alloc(Bitmap::from_image(&image)),
+    let crest = if let Some(id) = host.packed_crest(n, &image) {
+        id
+    } else {
+        match mod2026::hires_picture(n, &image) {
+            Some(high) if !host.g.art.is_empty() => host.own_picture(&image, &high),
+            _ => host.g.alloc(Bitmap::from_image(&image)),
+        }
     };
     let screen = host.screen();
     host.g.blit_bitmap(crest, 0, 0, screen, x, y, CREST, CREST);

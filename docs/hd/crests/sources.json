@@ -1,0 +1,1202 @@
+[
+  {
+    "id": 0,
+    "name": "FC BAYERN MÜNCHEN",
+    "file": "clubs/000.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/8d/FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg"
+  },
+  {
+    "id": 1,
+    "name": "BORUSSIA DORTMUND",
+    "file": "clubs/001.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/67/Borussia_Dortmund_logo.svg"
+  },
+  {
+    "id": 2,
+    "name": "RB LEIPZIG",
+    "file": "clubs/002.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/04/RB_Leipzig_2014_logo.svg"
+  },
+  {
+    "id": 3,
+    "name": "VFB STUTTGART",
+    "file": "clubs/003.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/eb/VfB_Stuttgart_1893_Logo.svg"
+  },
+  {
+    "id": 4,
+    "name": "TSG HOFFENHEIM",
+    "file": "clubs/004.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Logo_TSG_Hoffenheim.svg"
+  },
+  {
+    "id": 5,
+    "name": "BAYER LEVERKUSEN",
+    "file": "clubs/005.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/f/f7/Bayer_Leverkusen_Logo.svg"
+  },
+  {
+    "id": 6,
+    "name": "SC FREIBURG",
+    "file": "clubs/006.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/b/bf/SC_Freiburg_Logo.svg"
+  },
+  {
+    "id": 7,
+    "name": "EINTRACHT FRANKFURT",
+    "file": "clubs/007.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/3/32/Logo_Eintracht_Frankfurt_1998.svg"
+  },
+  {
+    "id": 8,
+    "name": "FC AUGSBURG",
+    "file": "clubs/008.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/b/b5/Logo_FC_Augsburg.svg"
+  },
+  {
+    "id": 9,
+    "name": "FSV MAINZ 05",
+    "file": "clubs/009.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Logo_Mainz_05.svg"
+  },
+  {
+    "id": 10,
+    "name": "1.FC UNION BERLIN",
+    "file": "clubs/010.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/44/1._FC_Union_Berlin_Logo.svg"
+  },
+  {
+    "id": 11,
+    "name": "B. MÖNCHENGLADBACH",
+    "file": "clubs/011.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/81/Borussia_M%C3%B6nchengladbach_logo.svg"
+  },
+  {
+    "id": 12,
+    "name": "HAMBURGER SV",
+    "file": "clubs/012.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Hamburger_SV_logo.svg"
+  },
+  {
+    "id": 13,
+    "name": "1.FC KÖLN",
+    "file": "clubs/013.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/01/1._FC_Koeln_Logo_2014%E2%80%93.svg"
+  },
+  {
+    "id": 14,
+    "name": "SV WERDER BREMEN",
+    "file": "clubs/014.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/be/SV-Werder-Bremen-Logo.svg"
+  },
+  {
+    "id": 15,
+    "name": "FC SCHALKE 04",
+    "file": "clubs/015.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/6d/FC_Schalke_04_Logo.svg"
+  },
+  {
+    "id": 16,
+    "name": "SV ELVERSBERG",
+    "file": "clubs/016.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d4/SV_Elversberg_Logo_2021.svg"
+  },
+  {
+    "id": 17,
+    "name": "SC PADERBORN 07",
+    "file": "clubs/017.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/67/SC_Paderborn_07_Logo_new.svg"
+  },
+  {
+    "id": 18,
+    "name": "VFL WOLFSBURG",
+    "file": "clubs/018.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/c5/VfL_Wolfsburg_logo_2026.svg"
+  },
+  {
+    "id": 19,
+    "name": "1.FC HEIDENHEIM",
+    "file": "clubs/019.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/9d/1._FC_Heidenheim_1846.svg"
+  },
+  {
+    "id": 20,
+    "name": "FC ST.PAULI",
+    "file": "clubs/020.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Fc_st_pauli_logo.svg"
+  },
+  {
+    "id": 21,
+    "name": "HANNOVER 96",
+    "file": "clubs/021.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg"
+  },
+  {
+    "id": 22,
+    "name": "SV DARMSTADT 98",
+    "file": "clubs/022.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "id": 23,
+    "name": "1.FC KAISERSLAUTERN",
+    "file": "clubs/023.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "id": 24,
+    "name": "HERTHA BSC",
+    "file": "clubs/024.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/81/Hertha_BSC_Logo_2012.svg"
+  },
+  {
+    "id": 25,
+    "name": "1.FC NÜRNBERG",
+    "file": "clubs/025.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_N%C3%BCrnberg_logo.svg"
+  },
+  {
+    "id": 26,
+    "name": "VFL BOCHUM",
+    "file": "clubs/026.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/7/72/VfL_Bochum_logo.svg"
+  },
+  {
+    "id": 27,
+    "name": "KARLSRUHER SC",
+    "file": "clubs/027.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg"
+  },
+  {
+    "id": 28,
+    "name": "SG DYNAMO DRESDEN",
+    "file": "clubs/028.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Logo_SG_Dynamo_Dresden_neu.svg"
+  },
+  {
+    "id": 29,
+    "name": "HOLSTEIN KIEL",
+    "file": "clubs/029.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/30/Holstein_Kiel_Logo.svg"
+  },
+  {
+    "id": 30,
+    "name": "ARMINIA BIELEFELD",
+    "file": "clubs/030.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Arminia_Bielefeld_Logo_2021%E2%80%93.svg"
+  },
+  {
+    "id": 31,
+    "name": "1.FC MAGDEBURG",
+    "file": "clubs/031.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/84/1._FC_Magdeburg.svg"
+  },
+  {
+    "id": 32,
+    "name": "EINTR. BRAUNSCHWEIG",
+    "file": "clubs/032.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "id": 33,
+    "name": "GREUTHER FÜRTH",
+    "file": "clubs/033.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/6/6d/SpVgg_Greuther_F%C3%BCrth_logo.svg"
+  },
+  {
+    "id": 34,
+    "name": "VFL OSNABRÜCK",
+    "file": "clubs/034.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/4e/VfL_Osnabrueck_Logo_2021%E2%80%93.svg"
+  },
+  {
+    "id": 35,
+    "name": "FC ENERGIE COTTBUS",
+    "file": "clubs/035.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/5/55/Logo_Energie_Cottbus.svg"
+  },
+  {
+    "id": 36,
+    "name": "FORTUNA DÜSSELDORF",
+    "file": "clubs/036.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/94/Fortuna_D%C3%BCsseldorf.svg"
+  },
+  {
+    "id": 37,
+    "name": "PREUßEN MÜNSTER",
+    "file": "clubs/037.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "id": 38,
+    "name": "ROT-WEISS ESSEN",
+    "file": "clubs/038.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/8/8a/Logo_Rot-Weiss_Essen.svg"
+  },
+  {
+    "id": 39,
+    "name": "MSV DUISBURG",
+    "file": "clubs/039.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/02/Msv_duisburg_%282017%29.svg"
+  },
+  {
+    "id": 40,
+    "name": "FC HANSA ROSTOCK",
+    "file": "clubs/040.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/8f/F.C._Hansa_Rostock_Logo.svg"
+  },
+  {
+    "id": 41,
+    "name": "SC VERL",
+    "file": "clubs/041.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/ce/SC_Verl_Logo.svg"
+  },
+  {
+    "id": 42,
+    "name": "ALEMANNIA AACHEN",
+    "file": "clubs/042.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/94/Alemannia_Aachen_2010.svg"
+  },
+  {
+    "id": 43,
+    "name": "SV WEHEN WIESBADEN",
+    "file": "clubs/043.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/0d/SV_Wehen_Wiesbaden_logo.svg"
+  },
+  {
+    "id": 44,
+    "name": "SV WALDHOF MANNHEIM",
+    "file": "clubs/044.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/1/17/Svwaldhof.svg"
+  },
+  {
+    "id": 45,
+    "name": "VIKTORIA KÖLN",
+    "file": "clubs/045.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/dc/FC_Viktoria_K%C3%B6ln_1904_Logo.svg"
+  },
+  {
+    "id": 46,
+    "name": "FC INGOLSTADT 04",
+    "file": "clubs/046.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/5/55/FC-Ingolstadt_logo.svg"
+  },
+  {
+    "id": 47,
+    "name": "JAHN REGENSBURG",
+    "file": "clubs/047.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Jahn_Regensburg_logo2014.svg"
+  },
+  {
+    "id": 48,
+    "name": "1.FC SAARBRÜCKEN",
+    "file": "clubs/048.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/f/ff/1._FC_Saarbr%C3%BCcken.svg"
+  },
+  {
+    "id": 49,
+    "name": "TSV HAVELSE",
+    "file": "clubs/049.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/89/TSV_Havelse_logo.svg"
+  },
+  {
+    "id": 50,
+    "name": "FC ERZGEBIRGE AUE",
+    "file": "clubs/050.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/1/13/Fc_erzgebirge_aue.svg"
+  },
+  {
+    "id": 51,
+    "name": "SSV ULM 1846",
+    "file": "clubs/051.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/6c/SSV_Ulm_1846_Fussball.svg"
+  },
+  {
+    "id": 52,
+    "name": "SV MEPPEN",
+    "file": "clubs/052.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f0/SV_Meppen_Logo_2022.svg"
+  },
+  {
+    "id": 53,
+    "name": "SONNENH. GROßASPACH",
+    "file": "clubs/053.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/1/1d/SG_Sonnenhof.svg"
+  },
+  {
+    "id": 54,
+    "name": "FORTUNA KÖLN",
+    "file": "clubs/054.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d0/SC_Fortuna_Koeln_Logo_2013%E2%80%932019%2C_2026%E2%80%93.svg"
+  },
+  {
+    "id": 55,
+    "name": "WÜRZBURGER KICKERS",
+    "file": "clubs/055.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/0c/W%C3%BCrzburger_Kickers_Logo.svg"
+  },
+  {
+    "id": 56,
+    "name": "TSV 1860 MÜNCHEN",
+    "file": "clubs/056.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/48/TSV_1860_M%C3%BCnchen.svg"
+  },
+  {
+    "id": 57,
+    "name": "1.FC LOK LEIPZIG",
+    "file": "clubs/057.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Logo_1._FC_Lokomotive_Leipzig.svg"
+  },
+  {
+    "id": 58,
+    "name": "CARL ZEISS JENA",
+    "file": "clubs/058.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Logo_FC_Carl_Zeiss_Jena.svg"
+  },
+  {
+    "id": 59,
+    "name": "FSV ZWICKAU",
+    "file": "clubs/059.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/0/01/FSV_Zwickau_Logo.svg"
+  },
+  {
+    "id": 60,
+    "name": "HALLESCHER FC",
+    "file": "clubs/060.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Hallescher_FC_logo.svg"
+  },
+  {
+    "id": 61,
+    "name": "FC RW ERFURT",
+    "file": "clubs/061.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/26/Logo_of_FC_Rot-Wei%C3%9F_Erfurt.svg"
+  },
+  {
+    "id": 62,
+    "name": "CHEMNITZER FC",
+    "file": "clubs/062.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Chemnitzer_FC_Logo.svg"
+  },
+  {
+    "id": 63,
+    "name": "KICKERS OFFENBACH",
+    "file": "clubs/063.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/f/f9/Logo_Kickers_Offenbach.svg"
+  },
+  {
+    "id": 64,
+    "name": "MANCHESTER CITY",
+    "file": "clubs/064.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg"
+  },
+  {
+    "id": 65,
+    "name": "REAL MADRID",
+    "file": "clubs/065.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg"
+  },
+  {
+    "id": 66,
+    "name": "FC ARSENAL",
+    "file": "clubs/066.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg"
+  },
+  {
+    "id": 67,
+    "name": "PARIS ST.GERMAIN",
+    "file": "clubs/067.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg"
+  },
+  {
+    "id": 68,
+    "name": "FC BARCELONA",
+    "file": "clubs/068.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg"
+  },
+  {
+    "id": 69,
+    "name": "FC LIVERPOOL",
+    "file": "clubs/069.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg"
+  },
+  {
+    "id": 70,
+    "name": "MANCHESTER UNITED",
+    "file": "clubs/070.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg"
+  },
+  {
+    "id": 71,
+    "name": "INTER MAILAND",
+    "file": "clubs/071.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg"
+  },
+  {
+    "id": 72,
+    "name": "ATLETICO MADRID",
+    "file": "clubs/072.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f9/Atletico_Madrid_Logo_2024.svg"
+  },
+  {
+    "id": 73,
+    "name": "ASTON VILLA",
+    "file": "clubs/073.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/9a/Aston_Villa_FC_new_crest.svg"
+  },
+  {
+    "id": 74,
+    "name": "COMO 1907",
+    "file": "clubs/074.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/99/Calcio_Como_-_logo_%28Italy%2C_2019-%29.svg"
+  },
+  {
+    "id": 75,
+    "name": "AS ROM",
+    "file": "clubs/075.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f7/AS_Roma_logo_%282017%29.svg"
+  },
+  {
+    "id": 76,
+    "name": "FC PORTO",
+    "file": "clubs/076.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f1/FC_Porto.svg"
+  },
+  {
+    "id": 77,
+    "name": "SSC NEAPEL",
+    "file": "clubs/077.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/4d/SSC_Napoli_2025_%28white_and_azure%29.svg"
+  },
+  {
+    "id": 78,
+    "name": "SPORTING LISSABON",
+    "file": "clubs/078.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/97/Sporting_Clube_de_Portugal_logo_%282026%29.svg"
+  },
+  {
+    "id": 79,
+    "name": "GALA. ISTANBUL",
+    "file": "clubs/079.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg"
+  },
+  {
+    "id": 80,
+    "name": "FC VILLARREAL",
+    "file": "clubs/080.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/b/b9/Villarreal_CF_logo-en.svg"
+  },
+  {
+    "id": 81,
+    "name": "PSV EINDHOVEN",
+    "file": "clubs/081.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/05/PSV_Eindhoven.svg"
+  },
+  {
+    "id": 82,
+    "name": "OSC LILLE",
+    "file": "clubs/082.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/3f/Lille_OSC_2018_logo.svg"
+  },
+  {
+    "id": 83,
+    "name": "FENERBAHCE ISTANBUL",
+    "file": "clubs/083.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/39/Fenerbah%C3%A7e.svg"
+  },
+  {
+    "id": 84,
+    "name": "BETIS SEVILLA",
+    "file": "clubs/084.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/fr/e/e8/Logo_Real_Betis_Balompi%C3%A9_2022.svg"
+  },
+  {
+    "id": 85,
+    "name": "FEYENOORD ROTTERDAM",
+    "file": "clubs/085.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Feyenoord_logo_since_2024.svg"
+  },
+  {
+    "id": 86,
+    "name": "RC LENS",
+    "file": "clubs/086.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/c/cc/RC_Lens_logo.svg"
+  },
+  {
+    "id": 87,
+    "name": "FC BRÜGGE",
+    "file": "clubs/087.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/d0/Club_Brugge_KV_logo.svg"
+  },
+  {
+    "id": 88,
+    "name": "SCHACHTAR DONEZK",
+    "file": "clubs/088.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a1/FC_Shakhtar_Donetsk.svg"
+  },
+  {
+    "id": 89,
+    "name": "GLASGOW RANGERS",
+    "file": "clubs/089.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/4/43/Rangers_FC.svg"
+  },
+  {
+    "id": 90,
+    "name": "PAOK SALONIKI",
+    "file": "clubs/090.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/92/PAOK_FC_logo.svg"
+  },
+  {
+    "id": 91,
+    "name": "SLAVIA PRAG",
+    "file": "clubs/091.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/2b/SK_Slavia_Praha_full_logo.svg"
+  },
+  {
+    "id": 92,
+    "name": "DYNAMO KIEW",
+    "file": "clubs/092.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/db/Futbolny_Klub_Dynamo_Kyiv_logo.svg"
+  },
+  {
+    "id": 93,
+    "name": "AEK ATHEN",
+    "file": "clubs/093.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/04/AEK_Athens_FC_logo.svg"
+  },
+  {
+    "id": 94,
+    "name": "BODÖ GLIMT",
+    "file": "clubs/094.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/8/8d/FK_Bodo_Glimt_logo.svg"
+  },
+  {
+    "id": 95,
+    "name": "BASAKSEHIR FK",
+    "file": "clubs/095.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e1/%C4%B0stanbul_Ba%C5%9Fak%C5%9Fehir_logo.svg"
+  },
+  {
+    "id": 96,
+    "name": "LASK LINZ",
+    "file": "clubs/096.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/a2/LASK-Logo_2023.svg"
+  },
+  {
+    "id": 97,
+    "name": "VIKING STAVANGER",
+    "file": "clubs/097.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/1/13/Viking_FK_logo_2020.svg"
+  },
+  {
+    "id": 98,
+    "name": "HAMMARBY IF",
+    "file": "clubs/098.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/0a/Hammarby_IF_logo.svg"
+  },
+  {
+    "id": 99,
+    "name": "RAPID WIEN",
+    "file": "clubs/099.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/bf/SK_Rapid_Wien_Logo.svg"
+  },
+  {
+    "id": 100,
+    "name": "LUDOGOREZ RASGRAD",
+    "file": "clubs/100.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/3d/PFC_Ludogorets.svg"
+  },
+  {
+    "id": 101,
+    "name": "FC SION",
+    "file": "clubs/101.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d4/FC_Sion.svg"
+  },
+  {
+    "id": 102,
+    "name": "SLOVAN BRATISLAVA",
+    "file": "clubs/102.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/01/SK_Slovan_Bratislava_logo.svg"
+  },
+  {
+    "id": 103,
+    "name": "HNK RIJEKA",
+    "file": "clubs/103.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/e/e0/Logo_HNK_Rijeka.svg"
+  },
+  {
+    "id": 104,
+    "name": "PARTIZAN BELGRAD",
+    "file": "clubs/104.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/ed/FK_Partizan.svg"
+  },
+  {
+    "id": 105,
+    "name": "POLISSJA SCHYTOMYR",
+    "file": "clubs/105.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/uk/c/c8/FC_Polissya_Zhytomyr_logo.svg"
+  },
+  {
+    "id": 106,
+    "name": "GORNIK ZABRZE",
+    "file": "clubs/106.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/5/58/G%C3%B3rnik_Zabrze_crest.svg"
+  },
+  {
+    "id": 107,
+    "name": "MACCABI TEL AVIV",
+    "file": "clubs/107.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/c/c3/Maccabi_Tel_Aviv_F.C._logo.svg"
+  },
+  {
+    "id": 108,
+    "name": "SABAH FK",
+    "file": "clubs/108.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/1/17/Sabah_FK_%28Azerbaijan%29_logo.svg"
+  },
+  {
+    "id": 109,
+    "name": "AFC BOURNEMOUTH",
+    "file": "clubs/109.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e5/AFC_Bournemouth_%282013%29.svg"
+  },
+  {
+    "id": 110,
+    "name": "JUVENTUS TURIN",
+    "file": "clubs/110.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg"
+  },
+  {
+    "id": 111,
+    "name": "CRYSTAL PALACE",
+    "file": "clubs/111.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a2/Crystal_Palace_FC_logo_%282022%29.svg"
+  },
+  {
+    "id": 112,
+    "name": "AC MAILAND",
+    "file": "clubs/112.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg"
+  },
+  {
+    "id": 113,
+    "name": "AFC SUNDERLAND",
+    "file": "clubs/113.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/77/Logo_Sunderland.svg"
+  },
+  {
+    "id": 114,
+    "name": "BENFICA LISSABON",
+    "file": "clubs/114.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a2/SL_Benfica_logo.svg"
+  },
+  {
+    "id": 115,
+    "name": "REAL SOCIEDAD",
+    "file": "clubs/115.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f1/Real_Sociedad_logo.svg"
+  },
+  {
+    "id": 116,
+    "name": "OLYMPIQUE LYON",
+    "file": "clubs/116.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/1/1c/Olympique_Lyonnais_logo.svg"
+  },
+  {
+    "id": 117,
+    "name": "BESIKTAS ISTANBUL",
+    "file": "clubs/117.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/da/BesiktasJK-Logo.svg"
+  },
+  {
+    "id": 118,
+    "name": "STADE RENNES",
+    "file": "clubs/118.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/9e/Stade_Rennais_FC.svg"
+  },
+  {
+    "id": 119,
+    "name": "OLYMP. MARSEILLE",
+    "file": "clubs/119.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Olympique_de_Marseille_2026_logo.svg"
+  },
+  {
+    "id": 120,
+    "name": "OLYMPIAKOS PIRÄUS",
+    "file": "clubs/120.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a2/Olympiacos_FC_crest.svg"
+  },
+  {
+    "id": 121,
+    "name": "CELTA VIGO",
+    "file": "clubs/121.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/1/12/RC_Celta_de_Vigo_logo.svg"
+  },
+  {
+    "id": 122,
+    "name": "AZ ALKMAAR",
+    "file": "clubs/122.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e0/AZ_Alkmaar.svg"
+  },
+  {
+    "id": 123,
+    "name": "CELTIC GLASGOW",
+    "file": "clubs/123.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/71/Celtic_FC_crest.svg"
+  },
+  {
+    "id": 124,
+    "name": "RED BULL SALZBURG",
+    "file": "clubs/124.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/77/FC_Red_Bull_Salzburg_logo.svg"
+  },
+  {
+    "id": 125,
+    "name": "UNION ST.GILLOISE",
+    "file": "clubs/125.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/1/11/Royale_Union_Saint-Gilloise_logo.svg"
+  },
+  {
+    "id": 126,
+    "name": "RSC ANDERLECHT",
+    "file": "clubs/126.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/77/R.S.C._Anderlecht.svg"
+  },
+  {
+    "id": 127,
+    "name": "SPARTA PRAG",
+    "file": "clubs/127.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/dd/AC-Sparta-LOGO2021.svg"
+  },
+  {
+    "id": 128,
+    "name": "DINAMO ZAGREB",
+    "file": "clubs/128.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/5/56/Logo_GNK_Dinamo_Zagreb_%282019%29.svg"
+  },
+  {
+    "id": 129,
+    "name": "STURM GRAZ",
+    "file": "clubs/129.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/2/20/SK_Sturm_Graz_Logo.svg"
+  },
+  {
+    "id": 130,
+    "name": "LECH POSEN",
+    "file": "clubs/130.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/b/b0/KKS_Lech_Pozna%C5%84.svg"
+  },
+  {
+    "id": 131,
+    "name": "VIKTORIA PILSEN",
+    "file": "clubs/131.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e3/Viktoria_Plzen_logo.svg"
+  },
+  {
+    "id": 132,
+    "name": "NEC NIMWEGEN",
+    "file": "clubs/132.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/38/NEC_Nijmegen_logo.svg"
+  },
+  {
+    "id": 133,
+    "name": "LEVSKI SOFIA",
+    "file": "clubs/133.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e6/Levski_Sofia_crest_%282026%29.svg"
+  },
+  {
+    "id": 134,
+    "name": "FERENCV. BUDAPEST",
+    "file": "clubs/134.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/37/Ferencvarosi_TC.svg"
+  },
+  {
+    "id": 135,
+    "name": "JAG. BIALYSTOK",
+    "file": "clubs/135.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/90/Jagiellonia_Bia%C5%82ystok_logo.svg"
+  },
+  {
+    "id": 136,
+    "name": "VOJVODINA NOVI SAD",
+    "file": "clubs/136.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/26/Logo_FK_Vojvodina.svg"
+  },
+  {
+    "id": 137,
+    "name": "FC ST.GALLEN",
+    "file": "clubs/137.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e3/FC_St._Gallen_logo.svg"
+  },
+  {
+    "id": 138,
+    "name": "RAKOW CZESTOCHOWA",
+    "file": "clubs/138.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/af/Rks_rakow_crest_ai.svg"
+  },
+  {
+    "id": 139,
+    "name": "AUSTRIA WIEN",
+    "file": "clubs/139.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/b0/FK_Austria_Wien_%28ancien_logo%29.svg"
+  },
+  {
+    "id": 140,
+    "name": "HAPOEL BEER SHEVA",
+    "file": "clubs/140.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/8/85/Logo-hapoel-positive.svg"
+  },
+  {
+    "id": 141,
+    "name": "ZELEZNICAR PANCEVO",
+    "file": "clubs/141.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/8/86/FK_%C5%BDelezni%C4%8Dar_Pan%C4%8Devo_logo.svg"
+  },
+  {
+    "id": 142,
+    "name": "QARABAG AGDAM",
+    "file": "clubs/142.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/fe/Qaraba%C4%9F_FK_logo.svg"
+  },
+  {
+    "id": 143,
+    "name": "FCSB BUKAREST",
+    "file": "clubs/143.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/7/78/Fcsb-logo.svg"
+  },
+  {
+    "id": 144,
+    "name": "OFI KRETA",
+    "file": "clubs/144.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f8/OFI_Crete_F.C._logo.svg"
+  },
+  {
+    "id": 145,
+    "name": "TROMSÖ IL",
+    "file": "clubs/145.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/5/57/Troms%C3%B8_IL_logo.svg"
+  },
+  {
+    "id": 146,
+    "name": "OMONIA NIKOSIA",
+    "file": "clubs/146.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/3d/AC_Omonia_logo.svg"
+  },
+  {
+    "id": 147,
+    "name": "LNZ TSCHERKASSY",
+    "file": "clubs/147.png",
+    "source": "https://assets.football-logos.cc/logos/ukraine/700x700/lnz-cherkasy.f2ae2ba0.png"
+  },
+  {
+    "id": 148,
+    "name": "UNIAO TORREENSE",
+    "file": "clubs/148.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/dc/S.C.U._Torreense_logo.svg"
+  },
+  {
+    "id": 149,
+    "name": "HAPOEL TEL AVIV",
+    "file": "clubs/149.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/5/55/Hapoel_Tel_Aviv_F.C._logo.svg"
+  },
+  {
+    "id": 150,
+    "name": "CSKA 1948 SOFIA",
+    "file": "clubs/150.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/1/1e/FC_CSKA_1948_Sofia_logo.svg"
+  },
+  {
+    "id": 151,
+    "name": "NK CELJE",
+    "file": "clubs/151.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/75/NK_Celje_logo.svg"
+  },
+  {
+    "id": 152,
+    "name": "LILLESTRÖM SK",
+    "file": "clubs/152.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/04/Lillestrom_SK_logo.svg"
+  },
+  {
+    "id": 153,
+    "name": "ARARAT ARMENIA",
+    "file": "clubs/153.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/7/73/FC_Ararat-Armenia_logo.svg"
+  },
+  {
+    "id": 154,
+    "name": "BRIGHTON H. ALBION",
+    "file": "clubs/154.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/d0/Brighton_and_Hove_Albion_FC_crest.svg"
+  },
+  {
+    "id": 155,
+    "name": "ATALANTA BERGAMO",
+    "file": "clubs/155.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f2/Atalanta_BC_new_logo.svg"
+  },
+  {
+    "id": 156,
+    "name": "AS MONACO",
+    "file": "clubs/156.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/c/cf/LogoASMonacoFC2021.svg"
+  },
+  {
+    "id": 157,
+    "name": "AJAX AMSTERDAM",
+    "file": "clubs/157.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/7/79/Ajax_Amsterdam.svg"
+  },
+  {
+    "id": 158,
+    "name": "TRABZONSPOR",
+    "file": "clubs/158.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/de/Trabzonspor_Amblem.svg"
+  },
+  {
+    "id": 159,
+    "name": "SC BRAGA",
+    "file": "clubs/159.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/7/79/S.C._Braga_logo.svg"
+  },
+  {
+    "id": 160,
+    "name": "PANAT. ATHEN",
+    "file": "clubs/160.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/8/84/Panathinaikos_F.C._logo.svg"
+  },
+  {
+    "id": 161,
+    "name": "TWENTE ENSCHEDE",
+    "file": "clubs/161.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e3/FC_Twente.svg"
+  },
+  {
+    "id": 162,
+    "name": "FC GETAFE",
+    "file": "clubs/162.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/fr/c/cd/Logo_Getafe_CF_2011.svg"
+  },
+  {
+    "id": 163,
+    "name": "ROTER STERN BELGRAD",
+    "file": "clubs/163.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/c/c2/Red_Star_Belgrade_crest.svg"
+  },
+  {
+    "id": 164,
+    "name": "FC MIDTJYLLAND",
+    "file": "clubs/164.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/dd/FC_Midtjylland_logo.svg"
+  },
+  {
+    "id": 165,
+    "name": "KAA GENT",
+    "file": "clubs/165.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f4/KAA_Gent_logo.svg"
+  },
+  {
+    "id": 166,
+    "name": "FC KOPENHAGEN",
+    "file": "clubs/166.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/2/26/FC_Copenhagen_logo.svg"
+  },
+  {
+    "id": 167,
+    "name": "FC NORDSJAELLAND",
+    "file": "clubs/167.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/2/23/FC_Nordsj%C3%A6lland_logo.svg"
+  },
+  {
+    "id": 168,
+    "name": "FC LUGANO",
+    "file": "clubs/168.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Logo_FC_Lugano_2025.svg"
+  },
+  {
+    "id": 169,
+    "name": "VV ST.TRUIDEN",
+    "file": "clubs/169.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/6/60/Sint-Truidense_VV_logo.svg"
+  },
+  {
+    "id": 170,
+    "name": "AARHUS GF",
+    "file": "clubs/170.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/ac/AGF_Aarhus_logo.svg"
+  },
+  {
+    "id": 171,
+    "name": "UNI CRAIOVA",
+    "file": "clubs/171.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/02/CS_Universitatea_Craiova_logo.svg"
+  },
+  {
+    "id": 172,
+    "name": "HAJDUK SPLIT",
+    "file": "clubs/172.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/4a/HNK_Hajduk_Split_logo.svg"
+  },
+  {
+    "id": 173,
+    "name": "PAFOS FC",
+    "file": "clubs/173.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/9b/Pafos_FC_crest.svg"
+  },
+  {
+    "id": 174,
+    "name": "HEART OF MIDLOTHIAN",
+    "file": "clubs/174.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/6/61/Heart_of_Midlothian_FC_logo.svg"
+  },
+  {
+    "id": 175,
+    "name": "ZSKA SOFIA",
+    "file": "clubs/175.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/8d/CSKA_Sofia_logo.svg"
+  },
+  {
+    "id": 176,
+    "name": "BRANN BERGEN",
+    "file": "clubs/176.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/7/71/Brann_logo.svg"
+  },
+  {
+    "id": 177,
+    "name": "FC THUN",
+    "file": "clubs/177.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/24/FC_Thun_Logo_2011.svg"
+  },
+  {
+    "id": 178,
+    "name": "IFK GÖTEBORG",
+    "file": "clubs/178.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a6/IFK_Goteborg_logo.svg"
+  },
+  {
+    "id": 179,
+    "name": "BEITAR JERUSALEM",
+    "file": "clubs/179.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/b/bd/Beitar_Jerusalem_F.C._logo.svg"
+  },
+  {
+    "id": 180,
+    "name": "MJÄLLBY AIF",
+    "file": "clubs/180.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a5/Mjallby_AIF_logo.svg"
+  },
+  {
+    "id": 181,
+    "name": "FC HRADEC KRALOVE",
+    "file": "clubs/181.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/1/16/FC_Hradec_Kralove.svg"
+  },
+  {
+    "id": 182,
+    "name": "HIBERNIAN FC",
+    "file": "clubs/182.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/03/Hibernian_FC_2026_crest.svg"
+  },
+  {
+    "id": 183,
+    "name": "DUNAJSKA STREDA",
+    "file": "clubs/183.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/29/FC_DAC_1904_Dunajsk%C3%A1_Streda_svg_logo.svg"
+  },
+  {
+    "id": 184,
+    "name": "UNIVERSITATEA CLUJ",
+    "file": "clubs/184.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/5/52/U_Cluj_Logo.svg"
+  },
+  {
+    "id": 185,
+    "name": "ETO GYÖR",
+    "file": "clubs/185.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/07/Gy%C5%91ri_ETO_FC_logoo.svg"
+  },
+  {
+    "id": 186,
+    "name": "FC RIGA",
+    "file": "clubs/186.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e9/Riga_Football_Club.svg"
+  },
+  {
+    "id": 187,
+    "name": "AEK LARNAKA",
+    "file": "clubs/187.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/f9/AEK_Larnaca_logo.svg"
+  },
+  {
+    "id": 188,
+    "name": "FK JABLONEC",
+    "file": "clubs/188.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/8/85/FK_Jablonec%2C_logo_2026.svg"
+  },
+  {
+    "id": 189,
+    "name": "FC MOTHERWELL",
+    "file": "clubs/189.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Motherwell_FC_crest.svg"
+  },
+  {
+    "id": 190,
+    "name": "ML WITEBSK",
+    "file": "clubs/190.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/99/FC_Maxline_Vitebsk_logo.svg"
+  },
+  {
+    "id": 191,
+    "name": "APOLLON LIMASSOL",
+    "file": "clubs/191.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/5/5c/Apollon_Limassol.svg"
+  },
+  {
+    "id": 192,
+    "name": "KAIRAT ALMATY",
+    "file": "clubs/192.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/0d/FC_Kairat_logo.svg"
+  },
+  {
+    "id": 193,
+    "name": "IBERIA 1999 TIFLIS",
+    "file": "clubs/193.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/6/61/FC_Iberia_1999_logo.svg"
+  },
+  {
+    "id": 194,
+    "name": "BORAC BANJA LUKA",
+    "file": "clubs/194.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/2/21/FK_Borac_Logo.svg"
+  },
+  {
+    "id": 195,
+    "name": "KAUNO ZALGIRIS",
+    "file": "clubs/195.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/f/fd/FK_Kauno_%C5%BDalgiris_logo.svg"
+  },
+  {
+    "id": 196,
+    "name": "KF EGNATIA",
+    "file": "clubs/196.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a5/Egnatia_Club_Logo.svg"
+  },
+  {
+    "id": 197,
+    "name": "KUPS KUOPIO",
+    "file": "clubs/197.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/b/bd/KuPS_logo.svg"
+  },
+  {
+    "id": 198,
+    "name": "INTER ESCALDES",
+    "file": "clubs/198.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/de/f/f4/Inter_Club_D_Escaldes.svg"
+  },
+  {
+    "id": 199,
+    "name": "LINCOLN RED IMPS",
+    "file": "clubs/199.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/6/6e/Lincoln_Red_Imps_FC_logo.svg"
+  }
+]

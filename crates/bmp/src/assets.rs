@@ -38,7 +38,7 @@ fn load(root: &Path) -> Result<Pack, String> {
 
 /// The `HD` folder of the program `exe`: the one beside it, or for a program built in the
 /// source tree (`target/...`) the tree's own.
-fn folder(exe: &Path) -> Option<PathBuf> {
+pub(crate) fn folder(exe: &Path) -> Option<PathBuf> {
     let beside = exe.with_file_name("HD");
     if beside.exists() {
         return Some(beside);

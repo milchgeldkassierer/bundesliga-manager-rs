@@ -1013,6 +1013,11 @@ impl Host {
             .inspect_err(|e| {
                 self.fatal_error(crate::game::fatal::DISK_ERROR, e);
             })?;
+        if self.mod2026
+            && let Some(id) = self.packed_crest(n, &img)
+        {
+            return Ok(id);
+        }
         let mut bitmap = Bitmap::from_image(&img);
         if !self.g.art.is_empty() {
             bitmap.art = crate::hd::sprite(n, img.width, img.height);
@@ -1044,6 +1049,20 @@ impl Host {
     /// data holds: [`Host::load_picture`] ends the game on a missing file.
     pub fn has_picture(&self, n: u16) -> bool {
         self.data.join("PIC").join(format!("{n}.VGA")).is_file()
+    }
+
+    /// Keep the logical bitmap intact. Both display layers travel with copies
+    /// through the manager cache, screen pages and mouse backups.
+    pub(crate) fn packed_crest(&mut self, n: u16, img: &vga::VgaImage) -> Option<BitmapId> {
+        if !self.hd.available || self.g.art.is_empty() || (img.width, img.height) != (38, 38) {
+            return None;
+        }
+        let (art, side) = crate::hd::crests::layers(n, img)?;
+        let mut bitmap = Bitmap::from_image(img);
+        bitmap.art = art;
+        let id = self.g.alloc(bitmap);
+        self.g.set_display_side(id, side);
+        Some(id)
     }
 
     /// MOD2026: a bitmap of the program's own picture `low` with its 2x version `high` as
