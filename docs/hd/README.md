@@ -4,7 +4,7 @@ Das Spiel startet in der ursprünglichen Darstellung (Classic). Mit **Tab** wech
 
 **Interaktiver Vergleich** · Öffne [index.html](index.html) nach dem Herunterladen lokal im Browser. Lass den Ordner `images` daneben liegen. Ziehe die Trennlinie mit der Maus oder verschiebe sie mit den Pfeiltasten am Regler.
 
-[Technik und Windows-Build](../../HD.md) · [Übergabe und Abnahme](../../uebergabe.md) · [Projekt](../../README.md)
+[SVG-Wappen im Vergleich](crests/README.md) · [Technik und Windows-Build](../../HD.md) · [Übergabe und Abnahme](../../uebergabe.md) · [Projekt](../../README.md)
 
 [Managerbüro](#managerbüro) · [Neues Spiel](#neues-spiel) · [Aufstellung](#aufstellung) · [Training](#training) · [Transfermarkt](#transfermarkt) · [Stadion](#stadion) · [Live-Spiel](#live-spiel) · [Sportnachrichten](#sportnachrichten) · [Tabelle](#tabelle) · [Ewige Bilanz](#ewige-bilanz) · [Einstellungen](#einstellungen)
 

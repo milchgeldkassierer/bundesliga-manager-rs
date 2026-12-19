@@ -1,5 +1,6 @@
 //! Screen-space artwork follows the game's blits, including offscreen pages and cursor backups.
 pub(crate) mod charts;
+pub(crate) mod crests;
 mod facilities;
 mod office_art;
 pub(crate) mod pixel2;
@@ -475,6 +476,7 @@ fn columns_follow_the_letters() {
 }
 
 struct Atlas {
+    crests: crests::Cache,
     photo: Option<press::Photo>,
     scale: usize,
     sheets: Vec<Option<sk::Pixmap>>,
@@ -637,6 +639,7 @@ impl Atlas {
             .collect();
         Self {
             scale,
+            crests: Default::default(),
             photo: None,
             sheets,
             masks,
@@ -883,6 +886,7 @@ impl View {
                 });
             }
             let sheet = match cell.sheet {
+                crests::SHEET => atlas.crests.get(cell.width as usize, s),
                 200..=229 | MOD_PHOTO => Some(press::photo(&mut atlas.photo, cell, s as u32)),
                 id => atlas
                     .sheets
@@ -967,7 +971,12 @@ impl View {
                             + dx;
                         if let Some(p) = sheet.pixels().get(j) {
                             let col = tint([p.red(), p.green(), p.blue()]);
-                            if cell.sheet == 36 {
+                            if cell.sheet == crests::SHEET {
+                                // The game's full white is DAC 60 (243 in RGB).
+                                // Keep SVG colours unmodified outside fades.
+                                [p.red(), p.green(), p.blue()]
+                                    .map(|v| ((v as u32 * light.min(243) + 121) / 243) as u8)
+                            } else if cell.sheet == 36 {
                                 // Trophy strip starts 14 rows below the top of the career panel.
                                 let mut bg = panel_blue((14 + cell.y as usize) * s + dy, 181);
                                 for (v, c) in bg.iter_mut().zip([p.red(), p.green(), p.blue()]) {

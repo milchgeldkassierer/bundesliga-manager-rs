@@ -4,6 +4,10 @@ Seit Version 1.3.0 gehört die HD-Ansicht von Weyoune zum Hauptprogramm (Linux u
 
 [Classic und HD vergleichen](docs/hd/README.md)
 
+## Vereinswappen
+
+Das optionale [Wappenpaket](HD/Wappen.zip) enthält 199 SVGs und eine PNG. Beide Ansichten verwenden dieselben Dateien. Ohne Paket bleiben die bisherigen Wappen erhalten. [Vergleichsbilder und Anleitung für eigene Pakete](docs/hd/crests/README.md)
+
 ## Ansicht wählen
 
 Standard ist die ursprüngliche Darstellung (Classic). **Tab** wechselt jederzeit zu HD und zurück. Auch der Auswahlbildschirm beim Start bietet „Original“ und „HD“ für Mod 2026 an. Die letzte Wahl steht in `Ansicht.ini` neben dem Datenordner. Nur das Titelbild erscheint immer in HD.
