@@ -151,15 +151,90 @@ fn tile_at(mx: i16, my: i16) -> Option<usize> {
 
 /// The look button at pointer position `(mx, my)`: 0 = original, 1 = HD.
 fn look_at(mx: i16, my: i16) -> Option<usize> {
-    LOOK_BUTTONS.iter().position(|&(x, w)| {
+    look_buttons().iter().position(|&(x, w)| {
         (x..x + w).contains(&mx) && (LOOK_Y + 2..LOOK_Y + LOOK_H - 2).contains(&my)
     })
+}
+
+/// Languages (`docs/i18n/PLAN.md`, D9): the buttons of the languages right of the look
+/// buttons, each named in its own language (`crate::lang::CHOICES`). They are drawn only
+/// when `crate::lang::choice_offered()`; the look buttons are then the narrower
+/// [`LOOK_BUTTONS_NARROW`] and the hint beside them moves into the line below the tiles.
+const LANG_BUTTONS: [(i16, i16); 3] = [(0xb5, 42), (0xe1, 42), (0x10d, 42)];
+const LOOK_BUTTONS_NARROW: [(i16, i16); 2] = [(0x68, 46), (0x99, 22)];
+/// Right edge of the line below the tiles when the hint of the look stands in it too.
+const HINT_RIGHT: i16 = 0x11e;
+
+/// The left edges and widths of the two look buttons.
+fn look_buttons() -> [(i16, i16); 2] {
+    if crate::lang::choice_offered() {
+        LOOK_BUTTONS_NARROW
+    } else {
+        LOOK_BUTTONS
+    }
+}
+
+/// The language button at pointer position `(mx, my)`.
+fn lang_at(mx: i16, my: i16) -> Option<usize> {
+    LANG_BUTTONS.iter().position(|&(x, w)| {
+        (x..x + w).contains(&mx) && (LOOK_Y + 2..LOOK_Y + LOOK_H - 2).contains(&my)
+    })
+}
+
+/// Draws the language buttons: the selected language is lit.
+fn draw_lang(host: &mut Host) {
+    host.set_font(2);
+    for (&(x, w), (code, name)) in LANG_BUTTONS.iter().zip(crate::lang::CHOICES) {
+        let chosen = bmp_i18n::language() == code;
+        let (face, text) = if chosen { (0xb, 8) } else { (8, 1) };
+        let (right, bottom) = (x + w - 1, LOOK_Y + LOOK_H - 3);
+        fill(host, x, LOOK_Y + 2, right, bottom, 0xb);
+        fill(host, x + 1, LOOK_Y + 3, right - 1, bottom - 1, face);
+        centered(host, name, x, x + w, LOOK_TEXT_Y, text, 0xff);
+    }
+}
+
+/// Draws the whole screen over the background, in the selected language.
+fn draw_screen(host: &mut Host, hd: bool, available: bool) -> Result<(), String> {
+    let banner = host.load_picture(BANNER)?;
+    let screen = host.screen();
+    host.g
+        .blit_bitmap(banner, 0, 0, screen, 0, -3, 0x140, BANNER_H);
+    host.g.free(banner);
+    for t in 0..TILES.len() {
+        draw_tile(host, t)?;
+    }
+    panel(host, TILE_X[0], LOOK_Y, LOOK_W, LOOK_H, false);
+    host.set_font(2);
+    text_at(host, text!(LOOK_LABEL), LOOK_LABEL_X, LOOK_TEXT_Y, 1);
+    // i18n: asked LOOK_HINT, LOOK_NO_HD
+    let hint = text!(if available { LOOK_HINT } else { LOOK_NO_HD });
+    let choice = crate::lang::choice_offered();
+    if !choice {
+        text_at(host, hint, LOOK_HINT_X, LOOK_TEXT_Y, 0xb);
+    }
+    draw_look(host, hd, available);
+    if choice {
+        draw_lang(host);
+    }
+    host.set_font(2);
+    if choice {
+        let line = [text!(HINT), b" - ", hint].concat();
+        centered(host, &line, 0, HINT_RIGHT, HINT_Y, 1, 0);
+    } else {
+        centered(host, text!(HINT), 0, 0x140, HINT_Y, 1, 0);
+    }
+    let version = PROGRAM_VERSION.as_bytes();
+    let x = VERSION_RIGHT - host.g.rastport_text_width(&host.rp, version);
+    text_at(host, version, x + 1, HINT_Y + 1, 0);
+    text_at(host, version, x, HINT_Y, 1);
+    Ok(())
 }
 
 /// Draws the two look buttons: the chosen one is lit, and "HD" is dark when it cannot be used.
 fn draw_look(host: &mut Host, hd: bool, available: bool) {
     host.set_font(2);
-    for (k, &(x, w)) in LOOK_BUTTONS.iter().enumerate() {
+    for (k, &(x, w)) in look_buttons().iter().enumerate() {
         let chosen = (k == 1) == hd;
         let (face, text) = match (chosen, k == 1 && !available) {
             (true, _) => (0xb, 8),
@@ -268,26 +343,7 @@ pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>,
         host.g.palette_set_entry(entry, r, g, b);
     }
     host.fade_mod_colours = true;
-    let banner = host.load_picture(BANNER)?;
-    let screen = host.screen();
-    host.g
-        .blit_bitmap(banner, 0, 0, screen, 0, -3, 0x140, BANNER_H);
-    host.g.free(banner);
-    for t in 0..TILES.len() {
-        draw_tile(host, t)?;
-    }
-    panel(host, TILE_X[0], LOOK_Y, LOOK_W, LOOK_H, false);
-    host.set_font(2);
-    text_at(host, text!(LOOK_LABEL), LOOK_LABEL_X, LOOK_TEXT_Y, 1);
-    let hint = if available { LOOK_HINT } else { LOOK_NO_HD };
-    text_at(host, text!(hint), LOOK_HINT_X, LOOK_TEXT_Y, 0xb);
-    draw_look(host, hd, available);
-    host.set_font(2);
-    centered(host, text!(HINT), 0, 0x140, HINT_Y, 1, 0);
-    let version = PROGRAM_VERSION.as_bytes();
-    let x = VERSION_RIGHT - host.g.rastport_text_width(&host.rp, version);
-    text_at(host, version, x + 1, HINT_Y + 1, 0);
-    text_at(host, version, x, HINT_Y, 1);
+    draw_screen(host, hd, available)?;
     // A new host hides the pointer; the game shows it with its title picture.
     host.g.mouse_pointer_show();
     let mut run = |host: &mut Host| -> Run<Choice> {
@@ -311,6 +367,26 @@ pub fn choose(host: &mut Host, hd: bool, available: bool) -> Result<Run<Choice>,
                 && hd != (k == 1)
             {
                 host.hd.modern = k == 1;
+            }
+            if ev == LEFT_DOWN
+                && crate::lang::choice_offered()
+                && let Some(k) = lang_at(mx, my)
+                && bmp_i18n::language() != crate::lang::CHOICES[k].0
+            {
+                // A language that cannot be loaded leaves the screen as it is.
+                if let Err(e) = crate::lang::choose(crate::lang::CHOICES[k].0) {
+                    eprintln!("{e}");
+                }
+                host.languages_changed();
+                host.input_wait_release()?;
+                office_show_cached_background(host)?;
+                host.g.mouse_pointer_hide(0);
+                if let Err(e) = draw_screen(host, hd, available) {
+                    eprintln!("{e}");
+                }
+                host.g.mouse_pointer_show();
+                host.screen_fade(1)?;
+                hover = None;
             }
             // Tab or a click has switched the look.
             if available && host.hd.modern != hd {

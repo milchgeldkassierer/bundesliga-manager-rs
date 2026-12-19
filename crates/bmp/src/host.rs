@@ -258,7 +258,7 @@ impl Host {
         }
         if bmp_i18n::translated() {
             // Languages: the fonts get the letters German does not have.
-            g.set_accent_glyphs();
+            g.set_accent_glyphs(true);
         }
         let rp = g.screen_open();
         g.mouse_open(true, true);
@@ -296,6 +296,14 @@ impl Host {
             host.enable_display_layer_with(hires_fonts);
         }
         Ok(host)
+    }
+
+    /// Languages: the language of the texts has changed while the program runs (the choice
+    /// on the first screen): the fonts get or lose the letters German does not have, and
+    /// the HD view forgets the pictures it painted labels into.
+    pub(crate) fn languages_changed(&mut self) {
+        self.g.set_accent_glyphs(bmp_i18n::translated());
+        self.hd.forget_labels();
     }
 
     /// MOD2026: switches the 2x display layer on, with the 2x fonts and crests that belong

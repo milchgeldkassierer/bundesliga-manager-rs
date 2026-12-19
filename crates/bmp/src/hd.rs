@@ -848,6 +848,13 @@ pub struct View {
 }
 
 impl View {
+    /// Languages: drops the pictures built so far, whose labels were painted in the
+    /// language of that moment; they are built again when they are needed.
+    pub(crate) fn forget_labels(&mut self) {
+        self.atlas = None;
+        self.last = None;
+    }
+
     pub fn new(data: &Path, enabled: bool) -> Self {
         let capture = std::env::var("BMP_HD_SHOTS")
             .ok()

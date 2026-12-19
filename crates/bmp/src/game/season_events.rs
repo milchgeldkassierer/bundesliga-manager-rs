@@ -130,7 +130,14 @@ pub fn special_date_screen(
         state.day_of_month,
         host.number_format(),
     ));
-    line.extend_from_slice(b". ");
+    // The original writes a plain ". " here, which is what the German mark gives.
+    // i18n: ctx=ordinal-date note="mark after the day of the month in the date of a special day (what follows: a blank and the month's name)"
+    super::append_ordinal(
+        &mut line,
+        state.day_of_month as u8,
+        text!("ordinal-date", b"."),
+    );
+    line.push(b' ');
     line.extend_from_slice(text!(
         super::office::MONTHS[state.month.rem_euclid(12) as usize]
     ));

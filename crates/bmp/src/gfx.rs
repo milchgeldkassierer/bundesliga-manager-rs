@@ -553,10 +553,15 @@ impl Gfx {
     }
 
     /// Languages: gives the three glyph fonts the letters another language needs
-    /// (`docs/i18n/PLAN.md`), which the German game draws as blanks. Their 2x glyphs are the
+    /// (`docs/i18n/PLAN.md`), which the German game draws as blanks, or with `on` unset
+    /// takes them away again. Their 2x glyphs are the
     /// Scale2x images, as the 2x fonts are of the original glyphs.
-    pub fn set_accent_glyphs(&mut self) {
+    pub fn set_accent_glyphs(&mut self, on: bool) {
         use bmp_formats::font::{FontId, accent_glyphs};
+        if !on {
+            self.accents = Default::default();
+            return;
+        }
         for id in FontId::ALL {
             let height = match id {
                 FontId::Micro4 => 6,

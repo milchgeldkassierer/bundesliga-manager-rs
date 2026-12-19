@@ -25,7 +25,7 @@ use bmp_formats::{cp, pal, vga};
 use game::edition::Edition;
 use video::{Mode, Vga, Window};
 
-const USAGE: &str = "usage: bmp [--data <dir>] [--lang <code>] [--version]
+const USAGE: &str = "usage: bmp [--data <dir>] [--lang <code>] [--lang-choice] [--version]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
        bmp [--data <dir>] show-scene <file> --out <out.png> [--every <n>] [--mirror]
                               [--kits <home>,<away>]
@@ -41,8 +41,10 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--lang <code>] [--version]
   --lang (or BMP_LANG) selects the language of the game's texts: de (German, the default)
   or a language of translations/, e.g. it or en; a file translations/<code>.po in the
   working directory or beside the program is read instead of the built-in one. The
-  translations are unreviewed drafts and only the converted screens use them
-  (docs/i18n/PLAN.md)
+  translations are unreviewed drafts (docs/i18n/PLAN.md)
+  --lang-choice (or BMP_LANG_CHOICE=1) shows the languages as buttons on the first screen
+  of run and remembers the chosen one in Sprache.ini beside the Mod 2026 data; without
+  it the screen is as it was and nothing is remembered
   show-scene draws every n-th frame (default 4) of the goal scene <file> of TORE/, e.g.
   13.T, into one picture; --mirror shows it as for the away side; --kits dresses the two
   sides in the kits of the Mod 2026 clubs in the rows <home> and <away> of kits.json;
@@ -91,6 +93,7 @@ fn parse_args() -> Result<Args, String> {
         match a.as_str() {
             "--data" => data = Some(PathBuf::from(it.next().ok_or("--data needs a value")?)),
             "--lang" => lang = Some(it.next().ok_or("--lang needs a value")?),
+            "--lang-choice" => lang::offer_choice(),
             _ => rest.push(a),
         }
     }
@@ -271,6 +274,16 @@ fn run_game(args: &Args) -> Result<(), String> {
         return Err("--game original needs the original's data directory as --data".into());
     }
     let ask = !is_mod && game.is_none() && (steps.is_none() || select);
+    // Languages: the language chosen on the first screen the last time, kept where the
+    // look is kept.
+    let kept = match (&mod_data, is_mod) {
+        (Some(dir), _) => Some(dir.clone()),
+        (None, true) => Some(dir.clone()),
+        (None, false) => moddata::default_dir(&dir).ok(),
+    };
+    if let Some(dir) = kept {
+        lang::recall(lang::settings_file(&dir));
+    }
     let mut edition = game;
     // MOD2026 (PRD R49): the look chosen on the same screen.
     let mut look = None;

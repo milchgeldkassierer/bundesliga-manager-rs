@@ -6,9 +6,30 @@
 //! a translator sees a changed file at the next start without building the program, and a
 //! language the program does not know yet can be tried the same way.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use bmp_i18n::Catalog;
+
+/// Whether the first screen offers the languages without being asked to
+/// (`docs/i18n/PLAN.md`, decision D9). The translations are unreviewed drafts, so a release
+/// leaves this off: a language is then only reached with `--lang`. `--lang-choice` or
+/// `BMP_LANG_CHOICE` shows the buttons for one run. Set this to `true` once a native
+/// speaker has reviewed the files.
+pub const CHOICE_BY_DEFAULT: bool = false;
+
+/// The languages the first screen offers, each named in itself: code and name. Names, not
+/// texts of the game: they are never translated.
+pub const CHOICES: [(&str, &[u8]); 3] =
+    [("de", b"DEUTSCH"), ("it", b"ITALIANO"), ("en", b"ENGLISH")];
+
+/// Set by `--lang-choice`.
+static CHOICE: AtomicBool = AtomicBool::new(false);
+/// Whether `--lang` or `BMP_LANG` named the language of this run.
+static NAMED: AtomicBool = AtomicBool::new(false);
+/// The file that remembers the language chosen on the first screen.
+static SETTINGS: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 /// The language files built into the program: code and text.
 const EMBEDDED: [(&str, &str); 2] = [
@@ -72,8 +93,72 @@ pub fn select(arg: Option<&str>) -> Result<(), String> {
     let Some(code) = arg.or(env.as_deref()).filter(|c| !c.is_empty()) else {
         return Ok(());
     };
+    NAMED.store(true, Ordering::Relaxed);
     if let Some(catalog) = load(code)? {
         bmp_i18n::install(catalog);
+    }
+    Ok(())
+}
+
+/// Shows the language buttons on the first screen in this run (`--lang-choice`).
+pub fn offer_choice() {
+    CHOICE.store(true, Ordering::Relaxed);
+}
+
+/// Whether the first screen offers the languages and remembers the chosen one.
+pub fn choice_offered() -> bool {
+    CHOICE_BY_DEFAULT
+        || CHOICE.load(Ordering::Relaxed)
+        || std::env::var_os("BMP_LANG_CHOICE").is_some_and(|v| !v.is_empty())
+}
+
+/// The file beside the data directory `data` that remembers the chosen language, like
+/// `Ansicht.ini` remembers the look.
+pub fn settings_file(data: &Path) -> PathBuf {
+    data.with_file_name("Sprache.ini")
+}
+
+/// The language code `file` remembers; `None` before the first choice.
+fn remembered(file: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let code = text.trim();
+    (!code.is_empty()).then(|| code.to_string())
+}
+
+/// Makes `code` the language of the game's texts from now on.
+pub fn switch(code: &str) -> Result<(), String> {
+    match load(code)? {
+        Some(catalog) => {
+            bmp_i18n::install(catalog);
+        }
+        None => bmp_i18n::set_language(None),
+    }
+    Ok(())
+}
+
+/// Where the first screen offers the languages: names the file that remembers the choice
+/// and selects the remembered language, unless `--lang` or `BMP_LANG` named one. A
+/// remembered language that cannot be loaded any more leaves the game German.
+pub fn recall(file: PathBuf) {
+    if !choice_offered() {
+        return;
+    }
+    if !NAMED.load(Ordering::Relaxed)
+        && let Some(code) = remembered(&file)
+        && let Err(e) = switch(&code)
+    {
+        eprintln!("{}: {e}", file.display());
+    }
+    *SETTINGS.lock().unwrap() = Some(file);
+}
+
+/// The player's choice on the first screen: selects `code` and remembers it.
+pub fn choose(code: &str) -> Result<(), String> {
+    switch(code)?;
+    if let Some(file) = SETTINGS.lock().unwrap().as_ref()
+        && let Err(e) = std::fs::write(file, code)
+    {
+        eprintln!("{}: {e}", file.display());
     }
     Ok(())
 }
@@ -92,5 +177,29 @@ mod tests {
         assert!(load("xx").unwrap_err().contains("translations/xx.po"));
         assert!(load("../it").is_err());
         assert!(load("IT").is_err());
+    }
+
+    /// A release does not show the language buttons (`docs/i18n/PLAN.md`, D9), and every
+    /// language they would offer can be loaded.
+    #[test]
+    fn the_choice_is_off_until_the_drafts_are_reviewed() {
+        // Change this line together with the constant, once the files are reviewed.
+        const { assert!(!CHOICE_BY_DEFAULT) };
+        for (code, name) in CHOICES {
+            assert!(known().contains(&code), "{code}");
+            assert!(name.iter().all(u8::is_ascii_uppercase));
+        }
+    }
+
+    #[test]
+    fn the_chosen_language_is_remembered_beside_the_data() {
+        let dir = std::env::temp_dir().join(format!("bmp-lang-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("data")).unwrap();
+        let file = settings_file(&dir.join("data"));
+        assert_eq!(file, dir.join("Sprache.ini"));
+        assert_eq!(remembered(&file), None);
+        std::fs::write(&file, "it\n").unwrap();
+        assert_eq!(remembered(&file).as_deref(), Some("it"));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }
