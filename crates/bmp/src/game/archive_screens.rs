@@ -21,6 +21,7 @@ use bmp_game::archive::{
 };
 use bmp_game::rng::NumberFormat;
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::cup_screens::cup_result_text;
 use super::league_stats::fit;
@@ -229,9 +230,12 @@ const OVERVIEW_COLS: [i16; 4] = [6, 0x30, 0x8c, 0xe8];
 /// The overview's buttons: the all-time lists, the running season's transfers, and the
 /// pages when there is more than one.
 fn overview_buttons(pages: usize) -> Vec<(&'static [u8], bool)> {
-    let mut labels: Vec<(&[u8], bool)> = vec![(ALL_TIME_BUTTON, false), (RUNNING_BUTTON, false)];
+    let mut labels: Vec<(&[u8], bool)> = vec![
+        (text!(ALL_TIME_BUTTON), false),
+        (text!(RUNNING_BUTTON), false),
+    ];
     if pages > 1 {
-        labels.extend([(PAGE_BACK, false), (PAGE_ON, false)]);
+        labels.extend([(text!(PAGE_BACK), false), (text!(PAGE_ON), false)]);
     }
     labels
 }
@@ -278,21 +282,26 @@ fn overview_screen(host: &mut Host, session: &mut Session) -> Run<Next> {
 }
 
 fn overview_draw(host: &mut Host, archive: &Archive, page: usize, pages: usize) {
-    let mut title = TITLE.to_vec();
+    let mut title = text!(TITLE).to_vec();
     if pages > 1 {
         cat(&mut title, format!("  ({}/{pages})", page + 1).as_bytes());
     }
     frame(host, &title);
     let cups = cup_names();
-    let heads: [&[u8]; 4] = [b"SAISON", b"MEISTER", b"DFB-POKAL", cups[1]];
+    let heads: [&[u8]; 4] = [
+        text!(b"SAISON"),
+        text!(b"MEISTER"),
+        text!(b"DFB-POKAL"),
+        text!(cups[1]),
+    ];
     for (x, head) in OVERVIEW_COLS.iter().zip(heads) {
         text_at(host, &text_to_upper_de(head), *x, TOP - 4, HEAD);
     }
     let seasons = archive.seasons();
     if seasons.is_empty() {
-        notice(host, NO_SEASON);
+        notice(host, text!(NO_SEASON));
     } else {
-        text_at(host, OVERVIEW_HINT, 6, row_y(ROWS), HEAD);
+        text_at(host, text!(OVERVIEW_HINT), 6, row_y(ROWS), HEAD);
     }
     for (i, season) in seasons.iter().skip(page * ROWS).take(ROWS).enumerate() {
         let y = row_y(i);
@@ -476,40 +485,40 @@ fn page_title(season: &Season, page: Page, league: usize, part: usize) -> Vec<u8
     cat(&mut title, b" - ");
     match page {
         Page::Table | Page::Crowd | Page::Scorers | Page::Assists => {
-            cat(&mut title, league_names()[league]);
+            cat(&mut title, text!(league_names()[league]));
             cat(&mut title, b" - ");
             cat(
                 &mut title,
                 match page {
-                    Page::Table => b"Abschlusstabelle".as_slice(),
-                    Page::Crowd => b"Zuschauer",
-                    Page::Scorers => b"Torj\x84ger",
-                    _ => b"Vorlagen",
+                    Page::Table => text!(b"Abschlusstabelle"),
+                    Page::Crowd => text!(b"Zuschauer"),
+                    Page::Scorers => text!(b"Torj\x84ger"),
+                    _ => text!(b"Vorlagen"),
                 },
             );
         }
         Page::Transfers => {
-            cat(&mut title, b"Transfers");
+            cat(&mut title, text!(b"Transfers"));
             counted(&mut title);
         }
         Page::Dfb | Page::Euro(_) => {
+            // i18n: asked DFB_ROUND_NAMES, EURO_ROUND_NAMES
             let (cup, names): (usize, &[&[u8]]) = match page {
                 Page::Euro(cup) => (cup, &EURO_ROUND_NAMES),
                 _ => (0, &DFB_ROUND_NAMES),
             };
-            cat(&mut title, cup_names()[cup]);
+            cat(&mut title, text!(cup_names()[cup]));
             match turns[part] {
                 Part::Round(i) => {
                     cat(&mut title, b" - ");
-                    cat(&mut title, names[i]);
+                    cat(&mut title, text!(names[i]));
                 }
                 Part::Rows(first) => {
                     let pages = turns.iter().filter(|p| matches!(p, Part::Rows(_))).count();
                     let page = first / EURO_TABLE_ROWS + 1;
-                    cat(
-                        &mut title,
-                        format!(" - Tabelle ({page}/{pages})").as_bytes(),
-                    );
+                    cat(&mut title, b" - ");
+                    cat(&mut title, text!(b"Tabelle"));
+                    cat(&mut title, format!(" ({page}/{pages})").as_bytes());
                 }
                 Part::Whole => {}
             }
@@ -538,7 +547,7 @@ fn season_draw(
             let managed = |club: u8| season.managed(club);
             draw_transfers(host, archive, &season.transfers, &managed, first);
         }
-        (Page::Transfers, _) => notice(host, NO_TRANSFERS),
+        (Page::Transfers, _) => notice(host, text!(NO_TRANSFERS)),
         (Page::Dfb, Part::Round(i)) => draw_round(host, archive, season, &season.dfb[i], false),
         (Page::Euro(cup), Part::Round(i)) => {
             // Every round before the single final has a first leg.
@@ -546,12 +555,13 @@ fn season_draw(
             draw_round(host, archive, season, &season.euro[cup - 1].rounds[i], legs);
         }
         (Page::Euro(cup), Part::Rows(first)) => draw_euro_table(host, archive, season, cup, first),
-        (Page::Dfb | Page::Euro(_), _) => notice(host, NOT_KEPT),
+        (Page::Dfb | Page::Euro(_), _) => notice(host, text!(NOT_KEPT)),
     }
     let league_page = matches!(
         page,
         Page::Table | Page::Crowd | Page::Scorers | Page::Assists
     );
+    // i18n: asked SEASON_BUTTONS
     let labels: Vec<(&[u8], bool)> = SEASON_BUTTONS
         .iter()
         .map(|&(label, button)| {
@@ -560,7 +570,7 @@ fn season_draw(
                 Button::League(l) => league_page && l == league,
                 Button::Turn(_) | Button::Other(_) => false,
             };
-            (label, selected)
+            (text!(label), selected)
         })
         .collect();
     buttons(host, &labels);
@@ -572,14 +582,25 @@ const TABLE_HEAD: &[u8] = b"PL. VEREIN";
 
 /// The final table of `league`.
 fn draw_table(host: &mut Host, archive: &Archive, season: &Season, league: usize) {
-    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
-    let heads: [&[u8]; 7] = [b"SP", b"S", b"U", b"N", b"TORE", b"DIFF", b"PKT"];
+    text_at(host, text!(TABLE_HEAD), 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 7] = [
+        text!(b"SP"),
+        // i18n: ctx=won note="column head of a table: matches won (Siege)"
+        text!("won", b"S"),
+        // i18n: ctx=drawn note="column head of a table: matches drawn (Unentschieden)"
+        text!("drawn", b"U"),
+        // i18n: ctx=lost note="column head of a table: matches lost (Niederlagen)"
+        text!("lost", b"N"),
+        text!(b"TORE"),
+        text!(b"DIFF"),
+        text!(b"PKT"),
+    ];
     for (x, head) in TABLE_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
     let rows = &season.tables[league];
     if rows.is_empty() {
-        notice(host, NOT_KEPT);
+        notice(host, text!(NOT_KEPT));
         return;
     }
     let fmt = host.number_format();
@@ -616,14 +637,20 @@ const CROWD_COLS: [i16; 5] = [0x98, 0xac, 0xd0, 0xfe, 0x122];
 
 /// The crowd table of `league`: the clubs by their average home crowd.
 fn draw_crowd(host: &mut Host, archive: &Archive, season: &Season, league: usize) {
-    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
-    let heads: [&[u8]; 5] = [b"SP", b"SCHNITT", b"GESAMT", b"STADION", b"%"];
+    text_at(host, text!(TABLE_HEAD), 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 5] = [
+        text!(b"SP"),
+        text!(b"SCHNITT"),
+        text!(b"GESAMT"),
+        text!(b"STADION"),
+        b"%",
+    ];
     for (x, head) in CROWD_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
     let rows = &season.crowds[league];
     if rows.is_empty() {
-        notice(host, NOT_KEPT);
+        notice(host, text!(NOT_KEPT));
         return;
     }
     let fmt = separated(host);
@@ -660,18 +687,18 @@ fn draw_players(
     rows: &[PlayerRow],
     by_goals: bool,
 ) {
-    text_at(host, b"PL. SPIELER", 4, TOP - 4, HEAD);
-    text_at(host, b"VEREIN", PLAYER_COLS[0], TOP - 4, HEAD);
+    text_at(host, text!(b"PL. SPIELER"), 4, TOP - 4, HEAD);
+    text_at(host, text!(b"VEREIN"), PLAYER_COLS[0], TOP - 4, HEAD);
     let heads: [&[u8]; 3] = if by_goals {
-        [b"TORE", b"VORL.", b"SP"]
+        [text!(b"TORE"), text!(b"VORL."), text!(b"SP")]
     } else {
-        [b"VORL.", b"TORE", b"SP"]
+        [text!(b"VORL."), text!(b"TORE"), text!(b"SP")]
     };
     for (x, head) in PLAYER_COLS[1..].iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
     if rows.is_empty() {
-        notice(host, NOT_KEPT);
+        notice(host, text!(NOT_KEPT));
         return;
     }
     let fmt = host.number_format();
@@ -716,11 +743,17 @@ fn draw_transfers(
     managed: &dyn Fn(u8) -> bool,
     first: usize,
 ) {
-    let heads: [&[u8]; 3] = [b"SPIELER", b"VON", b"NACH"];
+    let heads: [&[u8]; 3] = [text!(b"SPIELER"), text!(b"VON"), text!(b"NACH")];
     for (x, head) in TRANSFER_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
-    right_text(host, b"ABL\x99SE (TSD.)", TRANSFER_COLS[3], TOP - 4, HEAD);
+    right_text(
+        host,
+        text!(b"ABL\x99SE (TSD.)"),
+        TRANSFER_COLS[3],
+        TOP - 4,
+        HEAD,
+    );
     let fmt = separated(host);
     for (i, t) in transfers.iter().skip(first).take(ROWS).enumerate() {
         let y = row_y(i);
@@ -737,7 +770,7 @@ fn draw_transfers(
         let to = club_text(host, archive, t.to, FEE_X - to_x - 4);
         text_at(host, &to, to_x, y, color);
         let fee = if t.loan {
-            LOAN.to_vec()
+            text!(LOAN).to_vec()
         } else if t.fee == NO_FEE {
             NONE.to_vec()
         } else {
@@ -757,7 +790,7 @@ fn running_screen(host: &mut Host, session: &mut Session, state: &GameState) -> 
         let transfers = archive.running_transfers();
         let pages = transfers.len().div_ceil(ROWS).max(1);
         page %= pages;
-        let mut title = RUNNING_TITLE.to_vec();
+        let mut title = text!(RUNNING_TITLE).to_vec();
         cat(&mut title, &season_name(state.start_year));
         if pages > 1 {
             cat(&mut title, format!(" ({}/{pages})", page + 1).as_bytes());
@@ -770,11 +803,11 @@ fn running_screen(host: &mut Host, session: &mut Session, state: &GameState) -> 
             !name.is_empty() && managers.any(|m| state.clubs[usize::from(m.team)].name() == name)
         };
         if transfers.is_empty() {
-            notice(host, NO_TRANSFERS);
+            notice(host, text!(NO_TRANSFERS));
         } else {
             draw_transfers(host, archive, transfers, &managed, page * ROWS);
         }
-        buttons(host, &[(PAGE_BACK, false), (PAGE_ON, false)]);
+        buttons(host, &[(text!(PAGE_BACK), false), (text!(PAGE_ON), false)]);
         host.screen_fade(1)?;
         loop {
             let Some((mx, my)) = wait_click(host, session, exit)? else {
@@ -798,9 +831,14 @@ const ROUND_COLS: [i16; 4] = [8, 0x88, 0xfc, 0x11e];
 /// penalties, and with `legs` the first leg behind the return leg's result.
 fn draw_round(host: &mut Host, archive: &Archive, season: &Season, ties: &[Tie], legs: bool) {
     let heads: [&[u8]; 4] = if legs {
-        [b"HEIM", b"GAST", b"R\x9aCKSP.", b"HINSP."]
+        [
+            text!(b"HEIM"),
+            text!(b"GAST"),
+            text!(b"R\x9aCKSP."),
+            text!(b"HINSP."),
+        ]
     } else {
-        [b"HEIM", b"GAST", b"ERGEBNIS", b""]
+        [text!(b"HEIM"), text!(b"GAST"), text!(b"ERGEBNIS"), b""]
     };
     for (x, head) in ROUND_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
@@ -834,8 +872,18 @@ const EURO_COLS: [i16; 6] = [0xb2, 0xc8, 0xd8, 0xe8, 0xf6, 0x118];
 /// The final table of European cup `cup`'s league phase from row `first` on, with the
 /// bars of the places that reached the round of 16, the play-offs and nothing.
 fn draw_euro_table(host: &mut Host, archive: &Archive, season: &Season, cup: usize, first: usize) {
-    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
-    let heads: [&[u8]; 6] = [b"SP", b"S", b"U", b"N", b"DIFF", b"PKT"];
+    text_at(host, text!(TABLE_HEAD), 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 6] = [
+        text!(b"SP"),
+        // i18n: ctx=won note="column head of a table: matches won (Siege)"
+        text!("won", b"S"),
+        // i18n: ctx=drawn note="column head of a table: matches drawn (Unentschieden)"
+        text!("drawn", b"U"),
+        // i18n: ctx=lost note="column head of a table: matches lost (Niederlagen)"
+        text!("lost", b"N"),
+        text!(b"DIFF"),
+        text!(b"PKT"),
+    ];
     for (x, head) in EURO_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
@@ -976,31 +1024,32 @@ fn all_time_draw(
     page: usize,
     pages: usize,
 ) {
+    // i18n: asked ALL_TIME_LISTS
     let (order, _, name, heads) = ALL_TIME_LISTS[list];
-    let mut title = ALL_TIME_TITLE.to_vec();
-    cat(&mut title, name);
+    let mut title = text!(ALL_TIME_TITLE).to_vec();
+    cat(&mut title, text!(name));
     if pages > 1 {
         cat(&mut title, format!("  ({}/{pages})", page + 1).as_bytes());
     }
     frame(host, &title);
-    text_at(host, b"PL. SPIELER", 4, TOP - 4, HEAD);
-    text_at(host, b"VEREIN", ALL_TIME_COLS[1], TOP - 4, HEAD);
+    text_at(host, text!(b"PL. SPIELER"), 4, TOP - 4, HEAD);
+    text_at(host, text!(b"VEREIN"), ALL_TIME_COLS[1], TOP - 4, HEAD);
     for (i, (x, head)) in ALL_TIME_COLS[2..].iter().zip(heads).enumerate() {
         // The list's own number stands out.
         text_at(
             host,
-            head,
+            text!(head),
             *x,
             TOP - 4,
             if i == 0 { SELECTED } else { HEAD },
         );
     }
     if ids.is_empty() {
-        notice(host, NO_ENTRIES);
+        notice(host, text!(NO_ENTRIES));
     }
     let hint = match order {
-        AllTime::Games | AllTime::Goals | AllTime::Assists => OWN_HINT,
-        AllTime::Cards => CARD_HINT,
+        AllTime::Games | AllTime::Goals | AllTime::Assists => text!(OWN_HINT),
+        AllTime::Cards => text!(CARD_HINT),
     };
     text_at(host, hint, 6, row_y(ROWS), HEAD);
     let fmt = host.number_format();
@@ -1042,9 +1091,9 @@ fn all_time_draw(
     let mut labels: Vec<(&[u8], bool)> = ALL_TIME_LISTS
         .iter()
         .enumerate()
-        .map(|(i, &(_, label, _, _))| (label, i == list))
+        .map(|(i, &(_, label, _, _))| (text!(label), i == list))
         .collect();
-    labels.extend([(PAGE_BACK, false), (PAGE_ON, false)]);
+    labels.extend([(text!(PAGE_BACK), false), (text!(PAGE_ON), false)]);
     buttons(host, &labels);
 }
 

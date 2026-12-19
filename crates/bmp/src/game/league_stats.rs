@@ -11,6 +11,7 @@ use bmp_game::league_stats::{
 use bmp_game::match_stats::{PlayerRow, assist_table, assists, card_table, scorer_table};
 use bmp_game::rng::NumberFormat;
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::Session;
 use super::tables::{
@@ -183,9 +184,9 @@ fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) {
     line(host, 3, 0xe, 0x139, 0xe, 0xb);
     host.set_font(1);
     let p = PAGES.iter().position(|&q| q == page).unwrap_or(0);
-    let mut head = league_names()[league].to_vec();
+    let mut head = text!(league_names()[league]).to_vec();
     cat(&mut head, b" - ");
-    cat(&mut head, PAGE_TITLES[p]);
+    cat(&mut head, text!(PAGE_TITLES[p]));
     centered(host, &head, 6, 0x139, 0xb, 0xb, 7);
     host.set_font(2);
     match page {
@@ -200,8 +201,10 @@ fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) {
         Page::Cards => draw_cards(host, state, league),
     }
     fill(host, 0, 0xc0, 0x109, 0xef, 0);
+    // i18n: asked PAGE_BUTTONS, LEAGUE_BUTTONS
     let labels = PAGE_BUTTONS.iter().chain(&LEAGUE_BUTTONS);
     for (i, (label, (x, y))) in labels.zip(button_positions()).enumerate() {
+        let label = text!(*label);
         let selected = i == p || i == PAGES.len() + league;
         let color = if selected { SELECTED } else { TEXT };
         // Drawn one by one: the widget's own list is not used.
@@ -215,15 +218,21 @@ const CROWD_COLS: [i16; 5] = [0x98, 0xac, 0xd0, 0xfe, 0x122];
 /// The crowd table: the clubs by their average home crowd.
 fn draw_crowd(host: &mut Host, state: &GameState, league: usize) {
     let rows = crowd_table(state, league);
-    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
-    let heads: [&[u8]; 5] = [b"SP", b"SCHNITT", b"GESAMT", b"STADION", b"%"];
+    text_at(host, text!(TABLE_HEAD), 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 5] = [
+        text!(b"SP"),
+        text!(b"SCHNITT"),
+        text!(b"GESAMT"),
+        text!(b"STADION"),
+        b"%",
+    ];
     for (x, head) in CROWD_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
     if rows.iter().all(|r| r.matches == 0) {
         centered(
             host,
-            NO_MATCHES,
+            text!(NO_MATCHES),
             PANEL.0,
             PANEL.0 + PANEL.2,
             0x60,
@@ -275,8 +284,8 @@ fn draw_players(
     values: impl Fn(&bmp_game::state::Player) -> [u8; 3],
     empty: &[u8],
 ) {
-    text_at(host, b"PL. SPIELER", 4, TOP - 4, HEAD);
-    text_at(host, b"VEREIN", PLAYER_COLS[0], TOP - 4, HEAD);
+    text_at(host, text!(b"PL. SPIELER"), 4, TOP - 4, HEAD);
+    text_at(host, text!(b"VEREIN"), PLAYER_COLS[0], TOP - 4, HEAD);
     for (x, head) in PLAYER_COLS[1..].iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
@@ -311,18 +320,18 @@ fn draw_players(
 /// games.
 fn draw_scorers(host: &mut Host, state: &GameState, league: usize) {
     let rows = scorer_table(state, league);
-    let heads: [&[u8]; 3] = [b"TORE", b"VORL.", b"SP"];
+    let heads: [&[u8]; 3] = [text!(b"TORE"), text!(b"VORL."), text!(b"SP")];
     let values = |p: &bmp_game::state::Player| [p.counters[0], assists(p), p.counters[1]];
-    draw_players(host, state, &rows, heads, values, NO_GOALS);
+    draw_players(host, state, &rows, heads, values, text!(NO_GOALS));
 }
 
 /// The assist list: the league's players by their assists, with their league goals and
 /// games.
 fn draw_assists(host: &mut Host, state: &GameState, league: usize) {
     let rows = assist_table(state, league);
-    let heads: [&[u8]; 3] = [b"VORL.", b"TORE", b"SP"];
+    let heads: [&[u8]; 3] = [text!(b"VORL."), text!(b"TORE"), text!(b"SP")];
     let values = |p: &bmp_game::state::Player| [assists(p), p.counters[0], p.counters[1]];
-    draw_players(host, state, &rows, heads, values, NO_ASSISTS);
+    draw_players(host, state, &rows, heads, values, text!(NO_ASSISTS));
 }
 
 /// Column x positions of the fairness table: matches, yellow, yellow-red and red cards,
@@ -332,13 +341,19 @@ const CARD_COLS: [i16; 5] = [0x98, 0xb0, 0xd0, 0xfa, 0x116];
 /// The fairness table: the clubs by their cards, the fairest first.
 fn draw_cards(host: &mut Host, state: &GameState, league: usize) {
     let rows = card_table(state, league);
-    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
-    let heads: [&[u8]; 5] = [b"SP", b"GELB", b"GELB-ROT", b"ROT", b"PUNKTE"];
+    text_at(host, text!(TABLE_HEAD), 4, TOP - 4, HEAD);
+    let heads: [&[u8]; 5] = [
+        text!(b"SP"),
+        text!(b"GELB"),
+        text!(b"GELB-ROT"),
+        text!(b"ROT"),
+        text!(b"PUNKTE"),
+    ];
     for (x, head) in CARD_COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
     }
     if rows.iter().all(|r| r.matches == 0) {
-        draw_empty(host, NO_MATCHES);
+        draw_empty(host, text!(NO_MATCHES));
         return;
     }
     let fmt = host.number_format();
@@ -416,11 +431,30 @@ const COLS: [i16; 7] = [0x98, 0xaa, 0xb8, 0xc6, 0xd8, 0xfc, 0x118];
 fn draw_table(host: &mut Host, state: &GameState, league: usize, view: TableView) {
     let rows: Vec<Row> = table(state, league, view);
     let form = view == TableView::Form;
-    text_at(host, TABLE_HEAD, 4, TOP - 4, HEAD);
+    text_at(host, text!(TABLE_HEAD), 4, TOP - 4, HEAD);
     let heads: [&[u8]; 7] = if form {
-        [b"SP", b"FORM", b"", b"", b"TORE", b"DIFF", b"PKT"]
+        [
+            text!(b"SP"),
+            text!(b"FORM"),
+            b"",
+            b"",
+            text!(b"TORE"),
+            text!(b"DIFF"),
+            text!(b"PKT"),
+        ]
     } else {
-        [b"SP", b"S", b"U", b"N", b"TORE", b"DIFF", b"PKT"]
+        [
+            text!(b"SP"),
+            // i18n: ctx=won note="column head of a table: matches won (Siege)"
+            text!("won", b"S"),
+            // i18n: ctx=drawn note="column head of a table: matches drawn (Unentschieden)"
+            text!("drawn", b"U"),
+            // i18n: ctx=lost note="column head of a table: matches lost (Niederlagen)"
+            text!("lost", b"N"),
+            text!(b"TORE"),
+            text!(b"DIFF"),
+            text!(b"PKT"),
+        ]
     };
     for (x, head) in COLS.iter().zip(heads) {
         text_at(host, head, *x, TOP - 4, HEAD);
@@ -428,7 +462,7 @@ fn draw_table(host: &mut Host, state: &GameState, league: usize, view: TableView
     if rows.iter().all(|r| r.played == 0) {
         centered(
             host,
-            NO_MATCHES,
+            text!(NO_MATCHES),
             PANEL.0,
             PANEL.0 + PANEL.2,
             0x60,
@@ -518,7 +552,7 @@ fn record_lines(host: &Host, state: &GameState, f: &Facts) -> Vec<(&'static [u8]
         cents.insert(0, b'0');
     }
     cat(&mut goals, &cents);
-    cat(&mut goals, b" PRO SPIEL)");
+    cat(&mut goals, text!(b" PRO SPIEL)"));
     let opt_match = |m: &Option<Match>| {
         m.as_ref()
             .map_or(b"-".to_vec(), |m| match_text(host, state, m))
@@ -529,26 +563,34 @@ fn record_lines(host: &Host, state: &GameState, f: &Facts) -> Vec<(&'static [u8]
     };
     let best_round = f.best_round.map_or(b"-".to_vec(), |(r, g)| {
         let mut s = num(fmt, i32::from(r));
-        cat(&mut s, b". SPIELTAG (");
+        // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows: ' SPIELTAG (')"
+        super::append_ordinal(&mut s, r, text!("ordinal-day", b"."));
+        cat(&mut s, text!(b" SPIELTAG ("));
         cat(&mut s, &num(fmt, i32::from(g)));
-        cat(&mut s, b" TORE)");
+        cat(&mut s, text!(b" TORE)"));
         s
     });
     vec![
-        (b"SPIELE" as &[u8], num(fmt, i32::from(f.matches))),
-        (b"TORE", goals),
-        (b"HEIMSIEGE", share(host, f.home_wins, f.matches)),
-        (b"UNENTSCHIEDEN", share(host, f.draws, f.matches)),
-        (b"AUSW[RTSSIEGE", share(host, f.away_wins, f.matches)),
-        (b"ZU-NULL-SPIELE", share(host, f.clean_sheets, f.matches)),
-        (b"H|CHSTER HEIMSIEG", opt_match(&f.biggest_home_win)),
-        (b"H|CHSTER AUSW.-SIEG", opt_match(&f.biggest_away_win)),
-        (b"TORREICHSTES SPIEL", opt_match(&f.most_goals)),
-        (b"TORREICHSTER SPIELTAG", best_round),
-        (b"BESTER ANGRIFF", opt_club(&f.best_attack)),
-        (b"BESTE ABWEHR", opt_club(&f.best_defence)),
-        (b"MEISTE SIEGE", opt_club(&f.most_wins)),
-        (b"MEISTE REMIS", opt_club(&f.most_draws)),
+        (text!(b"SPIELE"), num(fmt, i32::from(f.matches))),
+        (text!(b"TORE"), goals),
+        (text!(b"HEIMSIEGE"), share(host, f.home_wins, f.matches)),
+        (text!(b"UNENTSCHIEDEN"), share(host, f.draws, f.matches)),
+        (text!(b"AUSW[RTSSIEGE"), share(host, f.away_wins, f.matches)),
+        (
+            text!(b"ZU-NULL-SPIELE"),
+            share(host, f.clean_sheets, f.matches),
+        ),
+        (text!(b"H|CHSTER HEIMSIEG"), opt_match(&f.biggest_home_win)),
+        (
+            text!(b"H|CHSTER AUSW.-SIEG"),
+            opt_match(&f.biggest_away_win),
+        ),
+        (text!(b"TORREICHSTES SPIEL"), opt_match(&f.most_goals)),
+        (text!(b"TORREICHSTER SPIELTAG"), best_round),
+        (text!(b"BESTER ANGRIFF"), opt_club(&f.best_attack)),
+        (text!(b"BESTE ABWEHR"), opt_club(&f.best_defence)),
+        (text!(b"MEISTE SIEGE"), opt_club(&f.most_wins)),
+        (text!(b"MEISTE REMIS"), opt_club(&f.most_draws)),
     ]
 }
 
@@ -558,7 +600,7 @@ fn draw_records(host: &mut Host, state: &GameState, league: usize) {
     if f.matches == 0 {
         centered(
             host,
-            NO_MATCHES,
+            text!(NO_MATCHES),
             PANEL.0,
             PANEL.0 + PANEL.2,
             0x60,

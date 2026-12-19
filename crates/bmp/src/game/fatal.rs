@@ -69,6 +69,7 @@ pub fn fatal_error_exit(
     }
     host.g.rastport_clear(&host.rp, 0);
     host.set_font(3);
+    // i18n: asked ERROR_TEXTS
     ui_draw_text_centered_shadow(
         &mut host.g,
         &mut host.rp,

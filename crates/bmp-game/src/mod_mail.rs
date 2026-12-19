@@ -8,6 +8,8 @@
 //! is deleted after three half-weeks. They bear the date of the day and draw no random
 //! number, so the game goes on exactly as without them.
 
+use bmp_i18n::text;
+
 use crate::archive::{Feat, Milestone};
 use crate::finance::message_queue_add_today;
 use crate::rng::{NumberFormat, format_long_thousands};
@@ -159,14 +161,14 @@ fn new_on_transfer_list_lines(state: &GameState, before: &[u8]) -> Option<[Vec<u
     let counts: Vec<Vec<u8>> = (0..POSITIONS.len())
         .map(|k| (k, new.iter().filter(|&&p| position(p) == k).count()))
         .filter(|&(_, n)| n != 0)
-        .map(|(k, n)| [&number(n as u32)[..], b" ", POSITIONS[k]].concat())
+        .map(|(k, n)| [&number(n as u32)[..], b" ", text!(POSITIONS[k])].concat())
         .collect();
     let name = state.players[usize::from(best)].name();
     Some([
-        TRANSFERS_HEAD.to_vec(),
+        text!(TRANSFERS_HEAD).to_vec(),
         counts.join(&b", "[..]),
         [
-            b"Bester: ",
+            text!(b"Bester: "),
             name,
             b" (",
             &number(strength(best) as u32),
@@ -202,16 +204,16 @@ pub fn milestones(state: &mut GameState, switches: ModSwitches, reached: &[Miles
 /// The three lines of the mail about `milestone` of the player `name`.
 pub fn milestone_lines(name: &[u8], milestone: &Milestone) -> [Vec<u8>; 3] {
     let (verb, what): (&[u8], &[u8]) = match milestone.feat {
-        Feat::Games => (b"macht sein ", b". Spiel"),
-        Feat::Goals => (b"schie~t sein ", b". Tor"),
-        Feat::Assists => (b"gibt seine ", b". Vorlage"),
-        Feat::Yellow => (b"sieht seine ", b". Gelbe Karte"),
-        Feat::Red => (b"sieht seine ", b". Rote Karte"),
+        Feat::Games => (text!(b"macht sein "), text!(b". Spiel")),
+        Feat::Goals => (text!(b"schie~t sein "), text!(b". Tor")),
+        Feat::Assists => (text!(b"gibt seine "), text!(b". Vorlage")),
+        Feat::Yellow => (text!(b"sieht seine "), text!(b". Gelbe Karte")),
+        Feat::Red => (text!(b"sieht seine "), text!(b". Rote Karte")),
     };
     [
         name.to_vec(),
         [verb, &number(milestone.count), what].concat(),
-        b"f}r den Verein.".to_vec(),
+        text!(b"f}r den Verein.").to_vec(),
     ]
 }
 

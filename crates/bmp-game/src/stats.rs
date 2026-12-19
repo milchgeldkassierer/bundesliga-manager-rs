@@ -8,6 +8,7 @@
 
 use bmp_formats::mana::ManaDat;
 use bmp_formats::savegame::{BLOCK_PLAYERS, BLOCK_SQUADS, BLOCKS};
+use bmp_i18n::text;
 
 use crate::league::{NO_MATCH, NOT_PLAYED, round_results};
 use crate::league_layout::{is_mod2026, layout};
@@ -633,7 +634,7 @@ pub fn player_injure(state: &mut GameState, rng: &mut Rng, group: usize, slot: u
     s.status |= 2;
     s.injury = kind as u8;
     s.lineup_position = 0;
-    [&b" ("[..], INJURY_NAMES[kind], b")"].concat()
+    [&b" ("[..], text!(INJURY_NAMES[kind]), b")"].concat()
 }
 
 /// MOD2026 (PRD R42): an injury of a mod game.
@@ -715,7 +716,7 @@ pub const MOD_INJURY_WEIGHTS: i16 = {
 /// MOD2026 (PRD R42): the name of injury type `kind` in a mod game; a type past the list
 /// wraps around, as the live match does with the original's.
 pub fn mod_injury_name(kind: u8) -> &'static [u8] {
-    MOD_INJURIES[usize::from(kind) % MOD_INJURIES.len()].name
+    text!(MOD_INJURIES[usize::from(kind) % MOD_INJURIES.len()].name)
 }
 
 /// MOD2026 (PRD R42): [`player_injure`] of a mod game: the third skill drops as in the
@@ -745,7 +746,7 @@ pub fn mod_player_injure(
     s.status |= 2;
     s.injury = kind as u8;
     s.lineup_position = 0;
-    [&b" ("[..], MOD_INJURIES[kind].name, b")"].concat()
+    [&b" ("[..], text!(MOD_INJURIES[kind].name), b")"].concat()
 }
 
 /// How much a player wants to leave: his age, times 85 % for a goalkeeper or 100 % otherwise,
