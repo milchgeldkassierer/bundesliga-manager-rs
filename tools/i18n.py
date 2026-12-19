@@ -66,11 +66,18 @@ TOOL_FILES = {"crates/bmp/src/main.rs", "crates/bmp/src/compare.rs", "crates/bmp
 # Crates and files without any text of the game (file formats, sound, the language layer).
 NO_TEXT_PREFIXES = ("crates/bmp-formats/", "crates/bmp-sound/", "crates/bmp-i18n/", "crates/bmp/src/audio.rs")
 # Literals that look like texts and are none: file magics, settings values, names of files.
-NOT_TEXT = {b"BMPMOD26", b"BMPNEWS1", b"MZ", b"Modern", b"Classic", b"PIC", b"TORE", b"ANZAHL", b"MOD 2026\x00",
+NOT_TEXT = {b"BMPMOD26", b"BMPNEWS1", b"MZ", b"Modern", b"Classic", b"PIC", b"BMPLEDG1", b"MOD 2026\x00",
             b"Mod 2026 data directory, written by `bmp mod2026 build`.\n"}
 # Constants whose strings are data, not words: the fixture permutations (letters are team
 # slots) and the caption the icon sheet generator redraws to check its font.
-DATA_ITEMS = {("crates/bmp-game/src/league.rs", "PAIRINGS"), ("crates/bmp-game/src/mod2026.rs", "SIEGER")}
+DATA_ITEMS = {
+    ("crates/bmp-game/src/league.rs", "PAIRINGS"),
+    ("crates/bmp-game/src/mod2026.rs", "SIEGER"),
+    # The languages' own names on the first screen.
+    ("crates/bmp/src/lang.rs", "CHOICES"),
+    # The ordinal marks of the original's English and French editions.
+    ("crates/bmp/src/game/mod.rs", "append_ordinal_suffix"),
+}
 DIAGNOSTIC_MACROS = {
     "eprintln", "println", "print", "eprint", "format", "panic", "assert", "assert_eq", "assert_ne",
     "debug_assert", "debug_assert_eq", "debug_assert_ne", "unreachable", "unimplemented", "todo", "write",
@@ -955,6 +962,21 @@ def cmd_update(args) -> int:
         if o:
             t.msgstr, t.flags, t.remarks = o.msgstr, [f for f in o.flags if f == "fuzzy"], o.remarks
         out.append(t)
+    # A text that moved (another module asks for it now, or it got a name of its own)
+    # starts from the translation its German wording had: the one of its module, else the
+    # one all other places agree on. It is a draft again.
+    known: dict = defaultdict(list)
+    for e in old:
+        if e.msgstr and not e.obsolete:
+            known[e.msgid].append(e)
+    for t in out:
+        if t.msgstr or t.msgid not in known:
+            continue
+        module = t.ctxt.split("|")[0]
+        same = [e for e in known[t.msgid] if e.ctxt.split("|")[0] == module]
+        texts = {e.msgstr for e in (same or known[t.msgid])}
+        if len(texts) == 1:
+            t.msgstr, t.flags = texts.pop(), ["fuzzy"]
     gone = [e for e in have.values() if e.msgstr]
     for e in gone:
         e.obsolete, e.comments, e.refs = True, [], []
@@ -978,6 +1000,11 @@ def cmd_apply(args) -> int:
             print(f"unknown id {ident!r}", file=sys.stderr)
             continue
         text = text.rstrip("\r")
+        # A third column says where the wording comes from (a foreign edition of the game,
+        # with the source): it is kept with the entry as a remark.
+        text, _, source = text.partition("\t")
+        if source.strip():
+            e.remarks = [r for r in e.remarks if not r.startswith("# source:")] + ["# source: " + source.strip()]
         # Blanks at the ends are part of some texts: "·" stands for one in a work list.
         e.msgstr = text.replace("·", " ").replace("\\n", "\n")
         if args.reviewed:
@@ -1097,7 +1124,7 @@ def cmd_check(args) -> int:
             counts["fuzzy" if e.fuzzy else "reviewed"] += 1
             src.msgstr = e.msgstr  # limits always come from the template
             for ch in e.msgstr:
-                if ord(ch) > 0x7E and ch not in "ÄÖÜäöüß€":
+                if ord(ch) > 0x7E and ch not in "ÄÖÜäöüß€" and ch not in textenc.TO_ACCENT:
                     accents[ch] += 1
             for sev, msg in check_entry(fonts, code, src):
                 if sev == "warning" and args.errors_only:
@@ -1328,7 +1355,19 @@ def cmd_drawn(args) -> int:
     seen: dict = {}
     for line in Path(args.log).read_text(encoding="utf-8", errors="replace").split("\n"):
         if line and line not in seen:
-            hits = [w for w in words if w in line]
+            # A whole text, or a longer one inside a short line: the mod's newspaper prose is
+            # German on purpose and holds many of the short words.
+            body = line.strip()
+            hits = [
+                w
+                for w in words
+                if w in line
+                and (
+                    body.strip(" :.!?()-=,") == w
+                    or (len(body) <= len(w) + 14 and (" " in w or len(w) >= 8))
+                    or (" " in w and len(w) >= 12)
+                )
+            ]
             if hits:
                 seen[line] = max(hits, key=len)
     by: dict = defaultdict(list)
