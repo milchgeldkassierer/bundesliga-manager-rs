@@ -1,3 +1,72 @@
+# Übergabe · SpielszenenHD → Hauptspiel
+
+**Basis** [v1.3.0 · cc627d8](https://github.com/milchgeldkassierer/bundesliga-manager-rs/commit/cc627d865a8f61205b66da3f2153eaaa1bcd136b) · **Labor** Build 005 · **Referenz** Build 004 · 19.12.2026
+
+[Labor bauen](tools/scene-qa/README.md) · [Datenvertrag](tools/scene-qa/interface.md) · [Tasten](tools/scene-qa/Anleitung.txt) · [Titelbilder](tools/scene-qa/vorschau/Titel.png)
+
+**Status für den nächsten Agenten.** Dieser Branch aktualisiert das eigenständige Werkzeug unter `tools/scene-qa`. Die vier Spiel-Crates, der Root-Workspace, das HD-Paket und die Originaldaten bleiben auf dem Stand der Basis. Ein Git-Merge allein aktualisiert daher das Labor. Die Integration in die Spielwiedergabe ist noch zu implementieren. Der historische Bericht weiter unten betrifft die bereits abgeschlossene HD-Integration von 1.3.0.
+
+## Was Build 005 zeigt
+
+- Classic, aktueller Build und unmittelbarer Vorgänger laufen im Labor einzeln, nebeneinander oder im Dreiervergleich. 004 ist die eingefrorene Referenz für 005. Die öffentliche Engine-Version 1.0 ist für die Auslieferung im Spiel reserviert.
+- Pixel-HD zeichnet per CPU auf 728 × 384 Pixeln. Figuren mit individuellen Merkmalen, Torhüter, Ball, Schatten, Netz und Zwischenposen folgen der TORE-Zeitachse. Spieler werden über Bewegungsbahnen zugeordnet. Ein Objektplatz ist keine Spieler-ID. Kontakte sind Schätzungen und dürfen keine Statistik verändern.
+- Vier Größenklassen mit drei Zuständen, fünf Wetterlagen, Tag und Flutlicht, Personal, Fanbewegung, Derby- und Pokalbanden. Zusammenhängende Gruppen belegen zuerst die vorderen Reihen und Fanblöcke. Bei 0 % bleiben die Ränge leer. Neutrale Finals haben gleich große Fanbereiche und eigene Motive für Berlin, Wembley, Sevilla und Prag.
+- Der optionale Torjubel hängt 0,8 Sekunden an das letzte reguläre Bild an. Bei unklarer Zuordnung jubelt die Gruppe. Kamera und Ball bleiben dabei stehen. Eine Titelentscheidung ist eine separate HD-Sequenz.
+- Acht Titelabläufe beginnen mit einer Chance ohne Treffer. Danach folgen Schlusspfiff, Einblendung, Jubel vor den Fans, fünf einlaufende Ersatzspieler und Reaktionen des Gegners. Variante 5 zeigt einen Konter des Siegers, die übrigen sieben einen Angriff der unterlegenen Mannschaft.
+
+## Welche Teile wohin gehören
+
+| Quelle im Labor | Aufgabe beim Einbau |
+|---|---|
+| [src/render.rs](tools/scene-qa/src/render.rs) und [src/classic.rs](tools/scene-qa/src/classic.rs) | Laboradapter für Classic und `Clip`. Im Spiel die vorhandene Classic-Ausgabe und den bereits gespiegelten Clip behalten. |
+| [src/pixel2](tools/scene-qa/src/pixel2) | Aktueller Renderer. `atmosphere.rs` löst den Kontext auf, `venue.rs`, `seating.rs`, `stadium.rs` und `finals.rs` bilden den Hintergrund. |
+| [movement/flow](tools/scene-qa/src/pixel2/movement/flow) | `Motion::new` → `Movement::new` → `Flow::new` einmal pro Clip. `Flow::draw` für Bild und Phase, `Flow::celebrate` für Torjubel. `Strict::fallback(n)` vor dem Zeichnen prüfen. |
+| [title.rs](tools/scene-qa/src/pixel2/movement/flow/title.rs) und [ui/titles.rs](tools/scene-qa/src/ui/titles.rs) | `Award` und `Show` sind die Vorlage für Titel. Labortasten, SDL-Audioqueue und erzwungene Varianten bleiben im Werkzeug. Text und Schlusspfiff im Spiel über die dortigen Dienste ausgeben. |
+| `src/build004`, `src/broadcast`, `qa.rs`, `ui.rs`, `main.rs` | Referenz, Versuchscode, Prüfungen und Bedienung ausschließlich im Labor belassen. Die älteren Stilquellen aus 1.3.0 sind ebenfalls kein Ziel für den Merge. |
+
+## Empfohlene Reihenfolge
+
+1. **Basis prüfen.** `git fetch origin`, `git merge-base origin/main origin/SpielszenenHD` und `git diff --stat origin/main...origin/SpielszenenHD`. Änderungen auf main seit der Basis berücksichtigen. Labor vor dem Umbau als optische Referenz bauen. Die beiden Cargo-Workspaces getrennt lassen.
+2. **Adapter erhalten.** In [hd/pixel2/mod.rs](crates/bmp/src/hd/pixel2/mod.rs) den bestehenden `Playback` und die Schnittstellen `new`, `set_frame`, `update` weiterführen. Den Laborordner nicht blind darüberkopieren. `crate::pixel2`, `crate::text`, `Stage`, `Item`, `resize` und QA-Module sind im Spiel anders organisiert. Renderer möglichst gemeinsam nutzen, aber keine Abhängigkeit von `bmp-game` auf SDL oder das Labor erzeugen. Debug- und QA-Code getrennt kompilieren.
+3. **Partiekontext durchreichen.** [ticker_chance und SeasonUi](crates/bmp-game/src/season.rs) kennen Ereignis, Teams und Laufzeitdaten. `SeasonUi::goal_scene` übergibt bisher `state, rng, goal, side, penalty, teams`. Einen neutralen Kontext ergänzen und alle Aufrufer, Test-Doubles und die [Spielimplementierung](crates/bmp/src/game/season.rs) mitziehen. Im Frontend `MatchContext::for_chance` und `venue()` verwenden. [interface.md](tools/scene-qa/interface.md) beschreibt Fallbacks, Stadiondaten und die Zuschauer-Markierung. Kontext nach Saison, Tag, Wettbewerb und Paarung trennen. Wetter bleibt bei Wiederholung und jedem Angriff derselben Partie stabil.
+4. **Normale Chance einhängen.** [game/goal_scene.rs](crates/bmp/src/game/goal_scene.rs) wählt und spiegelt die Szene bereits. Die doppelte Umrechnung von `side` und `scoring_side` nicht nochmals in `Clip::new` anwenden. Finale Koordinaten und ermittelte Keeper übernehmen. Das Spiel liefert zwölf RGB-Farben mit `scene_kits::match_colours`, das Labor nimmt zwei Vereinsindizes. Den vorhandenen Farbpfad einschließlich Ausweichtrikots erhalten. `scene_count`, `recent_kinds`, RNG, Dateiauswahl, Autor und Rückgabewert für Elfmeter unverändert lassen.
+5. **Erstes und letztes Bild prüfen.** [live_match.rs](crates/bmp/src/game/live_match.rs), [hd.rs](crates/bmp/src/hd.rs) und `pixel2::midfield` benötigen bereits vor dem ersten Frame dieselbe Umgebung. Den vorbereiteten HD-Puffer beim Szenenbeginn sofort anzeigen. Kein Aufblitzen der Originalgrafik. `Playback::phase` weiter aus BIOS-Ticks ableiten. Bei deaktivierten Zwischenbildern ist die Phase null. Beim Torjubel zusätzlich die Nachlaufzeit im Zeichencache berücksichtigen, sonst friert die letzte Pose ein. Bei Wiederholung, Abbruch und Spielende die Puffer und Eingabesperren zuverlässig freigeben.
+6. **Titel getrennt integrieren.** Die folgenden Ereignisse vor der vorhandenen Siegeranzeige nutzen. Das Labor demonstriert den Ablauf, es entscheidet keinen echten Titel. Keine künstliche Torchance als Tickerereignis zurückschreiben.
+
+## Titel und Wettbewerbscodes
+
+| Anlass | `TickerEvent.comp` | Siegeranzeige `comp` | Titelvarianten |
+|---|---|---|---|
+| Meister der 1. Liga | 0 | 0 | 1–5 |
+| DFB-Pokal | 10 | 1 | 1–5 |
+| Champions League | 11 ohne Relegation | 2 | 6–7 |
+| Conference League | 12 | 3 | 1–5 |
+| Europa League | 13 | 4 | 1–5 |
+| Triple desselben Vereins in derselben Saison | aus drei bestätigten Titeln | kein eigener Code | nur 8 |
+
+**Die Zahlensysteme unterscheiden sich.** Die Liga-Tickercodes 1 und 2 stehen für die unteren Ligen. Pokalzeile 1 kann Relegation sein. `manager_or_kind` trennt Europas Wettbewerbe nicht. Die INI-Indizes sind ebenfalls keine Wettbewerbs-IDs.
+
+- **Meisterschaft.** In 1.3.0 ruft [season.rs](crates/bmp-game/src/season.rs) `championship_winner` bei `tier == 0 && pos == 0` in der Saisonabrechnung auf. Das ist kein Signal für eine vorzeitig mathematisch gesicherte Meisterschaft. Dafür wäre ein eigener Nachweis nach allen relevanten Ergebnissen notwendig. `SeasonUi::title(Title::League)` ist nur eine Überschrift.
+- **Pokale.** [cups.rs](crates/bmp-game/src/cups.rs) meldet `CupDrawUi::title_winner` über `SeasonUi::cup_winner`. [game/season.rs](crates/bmp/src/game/season.rs) ruft für beide Wege `screen_title_winner` auf. `m` ist der Managerindex. Die Gewinnerseite über Vereins-ID und ursprüngliche Paarung ermitteln. Die Pokalslots können in diesem Moment bereits umsortiert sein. Abbruch über `check`, `keep` und `Quit` beibehalten.
+- **Triple.** Aktuellen Erstligameister, DFB- und Champions-League-Sieger derselben Saison abgleichen. `winner_07ac` und `winner_07ad` enthalten für inländische Gewinner Vereins-ID plus eins. Null ist kein Nachweis. Die Titelzähler der gesamten Karriere reichen nicht. Nach Bestätigung des dritten Titels Variante 8 einmalig anstelle der regulären Variante zeigen. Die Reihenfolge der Wettbewerbe darf keine Rolle spielen. Der Laborfall setzt das Triple in Wembley an. Für den Einbau Auszeichnung und tatsächlichen letzten Spielort trennen.
+- **Ausnahmen.** Keine erfundene Führung nach einem Remis, Elfmeterschießen, kampflosen Sieg oder einer Entscheidung auf einem anderen Platz. In solchen Fällen die letzte Chance auslassen und direkt jubeln oder zur bestehenden Siegeranzeige zurückkehren. Bei unbekannter Paarung, deaktivierten Szenen und automatischem Durchlauf den bestehenden Spielablauf respektieren.
+- **Darstellung.** Nur in Mod 2026 bei aktiver HD-Szenendarstellung starten. Die Auswahl im Labor ist 1-basiert, `Award::draw` liefert 0–7. Im Spiel `forced=None` und einen separaten visuellen Seed verwenden. Keine Abfrage der Labor-INI. Bei laufender Titelanimation die Umschaltung auf Classic kurz sperren. In [host.rs](crates/bmp/src/host.rs) auch Tab, N, TextInput und gehaltene Tasten berücksichtigen. Pause und Beenden müssen funktionieren. Bei normalen Szenen bleibt Tab für die Oberfläche, N für Classic-Szenen und M für Zwischenbilder erhalten. Im Labor spiegelt M die Seite.
+
+## Abnahme vor dem Merge
+
+- [Build und Prüflauf](tools/scene-qa/README.md) im eigenen Workspace durchführen. Unter Windows x64 wurden 18 Rust-Tests, die Ansichts-, Stadion-, Final-, Jubel- und Titelprüfungen sowie die beiden Datensätze mit 94 und 174 Szenen und jeweils 20 Generatorfällen in beiden Richtungen geprüft. Die Testergebnisse beziehen sich auf das Labor. Eine vollständige Karriere im integrierten Spiel steht aus.
+- Im Hauptprojekt nach der Integration `cargo test --workspace --locked` und die Prüfungen aus [HD.md](HD.md) ausführen. Vergleich bei gleichen Eingaben mit und ohne HD für Spielstand, Statistik, Zufallsfolge und Replays. Daten ohne HD-Ordner, Classic-Start, Originalmodus, unbekannte Sprites, parallele Partien und beide Heimseiten abdecken.
+- Die acht Titelvarianten, Sieg im Elfmeterschießen, Relegation, mehrere Manager, unterschiedliche Reihenfolgen der drei Triple-Titel, Speichern/Laden und die Freigabe aller Tasten nach Abbruch testen. Schrift, Schlusspfiff und Tonstärke manuell prüfen.
+- **Linux für Build 005 ist ungetestet.** Die Windows-Ordnerauswahl im Labor verwendet Shell32 und Ole32. Keine dieser Abhängigkeiten ins Spiel übernehmen. Den Linux-Spielbuild und die Audioausgabe separat verifizieren.
+- Keine Originalbilder, TORE-Dateien, Musik, privaten Pfade, INI-Dateien, Spielstände, DLLs oder gebauten Programme hinzufügen. Die beiden Vorschauen zeigen die prozedural gezeichneten HD-Szenen. Inconsolata wird mit OFL mitgeliefert.
+
+---
+
+## Archiv · abgeschlossene Übergabe bis 1.3.0
+
+Ab hier folgt der ältere Bericht mit seiner damaligen Aufgabenstellung und Plattformabnahme. Für den aktuellen Branch gelten die Hinweise oben.
+
+
 # Übergabe für den Merge von HD nach main
 
 > **Erledigt am 17.12.2026.** Der Branch `HD` (Stand `fcf755d`) ist als Version 1.3.0 übernommen. Abweichend von dieser Übergabe startet das Spiel in Classic, nur das Titelbild ist immer HD, und der Auswahlbildschirm bietet beide Ansichten an ([PRD R49](docs/mod2026/PRD.md)). Der Text unten beschreibt den Stand der Übergabe. Das Ergebnis der Abnahme unter Linux steht [am Ende](#ergebnis-der-abnahme-unter-linux).

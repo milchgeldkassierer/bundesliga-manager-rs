@@ -1,4 +1,5 @@
 #![windows_subsystem = "windows"]
+mod broadcast;
 mod classic;
 use bmp_formats::tore::{self, Bitmap, Scene};
 use bmp_game::scene_kits;
@@ -21,12 +22,20 @@ fn raster(b: &Bitmap, p: &[Col; 256]) -> sk::Pixmap {
     out
 }
 
-mod art;
-const SCALES: [u32; 4] = [1, 4, 12, 12];
-const NAMES: [&str; 4] = ["Classic", "Pixel-HD", "Handgezeichnet", "Retro-2,5D"];
-fn path(i: usize) -> PathBuf {
-    Path::new("Assets").join(["Classic", "Pixel-HD", "Handgezeichnet", "Retro-25D"][i])
-}
+#[allow(dead_code)]
+mod build004;
+mod pixel2;
+const PREVIOUS: usize = 6;
+const GRID: [usize; 3] = [0, PREVIOUS, 5];
+const NAMES: [&str; 7] = [
+    "Classic",
+    "Basis",
+    "Bewegung",
+    "Strikt",
+    "3D",
+    "Pixel-HD · 005",
+    "Vorgänger · 004",
+];
 struct Pen(sk::PathBuilder);
 impl ttf_parser::OutlineBuilder for Pen {
     fn move_to(&mut self, x: f32, y: f32) {
@@ -58,15 +67,9 @@ fn text(
     let s = size as f32 / face.units_per_em() as f32;
     let mut paint = sk::Paint::default();
     paint.set_color_rgba8(c[0], c[1], c[2], 255);
-    let advance = |ch| {
-        let glyph = face.glyph_index(ch);
-        glyph
-            .and_then(|g| face.glyph_hor_advance(g))
-            .map_or(size as f32 * 0.5, |v| v as f32 * s)
-    };
     let mut dx = x as f32
         - if center {
-            t.chars().map(advance).sum::<f32>() / 2.
+            t.chars().count() as f32 * size as f32 * 0.25
         } else {
             0.
         };
@@ -84,29 +87,34 @@ fn text(
                 );
             }
         }
-        dx += advance(ch);
+        dx += size as f32 * 0.5;
     }
 }
 fn font() -> ttf_parser::Face<'static> {
-    let data = fs::read("Assets/Tektur.ttf").unwrap();
+    let data = fs::read("Assets/Inconsolata.ttf").unwrap();
     let mut f = ttf_parser::Face::parse(data.leak(), 0).unwrap();
     f.set_variation(ttf_parser::Tag::from_bytes(b"wght"), 700.);
     f
 }
 
 mod render;
-use render::{ArtSet, Clip, resize};
+use render::{Clip, resize};
 use std::time::{Duration, Instant};
 struct Item {
     name: String,
     scene: Scene,
 }
-fn library(dir: &Path) -> Vec<Item> {
+fn library(dir: &Path, full: bool, full31: bool) -> (Vec<Item>, pixel2::strict::qa::Report) {
     let mut items = vec![];
-    for entry in fs::read_dir(dir.join("TORE"))
-        .expect("TORE fehlt")
-        .flatten()
-    {
+    let mut errors = vec![];
+    for entry in fs::read_dir(dir.join("TORE")).expect("TORE fehlt") {
+        let entry = match entry {
+            Ok(v) => v,
+            Err(e) => {
+                errors.push(e.to_string());
+                continue;
+            }
+        };
         let name = entry.file_name().to_string_lossy().to_uppercase();
         let Some((num, ext)) = name.split_once('.') else {
             continue;
@@ -114,17 +122,30 @@ fn library(dir: &Path) -> Vec<Item> {
         if !matches!(ext, "T" | "V" | "TE" | "VE" | "TJ" | "VJ") || num.parse::<u32>().is_err() {
             continue;
         }
-        match tore::parse_scene(&fs::read(entry.path()).unwrap_or_default()) {
+        let parsed = fs::read(entry.path())
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| {
+                let scene = tore::parse_scene(&bytes).map_err(|e| e.to_string())?;
+                if scene.frames.is_empty() || scene.to_bytes() != bytes {
+                    return Err("Datei nicht verlustfrei lesbar".to_string());
+                }
+                Ok(scene)
+            });
+        match parsed {
             Ok(scene) => items.push(Item { name, scene }),
-            Err(e) => eprintln!("{name}: {e}"),
+            Err(e) => errors.push(format!("{name}: {e}")),
         }
     }
     items.sort_by_key(|a| {
         let (n, e) = a.name.split_once('.').unwrap();
         (n.parse::<u32>().unwrap(), e.to_owned())
     });
+    let mut qa = pixel2::strict::qa::check(dir, &items, errors, full);
     assert!(!items.is_empty(), "Keine gültigen Szenen in TORE");
-    items
+    if qa.ok() {
+        qa.include_motion(pixel2::movement::flow::qa::validate(&items, full31));
+    }
+    (items, qa)
 }
 fn compare(frames: &[sk::Pixmap], f: &ttf_parser::Face, w: u32, h: u32) -> sk::Pixmap {
     let mut p = sk::Pixmap::new(w, h).unwrap();
@@ -132,24 +153,24 @@ fn compare(frames: &[sk::Pixmap], f: &ttf_parser::Face, w: u32, h: u32) -> sk::P
     let k = w as f32 / 1920.;
     let gap = (k * 14.) as i32;
     let title = (k * 40.) as i32;
-    let width = (w as i32 - 3 * gap) / 2;
-    let height = (h as i32 - 3 * gap) / 2;
+    let width = (w as i32 - 4 * gap) / 3;
+    let height = h as i32 - 2 * gap;
     let vw = width.min((height - title) * 182 / 96);
     let vh = vw * 96 / 182;
     for (i, s) in frames.iter().enumerate() {
-        let x = gap + (width + gap) * (i as i32 % 2) + (width - vw) / 2;
-        let y = gap + (height + gap) * (i as i32 / 2) + (height - vh - title) / 2;
+        let x = gap + (width + gap) * (i as i32 % 3) + (width - vw) / 2;
+        let y = gap + (height + gap) * (i as i32 / 3) + (height - vh - title) / 2;
         text(
             &mut p,
             f,
-            &format!("0{}  /  {}", i + 1, NAMES[i]),
+            &format!("0{}  /  {}", i + 1, NAMES[GRID[i]]),
             x,
             y + title / 2,
             (27. * k) as u32,
             [255, 210, 113],
             false,
         );
-        let v = resize(s, vw as u32, vh as u32, i >= 2);
+        let v = resize(s, vw as u32, vh as u32, false);
         p.draw_pixmap(
             x,
             y + title,
@@ -161,79 +182,7 @@ fn compare(frames: &[sk::Pixmap], f: &ttf_parser::Face, w: u32, h: u32) -> sk::P
     }
     p
 }
-fn validate(data: &Path, items: &[Item], arts: &mut [ArtSet], face: &ttf_parser::Face) {
-    let mut total = 0;
-    let mut ids = std::collections::BTreeSet::new();
-    let mut report = String::new();
-    for (index, item) in items.iter().enumerate() {
-        let mirrored = index % 2 == 1;
-        let c = Clip::new(item.scene.clone(), mirrored);
-        let teams = if index % 3 == 2 {
-            None
-        } else if index % 3 == 1 {
-            Some([1, 0])
-        } else {
-            Some([0, 1])
-        };
-        let st = Stage::load(data, teams).unwrap();
-        for a in &mut *arts {
-            a.dress(teams)
-        }
-        for (n, frame) in c.scene.frames.iter().enumerate() {
-            assert!(
-                frame.camera_x <= 138 && frame.camera_y <= 16,
-                "{} {n} {:?}",
-                item.name,
-                (frame.camera_x, frame.camera_y)
-            );
-            for o in frame.objects {
-                ids.insert(o.sprite);
-                assert!(
-                    o.sprite <= 145 || o.sprite >= 1000,
-                    "{} {}",
-                    item.name,
-                    o.sprite
-                );
-            }
-            let frames: Vec<_> = (0..4).map(|i| c.draw(&st, arts, i, n, 0., None)).collect();
-            for (i, p) in frames.iter().enumerate() {
-                assert_eq!(p.width(), 182 * SCALES[i]);
-                assert_eq!(p.height(), 96 * SCALES[i]);
-                let samples = p.pixels().iter().step_by(173);
-                assert!(samples.clone().all(|px| px.alpha() == 255));
-                assert!(samples.clone().any(|px| px.green() > 80));
-            }
-            if [0, 5, 21, 75, 126, 173].contains(&index) && n == c.scene.frames.len() * 2 / 3 {
-                compare(&frames, face, 1920, 1080)
-                    .save_png(format!("Screenshots/QA-{}.png", item.name))
-                    .unwrap();
-                if index == 0 {
-                    for (w, h) in [(2560, 1440), (3840, 2160)] {
-                        compare(&frames, face, w, h)
-                            .save_png(format!("Screenshots/QA-{h}p.png"))
-                            .unwrap();
-                    }
-                }
-            }
-            total += 1;
-        }
-        report += &format!(
-            "{}  {}  mirror={}  teams={teams:?}\n",
-            item.name,
-            c.scene.frames.len(),
-            mirrored
-        );
-    }
-    let msg = format!(
-        "{} Szenen / {total} Frames / {} IDs / 4 Ansichten",
-        items.len(),
-        ids.len()
-    );
-    println!("{msg}");
-    {
-        fs::write("Pruefbericht.txt", format!("{msg}\n{report}")).unwrap();
-    }
-}
+
 mod ui;
 fn valid(p: &Path) -> bool {
     p.join("TORE").is_dir() && Stage::load(p, None).is_ok()
@@ -321,30 +270,43 @@ fn main() {
     let data = if valid(&data) {
         data
     } else {
-        if args
-            .iter()
-            .any(|a| matches!(a.as_str(), "--generate" | "--check" | "--smoke" | "--test"))
-        {
-            panic!("Ungültiger Datenordner: {}", data.display());
-        }
         let Some(p) = choose() else { return };
         p
     };
     let face = font();
-    if args.iter().any(|a| a == "--generate") {
-        art::generate(&face);
+    let full = args
+        .iter()
+        .any(|a| matches!(a.as_str(), "--testpixel30" | "--test"));
+    let full31 = args
+        .iter()
+        .any(|a| matches!(a.as_str(), "--testpixel31" | "--testbuild" | "--test"));
+    let (items, qa) = library(&data, full, full31);
+    if full
+        || full31
+        || args
+            .iter()
+            .any(|a| matches!(a.as_str(), "--verify" | "--verify31"))
+    {
+        assert!(qa.ok(), "Szenenprüfung fehlgeschlagen: {}", qa.label());
         return;
     }
-    let mut arts: Vec<_> = (1..4).map(ArtSet::new).collect();
-    let items = library(&data);
-    if args.iter().any(|a| a == "--test") {
-        validate(&data, &items, &mut arts, &face);
+    if args.iter().any(|a| a == "--testpixel25") {
+        pixel2::movement::qa::validate(&items);
         return;
     }
+    if args.iter().any(|a| a == "--testpixel") {
+        pixel2::qa::validate(&items);
+        return;
+    }
+    if args.iter().any(|a| a == "--demo3d" || a == "--test3d") {
+        broadcast::demo(&face, &items, args.contains(&"--test3d".to_string()));
+        return;
+    }
+
     ui::run(
         data,
         items,
-        arts,
+        qa,
         &face,
         args.iter().any(|a| a == "--check"),
         args.iter().any(|a| a == "--smoke"),

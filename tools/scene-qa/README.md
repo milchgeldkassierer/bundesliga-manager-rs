@@ -1,72 +1,45 @@
-# BMP Szenenlabor für Windows
+# Szenenlabor · Pixel-HD Build 005
 
-Die eigenständige QA-Anwendung zeigt denselben Spielzug in **Classic**, **Pixel-HD**, **Handgezeichnet** und **Retro-2,5D**. Der Test verändert weder das Hauptspiel noch Spielstände. Die Wiedergabe ist stumm.
+Das Windows-Werkzeug zeigt dieselbe Szene in Classic, Pixel-HD 005 und dem eingefrorenen Build 004. Mit **5** stehen die beiden HD-Builds nebeneinander. **K** öffnet die acht Titelentscheidungen von 005. Der Spielstand bleibt unangetastet.
 
-## Vier Grafikstile im Vergleich
+[Übergabe für die Integration](../../uebergabe.md) · [Schnittstelle](interface.md) · [Alle Tasten](Anleitung.txt)
 
-Alle vier Bilder zeigen den ersten Frame der Szene `2.VE` mit identischer Kamera und denselben Trikotfarben. Klick auf ein Bild für die volle Auflösung von 2184 × 1152 Pixeln.
+## Windows x64
 
-**1 · Classic** | **2 · Pixel-HD**
-:---: | :---:
-[![Classic mit dem Originalspielfeld und den ursprünglichen Spielerfiguren](vergleich/classic.webp)](vergleich/classic.webp) | [![Pixel-HD mit verfeinerten Pixelgrafiken und Tornetz](vergleich/pixel-hd.webp)](vergleich/pixel-hd.webp)
-**3 · Handgezeichnet** | **4 · Retro-2,5D**
-[![Handgezeichnete Figuren und Spielfeld mit klaren Konturen](vergleich/handgezeichnet.webp)](vergleich/handgezeichnet.webp) | [![Retro-2,5D mit beleuchteten Figuren und Schlagschatten](vergleich/retro-25d.webp)](vergleich/retro-25d.webp)
+Benötigt werden PowerShell 7 in einer x64 Developer-Umgebung von Visual Studio, C++-Buildtools, Windows SDK und Rust mit dem MSVC-Ziel. Der Spielordner muss eine passende `SDL2.dll` (x64) und die eigenen Daten in `data/PIC` und `data/TORE` enthalten. Das Repository stellt die SDL2-Importbibliothek, die Trikotdaten und die Laborschrift bereit.
 
-<details>
-<summary>Zweite Szene ansehen · Torschuss auf das rechte Tor</summary>
-
-[![Szene 2.T mit Ball am Tor in allen vier Grafikstilen](vergleich/torschuss.webp)](vergleich/torschuss.webp)
-
-</details>
-
-### Feldspieler und Torhüter im Detail
-
-Pixel-HD ergänzt Gesichter, Trikotdetails und Stutzen. Torhüter tragen lange Ärmel und Handschuhe.
-
-![Feldspieler und Torhüter in Classic und Pixel-HD](Posen-1-2.png)
-
-![Feldspieler und Torhüter in Variante 3 und 4](Posen-3-4.png)
-
-## Bauen und starten
-
-Das Szenenlabor hat einen eigenen Cargo-Workspace. Der normale Spielbuild bleibt unverändert. Zum Bauen brauchst du den vollständigen Branch `HD`, weil das Werkzeug Rust-Bibliotheken, die SDL2-Importbibliothek und die Schrift aus dem Repository verwendet.
-
-### Voraussetzungen
-
-- Windows x64, Git und PowerShell 7
-- Visual Studio oder Build Tools mit C++-Buildtools für x64 und Windows SDK
-- Rust mit Cargo für `x86_64-pc-windows-msvc` (getestet mit Rust 1.91.1)
-- Ein lokaler Ordner mit `SDL2.dll` (x64) und eigenen Spieldaten in `data`, einschließlich `data\PIC` und `data\TORE`. Eine fertige `bmp.exe` ist dafür nicht erforderlich.
-
-### Build
-
-Öffne eine x64 Developer PowerShell für Visual Studio. Für einen frischen Checkout führe diese Befehle aus. Wenn du bereits im Stammverzeichnis des aktuellen HD-Branches bist, überspringe diesen Schritt.
+Im Stammverzeichnis des Branches `SpielszenenHD` ausführen. Den Pfad zu deinem installierten Spiel anpassen.
 
 ```powershell
-git clone --branch HD --single-branch https://github.com/milchgeldkassierer/bundesliga-manager-rs.git
-Set-Location bundesliga-manager-rs
+$Game = 'D:\Spiele\BMP'
+./tools/scene-qa/Build.ps1 -Game $Game -Test
+& './out/Spielszenen/Spielszenen-Debug.exe'
 ```
 
-Setze `-Game` auf den Ordner, der die DLL und den Unterordner `data` enthält. Das Beispiel verwendet die [HD-Installation](../../HD.md). Bei einem anderen Speicherort ersetze `./out/BMP-HD` beispielsweise durch `"D:\Spiele\BMP HD"`.
+Ohne `-Test` entfällt der Prüflauf. Mit `-Destination` wählst du einen anderen Ausgabeordner. Die Anwendung merkt sich den Datenpfad beim ersten Build. Bei einer vorhandenen INI bleibt er erhalten. Für einen anderen Datensatz kannst du `--data "$Game/data"` beim Start angeben. Persönliche Daten und Ergebnisse gehören nicht ins Repository.
 
-```powershell
-./tools/scene-qa/Build.ps1 -Game ./out/BMP-HD
-./out/Spielszenen/Spielszenen-Debug.exe
-```
+Das Labor ist ein eigener Cargo-Workspace. Der normale Build des Spiels baut es nicht mit. Die Ordnerauswahl nutzt Windows-APIs. Für Linux gibt es hier keinen getesteten Labor-Build.
 
-Beim ersten Build lädt Cargo die benötigten Pakete. Das Skript legt die EXE mit DLL, Schrift, zwölf WebP-Dateien, Lizenzen und Anleitung in `out/Spielszenen` ab. Die Spieldaten bleiben am bisherigen Speicherort. Der erste Build merkt sich ihren Pfad in `Einstellungen.ini`. Über **Daten …** kannst du ihn später ändern.
+## Ausprobieren
 
-## Vergleichen
+| Taste | Funktion im Labor |
+|---|---|
+| 1 / 2 / 3 | Classic, aktueller Build, Vorgänger |
+| 4 / 5 / X | Classic mit 005, 004 mit 005, Seiten tauschen |
+| I / M | Zwischenbilder umschalten, Spielrichtung spiegeln |
+| B / A | Tribünen ansehen, Auslastung ändern |
+| E / F / T | Wettbewerb, Finalstadion, Wetter |
+| J / H | Torjubel umschalten, direkt zum Jubel |
+| K | Titelvorschau mit sichtbarem Build 005 öffnen oder schließen |
 
-- **V** wechselt zwischen vier, zwei und einer Ansicht. **1–4** wählen den Stil.
-- **Leertaste** pausiert. **Links/Rechts** schaltet Einzelbilder weiter oder zurück. **Oben/Unten** wechselt die Szene.
-- **I** interpoliert Kamera und eindeutig zuordenbare Bewegungen in HD. **M** spiegelt den Angriff.
-- **F12** exportiert Einzelbilder und einen 4K-Vergleich. Weitere Funktionen stehen in der [Anleitung](Anleitung.txt).
+In der Titelvorschau wählt **E** den Wettbewerb, **S** lost eine passende Szene aus und **1–8** starten eine bestimmte Variante. **V** blendet die Bedienung aus, **H** springt vor den Abpfiff. **R** wiederholt denselben Ablauf. **Esc** kehrt sofort zur vorherigen Szene zurück. Die Laborbelegung unterscheidet sich von den Spieltasten.
 
-## Prüfung und Grafiken
+![Acht Titelentscheidungen mit Jubel, Gegnerreaktionen und Auswechselspielern](vorschau/Titel.png)
 
-`-Test` prüft die Oberfläche, startet das SDL-Fenster verdeckt und rendert alle lokal verfügbaren Szenen in vier Darstellungen. Prüfbericht und Screenshots liegen im Ausgabeordner. Die Zahl der Szenen hängt von den installierten Daten ab.
+![Finalstadien Berlin, Wembley, Sevilla und Prag](vorschau/Finalstadien.png)
 
-`-Regenerate` erzeugt die Grafiken im Ausgabeordner neu. Pixel-HD zeichnet die einzelnen Posen mit einer begrenzten Farbpalette auf ein Raster von 48 × 44 Pixeln. Variante 4 berechnet die Beleuchtung für die einzelnen Körperteile und projiziert die Schatten jeder Pose auf den Rasen. Für die Wiedergabe genügen die vorberechneten WebP-Dateien.
+## Automatische Prüfung
 
-`-Destination` setzt einen anderen Ausgabeordner. Das Werkzeug hat einen eigenen Cargo-Workspace und wird separat von `bmp` gebaut.
+`-Test` führt die Rust-Tests, die Ansichts- und Stadientests, die Titel- und Jubeltests, den Szenenvolltest und einen verborgenen Fensterstart aus. Für den vollständigen Durchlauf ist ein regulärer 1.3.0-Datensatz mit u. a. `2.T`, Toren und Chancen nötig. Die Berichte und Screenshots entstehen unter `out/Spielszenen`. Die animierte Triple-Vorschau wird dort lokal als `Screenshots/Build-005/Titel/Triple.png` erzeugt.
+
+Die älteren Stilbilder und Quellen aus der ersten Laborfassung sind kein Bestandteil der aktiven Vergleichsauswahl. Der laufende Renderer liegt in [src/pixel2](src/pixel2), die Vergleichsreferenz in [src/build004](src/build004). Die verwendete Schrift Inconsolata steht unter der [SIL Open Font License](Assets/Inconsolata-OFL.txt).

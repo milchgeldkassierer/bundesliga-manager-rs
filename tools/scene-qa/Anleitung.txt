@@ -1,65 +1,112 @@
-BMP   /   SZENENLABOR
-Lokale Windows-Vorschau · Classic und drei HD-Grafiksätze
+BMP   /   SZENENLABOR   ·   BUILD 005
+Windows x64   ·   Lokale Vorschau
 
-Spielszenen-Debug.exe starten. Build.ps1 merkt sich den lokalen Datenordner. Im Menü „Daten ...“
-kann ein anderer Ordner mit PIC, TORE und den Spieldaten gewählt werden.
-Die Anwendung liest die Szenen, ohne etwas am Spiel zu ändern.
-Die Vorschau ist stumm und nutzt keine Spielstände.
+Spielszenen-Debug.exe öffnet Classic links und den aktuellen Build rechts.
+Über die beiden Titel über dem Spielfeld lassen sich die Seiten frei
+belegen. Die Auswahl wird beim Schließen gespeichert.
 
-VERGLEICH
-V                  Vierfach, Zweifach oder Einzelansicht
-1 bis 4            Stil auswählen, im Zweifachvergleich die rechte Ansicht
-Tab                Zum nächsten Stil wechseln
-F11                Vollbild umschalten
+1   Classic              Ursprüngliche Pixelgrafik
+2   Pixel-HD Build 005   Acht Titelentscheidungen
+3   Vorgänger Build 004  Finalstadien und Zuschauergruppen
+4   Classic links, aktueller Build rechts
+5   Vorgänger links, aktueller Build rechts
+
+1 bis 3 wählen in der Zweieransicht die rechte Seite. Im geöffneten
+Stilmenü gelten sie für die ausgewählte Seite. X tauscht die Seiten.
+V wechselt zwischen Einzelansicht, allen drei Ansichten und dem Paar.
+Tab geht zum nächsten Stil. Die Zeit läuft synchron weiter.
+
+TITELENTSCHEIDUNG   ·   NUR BUILD 005
+
+Mit 2 den aktuellen Build einblenden. K öffnet seine Titelvorschau
+für den gewählten Wettbewerb. V blendet die Bedienung aus oder ein.
+Die laufende Szene im Labor bleibt im Hintergrund angehalten.
+
+E       Meisterschaft, DFB, Conference, Europa, Champions, Triple
+S       Neue Zufallsszene im gewählten Wettbewerb
+1–5     Kurvensprint, Kniefall, Jubeltraube, Eckfahne, Ehrenrunde
+6–7     Champions League mit Sternennacht oder La Ola
+8       Triple aus Meisterschaft, DFB-Pokal und Champions League
+M       Heim- und Auswärtssieger tauschen
+H       Direkt vor den Abpfiff springen
+R       Gleichen Ablauf wiederholen
+Leertaste und Pfeile links/rechts für Pause und Einzelbilder
+K/Esc   Zurück zur pausierten Ausgangsszene
+N       Erst nach Ablauf der Sequenz zu Classic wechseln
+
+Die Direktauswahl wechselt bei Bedarf zum passenden Wettbewerb.
+Eine kurze letzte Chance endet ohne Tor. Danach ertönt bei verfügbarem
+Audiogerät der Schlusspfiff. Die Einblendung nennt den Sieger.
+Das Labor simuliert den Titelgewinn unabhängig vom Spielstand.
+
+SPIEL UND BEDIENUNG
+
+Leertaste          Anhalten oder abspielen
+Oben / unten       Vorige oder nächste Szene
+Links / rechts     Ein Originalbild zurück oder vor
+Komma / Punkt      Viertelbild zurück oder vor
+I                  Zwischenbilder an oder aus
+J                  Torjubel ein oder aus (standardmäßig ein)
+H                  Direkt zum Jubel, bei Chancen zum nächsten Tor
+W                  Schluss in Zeitlupe, volle Zeitlupe, Normaltempo
+C                  Nächste geschätzte Kontaktpose
+D                  Markierungen für Bewegung und Ball
+M                  Spielrichtung spiegeln
+R / S              Szene neu starten / zufällige Szene
+F11 / F12          Vollbild / PNG in Screenshots
 Esc                Menü schließen, Vollbild verlassen oder beenden
 
-Für zwei beliebige Stile im Zweifachvergleich zuerst den Stil links
-nochmals auswählen. Das vertauscht beide Seiten. Dann rechts den zweiten
-Stil wählen. Ein Klick auf eine Szene im Viererfeld öffnet die Einzelansicht.
+Mit „Daten ...“ einen data-Ordner mit PIC und TORE auswählen. Das Labor
+liest die Spieldaten und speichert nur in seinem eigenen Ordner. Die
+Dateien in TORE enthalten keine Stadion- oder Wetterangaben.
 
-WIEDERGABE
-Leertaste          Pause oder Wiedergabe
-Links / Rechts     Ein Originalbild zurück oder vor
-Oben / Unten       Vorherige oder nächste Szene
-R                  Szene neu starten
-W                  Zeitlupe kurz, Zeitlupe ganz, normal
-I                  Zwischenbilder in den HD-Ansichten
-S                  Zufällige Szene im gewählten Filter
-M                  Angriffsrichtung umkehren
-D                  Sprite-ID und Position in Spielpixeln, Kamera und Bilder/s
-F12                Vier PNGs plus eine 4K-Übersicht unter Screenshots
+ATMOSPHÄRE
 
-Klick oder Ziehen auf die Zeitleiste hält das Bild an. Die Filter umfassen
-auch die Sonderformen TE, TJ, VE und VJ. In den Auswahllisten blätterst du
-mit dem Mausrad oder den Schaltflächen. Heim und Gast wählen die Vereine.
-Der Farbknopf schaltet die Trikots zwischen Mod 2026 und Original um.
+B   Tribüne ohne Spieler ansehen. B kehrt zum gleichen Bild zurück.
+F   Finale im aktuellen Pokal öffnen, ab Liga zuerst Berlin
+    Weiter mit F durch Berlin (DFB), Wembley (Champions League),
+    Sevilla (Europa League) und Prag (Conference League).
+    Klick auf „Finale“ beendet den Modus. 5 vergleicht beide Builds.
 
-Schleife wiederholt eine Szene. Automatik geht durch die gefilterte Liste.
-Einmal stoppt am letzten Bild. Der Tempoknopf wechselt von 0,25x bis 4x.
-Classic bleibt bei der Originalbildfolge. Zwischenbilder bewegen in HD die
-Kamera und eindeutig zugeordnete Figuren. Die Posen bleiben unverändert.
-Die FPS-Anzeige zählt neu gezeichnete Bilder, einschließlich Bedienung.
+G   Stadion bis 14.000, 34.000, 54.000 oder ab 54.001 Plätze
+Z   Zustand marode, gebraucht oder neu
+E   Liga, Champions League, Europa League, Conference League, DFB-Pokal
+T   Klar, bewölkt, Regen, Schnee mit orangefarbenem Ball, Nebel
+A   Auslastung von 0 bis 100 % in Schritten zu 25 Prozentpunkten
 
-TECHNIK
-Die drei Stile sind vorgerenderte Bitmap-Grafiken. Der dritte verwendet
-Licht und Schatten für einen räumlichen Eindruck. Alle Ansichten nutzen
-die vorhandenen TORE-Skripte, dieselbe Kamera und dieselbe Zeitleiste.
-Im QA-Ordner werden nur Einstellungen, Exporte und Prüfdateien gespeichert.
-Die Vollprüfung mit --test schreibt Pruefbericht.txt. --check prüft die
-Oberfläche und die PNG-Ausgabe, --smoke den versteckten SDL-Fensterstart.
-Bei Fehlern siehe Fehler.txt. Der Parameter --data akzeptiert einen Pfad.
+Licht Auto setzt die Liga auf Tag und Pokalspiele auf Flutlicht. Per
+Klick sind Tag und Flutlicht erzwingbar. „Standard“ schaltet zu Derby
+und Finale. Fanbewegung, Personal, Ballrotation mit Netzreaktion und
+Pokalbanden sind getrennt schaltbar.
 
-Der Quellcode liegt im Repository unter tools/scene-qa.
-Die mitgelieferten Lizenzen gelten für die jeweiligen Komponenten.
-Nur zur lokalen Vorschau mit den eigenen Spieldaten.
+Die vier Finalmotive in Build 004 sind freie Pixelgrafiken. Sie
+ersetzen im Endspiel das reguläre Stadion. A verändert die Belegung
+auch dort. Fanblöcke und vordere Reihen füllen sich zuerst.
+Beim Wechsel der Auslastung bleiben bereits besetzte Plätze erhalten,
+solange die Belegung steigt. Bei 0 % bleibt das Personal am Spielfeld.
 
-VARIANTE 4   /   RETRO-2,5D
-Die Figuren werden aus einzelnen Körperformen mit Oberflächenbeleuchtung
-vorberechnet. Das Schattenbild richtet sich nach der jeweiligen Pose.
-Die Torhüter erhalten eigene Trikots mit langen Ärmeln und Handschuhen.
-Unter Screenshots/Posen-3-4.png stehen die beiden Grafikstile bei gleichen
-Posen direkt untereinander. Die Übersicht wird bei --check neu erzeugt.
+Classic übernimmt keine HD-Effekte. Beide Builds zeigen dasselbe Wetter.
+Bei sichtbarem HD-Build laufen nach einem Tor noch 0,8 Sekunden Jubel
+bei normaler Geschwindigkeit. Classic hält dabei das letzte Bild.
+Mit 5 und H direkt vergleichen. H aktiviert den Jubel und blendet bei
+Bedarf beide Builds ein. J wird in Einstellungen.ini gespeichert.
+Details zum Anschluss an das Spiel stehen in interface.md.
 
-VARIANTE 2   /   PIXEL-HD
-Feldspieler und Torhüter nutzen ein Raster von 48 × 44 Pixeln pro Pose.
-Unter Screenshots/Posen-1-2.png zeigt --check den Vergleich mit Classic.
+PRÜFUNG
+
+--check          Alle sechs Stilpaare, Größen, Umschalten und Export
+--checkfinal     40 Finalansichten, Übersicht und Auslastung
+--checktitle     Titel, Heim/Gast, Tastensperre und Triple-Vorschau
+--checkjubel     Heim- und Auswärtstor, Umschalten, animierte PNG
+--checkstadium   60 Stadionfälle und sechs Wetter- und Spielbeispiele
+--verify         Daten- und Bewegungsprüfung beim Laden
+--testbuild      Volltest mit zusätzlichen Generatorfällen
+--data "Ordner"  Spieldaten für den jeweiligen Test
+
+Quellcode und Build-Anleitung stehen unter tools/scene-qa im Repository.
+In der x64 Developer PowerShell mit PowerShell 7 und Rust MSVC
+aus dem Stammverzeichnis starten. Den Spielordner anpassen.
+
+./tools/scene-qa/Build.ps1 -Game 'D:\Spiele\BMP' -Test
+
+Die erste öffentliche Versionsnummer bleibt der Integration ins Spiel vorbehalten.
