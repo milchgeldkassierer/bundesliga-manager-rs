@@ -1757,3 +1757,19 @@ the club is named first; outside a mod game with league phases that is 0. With m
 year's loss is taken without the charge on a high balance (`finance_monthly_expenses` with the
 charge off), whatever the settings' switch says; the monthly expenses of the screen are
 unchanged. The original edition has the original's figure.
+
+## The overall strength on the transfer market, the name of a player with an offer
+
+PRD R54 and R55, two wishes of a player, 2026-12-19. Mod data only.
+
+- **R54:** `transfer_screen::draw_overall_strength` writes "Gesamtstärke: n" into the box below
+  the market list for the market row under the pointer (`squad_screen::average_skill`, the
+  figure of the squad screen). The hover loop remembers the row it shows; the box is wiped when
+  the pointer leaves the list and before a click is handled, because the offer and the bid
+  write into the same box without wiping it. Test:
+  `the_transfer_market_shows_the_overall_strength_under_the_pointer` (`tests/hd/Transfer.txt`).
+- **R55:** `squad_list_draw` fills a bar of colour 0xb behind the name and writes it in colour 8
+  where the original only chose colour 0xb for the name (a transfer flag on an own player, in
+  the own list and in the market list). The HD view shows the bar as a block that remembers
+  its place on the panel. Looked at in both looks with a mark set by hand; no test plays up
+  to a real offer.

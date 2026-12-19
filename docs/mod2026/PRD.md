@@ -1542,6 +1542,21 @@ gate, so the figure was too high for it: 39,533 instead of 32,003 in the owner's
 - The original edition keeps the original's figure; a mod club in no European cup has the
   league's home games alone.
 
+### R54 The transfer market shows a player's overall strength (mod data only, a player's wish 2026-12-19)
+
+The market list shows the three skills of a player, and the line below the own squad his club,
+age and foot. With the pointer on a market player the box below the list now says
+"Gesamtstärke: 61": the third of the three skills' sum, the figure the squad screen calls his
+strength. The box is empty again when the pointer leaves the list, and before anything else is
+written into it (an offer, a bid).
+
+### R55 A player with an offer stands out (mod data only, a player's wish 2026-12-19)
+
+An offer for one of the manager's players coloured his name in the own squad and in the market
+list. In the HD view that colour was hard to tell from the others. The name now stands dark on
+a light bar, in both looks. The condition is the original's: one of the two transfer flags of
+a player the manager owns. The original edition keeps the coloured name.
+
 ### R7 Verification
 
 - **Playthrough:** a scripted headless run of the mod covers new game 2026/27 → office →

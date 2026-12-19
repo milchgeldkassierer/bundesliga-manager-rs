@@ -54,3 +54,12 @@ wait 700
 shot Transfer-Modern
 key tab
 shot Transfer-Classic
+# The pointer on the first player of the market: the box below the list shows his overall
+# strength (PRD R54), and is empty again when the pointer has left the list.
+key tab
+move 200 37
+wait 300
+shot Transfer-Staerke
+move 250 190
+wait 300
+shot Transfer-Ohne

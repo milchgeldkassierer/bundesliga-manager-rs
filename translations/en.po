@@ -8035,7 +8035,7 @@ msgstr " YEARS"
 #. note: Switches the automatic lineup off after a manual change (with a message)
 #. max: 118 px | about 20 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 98 px, 17 characters
-#: crates/bmp/src/game/squad_screen.rs:801
+#: crates/bmp/src/game/squad_screen.rs:809
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ist deaktiviert !"
@@ -8046,7 +8046,7 @@ msgstr "is deactivated !"
 #. note: The squad / lineup screen
 #. max: 118 px | about 21 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 84 px, 15 characters
-#: crates/bmp/src/game/squad_screen.rs:1347
+#: crates/bmp/src/game/squad_screen.rs:1355
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ist aktiviert !"
@@ -8057,8 +8057,8 @@ msgstr "is activated !"
 #. note: The squad / lineup screen
 #. max: 118 px | about 20 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 62 px, 11 characters
-#: crates/bmp/src/game/squad_screen.rs:1355
-#: crates/bmp/src/game/squad_screen.rs:1358
+#: crates/bmp/src/game/squad_screen.rs:1363
+#: crates/bmp/src/game/squad_screen.rs:1366
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Spieler ist"
@@ -8069,7 +8069,7 @@ msgstr "Player is"
 #. note: The squad / lineup screen
 #. max: 118 px | about 19 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 104 px, 17 characters
-#: crates/bmp/src/game/squad_screen.rs:1358
+#: crates/bmp/src/game/squad_screen.rs:1366
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "nicht aufgestellt"
@@ -8080,7 +8080,7 @@ msgstr "not in the line-up"
 #. note: The squad / lineup screen
 #. max: 118 px | about 18 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 116 px, 18 characters
-#: crates/bmp/src/game/squad_screen.rs:1362
+#: crates/bmp/src/game/squad_screen.rs:1370
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Keine Auswechslung"
@@ -8091,7 +8091,7 @@ msgstr "No substitutions"
 #. note: The squad / lineup screen
 #. max: 118 px | about 18 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 75 px, 12 characters
-#: crates/bmp/src/game/squad_screen.rs:1362
+#: crates/bmp/src/game/squad_screen.rs:1370
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "mehr möglich"
@@ -8102,7 +8102,7 @@ msgstr "left"
 #. note: The squad / lineup screen
 #. max: 106 px | about 18 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 106 px, 18 characters
-#: crates/bmp/src/game/squad_screen.rs:1375
+#: crates/bmp/src/game/squad_screen.rs:1383
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Nicht weniger als "
@@ -8113,8 +8113,8 @@ msgstr "No fewer than "
 #. note: The squad / lineup screen
 #. max: 118 px | about 20 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 112 px, 19 characters
-#: crates/bmp/src/game/squad_screen.rs:1377
-#: crates/bmp/src/game/squad_screen.rs:1414
+#: crates/bmp/src/game/squad_screen.rs:1385
+#: crates/bmp/src/game/squad_screen.rs:1422
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Spieler einsetzen !"
@@ -8125,7 +8125,7 @@ msgstr "players allowed !"
 #. note: The squad / lineup screen
 #. max: 46 px | about 8 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 46 px, 8 characters
-#: crates/bmp/src/game/squad_screen.rs:1394
+#: crates/bmp/src/game/squad_screen.rs:1402
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Maximal "
@@ -8136,7 +8136,7 @@ msgstr "At most "
 #. note: The squad / lineup screen
 #. max: 118 px | about 19 characters | font flow | measured: line of the two-line message box (top right)
 #. German: 98 px, 16 characters
-#: crates/bmp/src/game/squad_screen.rs:1396
+#: crates/bmp/src/game/squad_screen.rs:1404
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Reservespieler !"
@@ -11277,13 +11277,25 @@ msgctxt "bmp::game::transfer_screen"
 msgid "findet nicht statt"
 msgstr "is off"
 
+# source: machine draft
+#. id: e186a260 · Mod 2026 · Transfer market
+#. use: fn draw_overall_strength; start of a left-aligned text; part of a line: keep the blanks at its start and end
+#. note: MOD2026 (PRD R54)
+#. max: 92 px | about 14 characters | font flow | derived: width of the German text; joined with other text on the same line | screen edge at 155 px
+#. German: 92 px, 14 characters
+#: crates/bmp/src/game/transfer_screen.rs:437
+#, fuzzy
+msgctxt "bmp::game::transfer_screen"
+msgid "Gesamtstärke: "
+msgstr "Overall strength: "
+
 # source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry; credits screen; the glossary notes it on the transfer screen too
 #. id: 4010fbcb · original game · Transfer market
 #. use: fn screen_transfer_market; left-aligned text; part of a line: keep the blanks at its start and end
 #. note: The transfer market screen
 #. max: 73 px | about 11 characters | font flow | derived: width of the German text; joined with other text on the same line | screen edge at 155 px
 #. German: 73 px, 11 characters
-#: crates/bmp/src/game/transfer_screen.rs:481
+#: crates/bmp/src/game/transfer_screen.rs:493
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Kontostand:"
@@ -11295,7 +11307,7 @@ msgstr "Balance:"
 #. note: The transfer market screen
 #. max: 56 px | about 13 characters | font micro4 | measured: text button (57x12)
 #. German: 25 px, 6 characters
-#: crates/bmp/src/game/transfer_screen.rs:491
+#: crates/bmp/src/game/transfer_screen.rs:503
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "LEIHEN"
@@ -11307,18 +11319,18 @@ msgstr "LOAN"
 #. note: The transfer market screen
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
 #. German: 27 px, 6 characters
-#: crates/bmp/src/game/transfer_screen.rs:496
+#: crates/bmp/src/game/transfer_screen.rs:508
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "KAUFEN"
 msgstr "BUY"
 
-#. id: 6c4191fa · original game · Transfer market
+#. id: 6c4191fa · Mod 2026 · Transfer market
 #. use: fn screen_transfer_market; start of a centred between x=2 and x=155; part of a line: keep the blanks at its start and end
 #. note: The transfer market screen
 #. max: 17 px | about 4 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 17 px, 4 characters
-#: crates/bmp/src/game/transfer_screen.rs:569
+#: crates/bmp/src/game/transfer_screen.rs:583
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "VON "
@@ -11779,7 +11791,7 @@ msgstr "STRUGGLE"
 #. use: fn new; label painted into HD artwork
 #. max: 6 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
-#: crates/bmp/src/hd.rs:717
+#: crates/bmp/src/hd.rs:714
 #, fuzzy
 msgctxt "bmp::hd"
 msgid "JUGEND"

@@ -228,7 +228,7 @@ fn position_color(pos: u8) -> u8 {
 }
 
 /// `(K + T + F) / 3`.
-fn average_skill(r: &SquadPlayer) -> i32 {
+pub(super) fn average_skill(r: &SquadPlayer) -> i32 {
     (i32::from(r.skills[0]) + i32::from(r.skills[1]) + i32::from(r.skills[2])) / 3
 }
 
@@ -380,6 +380,10 @@ pub(super) fn squad_list_draw(
             }
             host.number_pad = 2;
             let sum = |c: [u8; 3]| c.iter().map(|&n| i32::from(n)).sum::<i32>();
+            // An offer waits for this player of the manager's (the two transfer flags).
+            let offered = (transfer || highlight)
+                && r.status & 0xc0 != 0
+                && i16::from(pl.owner_manager) == saved_manager;
             let mut text: Option<Vec<u8>> = None;
             match col {
                 0 => {
@@ -398,10 +402,7 @@ pub(super) fn squad_list_draw(
                     }
                 }
                 2 => {
-                    if (transfer || highlight)
-                        && r.status & 0xc0 != 0
-                        && i16::from(pl.owner_manager) == saved_manager
-                    {
+                    if offered {
                         c = 0xb;
                     }
                     if r.message_ptr != 0 && offer & 0x7f > 0x63 && mode == 3 {
@@ -485,6 +486,13 @@ pub(super) fn squad_list_draw(
                 }
             }
             if let Some(t) = text {
+                // MOD2026 (PRD R55): the name of an own player with an offer stands dark
+                // on a bar of the highlight colour, which shows in both looks.
+                if host.mod2026 && col == 2 && offered {
+                    let width = host.g.rastport_text_width(&host.rp, &t);
+                    fill(host, x - 1, y - 4, x + width - 1, y, 0xb);
+                    c = 8;
+                }
                 text_at(host, &t, x, y, c);
             }
             x += COLUMN_WIDTH[col];

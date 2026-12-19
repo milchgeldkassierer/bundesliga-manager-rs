@@ -17,7 +17,7 @@ What exists on this branch:
 | Language layer | `crates/bmp-i18n` | core, loader, plural forms, ordinal marks, separator, checks, tests |
 | Language switch | `bmp --lang <code>`, `BMP_LANG` | works |
 | Language choice on the first screen | `crates/bmp/src/lang.rs`, `game/edition.rs` | built, **on** since 2026-12-19 (3.3, decision D9) |
-| Conversion | every screen of the game, of Mod 2026, the team editor and the HD labels | 1338 of 1350 texts asked (4) |
+| Conversion | every screen of the game, of Mod 2026, the team editor and the HD labels | 1339 of 1351 texts asked (4) |
 | Letters for Italian | `crates/bmp-formats/data/accent_glyphs.txt`, HD typeface slots | drawn for the three fonts and the HD view (3.4) |
 | Width check | `crates/bmp-i18n/tests/translations.rs`, `tools/i18n.py check` | every file in `translations/` |
 | Guide for translators | [`TRANSLATING.md`](TRANSLATING.md) | |
@@ -534,7 +534,7 @@ merged. The others are open.
 
 ## 8. State of the two drafts
 
-`translations/it.po` and `translations/en.po` hold a draft for each of the 1250 entries of the
+`translations/it.po` and `translations/en.po` hold a draft for each of the 1251 entries of the
 interface: the original game, Mod 2026 without its newspaper reports, the team editor and the
 HD labels. They were written by a language model in parts, each part against the limits of
 the template; nobody who speaks the language has read them. Every entry is marked `fuzzy`.
@@ -546,7 +546,7 @@ cups and currencies; a term that does not fit its room here was left out.
 
 | | Italian | English |
 |---|---:|---:|
-| entries with a draft | 1250 | 1250 |
+| entries with a draft | 1251 | 1251 |
 | reviewed | 0 | 0 |
 | wording of TM2027 (305 as it stands, 56 adapted, 14 only `GOL`) | 375 | - |
 | wording of the 1992 edition, read from a clean screenshot | 14 | 91 |

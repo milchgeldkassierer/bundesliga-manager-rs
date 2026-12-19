@@ -25,7 +25,7 @@ use bmp_i18n::text;
 use super::negotiation::contract_negotiation_single;
 use super::scorers::screen_player_info;
 use super::squad_screen::{
-    ListHover, player_append_foot_text_of, squad_list_draw, squad_list_hover_info,
+    ListHover, average_skill, player_append_foot_text_of, squad_list_draw, squad_list_hover_info,
 };
 use super::widgets::{
     TextButtons, dialog_two_choice, ui_dialog_box, ui_input_number, ui_wait_right_click_button,
@@ -430,6 +430,18 @@ fn market_click(
     clear_box(host, mk)
 }
 
+/// MOD2026 (PRD R54): the overall strength of the market player under the pointer, in the
+/// box below the list. The list shows his three skills; this is what the squad screen calls
+/// his strength, `(K + T + F) / 3`.
+fn draw_overall_strength(host: &mut Host, state: &GameState, row: usize) {
+    let mut s = text!(b"Gesamtst{rke: ").to_vec();
+    s.extend(num(host, average_skill(&state.squads[MARKET][row])));
+    fill(host, 0xa3, 0x84, 0x13a, 0x9b, 8);
+    host.set_font(1);
+    text_at(host, &s, 0xa5, 0x8e, 1);
+    host.set_font(2);
+}
+
 /// Clears the offer box and takes the highlight off the market row.
 fn clear_box(host: &mut Host, mk: &mut Market) -> Run<()> {
     fill(host, 0xa3, 0x84, 0x13a, 0x9b, 8);
@@ -536,6 +548,8 @@ pub fn screen_transfer_market(
         mk.redraw_own = false;
         // Hover loop (3277:08c8).
         let mut si: i16;
+        // MOD2026 (PRD R54): the market row whose overall strength the box shows.
+        let mut strength_row = NO_ROW;
         loop {
             si = squad_list_hover_info(
                 host,
@@ -590,15 +604,29 @@ pub fn screen_transfer_market(
                         0xff,
                     );
                 }
+                if session.rt.mod2026 && strength_row != r {
+                    draw_overall_strength(host, state, (r - 1) as usize);
+                    strength_row = r;
+                }
                 if host.button == SELECT_EVENT || host.button == RIGHT_DOWN {
                     si = r + 999;
                     break;
                 }
-            } else if mk.hover != NO_ROW {
-                fill(host, 2, 0xb7, 0x9b, 0xbf, 8);
-                xor_market_row(host, mk.hover);
-                mk.hover = NO_ROW;
+            } else {
+                if strength_row != NO_ROW {
+                    fill(host, 0xa3, 0x84, 0x13a, 0x9b, 8);
+                    strength_row = NO_ROW;
+                }
+                if mk.hover != NO_ROW {
+                    fill(host, 2, 0xb7, 0x9b, 0xbf, 8);
+                    xor_market_row(host, mk.hover);
+                    mk.hover = NO_ROW;
+                }
             }
+        }
+        // MOD2026 (PRD R54): what follows a click writes into the same box.
+        if strength_row != NO_ROW {
+            fill(host, 0xa3, 0x84, 0x13a, 0x9b, 8);
         }
         let click = host.button;
         if si == 0x65 {

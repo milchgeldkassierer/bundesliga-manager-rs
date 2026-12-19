@@ -215,6 +215,49 @@ fn the_hd_board_swaps_the_numbers_of_two_players() {
     assert!(number(&after, 4) == number(&before, 2), "the right badge");
 }
 
+/// The pointer on a player of the transfer market shows his overall strength in the box below
+/// the list, and the box is empty again when the pointer has left the list (PRD R54).
+#[test]
+fn the_transfer_market_shows_the_overall_strength_under_the_pointer() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = Run {
+        data: temp_dir("strength-data"),
+        shots: temp_dir("strength-shots"),
+    };
+    bmp_game::mod2026::build(&original, &run.data).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_bmp"))
+        .env("BMP_HD_SHOTS", "3")
+        .env_remove("BMP_LANG")
+        .arg("--data")
+        .arg(&run.data)
+        .args(["run", "--nosound", "--script"])
+        .arg(repo_file("tests/hd/Transfer.txt"))
+        .arg("--shots")
+        .arg(&run.shots)
+        .args(["--time", SEEDS[0], "--time2", SEEDS[1]])
+        .output()
+        .unwrap();
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{errors}");
+    // The box below the market list in the 320x240 picture.
+    let the_box = |shot: &str| -> Vec<u8> {
+        let (width, _, pixels) = read_png(&run.shots.join(shot));
+        (0x84..=0x9b)
+            .flat_map(|y| {
+                let start = (y * width as usize + 0xa3) * 3;
+                pixels[start..start + (0x13a - 0xa3 + 1) * 3].to_vec()
+            })
+            .collect()
+    };
+    let empty = the_box("Transfer-Modern.png");
+    assert!(empty.chunks(3).all(|p| p == &empty[..3]), "an empty box");
+    assert!(the_box("Transfer-Staerke.png") != empty, "the strength");
+    assert!(the_box("Transfer-Ohne.png") == empty, "empty again");
+}
+
 /// Runs the script `tests/mod2026/<script>.port.txt` headless on the original's data
 /// `original` with the choice between the games (`bmp run --select`, PRD R25) when `select`
 /// is set; `Run::data` is the mod data directory the choice may build, which does not exist
