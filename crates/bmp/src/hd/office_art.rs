@@ -173,7 +173,7 @@ pub(super) fn stone_frame(frame: &mut sk::Pixmap, id: usize, scale: usize) {
 }
 
 // Labels belong to their original cells. Render them separately at output size.
-const LABELS: [&str; 45] = [
+const LABELS: [&str; 46] = [
     "",
     "",
     "",
@@ -219,6 +219,7 @@ const LABELS: [&str; 45] = [
     "STATISTIK",
     "5-JAHRE\nWERTUNG",
     "ARCHIV",
+    "FINANZEN",
 ];
 
 fn caption(sheet: &mut sk::Pixmap, label: &str, x: u32, y: u32, s: u32) {
@@ -289,12 +290,13 @@ pub(super) fn icons(scale: usize) -> sk::Pixmap {
             _ => (0, 0, 0, width),
         };
         let offset = if idx == 25 { 0 } else { (32 - width) / 2 };
-        if idx == 35 || idx == 8 {
+        if matches!(idx, 8 | 35 | 45) {
             let icon = resvg::usvg::Tree::from_str(
-                if idx == 8 {
-                    crate::assets::svg("podium.svg")
-                } else {
-                    crate::assets::svg("home.svg")
+                match idx {
+                    8 => crate::assets::svg("podium.svg"),
+                    // MOD2026 (PRD R52): the finances button has its own picture.
+                    45 => crate::assets::svg("ledger.svg"),
+                    _ => crate::assets::svg("home.svg"),
                 },
                 &Default::default(),
             )

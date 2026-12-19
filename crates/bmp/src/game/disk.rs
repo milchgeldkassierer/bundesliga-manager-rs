@@ -136,7 +136,13 @@ pub fn savegame_write_man(
 pub(crate) fn mod_trailer(session: &Session) -> Vec<u8> {
     if session.rt.mod2026 {
         let rt = &session.rt;
-        bmp_game::mod_save::trailer(&rt.euro_results, &rt.cup_history, &rt.archive, rt.switches)
+        bmp_game::mod_save::trailer(
+            &rt.euro_results,
+            &rt.cup_history,
+            &rt.archive,
+            rt.switches,
+            &rt.ledger.borrow(),
+        )
     } else {
         Vec::new()
     }
@@ -207,6 +213,10 @@ pub fn screen_save_game(
         // DOS file names ignore case: "autosave.man" is the AUTOSAVE.MAN of the game.
         file_in(&host.data, fixed_name)
     };
+    // MOD2026 (PRD R52): the account books a save carries end at the managers' balances.
+    if session.rt.mod2026 {
+        session.rt.ledger.borrow_mut().settle(state);
+    }
     let trailer = mod_trailer(session);
     if let Err(e) = savegame_write_man(
         &path,
@@ -864,6 +874,7 @@ mod tests {
             &CupHistory::default(),
             &archive,
             news,
+            &Default::default(),
         );
         let protection_ok = state.ds_05fa[0] != 0;
         let mut saves = SaveSession::default();

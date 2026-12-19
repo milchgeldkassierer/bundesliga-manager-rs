@@ -8,6 +8,7 @@ pub mod cup_screens;
 pub mod disk;
 pub mod edition;
 pub mod fatal;
+pub mod finance_screens;
 pub mod goal_scene;
 pub mod league_stats;
 pub mod live_match;
@@ -303,6 +304,10 @@ fn run_main(
             let quit = draws.0.quit.take();
             session.rt = rt;
             session.rng = rng;
+            // MOD2026 (PRD R52): the account books open with the balances of the first day.
+            if session.rt.mod2026 {
+                session.rt.ledger.borrow_mut().settle(world);
+            }
             if let Some(q) = quit {
                 return Ok(Err(q));
             }

@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use bmp_formats::savegame::SaveGame;
+use bmp_game::ledger::{Kind, Text};
 use bmp_game::state::{GameState, NO_OWNER};
 
 /// The seeds of the scripts' `# seed:` and `# seed2:` lines.
@@ -311,6 +312,118 @@ fn endless_game_plays_the_season_to_its_end() {
     };
     let in_tiers = [0, 1, 2].map(pool_players);
     assert!(in_tiers[0] >= 15 && in_tiers[1] >= 15, "{in_tiers:?}");
+    // PRD R52: the account book knows of every euro of the season. The game told it of each
+    // change of the balance, so nothing had to be booked as unexplained, and the season's
+    // bookings lead from the 1.5 million of the start to the balance of the save.
+    let bytes = std::fs::read(run.data.join("PLAYTHRU.MAN")).unwrap();
+    let ledger = bmp_game::mod_save::from_save(&bytes)
+        .and_then(|kept| kept.ledger)
+        .expect("the save carries the account books");
+    assert_eq!(
+        ledger.unexplained, 0,
+        "a change of the balance without a booking"
+    );
+    let book = ledger.of(0);
+    assert_eq!(book.balance(), state.managers[0].balance);
+    let past = book.previous.as_ref().expect("the season before is kept");
+    assert_eq!(past.opening, 1_500_000);
+    let kinds = |kind: Kind| {
+        past.sums
+            .iter()
+            .map(|month| month[kind as usize])
+            .sum::<i32>()
+    };
+    let season: i32 = Kind::ALL.into_iter().map(kinds).sum();
+    assert_eq!(past.opening + season, book.opening);
+    // Twelve months of wages and of the stadium, gate money in the months with home matches.
+    for month in &past.sums {
+        assert!(month[Kind::Wages as usize] < 0 && month[Kind::Stadium as usize] < 0);
+    }
+    assert!(kinds(Kind::Gate) > 1_000_000 && kinds(Kind::Sponsors) > 0);
+    // Relegated from the 3. Liga, the manager started again with 500.000 euros in the last
+    // month: that difference is the only other booking of the season.
+    assert!(
+        past.sums[..11]
+            .iter()
+            .all(|month| month[Kind::Other as usize] == 0)
+    );
+    assert!(past.sums[11][Kind::Other as usize] > 0);
+}
+
+/// PRD R52: the manager builds, borrows, books a training camp and buys a player, plays
+/// on into the winter and reads the finances; the account book of the save knows of every
+/// one of his bookings and of nothing it could not explain.
+#[test]
+fn the_account_book_shows_what_the_manager_did() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let run = play(&original, "finances");
+    assert_goldens(
+        &run,
+        &[
+            "f01-info-menu",
+            "f02-season",
+            "f03-month",
+            "f04-statement",
+            "f05-statement-season",
+            "f06-statement-last-page",
+            "f07-statement-kind",
+            "f08-office",
+        ]
+        .map(|shot| (shot, shot)),
+    );
+    let bytes = std::fs::read(run.data.join("FINANZEN.MAN")).unwrap();
+    // A save from the middle of the mod's European cups reads only under the mod's league
+    // structure (this thread's own choice).
+    bmp_game::league_layout::set_layout(&bmp_game::league_layout::MOD2026);
+    let state = GameState::from_savegame(&SaveGame::parse(&bytes).unwrap()).unwrap();
+    let ledger = bmp_game::mod_save::from_save(&bytes)
+        .and_then(|kept| kept.ledger)
+        .expect("the save carries the account books");
+    assert_eq!(
+        ledger.unexplained, 0,
+        "a change of the balance without a booking"
+    );
+    let book = ledger.of(0);
+    assert_eq!((book.opening, book.started), (1_500_000, 0));
+    assert_eq!(book.balance(), state.managers[0].balance);
+    assert!(
+        book.previous.is_none(),
+        "the first season has none before it"
+    );
+    // The first day's own bookings in their order, then the loan's way back to the bank.
+    let own: Vec<(Text, i32)> = book
+        .entries
+        .iter()
+        .take_while(|e| e.day == 0)
+        .map(|e| (e.text, e.amount))
+        .collect();
+    assert_eq!(
+        own,
+        [
+            (Text::Building, -150_000),
+            (Text::LoanTaken, 300_000),
+            (Text::TrainingCamp, -200_000),
+            (Text::PlayerBought, -800_000),
+        ]
+    );
+    let of = |text: Text| book.entries.iter().filter(move |e| e.text == text);
+    assert_eq!(of(Text::Unexplained).count(), 0);
+    assert_eq!(
+        of(Text::LoanRepaid).map(|e| e.amount).sum::<i32>(),
+        -300_000
+    );
+    assert!(of(Text::LoanInterest).count() + of(Text::LoanInterestMonth).count() > 0);
+    // Every month that ended has its wages, and the overdraft cost interest.
+    let sums = book.sums();
+    let months = bmp_game::ledger::period(u16::try_from(state.day_counter).unwrap());
+    assert!(months >= 4, "the run stops in the winter");
+    assert!(sums[..months].iter().all(|m| m[Kind::Wages as usize] < 0));
+    assert!(of(Text::Overdraft).count() > 0);
+    let loans: i32 = sums.iter().map(|m| m[Kind::Credit as usize]).sum();
+    assert_eq!(loans, 0, "borrowed and paid back");
 }
 
 /// Run B: a new one-year game, whose manager starts in the Bundesliga, through match day 1.

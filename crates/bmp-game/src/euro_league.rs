@@ -432,6 +432,27 @@ pub fn day_pairings(
     (row, extra)
 }
 
+/// MOD2026 (PRD R53): the home games `team` has in the league phase of this season's European
+/// cups, whether played or still to come: four in a phase of eight match days, three in one
+/// of six. 0 for a club in no European cup and for a game without league phases.
+pub fn league_home_games(state: &GameState, team: u8) -> u8 {
+    if !active(state) {
+        return 0;
+    }
+    (1..=3u8)
+        .map(|cup| {
+            let clubs = clubs(state, cup);
+            let Some(index) = clubs.iter().position(|&club| club == team) else {
+                return 0;
+            };
+            schedule(cup)
+                .iter()
+                .filter(|day| day.iter().any(|pair| usize::from(pair[0]) == index))
+                .count() as u8
+        })
+        .sum()
+}
+
 /// The pairings played outside the cup row on the current match day of European cup `cup`,
 /// `None` outside the league phase.
 pub fn extra_pairings(state: &GameState, cup: u8) -> Option<[[u8; 2]; EXTRA_PAIRINGS]> {
@@ -1003,6 +1024,32 @@ mod tests {
             draw(&mut s, &mut rng, cup);
         }
         (s, rng)
+    }
+
+    /// PRD R53: a club of a European cup has half of the league phase's match days at home,
+    /// a club of none has none, and so has every club of a game without league phases.
+    #[test]
+    fn the_league_phase_gives_its_clubs_home_games() {
+        with_layout(&MOD2026, || {
+            let (mut s, _) = drawn();
+            s.week_competitions[MOD_EURO_LEAGUE_WEEK] |= EURO_DAY;
+            // Clubs 0 to 3 play the first cup, 6 the second, 4 and 5 the third.
+            for (team, games) in [(0u8, 4u8), (3, 4), (6, 3), (4, 4), (5, 4), (7, 0), (20, 0)] {
+                assert_eq!(league_home_games(&s, team), games, "club {team}");
+            }
+            // The count is the pairings' own: the days on which the club is the first named.
+            let listed = (0..match_days(2))
+                .filter(|&day| day_pairings(&s, 2, day).0.iter().any(|pair| pair[0] == 6))
+                .count();
+            assert_eq!(listed, 3);
+            s.week_competitions[MOD_EURO_LEAGUE_WEEK] &= !EURO_DAY;
+            assert_eq!(league_home_games(&s, 0), 0);
+        });
+        with_layout(&crate::league_layout::ORIGINAL, || {
+            let (mut s, _) = drawn();
+            s.week_competitions[MOD_EURO_LEAGUE_WEEK] |= EURO_DAY;
+            assert_eq!(league_home_games(&s, 0), 0);
+        });
     }
 
     /// PRD R22: the clubs are cut into pots by strength, and every club meets clubs of every

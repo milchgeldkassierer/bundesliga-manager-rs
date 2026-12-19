@@ -733,6 +733,13 @@ pub fn screen_load_game(
     session.rt.cup_history = kept.history;
     // MOD2026 (PRD R37): and the archive of the seasons played. A save from before it has
     // none: its archive starts with what the running season has counted so far.
+    // MOD2026 (PRD R52): and the managers' account books. A save from before them starts
+    // its books with the balances of this day.
+    let mut ledger = kept.ledger.unwrap_or_default();
+    if session.rt.mod2026 {
+        ledger.settle(&state);
+    }
+    session.rt.ledger.replace(ledger);
     session.rt.archive = match kept.archive {
         Some(archive) => archive,
         None => {

@@ -7,6 +7,7 @@ icons/actions.webp
 icons/cobweb.svg
 icons/cursor.svg
 icons/home.svg
+icons/ledger.svg
 icons/office.webp
 icons/podium.svg
 icons/quit.svg

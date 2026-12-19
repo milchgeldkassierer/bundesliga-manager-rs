@@ -301,9 +301,16 @@ pub fn streak_text(
     buf
 }
 
-/// The needed average attendance per remaining home game: twelve months of
-/// expenses minus income, divided by the home games of a season and the
-/// club's popularity, at least 0.
+/// The needed average attendance per home game: twelve months of expenses
+/// minus income, divided by the league home games of a season and the ticket
+/// price `M(m)[0x10a]`, at least 0.
+///
+/// MOD2026 (PRD R53): the home games of the European league phase count as well. They are
+/// known from the season's start and bring a full gate, so without them the figure was far
+/// too high for a club in Europe. The original has knock-out rounds only and counts none.
+/// The charge on a high balance is no part of the loss: it ends by itself once the balance
+/// is below its threshold, so twelve months of it asked for spectators nobody needs. The
+/// original counts it (`wealth_charge` is always true there).
 ///
 /// # Panics
 /// When the popularity `M(m)[0x10a]` is 0 (R6003 in the original). The game
@@ -316,7 +323,10 @@ pub fn finance_needed_attendance(state: &mut GameState, wealth_charge: bool) -> 
     let tier = usize::from(state.managers[m].league);
     // DS:225e[tier] - 1 as a signed byte (the table continues with DS:2261).
     let games = i32::from((*layout().team_count.get(tier).unwrap_or(&34) as i8).wrapping_sub(1));
-    let expenses = finance_monthly_expenses(state, wealth_charge).wrapping_mul(12);
+    let european = bmp_game::euro_league::league_home_games(state, state.managers[m].team);
+    let games = games + i32::from(european);
+    let charge = wealth_charge && !is_mod2026();
+    let expenses = finance_monthly_expenses(state, charge).wrapping_mul(12);
     let income = finance_monthly_income(state).wrapping_mul(12);
     let d = expenses.wrapping_sub(income);
     let r = d / games / i32::from(state.managers[m].value_10a);
@@ -1089,6 +1099,59 @@ mod tests {
         };
         assert_eq!(expenses(2_500_000, true), b"725.625 \xd5");
         assert_eq!(expenses(2_500_000, false), b"675.625 \xd5");
+    }
+
+    /// MOD2026 (PRD R53): the needed attendance spreads the year's loss over the league's
+    /// home games and those of the European league phase; a club in no European cup, and
+    /// every club of the original, has the league's alone.
+    #[test]
+    fn the_needed_attendance_counts_the_european_home_games() {
+        use bmp_game::league_layout::{MOD_EURO_LEAGUE_WEEK, MOD2026, ORIGINAL, set_layout};
+        let mut s = Box::new(GameState::zeroed());
+        s.manager_count = 1;
+        s.managers[0].value_10a = 10;
+        s.managers[0].team = 3;
+        s.competition_slots = [bmp_game::cups::NO_QUALIFIER; 18];
+        s.competition_slots[..4].copy_from_slice(&[0, 1, 2, 3]);
+        // The year's loss: twelve times the expenses of 675.625 less the donations of 25 of a
+        // manager with nothing.
+        let loss = 12 * (675_625 - 25);
+        assert_eq!(finance_needed_attendance(&mut s, true), loss / 17 / 10);
+        set_layout(&MOD2026);
+        let mut rng = bmp_game::rng::Rng::new(7);
+        bmp_game::euro_league::draw(&mut s, &mut rng, 1);
+        // The calendar of a game with league phases has their days.
+        s.week_competitions[MOD_EURO_LEAGUE_WEEK] |= 0x70;
+        let with_europe = finance_needed_attendance(&mut s, true);
+        s.managers[0].team = 9;
+        let without = finance_needed_attendance(&mut s, true);
+        set_layout(&ORIGINAL);
+        assert_eq!(with_europe, loss / (17 + 4) / 10);
+        assert_eq!(without, loss / 17 / 10);
+    }
+
+    /// MOD2026 (PRD R53): the charge on a high balance is no part of the needed attendance,
+    /// whatever its switch says; the original counts it.
+    #[test]
+    fn the_needed_attendance_of_the_mod_leaves_the_wealth_charge_out() {
+        use bmp_game::league_layout::{MOD2026, ORIGINAL, set_layout};
+        let mut s = Box::new(GameState::zeroed());
+        s.manager_count = 1;
+        s.managers[0].value_10a = 10;
+        s.managers[0].balance = 2_500_000;
+        // Expenses of 675.625 and a charge of 50.000 a month, donations of 25.
+        let plain = 12 * (675_625 - 25) / 17 / 10;
+        let charged = 12 * (725_625 - 25) / 17 / 10;
+        assert_eq!(finance_needed_attendance(&mut s, true), charged);
+        assert_eq!(finance_needed_attendance(&mut s, false), plain);
+        set_layout(&MOD2026);
+        let on = finance_needed_attendance(&mut s, true);
+        let off = finance_needed_attendance(&mut s, false);
+        // The monthly expenses still show the charge.
+        let month = monthly_finance_text(&mut s, 0x1e, fmt(), (true, true));
+        set_layout(&ORIGINAL);
+        assert_eq!((on, off), (plain, plain));
+        assert_eq!(month, b"725.625 \xd5");
     }
 
     #[test]

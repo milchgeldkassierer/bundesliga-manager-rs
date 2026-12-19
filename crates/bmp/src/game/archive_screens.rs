@@ -78,7 +78,7 @@ const CARD_HINT: &[u8] = b"NUR EIGENE SPIELER; KARTEN Z\x8eHLT DAS SPIEL NUR IN 
 const NONE: &[u8] = b"-";
 
 /// The season that started in `year`, as "2026/27".
-fn season_name(year: u16) -> Vec<u8> {
+pub(super) fn season_name(year: u16) -> Vec<u8> {
     format!("{}/{:02}", year, year.wrapping_add(1) % 100).into_bytes()
 }
 

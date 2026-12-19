@@ -46,6 +46,7 @@ play. A click on a tile starts it:
 | DFB-Pokal | As in the original | 64 clubs in the first round |
 | European cups | Three cups, knock-out rounds from the start | Champions, Europa and Conference League: league phase with 36 clubs, play-offs, knock-out rounds, and a five-year ranking of the countries |
 | Statistics | As in the original | Additional league statistics, assists and cards, and an archive of every season played with all-time lists of your own players |
+| Finances | A monthly total of income and expenses | An account book: every booking with its day and purpose, the months by kind of income and expense, the season before for comparison |
 | Newspaper | Fixed sentences, 30 photos | Reports that tell the match, 190 more photos chosen by the result |
 | Stadium | Twelve drawn pictures | Pictures of its own for every stage, in the club's colours, by day and by night |
 | Display | 320x240 | The same screens, or the HD view (Tab); crests, portraits and sponsor logos are sharper, and a local tool makes the training camp pictures sharper too; goal scenes in the clubs' own kits |

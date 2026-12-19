@@ -6,6 +6,7 @@
 //! (`stadium`, `build_days`, `value_10a` = ticket price, `balance`); the daily
 //! construction progress is [`bmp_game::finance::stadium_construction_daily`].
 
+use bmp_game::ledger::Text;
 use bmp_game::rng::{format_long_thousands, ldiv, lmul};
 use bmp_game::scene_kits::club_colours;
 use bmp_game::stadium_view::{self, StadiumView};
@@ -586,6 +587,11 @@ fn stadium_expansion_order(
     }
     let m = &mut state.managers[cur];
     m.balance = m.balance.wrapping_sub(cost);
+    let ordered = (aa - 1) as u16;
+    session
+        .rt
+        .book(state, cur, Text::Building, ordered, 0, cost.wrapping_neg());
+    let m = &mut state.managers[cur];
     let item = &mut m.stadium[aa - 1];
     item[1] = item[1].wrapping_add(amount);
     if aa > 3 {

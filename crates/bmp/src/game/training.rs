@@ -4,6 +4,7 @@
 //! `docs/re/logic/transfer.md` §4.2-4.4.
 
 use bmp_game::ai::squad_recalc_team_strength;
+use bmp_game::ledger::Text;
 use bmp_game::rng::{Rng, lmul, lshr};
 use bmp_game::squad::{player_init_random_attrs, squad_count_listed};
 use bmp_game::state::GameState;
@@ -39,6 +40,11 @@ const CAMP_NAMES: [&[u8]; 8] = [
     b"Hotel Medium",
     b"Luxushotel La Preux",
 ];
+/// The name of training camp `camp`; an empty one for a number that is none.
+pub(super) fn camp_name(camp: usize) -> &'static [u8] {
+    CAMP_NAMES.get(camp).copied().unwrap_or(b"")
+}
+
 /// `DS:29a4`: the legend letters next to each camp picture.
 const LEGEND: &[u8; 5] = b"EFPRV";
 /// `DS:5278`: colours of the legend letters.
@@ -319,6 +325,10 @@ pub fn screen_training_camp(
                 continue;
             }
             state.managers[m].balance = state.managers[m].balance.wrapping_sub(price);
+            let paid = price.wrapping_neg();
+            session
+                .rt
+                .book(state, m, Text::TrainingCamp, camp as u16, 0, paid);
             booked = training_camp_apply(host, session, state, camp)?;
             host.input_wait_release()?;
             break;

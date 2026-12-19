@@ -45,6 +45,7 @@
 use crate::euro_league;
 use crate::league_layout::{MOD_DFB_FIRST_ROUND_WEEK, MOD_EURO_FREE_WEEK};
 use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, is_mod2026, layout};
+use crate::ledger::Text;
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, cup_row, match_penalty_shootout, matchday_play};
 use crate::rng::Rng;
 use crate::runtime::Runtime;
@@ -1085,7 +1086,9 @@ pub fn cup_round_complete(
                     };
                     // MOD2026 (PRD R48): the finalists get prize money instead of a gate.
                     if rt.mod2026 {
+                        let before = Runtime::balances(state);
                         mod_pay_final_prizes(state, cup, winner, slots(state, cup)[1]);
+                        rt.book_since(state, before, Text::FinalPrize, u16::from(cup), 0);
                     }
                     let r = state.manager_index_of_team(winner, 0xff);
                     if r != 0 {
@@ -1403,7 +1406,11 @@ pub fn season_promotion_relegation(state: &mut GameState, rt: &Runtime, rng: &mu
                         manager.league = manager.league.wrapping_add(1);
                     } else {
                         manager.value_140 = 8;
+                        let lost = manager.balance;
                         manager.balance = RESTART_BALANCE;
+                        // MOD2026 (PRD R52): the account book starts over with him.
+                        let fresh = RESTART_BALANCE.wrapping_sub(lost);
+                        rt.book(state, usize::from(r - 1), Text::Restart, 0, 0, fresh);
                         state.team_swap_slots(down, up, true);
                     }
                 }
