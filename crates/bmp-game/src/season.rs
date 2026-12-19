@@ -19,6 +19,7 @@
 //! Full documentation with addresses: `docs/re/logic/season.md` §1, §3 and §4.
 
 use bmp_formats::savegame::HighScoreTable;
+use bmp_i18n::text;
 
 use crate::ai::{league_strength_drift, match_attendance_estimate, squad_recalc_team_strength};
 use crate::cups::{self, NOT_IN_CUP};
@@ -405,8 +406,8 @@ fn hooligan_damage(
         }
     }
     let lines: [&[u8]; 3] = [
-        b"Randalierer im Stadion",
-        b"richteten einen Sachschaden",
+        text!(b"Randalierer im Stadion"),
+        text!(b"richteten einen Sachschaden"),
         &l3,
     ];
     message_queue_add(state, rng, fmt, lines, EVENT_MESSAGE_ROW, 0);
@@ -416,12 +417,12 @@ fn hooligan_damage(
 ///
 /// Origin: BMMAIN.EXE 1cb5:13bd (random_weekly_events, 1cb5:16ab..18f4)
 pub fn hooligan_damage_line(damage: i32, fmt: NumberFormat, mod2026: bool) -> Vec<u8> {
-    let mut line = b"von ".to_vec();
+    let mut line = text!(b"von ").to_vec();
     // DS:224d is 0 (no currency prefix) and DS:2252 == DS:224e.
     line.extend(format_long_thousands(damage, fmt));
     // MOD2026: the mod's damage is in euros.
-    line.extend_from_slice(currency(mod2026));
-    line.extend_from_slice(b" an.");
+    line.extend_from_slice(text!(currency(mod2026)));
+    line.extend_from_slice(text!(b" an."));
     line
 }
 
@@ -435,9 +436,9 @@ fn comfort_downgrade(state: &mut GameState, rng: &mut Rng, fmt: &mut NumberForma
         let r = &mut state.managers[usize::from(m)];
         r.stadium[6][0] = r.stadium[6][0].wrapping_sub(1);
         let lines: [&[u8]; 3] = [
-            b"In der neuen Komfortbewertung",
-            b"wird ihr Stadion um eine Note",
-            b"schlechter beurteilt.",
+            text!(b"In der neuen Komfortbewertung"),
+            text!(b"wird ihr Stadion um eine Note"),
+            text!(b"schlechter beurteilt."),
         ];
         message_queue_add(state, rng, fmt, lines, EVENT_MESSAGE_ROW, 0);
     }
@@ -468,7 +469,7 @@ fn squad_week(state: &mut GameState, rt: &Runtime, rng: &mut Rng, fmt: &mut Numb
             let name = state.players[usize::from(state.squads[g][i].player_id)]
                 .name()
                 .to_vec();
-            let lines: [&[u8]; 3] = [b"Verletzung im Training:", &name, &injury];
+            let lines: [&[u8]; 3] = [text!(b"Verletzung im Training:"), &name, &injury];
             message_queue_add(state, rng, fmt, lines, EVENT_MESSAGE_ROW, 0);
             auto_lineup(state, rt.lineup_rules);
         }
@@ -2653,11 +2654,11 @@ pub fn season_end_messages<U: SeasonUi + ?Sized>(
             &mut stale_person,
         );
         if let Some(p) = season_end_youth_player(state, rt, rng, m as u8) {
-            lines.push(YOUTH_PLAYER);
+            lines.push(text!(YOUTH_PLAYER));
             stale_person = p;
         }
         if lines.is_empty() {
-            lines.push(NO_EVENTS);
+            lines.push(text!(NO_EVENTS));
         }
         // DS:2252 == DS:224e (the DM version).
         let joke = rng.random_range(0, 4) == 0;
@@ -2756,7 +2757,8 @@ fn season_end_bonuses(
             PROMOTED_TO_FIRST
         };
         // MOD2026: the mod's bonuses are in euros (the amounts stay).
-        lines.push(in_currency(line, rt.mod2026));
+        // i18n: asked PROMOTED_TO_SECOND, PROMOTED_TO_FIRST
+        lines.push(text!(in_currency(line, rt.mod2026)));
         let r = &mut state.managers[mu];
         r.balance = r.balance.wrapping_add(bonus);
         rt.book(state, mu, Text::SeasonBonus, 0, 0, bonus);
@@ -2786,24 +2788,25 @@ fn season_end_bonuses(
         }
         *stale_person = 6;
     }
+    // i18n: asked SEASON_END_FLAG_LINES
     for (bit, line) in SEASON_END_FLAG_LINES {
         if flags & bit != 0 {
             // MOD2026: the mod's fresh start is in euros.
             lines.push(if bit == RESTARTED && rt.mod2026 {
-                RESTARTED_IN_EUROS
+                text!(RESTARTED_IN_EUROS)
             } else {
-                line
+                text!(line)
             });
         }
     }
     if top_scorer {
-        lines.push(in_currency(TOP_SCORER.0, rt.mod2026));
+        lines.push(text!(in_currency(TOP_SCORER.0, rt.mod2026)));
         let r = &mut state.managers[mu];
         r.balance = r.balance.wrapping_add(TOP_SCORER.1);
         rt.book(state, mu, Text::TopScorer, 0, 0, TOP_SCORER.1);
     }
     if cups::team_is_euro_qualified(state, rt, state.managers[mu].team) {
-        lines.push(EURO_QUALIFIED);
+        lines.push(text!(EURO_QUALIFIED));
     }
     sponsors_released
 }
@@ -2836,15 +2839,15 @@ fn mod_sponsor_season_end(
     if months > 0 {
         let r = &mut state.managers[m];
         r.balance = r.balance.wrapping_add(lmul(running, months));
-        lines.push(SPONSOR_BONUS);
+        lines.push(text!(SPONSOR_BONUS));
     }
     let flags = state.managers[m].value_140;
     if flags & 1 != 0 {
         sponsors::scale_running_contracts(state, m, 100 + sponsors::PROMOTION_RAISE);
-        lines.push(SPONSOR_RAISE);
+        lines.push(text!(SPONSOR_RAISE));
     } else if flags & (2 | 4 | RESTARTED) != 0 {
         sponsors::scale_running_contracts(state, m, 100 - sponsors::RELEGATION_CUT);
-        lines.push(SPONSOR_CUT);
+        lines.push(text!(SPONSOR_CUT));
     }
 }
 

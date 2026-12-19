@@ -20,6 +20,7 @@ use crate::runtime::Runtime;
 use crate::squad::squad_count_listed;
 use crate::state::{GameState, Layout, MANAGER_SLOTS, NewsRecord, SQUAD_SIZE, SquadPlayer};
 use bmp_formats::savegame::StringEntry;
+use bmp_i18n::text;
 use templates::{
     BODY_GROUP_SIZES, BODY_IMAGE, BODY_OFFSETS, HEADLINE_GROUP_SIZES, HEADLINE_IMAGE,
     HEADLINE_OFFSETS, HEAT_WEIGHTS, MESSAGE_TEMPLATES, MONTH_LENGTHS, MONTH_NAMES, SIDEBAR_GOALS,
@@ -997,10 +998,10 @@ fn layout_sidebar(
     }
 
     flow.start(0x0d, 0xd1);
-    flow.word(SIDEBAR_GOALS, w, 6);
+    flow.word(text!(SIDEBAR_GOALS), w, 6);
     let n_goals = usize::from(img.get(rec::N_GOALS));
     if n_goals == 0 {
-        flow.word(SIDEBAR_NO_GOALS, w, 0x0e);
+        flow.word(text!(SIDEBAR_NO_GOALS), w, 0x0e);
     }
     let (mut home_goals, mut away_goals) = (0u8, 0u8);
     let home = r.spectators != 0;
@@ -1024,7 +1025,7 @@ fn layout_sidebar(
         s.extend_from_slice(name);
         s.extend_from_slice(b" (");
         s.extend(number(img.get(rec::GOAL_MINUTE + i)));
-        s.extend_from_slice(b".MIN)");
+        s.extend_from_slice(text!(b".MIN)"));
         if i + 1 != n_goals {
             s.push(b',');
         }
@@ -1033,10 +1034,10 @@ fn layout_sidebar(
     flow.flush(w, 0);
 
     flow.start(0x0d, 0xe6);
-    flow.word(SIDEBAR_YELLOW, w, 6);
+    flow.word(text!(SIDEBAR_YELLOW), w, 6);
     let n_yellow = usize::from(img.get(rec::N_YELLOW));
     if n_yellow == 0 {
-        flow.word(SIDEBAR_NONE, w, 0x0e);
+        flow.word(text!(SIDEBAR_NONE), w, 0x0e);
     }
     for i in 0..n_yellow {
         let mut s = flat_slot_name(state, base + i16::from(img.get(rec::YELLOW + i))).to_vec();
@@ -1048,9 +1049,9 @@ fn layout_sidebar(
     flow.flush(w, 6);
 
     flow.start(0x0d, 0xed);
-    flow.word(SIDEBAR_RED, w, 6);
+    flow.word(text!(SIDEBAR_RED), w, 6);
     let red = if r.red == 0 {
-        SIDEBAR_NONE
+        text!(SIDEBAR_NONE)
     } else {
         flat_slot_name(state, base + i16::from(r.red) - 1)
     };
@@ -1095,10 +1096,15 @@ pub fn newspaper_generate(
     };
     let pos = usize::from(HEADLINE_OFFSETS[usize::from(headline_index)]);
     let mut first = Vec::new();
-    let rest = exp.expand(HEADLINE_IMAGE, pos, &mut first);
     let mut second = Vec::new();
-    exp.expand(HEADLINE_IMAGE, rest, &mut second);
-    layout_body(&mut exp, &mut flow, &body_templates);
+    // Languages: the report is German prose in every language (`docs/i18n/PLAN.md`, 3.7),
+    // and it draws random numbers until its page is full. It is written as the German
+    // game writes it, numbers included, so that a language never changes what is drawn.
+    bmp_i18n::with_language(None, || {
+        let rest = exp.expand(HEADLINE_IMAGE, pos, &mut first);
+        exp.expand(HEADLINE_IMAGE, rest, &mut second);
+        layout_body(&mut exp, &mut flow, &body_templates);
+    });
     let body = std::mem::take(&mut flow.lines);
     layout_sidebar(state, rt, m, env.fmt, &mut flow);
     let mut paper = Newspaper {
@@ -1145,20 +1151,23 @@ fn mod_match_report(
         flow.lines
     };
     let sidebar_y = paper.sidebar.first().map_or(0xbb, |l| l.y);
-    let report = crate::match_report::write(
-        state,
-        rt,
-        rng,
-        m,
-        env.fmt,
-        dominance,
-        &|line| (env.headline_width)(line) <= SIDEBAR_WIDTH,
-        &|text| {
-            lines(text)
-                .last()
-                .is_none_or(|l| l.y < sidebar_y - LINE_HEIGHT - 1)
-        },
-    );
+    // Languages: German prose in every language, written as the German game writes it.
+    let report = bmp_i18n::with_language(None, || {
+        crate::match_report::write(
+            state,
+            rt,
+            rng,
+            m,
+            env.fmt,
+            dominance,
+            &|line| (env.headline_width)(line) <= SIDEBAR_WIDTH,
+            &|text| {
+                lines(text)
+                    .last()
+                    .is_none_or(|l| l.y < sidebar_y - LINE_HEIGHT - 1)
+            },
+        )
+    });
     paper.body = lines(&report.body);
     paper.headline = report.headline;
     report.outcome
@@ -1266,14 +1275,32 @@ pub(crate) fn message_post_dated(
     }
     let mut text = format_long_thousands(i32::from(day), *fmt);
     text.extend_from_slice(b". ");
-    text.extend_from_slice(MONTH_NAMES[month as usize]);
+    text.extend_from_slice(text!(MONTH_NAMES[month as usize]));
     text.push(b' ');
     fmt.pad_width = 1;
     text.extend(format_long_thousands(i32::from(year), *fmt));
     text.push(b'^');
 
     let mut args = args.iter();
-    for &c in MESSAGE_TEMPLATES[tpl] {
+    // The template is asked in the player's language once the caller has picked it and
+    // before it is filled; a translation keeps its `$`, `#` and `^`.
+    // i18n: asked MESSAGE_TEMPLATES
+    let german = MESSAGE_TEMPLATES[tpl];
+    let shown = text!(german);
+    // The slots are filled in the German order: a translation that moves or loses one
+    // cannot be filled, and the German text stands.
+    let slots = |t: &[u8]| -> Vec<u8> {
+        t.iter()
+            .copied()
+            .filter(|c| matches!(c, b'$' | b'#'))
+            .collect()
+    };
+    let template = if slots(shown) == slots(german) {
+        shown
+    } else {
+        german
+    };
+    for &c in template {
         match c {
             b'$' => match args.next() {
                 Some(MessageArg::Text(s)) => text.extend_from_slice(s),

@@ -21,6 +21,7 @@ use bmp_game::rng::NumberFormat;
 use bmp_game::season::calendar_compute_date;
 use bmp_game::state::GameState;
 use bmp_game::{cup_history, euro_coeff, euro_league};
+use bmp_i18n::text;
 
 use super::stats_screens::{DFB_STAGES, cup_names, dfb_stage};
 use super::tables::{
@@ -28,10 +29,7 @@ use super::tables::{
     screen_opponent_info, text_at,
 };
 use super::widgets::{dialog_two_choice, input_wait_click, ui_wait_right_click_button};
-use super::{
-    GAME_OPTION_A, GAME_OPTION_B, Session, append_ordinal_suffix, office_show_cached_background,
-    text_to_upper_de,
-};
+use super::{Session, append_ordinal, office_show_cached_background, text_to_upper_de};
 use crate::gfx::{BitmapId, Gfx, RastPort, Ui, ui_draw_text_centered_shadow};
 use crate::host::{Host, LEFT_DOWN, Quit, Run};
 
@@ -227,7 +225,7 @@ pub fn cup_tier_pairing_label(k: u8) -> Vec<u8> {
         _ => 3,
     };
     let mut buf = text_to_upper_de(league_names()[a - 1]);
-    cat(&mut buf, b" GEGEN ");
+    cat(&mut buf, text!(b" GEGEN "));
     cat(&mut buf, &text_to_upper_de(league_names()[b - 1]));
     cat(&mut buf, b":");
     buf
@@ -612,25 +610,26 @@ fn cup_list_draw(
     let mut head;
     if !late || minute == 0 {
         let round = usize::from(state.event_state[usize::from(c)]);
-        head = if c == 0 {
+        head = text!(if c == 0 {
             dfb_stage(round + 1)
         } else {
             DFB_STAGES.get(round + 1).copied().unwrap_or(b"")
-        }
+        })
         .to_vec();
         // MOD2026 (PRD R20): the league phase counts its match days, and the play-offs have
         // the round counter of the round of 16.
         if euro && euro_league::in_league_phase(state, c) {
             let day = euro_league::phase(state, c) + 1;
             head = num(host.number_format(), i32::from(day));
-            append_ordinal_suffix(&mut head, day, GAME_OPTION_A, GAME_OPTION_B);
-            cat(&mut head, LEAGUE_DAY);
+            // i18n: ctx=ordinal-day note="mark after the number of the match day of a European cup's league phase (what follows: 'Spieltag ' and the cup's name)"
+            append_ordinal(&mut head, day, text!("ordinal-day", b"."));
+            cat(&mut head, text!(LEAGUE_DAY));
         } else if euro && euro_league::in_playoffs(state, c) {
-            head = PLAYOFFS.to_vec();
+            head = text!(PLAYOFFS).to_vec();
         }
-        cat(&mut head, cup_names()[usize::from(c & 3)]);
+        cat(&mut head, text!(cup_names()[usize::from(c & 3)]));
     } else {
-        head = RELEGATION.to_vec();
+        head = text!(RELEGATION).to_vec();
     }
     if minute != 0 {
         cat(&mut head, b"    ");
@@ -638,8 +637,9 @@ fn cup_list_draw(
             &mut head,
             &num(host.number_format(), i32::from(minute as i8)),
         );
-        append_ordinal_suffix(&mut head, minute, GAME_OPTION_A, GAME_OPTION_B);
-        cat(&mut head, MINUTE);
+        // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match (what follows: 'Minute')"
+        append_ordinal(&mut head, minute, text!("ordinal-minute", b"."));
+        cat(&mut head, text!(MINUTE));
     } else if league_day
         || (other == Other::No && !late && DATE_LAST_WEEK[usize::from(euro)] >= state.season_week)
     {
@@ -695,7 +695,7 @@ fn cup_list_draw(
                 n += 1;
                 let (ch, ca) = (color(home), color(away));
                 centered(host, &club_name(state, home), 0, 0x82, yi, ch, 7);
-                centered(host, VERSUS, 0, 0x118, yi, 3, 0);
+                centered(host, text!(VERSUS), 0, 0x118, yi, 3, 0);
                 centered(host, &club_name(state, away), 0x8c, 0x10e, yi, ca, 7);
                 let s = 2 * j;
                 // MOD2026 (PRD R20): the pairings outside the cup row have their goals in the
@@ -938,11 +938,12 @@ fn table_page_draw(
     page: usize,
     pages: usize,
 ) {
-    let mut title = TABLE_TITLE.to_vec();
-    cat(&mut title, cup_names()[usize::from(c & 3)]);
+    let mut title = text!(TABLE_TITLE).to_vec();
+    cat(&mut title, text!(cup_names()[usize::from(c & 3)]));
     paged_title(host, title, page, pages);
-    for (text, x) in TABLE_COLUMNS {
-        text_at(host, text, x, 0x17, 1);
+    // i18n: asked TABLE_COLUMNS
+    for (head, x) in TABLE_COLUMNS {
+        text_at(host, text!(head), x, 0x17, 1);
     }
     let first = page * TABLE_PAGE_ROWS;
     let shown = &rows[first..rows.len().min(first + TABLE_PAGE_ROWS)];
@@ -995,7 +996,7 @@ fn coefficient_text(eighths: u16, decimals: u8) -> Vec<u8> {
 /// League, Conference League.
 fn places_text(p: [u8; 3]) -> Vec<u8> {
     if p == [0; 3] {
-        RANKING_NO_PLACES.to_vec()
+        text!(RANKING_NO_PLACES).to_vec()
     } else {
         format!("{}-{}-{}", p[0], p[2], p[1]).into_bytes()
     }
@@ -1012,7 +1013,7 @@ fn ranking_page_draw(
     page: usize,
     pages: usize,
 ) {
-    paged_title(host, RANKING_TITLE.to_vec(), page, pages);
+    paged_title(host, text!(RANKING_TITLE).to_vec(), page, pages);
     let season_x = |i: usize| RANKING_SEASON_X + i as i16 * RANKING_SEASON_WIDTH;
     for i in 0..euro_coeff::SEASONS {
         // The seasons before the running one, as "21/22".
@@ -1021,8 +1022,8 @@ fn ranking_page_draw(
         centered(host, &label, season_x(i), season_x(i + 1), 0x17, 1, 0);
     }
     let (total, places) = (RANKING_TOTAL_X, RANKING_PLACES_X);
-    centered(host, RANKING_TOTAL, total.0, total.1, 0x17, 1, 0);
-    centered(host, RANKING_PLACES, places.0, places.1, 0x17, 1, 0);
+    centered(host, text!(RANKING_TOTAL), total.0, total.1, 0x17, 1, 0);
+    centered(host, text!(RANKING_PLACES), places.0, places.1, 0x17, 1, 0);
     let first = page * RANKING_PAGE_ROWS;
     let shown = &ranking[first..ranking.len().min(first + RANKING_PAGE_ROWS)];
     for (i, r) in shown.iter().enumerate() {
@@ -1114,7 +1115,7 @@ impl DrawBoard {
         host.set_font(3);
         centered(
             host,
-            cup_names()[usize::from(cup & 3)],
+            text!(cup_names()[usize::from(cup & 3)]),
             0,
             0x140,
             0x14,
@@ -1125,13 +1126,20 @@ impl DrawBoard {
         host.screen_fade(1)?;
         // DS:2252 == 3 would take DS:4d7c[0x1a] as the third line of a European draw.
         let line2 = if cup != 0 {
-            ASK_LINE2_EURO
+            text!(ASK_LINE2_EURO)
         } else {
-            ASK_LINE2_DFB
+            text!(ASK_LINE2_DFB)
         };
         let yes = !auto_play
             && dialog_two_choice(
-                host, auto_play, ASK_TITLE, ASK_LINE1, line2, ASK_LINE3, ASK_YES, ASK_NO,
+                host,
+                auto_play,
+                text!(ASK_TITLE),
+                text!(ASK_LINE1),
+                line2,
+                text!(ASK_LINE3),
+                text!(ASK_YES),
+                text!(ASK_NO),
             )? == 1;
         if !yes {
             host.g.rastport_clear(&host.rp, 0);
@@ -1244,7 +1252,7 @@ impl DrawBoard {
     fn next_board(&mut self, host: &mut Host) -> Run<()> {
         host.g.mouse_pointer_show();
         host.set_font(2);
-        centered(host, PRESS_KEY, 0x5a, 0xed, 0xd9, 0x1d, 0);
+        centered(host, text!(PRESS_KEY), 0x5a, 0xed, 0xd9, 0x1d, 0);
         input_wait_click(host, false)?;
         host.g.mouse_pointer_hide(0);
         let board = host.picture(0x2f)?;
@@ -1305,7 +1313,7 @@ impl DrawBoard {
         if self.board.is_some() {
             self.free(host);
             host.set_font(2);
-            centered(host, PRESS_KEY, 0x5a, 0xed, 0xd9, 0x1d, 0);
+            centered(host, text!(PRESS_KEY), 0x5a, 0xed, 0xd9, 0x1d, 0);
             input_wait_click(host, false)?;
         }
         office_show_cached_background(host)?;

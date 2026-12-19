@@ -17,6 +17,7 @@ use bmp_game::runtime::Runtime;
 use bmp_game::squad::squad_count_starters;
 use bmp_game::state::GameState;
 use bmp_game::stats::INJURY_NAMES;
+use bmp_i18n::text;
 
 use super::cup_screens::{screen_cup_matches, screen_euro_league_table};
 use super::season::ScreenSeason;
@@ -24,7 +25,7 @@ use super::squad_screen::{MatchSubs, screen_squad_lineup};
 use super::stats_screens::cup_names;
 use super::tables::{screen_fixtures, screen_league_table};
 use super::widgets::dialog_okay_auto;
-use super::{GAME_OPTION_A, GAME_OPTION_B, append_ordinal_suffix, office_show_cached_background};
+use super::{GAME_OPTION_A, GAME_OPTION_B, append_ordinal, office_show_cached_background};
 use crate::gfx::{
     BitmapId, Gfx, ui_draw_frame, ui_draw_line, ui_draw_text_at, ui_draw_text_centered_shadow,
     ui_fill_rect,
@@ -265,11 +266,12 @@ fn match_ticker_minute(host: &mut Host, live: &LiveView, minute: u8, y: i16, pen
     fill(host, 0x7f, y - 6, 0xc1, y, 0);
     if minute != 0 {
         let text = if penalty {
-            PENALTY.to_vec()
+            text!(PENALTY).to_vec()
         } else {
             let mut t = minute.to_string().into_bytes();
-            append_ordinal_suffix(&mut t, minute, GAME_OPTION_A, GAME_OPTION_B);
-            t.extend_from_slice(MINUTE);
+            // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match in the ticker (what follows: 'Minute')"
+            append_ordinal(&mut t, minute, text!("ordinal-minute", b"."));
+            t.extend_from_slice(text!(MINUTE));
             t
         };
         centered(host, &text, 4, 0x140, y, 0x1d, 4);
@@ -630,7 +632,7 @@ fn match_draw_live_screen_slots(
             }
             format_long_thousands(v, fmt)
         } else {
-            AWAY.to_vec()
+            text!(AWAY).to_vec()
         };
         centered(host, &text, x + 9, x + 0x33, y + 0x63, col, 0);
         for j in managers_of(state, h).collect::<Vec<_>>() {
@@ -749,7 +751,8 @@ pub fn match_pause_poll(
     let key = ui.host.read_key_nowait();
     if key != b' ' && !(ui.host.mouse_xy() == (0, 0) && button == LEFT_DOWN) {
         if button == RIGHT_DOWN && !ui.session.goal_scene_author.is_empty() {
-            let [l1, l2, l3] = SCENE_AUTHOR;
+            // i18n: asked SCENE_AUTHOR
+            let [l1, l2, l3] = SCENE_AUTHOR.map(|line| text!(line));
             let author = ui.session.goal_scene_author.clone();
             let auto = ui.session.auto_play;
             dialog_okay_auto(ui.host, auto, l1, l2, l3, &author)?;
@@ -917,7 +920,7 @@ fn shootout_clubs_screen(host: &mut Host, state: &GameState, title: &[u8], cup: 
     let name = |t: u8| state.clubs[usize::from(t)].name().to_vec();
     centered(host, title, 0, 0x140, 0x32, 0x1d, 0xff);
     centered(host, &name(home), 0, 0x140, 0x64, 0x1d, 0xff);
-    centered(host, VERSUS, 0, 0x140, 0x80, 0x0b, 0xff);
+    centered(host, text!(VERSUS), 0, 0x140, 0x80, 0x0b, 0xff);
     centered(host, &name(away), 0, 0x140, 0x9c, 0x1d, 0xff);
 }
 
@@ -934,7 +937,7 @@ pub fn penalty_shootout_start(
     slot: u8,
 ) -> Run<()> {
     let auto = ui.session.auto_play;
-    shootout_clubs_screen(ui.host, state, SHOOTOUT_TITLE, cup, slot);
+    shootout_clubs_screen(ui.host, state, text!(SHOOTOUT_TITLE), cup, slot);
     ui.live.slots = [0xff; 4];
     ui.live.badges_valid = false;
     ui.host.screen_fade(1)?;
@@ -967,7 +970,7 @@ pub fn penalty_shootout_end(
     let host = &mut *ui.host;
     delay(host, auto, 50)?;
     host.screen_fade(0)?;
-    shootout_clubs_screen(host, state, FINAL_SCORE, cup, slot);
+    shootout_clubs_screen(host, state, text!(FINAL_SCORE), cup, slot);
     let c = usize::from(cup) * 32 + usize::from(slot);
     let r = state.cup_results.as_flattened();
     let fmt = host.number_format();
@@ -1193,9 +1196,9 @@ pub fn ticker_event_start(
         if !auto {
             let att = if e.side == 0 { e.home } else { e.away };
             let mut buf = if e.arg10 == 0 {
-                CHANCE_FOR.to_vec()
+                text!(CHANCE_FOR).to_vec()
             } else {
-                PENALTY_FOR.to_vec()
+                text!(PENALTY_FOR).to_vec()
             };
             buf.extend_from_slice(state.clubs[usize::from(att)].name());
             buf.extend_from_slice(b" !");
@@ -1268,14 +1271,14 @@ pub fn ticker_event_end(
                 };
                 let mut buf = if goal {
                     blit(host, live.sprites, 0x7c, 0x66, tor_x, yb + 0x3d, 0x27, 0x28);
-                    SCORER.to_vec()
+                    text!(SCORER).to_vec()
                 } else {
-                    MISSED.to_vec()
+                    text!(MISSED).to_vec()
                 };
                 if sc != NOBODY {
                     buf.extend(player_name(state, am, usize::from(sc)));
                 } else {
-                    buf.extend_from_slice(OWN_GOAL);
+                    buf.extend_from_slice(text!(OWN_GOAL));
                 }
                 if goal && e.arg10 == 0 && sc != NOBODY {
                     let s = &state.squads[am][usize::from(sc)];
@@ -1290,7 +1293,7 @@ pub fn ticker_event_end(
                     let y = yb + 0x70 + 5 * i16::from(assist == NOBODY);
                     centered(host, &buf, 0, 0x13f, y, 1, 0);
                     if assist != NOBODY && name_assistant {
-                        let mut b = ASSIST.to_vec();
+                        let mut b = text!(ASSIST).to_vec();
                         b.extend(player_name(state, am, usize::from(assist)));
                         centered(host, &b, 0, 0x13f, yb + 0x7a, 1, 0);
                     }
@@ -1303,9 +1306,9 @@ pub fn ticker_event_end(
         }
         EVENT_RED_CARD => {
             let mut buf = if e.arg10 != 0 {
-                YELLOW_RED_CARD.to_vec()
+                text!(YELLOW_RED_CARD).to_vec()
             } else {
-                RED_CARD.to_vec()
+                text!(RED_CARD).to_vec()
             };
             buf.extend(player_name(state, m, pl));
             if let Some(h) = hm {
@@ -1317,7 +1320,7 @@ pub fn ticker_event_end(
             delay(host, auto, 0x82 - speed)?;
         }
         EVENT_YELLOW_CARD => {
-            let mut buf = YELLOW_CARD.to_vec();
+            let mut buf = text!(YELLOW_CARD).to_vec();
             buf.extend(player_name(state, m, pl));
             if let Some(h) = hm {
                 live.counters[h & 3][0] = live.counters[h & 3][0].wrapping_add(1);
@@ -1421,18 +1424,18 @@ pub fn goal_elsewhere(
 /// player's `name`.
 fn opponent_event_text(kind: OpponentEventKind, name: &[u8]) -> Vec<u8> {
     let mut buf = match kind {
-        OpponentEventKind::YellowCard => YELLOW_CARD.to_vec(),
-        OpponentEventKind::YellowRedCard => YELLOW_RED_CARD.to_vec(),
-        OpponentEventKind::RedCard => RED_CARD.to_vec(),
-        OpponentEventKind::Injury { .. } => INJURED.to_vec(),
+        OpponentEventKind::YellowCard => text!(YELLOW_CARD).to_vec(),
+        OpponentEventKind::YellowRedCard => text!(YELLOW_RED_CARD).to_vec(),
+        OpponentEventKind::RedCard => text!(RED_CARD).to_vec(),
+        OpponentEventKind::Injury { .. } => text!(INJURED).to_vec(),
     };
     buf.extend_from_slice(if name.is_empty() {
-        UNKNOWN_PLAYER
+        text!(UNKNOWN_PLAYER)
     } else {
         name
     });
     if kind == (OpponentEventKind::Injury { substituted: true }) {
-        buf.extend_from_slice(SUBSTITUTED);
+        buf.extend_from_slice(text!(SUBSTITUTED));
     }
     buf
 }
@@ -1515,16 +1518,16 @@ fn draw_injury(ui: &mut ScreenSeason<'_>, state: &GameState, e: &TickerEvent) ->
         usize::from(e.manager_or_kind) & 3,
         usize::from(e.player_or_minute),
     );
-    let mut buf = INJURED.to_vec();
+    let mut buf = text!(INJURED).to_vec();
     if let Some(s) = state.squads[m].get(pl) {
         buf.extend_from_slice(state.players[usize::from(s.player_id)].name());
         buf.extend_from_slice(b" (");
         // MOD2026 (PRD R42): the mod's list of injuries.
-        buf.extend_from_slice(if host.mod2026 {
+        buf.extend_from_slice(text!(if host.mod2026 {
             bmp_game::stats::mod_injury_name(s.injury)
         } else {
             INJURY_NAMES[usize::from(s.injury) % INJURY_NAMES.len()]
-        });
+        }));
         buf.push(b')');
     }
     if let Some(h) = hm {
@@ -1623,10 +1626,13 @@ const WINS_THE_M: &[u8] = b"gewinnt den";
 /// competition `comp` (see [`screen_title_winner`]).
 fn title_winner_texts(comp: u8) -> (&'static [u8], &'static [u8]) {
     match comp {
-        0 => (CHAMPIONSHIP, WINS_THE_F),
+        0 => (text!(CHAMPIONSHIP), text!(WINS_THE_F)),
         // MOD2026: the leagues that replace the European cups are feminine: "gewinnt die".
-        2..=4 if is_mod2026() => (cup_names()[usize::from(comp - 1)], WINS_THE_F),
-        _ => (cup_names()[usize::from(comp - 1) & 3], WINS_THE_M),
+        2..=4 if is_mod2026() => (text!(cup_names()[usize::from(comp - 1)]), text!(WINS_THE_F)),
+        _ => (
+            text!(cup_names()[usize::from(comp - 1) & 3]),
+            text!(WINS_THE_M),
+        ),
     }
 }
 

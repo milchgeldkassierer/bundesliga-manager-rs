@@ -8,6 +8,7 @@
 use bmp_formats::tore::{self, Anzahl, Scene, ToreError, Variant};
 use bmp_game::rng::Rng;
 use bmp_game::scene_kits::{self, KIT_COLOUR_COUNT, KIT_COLOUR_FIRST, Rgb};
+use bmp_i18n::text;
 
 use super::live_match::LiveView;
 use super::widgets::dialog_okay;
@@ -246,7 +247,8 @@ fn tore_report_read_error(host: &mut Host) -> Run<()> {
     // ever sets shape 1 again, so after a damaged goal-scene file the pointer stays
     // invisible for the rest of the session (original bug, invariant 1). The port
     // keeps the arrow.
-    let [a, b, c, d] = TORE_DISK_ERROR;
+    // i18n: asked TORE_DISK_ERROR
+    let [a, b, c, d] = TORE_DISK_ERROR.map(|line| text!(line));
     dialog_okay(host, a, b, c, d)?;
     Ok(())
 }

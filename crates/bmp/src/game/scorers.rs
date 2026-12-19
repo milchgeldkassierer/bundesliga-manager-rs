@@ -6,6 +6,7 @@ use bmp_game::league_layout::layout;
 use bmp_game::rng::NumberFormat;
 use bmp_game::squad::squad_count_listed;
 use bmp_game::state::{GameState, SQUAD_COUNT, TRANSFER_LIST};
+use bmp_i18n::text;
 
 use super::squad_screen::{injury_text, ui_string};
 use super::stats_screens::format_long_or_blank;
@@ -96,14 +97,13 @@ fn exhaustion_marker(exhaustion: u8) -> u8 {
 fn data_text(i: usize, v: i32, fmt: NumberFormat, mod2026: bool) -> Vec<u8> {
     let mut buf = format_long_or_blank(fmt, v);
     match i {
-        6 => buf = SIDE_TEXT[usize::from(v > 1) + usize::from(v > 4)].to_vec(),
+        6 => buf = text!(SIDE_TEXT[usize::from(v > 1) + usize::from(v > 4)]).to_vec(),
         // MOD2026: the mod's market values are in euros.
-        7 => buf.extend_from_slice(currency(mod2026)),
+        7 => buf.extend_from_slice(text!(currency(mod2026))),
         8 => {
-            buf.extend_from_slice(b" JAHR");
-            if v > 1 {
-                buf.push(b'E');
-            }
+            // i18n: forms
+            const YEAR: &[u8] = b" JAHR";
+            buf.extend_from_slice(&super::counted(YEAR, text!(YEAR), b"E", v > 1));
         }
         _ => {}
     }
@@ -131,39 +131,39 @@ pub fn screen_player_info(
     // field width DS:079c to 1.
     host.number_pad = 1;
     host.set_font(1);
-    let mut buf = b"Info ]ber ".to_vec();
+    let mut buf = text!(b"Info ]ber ").to_vec();
     buf.extend_from_slice(pl.name());
     centered(host, &buf, 0x59, 0x139, 0x3f, 0x0b, 0);
     ui_draw_line(&mut host.g, &mut host.rp, 0x5a, 0x41, 0x138, 0x41, 0x0b);
     host.set_font(2);
     let mut icons = TextButtons::default();
-    icons.register(host, 0xac, 0xd6, b"AHA !", 0x0a);
+    icons.register(host, 0xac, 0xd6, text!(b"AHA !"), 0x0a);
     let mut buf = pl.name().to_vec();
-    buf.extend_from_slice(b" IST ");
+    buf.extend_from_slice(text!(b" IST "));
     buf.extend(num(host, i32::from(pl.age)));
-    buf.extend_from_slice(b" JAHRE ALT, ");
-    buf.extend_from_slice(AGE_TEXT[age_category(pl.age)]);
+    buf.extend_from_slice(text!(b" JAHRE ALT, "));
+    buf.extend_from_slice(text!(AGE_TEXT[age_category(pl.age)]));
     text_at(host, &buf, 0x5c, 0x49, 1);
-    let mut buf = b"STATUS: ".to_vec();
+    let mut buf = text!(b"STATUS: ").to_vec();
     let st = r.status & 3;
     let lp = r.lineup_position;
     if lp != 0 && lp < 12 {
-        buf.extend_from_slice(b"IST F]R'S N[CHSTE SPIEL EINGEPLANT (NR.");
+        buf.extend_from_slice(text!(b"IST F]R'S N[CHSTE SPIEL EINGEPLANT (NR."));
         buf.extend(num(host, i32::from(lp)));
         buf.push(b')');
     } else if lp > 11 {
-        buf.extend_from_slice(b"H}TET DIE ERSATZBANK");
+        buf.extend_from_slice(text!(b"H}TET DIE ERSATZBANK"));
     } else if st == 0 {
-        buf.extend_from_slice(b"KANN SPIELEN, DARF ABER SCHEINBAR NICHT...");
+        buf.extend_from_slice(text!(b"KANN SPIELEN, DARF ABER SCHEINBAR NICHT..."));
     } else {
         host.number_pad = 1;
         if st == 1 {
-            buf.extend_from_slice(b"NOCH ");
+            buf.extend_from_slice(text!(b"NOCH "));
             buf.extend(num(host, i32::from(r.suspended)));
-            buf.extend_from_slice(b" SPIELE ");
+            buf.extend_from_slice(text!(b" SPIELE "));
         }
         // Status 3 shows UI[130], the name of the UEFA-Pokal (a quirk of the original).
-        buf.extend_from_slice(ui_string(133 - i16::from(st)));
+        buf.extend_from_slice(text!(ui_string(133 - i16::from(st))));
         if st == 2 {
             buf.push(b'(');
             buf.extend(injury_text(host.mod2026, r.injury));
@@ -171,11 +171,12 @@ pub fn screen_player_info(
         }
     }
     text_at(host, &buf, 0x5c, 0x51, 1);
-    for (k, c) in COMPETITIONS.iter().enumerate() {
-        centered(host, c, COLX[k], COLX[k] + 0x3a, 0x5c, 1, 0);
+    // i18n: asked COMPETITIONS
+    for (k, &c) in COMPETITIONS.iter().enumerate() {
+        centered(host, text!(c), COLX[k], COLX[k] + 0x3a, 0x5c, 1, 0);
     }
     host.number_pad = 2;
-    text_at(host, b"TORE:", 0x5c, 0x64, 1);
+    text_at(host, text!(b"TORE:"), 0x5c, 0x64, 1);
     for (k, &x) in COLX.iter().enumerate() {
         let total = r.club_goals[k];
         let mut buf = num_or_blank(host, i32::from(r.goals[k]));
@@ -184,7 +185,7 @@ pub fn screen_player_info(
         buf.push(b')');
         text_at(host, &buf, x + 0x0c, 0x64, 1);
     }
-    text_at(host, b"SPIELE:", 0x5c, 0x6c, 1);
+    text_at(host, text!(b"SPIELE:"), 0x5c, 0x6c, 1);
     for (k, &x) in COLX.iter().enumerate() {
         let mut buf = num_or_blank(host, i32::from(r.appearances[k]));
         buf.push(b'(');
@@ -192,12 +193,12 @@ pub fn screen_player_info(
         buf.push(b')');
         text_at(host, &buf, x + 0x0c, 0x6c, 1);
     }
-    text_at(host, b"DATEN:", 0x5c, 0x77, 1);
+    text_at(host, text!(b"DATEN:"), 0x5c, 0x77, 1);
     host.number_no_separators = false;
     for i in 0..9usize {
         let ry = (i / 3) as i16 * 16 + 0x77;
         let x0 = COLX[i % 3];
-        centered(host, DATA_LABELS[i], x0, x0 + 0x3a, ry, 1, 0);
+        centered(host, text!(DATA_LABELS[i]), x0, x0 + 0x3a, ry, 1, 0);
         let v: i32 = match i {
             0..=2 => i32::from(r.skills[i]),
             3..=5 => i32::from(r.cards[i - 3]),
@@ -210,7 +211,7 @@ pub fn screen_player_info(
         let buf = data_text(i, v, host.number_format(), host.mod2026);
         centered(host, &buf, x0, x0 + 0x3a, ry + 7, 1, 0xff);
     }
-    text_at(host, b"TENDENZ", 0x7f, 0xb1, 1);
+    text_at(host, text!(b"TENDENZ"), 0x7f, 0xb1, 1);
     fill(host, 0x5f, 0xb4, 0xc1, 0xbe, 1);
     fill(host, 0x60, 0xb5, 0xc0, 0xbd, 0);
     for i in 0..8i16 {
@@ -234,7 +235,7 @@ pub fn screen_player_info(
         0xbd,
         BAR[7 - usize::from(t / 12)],
     );
-    text_at(host, b"ERSCH|PFUNG", 0xea, 0xb1, 1);
+    text_at(host, text!(b"ERSCH|PFUNG"), 0xea, 0xb1, 1);
     fill(host, 0xd0, 0xb4, 0x132, 0xbe, 1);
     fill(host, 0xd1, 0xb5, 0x131, 0xbd, 0);
     for i in 0..8i16 {
@@ -340,12 +341,18 @@ pub fn screen_top_scorers(
         if !no_display {
             ui_draw_line(&mut host.g, &mut host.rp, 0x24, 0x1a, 0x11c, 0x1a, 1);
             host.set_font(1);
-            let mut buf = b"Die Besten der ".to_vec();
-            buf.extend_from_slice(MODE_TEXT[mode]);
+            let mut buf = text!(b"Die Besten der ").to_vec();
+            buf.extend_from_slice(text!(MODE_TEXT[mode]));
             centered(host, &buf, 0x23, 0x11d, 0x10, 1, 7);
             host.set_font(2);
-            text_at(host, b"PL. SPIELER                 VEREIN", 0x26, 0x18, 1);
-            text_at(host, b"TORE       TORE/SPIEL", 0xd2, 0x18, 1);
+            text_at(
+                host,
+                text!(b"PL. SPIELER                 VEREIN"),
+                0x26,
+                0x18,
+                1,
+            );
+            text_at(host, text!(b"TORE       TORE/SPIEL"), 0xd2, 0x18, 1);
         }
         host.number_pad = 2;
         let mut y: i16 = 0x22;
@@ -438,7 +445,7 @@ pub fn screen_top_scorers(
         if y == 0x22 {
             centered(
                 host,
-                b"NOCH KEINE EINTR[GE VORHANDEN...",
+                text!(b"NOCH KEINE EINTR[GE VORHANDEN..."),
                 0x23,
                 0x11d,
                 0x28,
@@ -448,8 +455,14 @@ pub fn screen_top_scorers(
         }
         'icons: loop {
             let mut icons = TextButtons::default();
-            icons.register(host, 0x36, 0xaf, ui_string(16), MODE_COLORS[mode]);
-            icons.register(host, 0xd4, 0xaf, ui_string(17), MODE_COLORS[1 - mode]);
+            icons.register(host, 0x36, 0xaf, text!(ui_string(16)), MODE_COLORS[mode]);
+            icons.register(
+                host,
+                0xd4,
+                0xaf,
+                text!(ui_string(17)),
+                MODE_COLORS[1 - mode],
+            );
             host.screen_fade(1)?;
             loop {
                 let (hx, hy) = host.mouse_xy();

@@ -16,9 +16,10 @@ use bmp_game::season::calendar_compute_date;
 use bmp_game::state::{
     GameState, RESCHEDULED_DAY, RESCHEDULED_PAIR, RESCHEDULED_ROUND, RESCHEDULED_TIER,
 };
+use bmp_i18n::text;
 
 use super::widgets::{TextButtons, ui_wait_right_click_button};
-use super::{GAME_OPTION_A, GAME_OPTION_B, Session, append_ordinal_suffix, text_to_upper_de};
+use super::{GAME_OPTION_A, GAME_OPTION_B, Session, append_ordinal, text_to_upper_de};
 use crate::gfx::{
     Gfx, Ui, ui_draw_line, ui_draw_text_at, ui_draw_text_centered_shadow, ui_fill_rect,
 };
@@ -32,11 +33,13 @@ const MOD2026_LEAGUE_NAMES: [&[u8]; 3] = [b"Bundesliga", b"Zweite Liga", b"3. Li
 /// The league names (`UI[42..44]`) of the running game.
 pub(crate) fn league_names() -> [&'static [u8]; 3] {
     // MOD2026: a mod game names its third tier the 3. Liga.
-    if is_mod2026() {
+    let names = if is_mod2026() {
         MOD2026_LEAGUE_NAMES
     } else {
         LEAGUE_NAMES
-    }
+    };
+    // i18n: asked LEAGUE_NAMES, MOD2026_LEAGUE_NAMES
+    names.map(|name| text!(name))
 }
 /// `LBL[75..77]` (`DS:4b94`): league table modes.
 const TABLE_MODES: [&[u8]; 3] = [b"HEIM", b"GESAMT", b"AUSW[RTS"];
@@ -249,7 +252,7 @@ pub fn format_team_record(
     let h = &state.match_history;
     let v = h.record_scores[usize::from(t)][s];
     if v == 0 {
-        return (v, NO_RECORD.to_vec());
+        return (v, text!(NO_RECORD).to_vec());
     }
     fmt.pad_width = 1;
     let (hi, lo) = (i32::from(v >> 4), i32::from(v & 15));
@@ -288,9 +291,17 @@ pub fn format_position_strength(
         .table_position
         .wrapping_add(1);
     let mut out = num(*fmt, i32::from(pos));
-    append_ordinal_suffix(&mut out, pos, GAME_OPTION_A, GAME_OPTION_B);
+    // i18n: ctx=ordinal-place note="mark after the number of the place in the table (what follows: ' PLATZ, STÄRKE ' and the strength, or only the strength in brackets)"
+    append_ordinal(&mut out, pos, text!("ordinal-place", b"."));
     cat(&mut out, b" ");
-    cat(&mut out, if detailed { PLACE_STRENGTH } else { b"(" });
+    cat(
+        &mut out,
+        if detailed {
+            text!(PLACE_STRENGTH)
+        } else {
+            b"("
+        },
+    );
     cat(&mut out, &num(*fmt, (a + b + d) / 9));
     if detailed {
         cat(&mut out, b" (");
@@ -489,13 +500,13 @@ pub fn head_to_head_text(state: &GameState, m: usize, t: u8, fmt: NumberFormat) 
         }
         if pass == 0 {
             if out.len() == 3 {
-                cat(&mut out, INFO_HISTORY_NONE);
+                cat(&mut out, text!(INFO_HISTORY_NONE));
             }
             cat(&mut out, INFO_HISTORY_AWAY);
         }
     }
     if out.last() == Some(&b' ') {
-        cat(&mut out, INFO_HISTORY_NONE);
+        cat(&mut out, text!(INFO_HISTORY_NONE));
     }
     out
 }
@@ -537,7 +548,7 @@ pub fn screen_league_table(
 ) -> Run<()> {
     let mut redraw = true;
     let mut cols: u8 = 1;
-    let mut title = TABLE_TITLE.to_vec();
+    let mut title = text!(TABLE_TITLE).to_vec();
     cat(&mut title, league_names()[league]);
     // copy_protection_penalty: the protection is treated as passed (DS:05ac != 0).
     host.set_font(1);
@@ -548,7 +559,7 @@ pub fn screen_league_table(
     line(host, 7, 0x19, 0x137, 0x19, 1);
     line(host, 7, 0xa9, 0x137, 0xa9, 1);
     host.set_font(2);
-    text_at(host, TABLE_HEADER, 9, 0x17, 1);
+    text_at(host, text!(TABLE_HEADER), 9, 0x17, 1);
     let teams = i16::from(layout().team_count[league]);
     loop {
         if redraw {
@@ -556,20 +567,27 @@ pub fn screen_league_table(
             let mut buttons = TextButtons::default();
             for i in 0..3i16 {
                 let color = if i16::from(cols) == i { 0x12 } else { 1 };
-                buttons.register(host, i * 0x66 + 0x1e, 0xae, TABLE_MODES[i as usize], color);
+                buttons.register(
+                    host,
+                    i * 0x66 + 0x1e,
+                    0xae,
+                    text!(TABLE_MODES[i as usize]),
+                    color,
+                );
             }
             host.number_pad = 1;
             host.set_font(1);
             fill(host, 6, 9, 0x137, 0x11, 8);
-            let mut head = TABLE_TITLE.to_vec();
-            cat(&mut head, TABLE_MODES[usize::from(cols)]);
+            let mut head = text!(TABLE_TITLE).to_vec();
+            cat(&mut head, text!(TABLE_MODES[usize::from(cols)]));
             cat(&mut head, b"   ");
             let cur = state.competition_rounds[league] as i8;
             let back = i8::from(arg == 1 && cur > 1);
             let round = cur.wrapping_sub(back);
             cat(&mut head, &num(host.number_format(), i32::from(round)));
-            append_ordinal_suffix(&mut head, round as u8, GAME_OPTION_A, GAME_OPTION_B);
-            cat(&mut head, MATCHDAY);
+            // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows: 'SPIELTAG')"
+            append_ordinal(&mut head, round as u8, text!("ordinal-day", b"."));
+            cat(&mut head, text!(MATCHDAY));
             centered(host, &head, 5, 0x139, 0x10, 1, 7);
             host.set_font(2);
             sort_table_clamped(state, session, league, cols);
@@ -682,12 +700,13 @@ pub fn screen_fixtures(
             fill(host, 6, 3, 0x13a, 0xd, 8);
             let mut head;
             if by_round {
-                head = FIXTURES_GAMES.to_vec();
+                head = text!(FIXTURES_GAMES).to_vec();
                 cat(&mut head, league_names()[league]);
                 cat(&mut head, b"   ");
                 cat(&mut head, &num(host.number_format(), i32::from(round)));
-                append_ordinal_suffix(&mut head, round as u8, GAME_OPTION_A, GAME_OPTION_B);
-                cat(&mut head, FIXTURES_MATCHDAY);
+                // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows: 'SPIELTAG  ')"
+                append_ordinal(&mut head, round as u8, text!("ordinal-day", b"."));
+                cat(&mut head, text!(FIXTURES_MATCHDAY));
                 if mode != 2 {
                     let mut w = u16::from(fixture_week_of_nth_match(
                         &state.week_competitions,
@@ -701,14 +720,15 @@ pub fn screen_fixtures(
                     append_date(host, state, &mut head);
                 }
             } else {
-                head = FIXTURES_RESCHEDULED.to_vec();
+                head = text!(FIXTURES_RESCHEDULED).to_vec();
             }
             if mode == 2 {
                 host.number_pad = 1;
                 cat(&mut head, b"  ");
                 cat(&mut head, &num(host.number_format(), i32::from(arg)));
-                append_ordinal_suffix(&mut head, arg, GAME_OPTION_A, GAME_OPTION_B);
-                cat(&mut head, FIXTURES_MINUTE);
+                // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match (what follows: 'MINUTE')"
+                append_ordinal(&mut head, arg, text!("ordinal-minute", b"."));
+                cat(&mut head, text!(FIXTURES_MINUTE));
             }
             host.set_font(1);
             centered(host, &head, 7, 0x139, 0xb, 1, 7);
@@ -890,11 +910,11 @@ pub fn screen_strength_table(
     line(host, 0x3f, 0x23, 0xf6, 0x23, 1);
     line(host, 0x3f, 0xb2, 0xf6, 0xb2, 1);
     host.set_font(1);
-    let mut title = STRENGTH_TITLE.to_vec();
+    let mut title = text!(STRENGTH_TITLE).to_vec();
     cat(&mut title, league_names()[league]);
     centered(host, &title, 0x3d, 0xf8, 0x19, 1, 7);
     host.set_font(2);
-    text_at(host, STRENGTH_HEADER, 0x41, 0x21, 1);
+    text_at(host, text!(STRENGTH_HEADER), 0x41, 0x21, 1);
     let teams = usize::from(layout().team_count[league]);
     let first = layout().first_team[league];
     let mut redraw = true;
@@ -902,7 +922,13 @@ pub fn screen_strength_table(
     loop {
         if redraw {
             let mut buttons = TextButtons::default();
-            buttons.register(host, 0x85, 0xb5, STRENGTH_PARTS[usize::from(part)], 0x12);
+            buttons.register(
+                host,
+                0x85,
+                0xb5,
+                text!(STRENGTH_PARTS[usize::from(part)]),
+                0x12,
+            );
             fill(host, 0x3e, 0x24, 0xf6, 0xb0, 8);
             ord = strength_order(state, league, part);
             host.number_pad = 2;
@@ -969,7 +995,7 @@ pub fn screen_opponent_info(
     let mut count;
     'draw: loop {
         host.set_font(1);
-        let mut title = INFO_TITLE.to_vec();
+        let mut title = text!(INFO_TITLE).to_vec();
         cat(&mut title, &club_name(state, t));
         centered(host, &title, x0, x0 + 0xe0, y0 + 8, 0xb, 0);
         line(
@@ -982,18 +1008,19 @@ pub fn screen_opponent_info(
         );
         buttons = TextButtons::default();
         host.set_font(2);
-        buttons.register(host, x0 + 4, y0 + 0x9f, INFO_EXIT, 0xa);
+        buttons.register(host, x0 + 4, y0 + 0x9f, text!(INFO_EXIT), 0xa);
         count = 2;
         if t > 0x3f {
-            for (text, dy) in INFO_FOREIGN.iter().zip([0x44, 0x4c, 0x56]) {
-                centered(host, text, x0, x0 + 0xe0, y0 + dy, 1, 0);
+            // i18n: asked INFO_FOREIGN
+            for (&line, dy) in INFO_FOREIGN.iter().zip([0x44, 0x4c, 0x56]) {
+                centered(host, text!(line), x0, x0 + 0xe0, y0 + dy, 1, 0);
             }
             count = 1;
         } else {
-            buttons.register(host, x0 + 0x54, y0 + 0x9f, INFO_FIXTURES, 0xa);
+            buttons.register(host, x0 + 0x54, y0 + 0x9f, text!(INFO_FIXTURES), 0xa);
         }
         let show = INFO_SHOW_COLOR[usize::from(state.clubs[usize::from(t)].crest >> 7)];
-        buttons.register(host, x0 + 0xa4, y0 + 0x9f, INFO_SHOW, show);
+        buttons.register(host, x0 + 0xa4, y0 + 0x9f, text!(INFO_SHOW), show);
         count += 1;
         if t <= 0x3f {
             draw_opponent_info_body(host, state, t, side, x0, y0);
@@ -1010,7 +1037,7 @@ pub fn screen_opponent_info(
                 let crest = &mut state.clubs[usize::from(t)].crest;
                 *crest ^= 0x80;
                 let show = INFO_SHOW_COLOR[usize::from(*crest >> 7)];
-                buttons.register(host, x0 + 0xa4, y0 + 0x9f, INFO_SHOW, show);
+                buttons.register(host, x0 + 0xa4, y0 + 0x9f, text!(INFO_SHOW), show);
             }
             if ev == LEFT_DOWN && hit == 2 && buttons.count() != 2 {
                 if screen_team_fixtures(host, state, t, from_list, arg as i8)? == 1 {
@@ -1089,8 +1116,8 @@ pub fn screen_team_fixtures(
         fill(host, x0 + 1, y0 + 1, x0 + 0xdf, y0 + 0xad, 8);
         host.set_font(1);
         // DS:2252 == 3 && DS:2254 == 0 (another version) puts "spiele " first.
-        let mut title = HALF_TITLES[usize::from(second)].to_vec();
-        cat(&mut title, FIXTURES_TITLE);
+        let mut title = text!(HALF_TITLES[usize::from(second)]).to_vec();
+        cat(&mut title, text!(FIXTURES_TITLE));
         cat(&mut title, &club_name(state, t));
         centered(host, &title, x0, x0 + 0xe0, y0 + 8, 0xb, 0);
         line(
@@ -1103,22 +1130,30 @@ pub fn screen_team_fixtures(
         );
         let mut buttons = TextButtons::default();
         host.set_font(2);
-        buttons.register(host, x0 + 4, y0 + 0x9f, INFO_EXIT, 0xa);
-        buttons.register(host, x0 + 0x54, y0 + 0x9f, FIXTURES_INFO, 0xa);
+        buttons.register(host, x0 + 4, y0 + 0x9f, text!(INFO_EXIT), 0xa);
+        buttons.register(host, x0 + 0x54, y0 + 0x9f, text!(FIXTURES_INFO), 0xa);
         buttons.register(
             host,
             x0 + 0xa4,
             y0 + 0x9f,
-            HALF_ICONS[usize::from(second)],
+            text!(HALF_ICONS[usize::from(second)]),
             0xa,
         );
         host.number_pad = 1;
         let x = x0 + 5;
         let mut y = y0 + 0x11;
-        text_at(host, FIXTURES_HEADERS[0], x + 0xa, y, 1);
-        text_at(host, FIXTURES_HEADERS[1], x + 0x60, y, 1);
-        centered(host, FIXTURES_HEADERS[2], x + 0xaa, x + 0xaa, y, 1, 0xff);
-        text_at(host, FIXTURES_HEADERS[3], x + 0xb7, y, 1);
+        text_at(host, text!(FIXTURES_HEADERS[0]), x + 0xa, y, 1);
+        text_at(host, text!(FIXTURES_HEADERS[1]), x + 0x60, y, 1);
+        centered(
+            host,
+            text!(FIXTURES_HEADERS[2]),
+            x + 0xaa,
+            x + 0xaa,
+            y,
+            1,
+            0xff,
+        );
+        text_at(host, text!(FIXTURES_HEADERS[3]), x + 0xb7, y, 1);
         line(host, x - 4, (y + 2) as u8, x + 0xda, (y + 2) as u8, 1);
         y += 9;
         let (start, end) = fixture_half(rounds, second);
@@ -1197,13 +1232,13 @@ pub fn screen_team_fixtures(
 /// A line about a running streak, like "3 SPIELE IN FOLGE NICHT GEWONNEN".
 fn series_line(fmt: bmp_game::rng::NumberFormat, n: u8, kind: &[u8], column: usize) -> Vec<u8> {
     let mut buf = num(fmt, i32::from(n));
-    cat(&mut buf, INFO_IN_A_ROW);
+    cat(&mut buf, text!(INFO_IN_A_ROW));
     // DEVIATION: the original puts a place from the far pointer table FAR:2f2c before the
     // kind, but never writes the table. The null pointer reads the interrupt vector table at
     // 0000:0000, which shows as a stray `ß` under DOSBox. The heading names the place.
     cat(&mut buf, kind);
     if GAME_OPTION_A != GAME_OPTION_B {
-        cat(&mut buf, SERIES_PLACE[column]);
+        cat(&mut buf, text!(SERIES_PLACE[column]));
     }
     buf
 }
@@ -1217,11 +1252,12 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
     let fmt = host.number_format();
     let pos = tt.table_position.wrapping_add(1);
     let mut buf = num(fmt, i32::from(pos));
-    append_ordinal_suffix(&mut buf, pos, GAME_OPTION_A, GAME_OPTION_B);
-    cat(&mut buf, INFO_PLACE);
+    // i18n: ctx=ordinal-place note="mark after the number of the place in the table (what follows: ' PLATZ IN DER ' and the league's name)"
+    append_ordinal(&mut buf, pos, text!("ordinal-place", b"."));
+    cat(&mut buf, text!(INFO_PLACE));
     let tier = usize::from(league_tier_of_team(t) >> 1);
     cat(&mut buf, &text_to_upper_de(league_names()[tier]));
-    cat(&mut buf, INFO_STRENGTH);
+    cat(&mut buf, text!(INFO_STRENGTH));
     let c = &state.clubs[ti];
     let total: i16 = (0..3)
         .map(|j| {
@@ -1231,34 +1267,37 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
     cat(&mut buf, &num(fmt, i32::from(total / 9)));
     centered(host, &buf, x0, x0 + 0xe0, y0 + 0x12, 1, 0);
     let mut y = y0 + 0x1c;
-    for (label, s) in [(INFO_HOME_RECORD, 0usize), (INFO_AWAY_RECORD, 1)] {
+    for (label, s) in [
+        (text!(INFO_HOME_RECORD), 0usize),
+        (text!(INFO_AWAY_RECORD), 1),
+    ] {
         text_at(host, label, x0 + 3, y, 1);
         let mut buf = num(fmt, i32::from(tt.wins[s]));
-        cat(&mut buf, INFO_WINS);
+        cat(&mut buf, text!(INFO_WINS));
         let draws = i32::from(tt.played[s]) - i32::from(tt.wins[s]) - i32::from(tt.losses[s]);
         cat(&mut buf, &num(fmt, draws));
-        cat(&mut buf, INFO_DRAWS);
+        cat(&mut buf, text!(INFO_DRAWS));
         cat(&mut buf, &num(fmt, i32::from(tt.losses[s])));
-        cat(&mut buf, INFO_LOSSES);
+        cat(&mut buf, text!(INFO_LOSSES));
         text_at(host, &buf, x0 + 0x6b, y, 1);
         y += 8;
     }
-    text_at(host, INFO_LAST_GAMES, x0 + 3, y, 1);
+    text_at(host, text!(INFO_LAST_GAMES), x0 + 3, y, 1);
     for i in 0..8i16 {
         let ch = [tt.form[0][i as usize]];
         let ch: &[u8] = if ch[0] == 0 { b"" } else { &ch };
         text_at(host, ch, 7 * i + x0 + 0x6b, y, 1);
     }
     y += 8;
-    let mut buf = INFO_GOALS_PER_GAME.to_vec();
-    cat(&mut buf, SIDE_SUFFIX[usize::from(side)]);
+    let mut buf = text!(INFO_GOALS_PER_GAME).to_vec();
+    cat(&mut buf, text!(SIDE_SUFFIX[usize::from(side)]));
     text_at(host, &buf, x0 + 3, y, 1);
     let mut f = host.number_format();
     let gpg = format_goals_per_game(state, t, side, 2, &mut f);
     host.number_pad = f.pad_width;
     text_at(host, &gpg, x0 + 0x6b, y, 1);
-    let mut buf = INFO_SERIES.to_vec();
-    cat(&mut buf, SIDE_SUFFIX[usize::from(side)]);
+    let mut buf = text!(INFO_SERIES).to_vec();
+    cat(&mut buf, text!(SIDE_SUFFIX[usize::from(side)]));
     y += 8;
     text_at(host, &buf, x0 + 3, y, 1);
     y += 8;
@@ -1266,18 +1305,19 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
     let fmt = host.number_format();
     let column = SIDE_COLUMN[usize::from(side)];
     let mut lines = 0;
-    for (k, kind) in SERIES_KIND.iter().enumerate() {
+    // i18n: asked SERIES_KIND
+    for (k, &kind) in SERIES_KIND.iter().enumerate() {
         let n = state.match_history.team_series[ti][k][column];
         if lines >= 4 || n <= 1 {
             continue;
         }
-        let buf = series_line(fmt, n, kind, column);
+        let buf = series_line(fmt, n, text!(kind), column);
         text_at(host, &buf, x0 + 3, y, 1);
         y += 8;
         lines += 1;
     }
     if first_y as i16 == y {
-        text_at(host, INFO_NO_SERIES, x0 + 0xa, y, 2);
+        text_at(host, text!(INFO_NO_SERIES), x0 + 0xa, y, 2);
         y += 8;
     }
     y += 2;
@@ -1287,9 +1327,9 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
             continue;
         }
         let label = if side == 2 {
-            RECORD_LABELS_BOTH[s - 4]
+            text!(RECORD_LABELS_BOTH[s - 4])
         } else {
-            RECORD_LABELS[s]
+            text!(RECORD_LABELS[s])
         };
         text_at(host, label, x0 + 3, y, 1);
         let mut f = host.number_format();
@@ -1324,7 +1364,7 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
     let cur = (state.current_manager as usize).min(3);
     let own = state.managers[cur].team;
     if own != t {
-        let mut buf = INFO_HISTORY.to_vec();
+        let mut buf = text!(INFO_HISTORY).to_vec();
         cat(&mut buf, &club_name(state, own));
         text_at(host, &buf, x0 + 3, y, 1);
         y += 8;
@@ -1332,12 +1372,12 @@ fn draw_opponent_info_body(host: &mut Host, state: &GameState, t: u8, side: u8, 
         text_at(host, &buf, x0 + 3, y, 1);
         y += 0xa;
     }
-    let mut buf = INFO_ETERNAL.to_vec();
+    let mut buf = text!(INFO_ETERNAL).to_vec();
     let color = if tt.prestige != 0 {
         cat(&mut buf, &num(host.number_format(), tt.prestige));
         1
     } else {
-        cat(&mut buf, INFO_ETERNAL_NONE);
+        cat(&mut buf, text!(INFO_ETERNAL_NONE));
         2
     };
     text_at(host, &buf, x0 + 3, y, color);
