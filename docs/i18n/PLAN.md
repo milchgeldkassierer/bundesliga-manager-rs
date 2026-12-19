@@ -16,7 +16,7 @@ What exists on this branch:
 | Italian and English | `translations/it.po`, `translations/en.po` | **unreviewed drafts** of the interface; Italian with the wording of TM2027 in 375 entries, both with the wording of the 1992 editions where it is known (8) |
 | Language layer | `crates/bmp-i18n` | core, loader, plural forms, ordinal marks, separator, checks, tests |
 | Language switch | `bmp --lang <code>`, `BMP_LANG` | works |
-| Language choice on the first screen | `crates/bmp/src/lang.rs`, `game/edition.rs` | built, **switched off** (3.3, decision D9) |
+| Language choice on the first screen | `crates/bmp/src/lang.rs`, `game/edition.rs` | built, **on** since 2026-12-19 (3.3, decision D9) |
 | Conversion | every screen of the game, of Mod 2026, the team editor and the HD labels | 1338 of 1350 texts asked (4) |
 | Letters for Italian | `crates/bmp-formats/data/accent_glyphs.txt`, HD typeface slots | drawn for the three fonts and the HD view (3.4) |
 | Width check | `crates/bmp-i18n/tests/translations.rs`, `tools/i18n.py check` | every file in `translations/` |
@@ -279,18 +279,19 @@ dependency (`crates/bmp-i18n/src/po.rs`).
 
 `bmp --lang it` or `BMP_LANG=it`; default and fallback is German.
 
-The first screen (the choice between the original and Mod 2026) can show the languages as
-three buttons, DEUTSCH, ITALIANO, ENGLISH, left of "ORIGINAL / HD". A click switches at once
+The first screen (the choice between the original and Mod 2026) shows the languages as
+three buttons, DEUTSCH, ITALIANO, ENGLISH, right of "ORIGINAL / HD". A click switches at once
 and is remembered in `Sprache.ini` beside the Mod 2026 data, like the view in `Ansicht.ini`;
-`--lang` and `BMP_LANG` win over the remembered choice.
+`--lang` and `BMP_LANG` win over the remembered choice, and a run from a script that does not
+show the first screen (`run --script` without `--select`) does not read it.
 
-**The buttons are switched off for a release (decision D9)**: `lang::CHOICE_BY_DEFAULT` in
-`crates/bmp/src/lang.rs` is `false`. While it is, the first screen is pixel for pixel what it
-was, nothing is remembered and no `Sprache.ini` is read or written. For a test run
-`bmp --lang-choice` or `BMP_LANG_CHOICE=1` shows the buttons. After a native speaker has
-reviewed a language, set the constant to `true` (a compile-time assertion in the module's test
-has to change with it, on purpose) and take the languages that are not reviewed out of
-`lang::CHOICES`.
+**The buttons are on (the owner, 2026-12-19, changing decision D9)**: `lang::CHOICE_BY_DEFAULT`
+in `crates/bmp/src/lang.rs` is `true`, although no native speaker has reviewed a language yet.
+With `false` the first screen is pixel for pixel what it was before the languages, nothing is
+remembered, no `Sprache.ini` is read or written, and `bmp --lang-choice` or
+`BMP_LANG_CHOICE=1` shows the buttons for one run (a compile-time assertion in the module's
+test has to change with the constant, on purpose). A language that should not be offered is
+taken out of `lang::CHOICES`.
 
 The language is chosen at the start. Texts are looked up when drawn, so a switch in the
 middle of a game would work for most of them, but stored messages keep their language (1.5)
@@ -482,7 +483,8 @@ text of the template. The remaining hits are the newspaper's reports and names.
 * **`&'static` lifetime.** Translations are leaked once per text and language (some 100 kB);
   fine for a game, wrong for a long-running tool that reloads catalogues.
 * **Drafts taken for translations.** The Italian and English files are machine drafts. They are
-  marked in the files (`fuzzy`), in the usage text and here, and the buttons are off (3.3).
+  marked in the files (`fuzzy`), in the usage text and here. Since 2026-12-19 the first
+  screen offers them all the same (3.3): a player can take a draft for a finished translation.
 * **Heuristic extraction.** The extractor decides by rules what is a text; `coverage` now
   compares it with what the code asks. A text built with `format!` or a single letter is not
   seen by either.
@@ -492,7 +494,8 @@ text of the template. The remaining hits are the newspaper's reports and names.
 Each has a recommendation. **Decided by the owner on 2026-12-19, as recommended: D1, D2 and
 D9** (Italian and English first; the original edition and Mod 2026 both get the switch; the
 machine drafts ship behind `--lang` only, without a button, until a native speaker has reviewed
-them). The owner's order of the same day to translate the game carried out D5 (ordinals and
+them). **Later the same day the owner changed D9: the language buttons on the first screen
+are on by default** (3.3), reviewed or not. The owner's order of the same day to translate the game carried out D5 (ordinals and
 separator follow the language) and D7 (drawn accents, for Italian), and answered D3 as far as
 public sources reach (section 2 and 8). D10 can be added now that the finance branch is
 merged. The others are open.

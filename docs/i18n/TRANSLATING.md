@@ -156,8 +156,8 @@ a table head moved. The last line counts reviewed entries, drafts and untranslat
 
 To see your text in the game, start it from the repository's folder with your language:
 `bmp --lang it run` (the program reads `translations/it.po` from the folder it is started in).
-With `--lang-choice` the first screen shows the languages as buttons and remembers the one
-you click. The screens of the game, of Mod 2026 and of the team editor use the language
+The first screen also shows the languages as buttons and remembers the one you click
+(`Sprache.ini` beside the Mod 2026 data); `--lang` wins over it. The screens of the game, of Mod 2026 and of the team editor use the language
 files; what stays German is listed at the end.
 
 **Where a wording comes from.** The game was sold abroad as *The Manager* (English, 1992) and

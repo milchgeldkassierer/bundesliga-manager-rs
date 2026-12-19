@@ -437,13 +437,41 @@ mod tests {
 
     #[test]
     fn look_buttons_lie_in_the_strip_between_label_and_hint() {
-        for (k, &(x, w)) in LOOK_BUTTONS.iter().enumerate() {
+        // What follows the look buttons in the strip: the language buttons, or the hint.
+        let next = if crate::lang::choice_offered() {
+            LANG_BUTTONS[0].0
+        } else {
+            LOOK_HINT_X
+        };
+        for (k, &(x, w)) in look_buttons().iter().enumerate() {
             assert_eq!(look_at(x, LOOK_Y + 5), Some(k));
             assert_eq!(look_at(x + w - 1, LOOK_Y + 5), Some(k));
             assert_eq!(look_at(x + w, LOOK_Y + 5), None);
             assert_eq!(look_at(x, LOOK_Y), None);
             assert_eq!(tile_at(x, LOOK_Y + 5), None);
+            assert!(x > LOOK_LABEL_X && x + w < next);
+        }
+        // Both layouts of the look buttons keep clear of what stands beside them.
+        for &(x, w) in &LOOK_BUTTONS {
             assert!(x > LOOK_LABEL_X && x + w < LOOK_HINT_X);
+        }
+        for &(x, w) in &LOOK_BUTTONS_NARROW {
+            assert!(x > LOOK_LABEL_X && x + w < LANG_BUTTONS[0].0);
+        }
+    }
+
+    /// The language buttons stand side by side inside the screen and answer clicks inside
+    /// them only.
+    #[test]
+    fn language_buttons_lie_right_of_the_look_buttons() {
+        let mut left = LOOK_BUTTONS_NARROW[1].0 + LOOK_BUTTONS_NARROW[1].1;
+        for (k, &(x, w)) in LANG_BUTTONS.iter().enumerate() {
+            assert!(x > left && x + w < 320, "button {k}");
+            assert_eq!(lang_at(x, LOOK_Y + 5), Some(k));
+            assert_eq!(lang_at(x + w - 1, LOOK_Y + 5), Some(k));
+            assert_eq!(lang_at(x + w, LOOK_Y + 5), None);
+            assert_eq!(lang_at(x, LOOK_Y), None);
+            left = x + w;
         }
     }
 

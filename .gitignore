@@ -43,5 +43,6 @@ credentials.json
 *.dll
 *.man
 Ansicht.ini
+Sprache.ini
 HIGH.[0-9]*
 /out/

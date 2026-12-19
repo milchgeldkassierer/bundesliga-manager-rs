@@ -13,11 +13,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use bmp_i18n::Catalog;
 
 /// Whether the first screen offers the languages without being asked to
-/// (`docs/i18n/PLAN.md`, decision D9). The translations are unreviewed drafts, so a release
-/// leaves this off: a language is then only reached with `--lang`. `--lang-choice` or
-/// `BMP_LANG_CHOICE` shows the buttons for one run. Set this to `true` once a native
-/// speaker has reviewed the files.
-pub const CHOICE_BY_DEFAULT: bool = false;
+/// (`docs/i18n/PLAN.md`, decision D9). On since 2026-12-19 at the owner's word, although the
+/// translations are still unreviewed drafts. With `false` a language is only reached with
+/// `--lang`, and `--lang-choice` or `BMP_LANG_CHOICE` shows the buttons for one run.
+pub const CHOICE_BY_DEFAULT: bool = true;
 
 /// The languages the first screen offers, each named in itself: code and name. Names, not
 /// texts of the game: they are never translated.
@@ -179,12 +178,12 @@ mod tests {
         assert!(load("IT").is_err());
     }
 
-    /// A release does not show the language buttons (`docs/i18n/PLAN.md`, D9), and every
-    /// language they would offer can be loaded.
+    /// The first screen shows the language buttons (`docs/i18n/PLAN.md`, D9), and every
+    /// language they offer can be loaded.
     #[test]
-    fn the_choice_is_off_until_the_drafts_are_reviewed() {
-        // Change this line together with the constant, once the files are reviewed.
-        const { assert!(!CHOICE_BY_DEFAULT) };
+    fn the_choice_is_on_and_every_offered_language_loads() {
+        // Change this line together with the constant.
+        const { assert!(CHOICE_BY_DEFAULT) };
         for (code, name) in CHOICES {
             assert!(known().contains(&code), "{code}");
             assert!(name.iter().all(u8::is_ascii_uppercase));

@@ -42,9 +42,9 @@ const USAGE: &str = "usage: bmp [--data <dir>] [--lang <code>] [--lang-choice] [
   or a language of translations/, e.g. it or en; a file translations/<code>.po in the
   working directory or beside the program is read instead of the built-in one. The
   translations are unreviewed drafts (docs/i18n/PLAN.md)
-  --lang-choice (or BMP_LANG_CHOICE=1) shows the languages as buttons on the first screen
-  of run and remembers the chosen one in Sprache.ini beside the Mod 2026 data; without
-  it the screen is as it was and nothing is remembered
+  the first screen of run shows the languages as buttons and remembers the chosen one in
+  Sprache.ini beside the Mod 2026 data; --lang wins over it. --lang-choice (or
+  BMP_LANG_CHOICE=1) is accepted and changes nothing while the buttons are on
   show-scene draws every n-th frame (default 4) of the goal scene <file> of TORE/, e.g.
   13.T, into one picture; --mirror shows it as for the away side; --kits dresses the two
   sides in the kits of the Mod 2026 clubs in the rows <home> and <away> of kits.json;
@@ -275,13 +275,16 @@ fn run_game(args: &Args) -> Result<(), String> {
     }
     let ask = !is_mod && game.is_none() && (steps.is_none() || select);
     // Languages: the language chosen on the first screen the last time, kept where the
-    // look is kept.
+    // look is kept. A run from a script that does not show that screen stays in the
+    // language it was started in, so that what a player clicked changes no test.
     let kept = match (&mod_data, is_mod) {
         (Some(dir), _) => Some(dir.clone()),
         (None, true) => Some(dir.clone()),
         (None, false) => moddata::default_dir(&dir).ok(),
     };
-    if let Some(dir) = kept {
+    if let Some(dir) = kept
+        && (steps.is_none() || select)
+    {
         lang::recall(lang::settings_file(&dir));
     }
     let mut edition = game;
