@@ -252,10 +252,12 @@ pub(crate) fn contract_head_text(n: u8, years: bool, fmt: NumberFormat) -> Vec<u
     t.extend(format_long_thousands(i32::from(n), fmt));
     let plural = n > 1;
     if years {
-        // `UI[221] + 1 - DS:224d` (`DS:2252 != 3`, the shipped data): the unit without its
-        // first character, the blank, which a translation keeps.
-        let unit = super::counted(YEARS, text!(YEARS), PLURAL, plural);
-        t.extend_from_slice(unit.get(1..).unwrap_or_default());
+        // `UI[221] + 1 - DS:224d` (`DS:2252 != 3`, the shipped data): the German unit
+        // without its first character, the blank. A translation keeps its blank.
+        let shown = text!(YEARS);
+        let unit = super::counted(YEARS, shown, PLURAL, plural);
+        let skip = usize::from(std::ptr::eq(shown, YEARS));
+        t.extend_from_slice(unit.get(skip..).unwrap_or_default());
     } else {
         t.extend_from_slice(&super::counted(MONTHS, text!(MONTHS), PLURAL, plural));
     }

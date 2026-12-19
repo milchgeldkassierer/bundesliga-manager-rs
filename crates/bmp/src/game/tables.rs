@@ -585,7 +585,7 @@ pub fn screen_league_table(
             let back = i8::from(arg == 1 && cur > 1);
             let round = cur.wrapping_sub(back);
             cat(&mut head, &num(host.number_format(), i32::from(round)));
-            // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows: 'SPIELTAG')"
+            // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows directly, without a blank: 'SPIELTAG')"
             append_ordinal(&mut head, round as u8, text!("ordinal-day", b"."));
             cat(&mut head, text!(MATCHDAY));
             centered(host, &head, 5, 0x139, 0x10, 1, 7);
@@ -704,7 +704,7 @@ pub fn screen_fixtures(
                 cat(&mut head, league_names()[league]);
                 cat(&mut head, b"   ");
                 cat(&mut head, &num(host.number_format(), i32::from(round)));
-                // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows: 'SPIELTAG  ')"
+                // i18n: ctx=ordinal-day note="mark after the number of the match day (what follows directly, without a blank: 'SPIELTAG  ')"
                 append_ordinal(&mut head, round as u8, text!("ordinal-day", b"."));
                 cat(&mut head, text!(FIXTURES_MATCHDAY));
                 if mode != 2 {
@@ -726,7 +726,7 @@ pub fn screen_fixtures(
                 host.number_pad = 1;
                 cat(&mut head, b"  ");
                 cat(&mut head, &num(host.number_format(), i32::from(arg)));
-                // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match (what follows: 'MINUTE')"
+                // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match (what follows directly, without a blank: 'MINUTE')"
                 append_ordinal(&mut head, arg, text!("ordinal-minute", b"."));
                 cat(&mut head, text!(FIXTURES_MINUTE));
             }

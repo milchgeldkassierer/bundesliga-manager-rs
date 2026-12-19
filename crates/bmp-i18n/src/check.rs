@@ -181,7 +181,10 @@ pub fn check(
     let german = source.msgid.as_str();
     let cp437 = source.field("encoding") == Some("cp437");
     let mut report = |severity, message: String| problems.push(Problem { severity, message });
-    if blanks(german) != blanks(translation) {
+    // The mark after an ordinal number may end in a blank the German full stop does not
+    // need (`6.SPIELTAG`, `6th MATCHDAY`).
+    let mark = source.ctxt.contains("|ordinal") && blanks(translation) == (0, 1);
+    if blanks(german) != blanks(translation) && !mark {
         let (before, after) = blanks(german);
         report(
             Severity::Error,

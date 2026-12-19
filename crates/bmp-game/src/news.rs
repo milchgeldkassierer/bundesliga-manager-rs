@@ -1274,7 +1274,12 @@ pub(crate) fn message_post_dated(
         day += i16::from(MONTH_LENGTHS[month as usize]);
     }
     let mut text = format_long_thousands(i32::from(day), *fmt);
-    text.extend_from_slice(b". ");
+    // i18n: ctx=ordinal-date note="mark after the day in the date line of a mail; a blank and the month's name follow (4. November 2026)"
+    text.extend_from_slice(bmp_i18n::ordinal_mark(
+        day as u8,
+        text!("ordinal-date", b"."),
+    ));
+    text.push(b' ');
     text.extend_from_slice(text!(MONTH_NAMES[month as usize]));
     text.push(b' ');
     fmt.pad_width = 1;

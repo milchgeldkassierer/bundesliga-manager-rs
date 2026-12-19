@@ -621,7 +621,7 @@ fn cup_list_draw(
         if euro && euro_league::in_league_phase(state, c) {
             let day = euro_league::phase(state, c) + 1;
             head = num(host.number_format(), i32::from(day));
-            // i18n: ctx=ordinal-day note="mark after the number of the match day of a European cup's league phase (what follows: 'Spieltag ' and the cup's name)"
+            // i18n: ctx=ordinal-day note="mark after the number of the match day of a European cup's league phase (what follows directly, without a blank: 'Spieltag ' and the cup's name)"
             append_ordinal(&mut head, day, text!("ordinal-day", b"."));
             cat(&mut head, text!(LEAGUE_DAY));
         } else if euro && euro_league::in_playoffs(state, c) {
@@ -637,7 +637,7 @@ fn cup_list_draw(
             &mut head,
             &num(host.number_format(), i32::from(minute as i8)),
         );
-        // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match (what follows: 'Minute')"
+        // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match (what follows directly, without a blank: 'Minute')"
         append_ordinal(&mut head, minute, text!("ordinal-minute", b"."));
         cat(&mut head, text!(MINUTE));
     } else if league_day

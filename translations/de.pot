@@ -1063,7 +1063,7 @@ msgstr ""
 #. note: MOD2026: the haggle for offer of kind before it is signed, in up to HAGGLE_ROUNDS rounds
 #. max: 64 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 64 px, 10 characters
-#: crates/bmp/src/game/contract.rs:515
+#: crates/bmp/src/game/contract.rs:517
 msgctxt "bmp::game::contract"
 msgid " pro Monat"
 msgstr ""
@@ -1492,7 +1492,7 @@ msgstr ""
 
 #. id: e039e896 · Mod 2026 · Cups (draws, rounds, results)
 #. use: fn cup_list_draw
-#. note: mark after the number of the match day of a European cup's league phase (what follows: 'Spieltag ' and the cup's name)
+#. note: mark after the number of the match day of a European cup's league phase (what follows directly, without a blank: 'Spieltag ' and the cup's name)
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/cup_screens.rs:625
@@ -1502,7 +1502,7 @@ msgstr ""
 
 #. id: 5a5ca867 · Mod 2026 · Cups (draws, rounds, results)
 #. use: fn cup_list_draw
-#. note: mark after the number of the minute of the match (what follows: 'Minute')
+#. note: mark after the number of the minute of the match (what follows directly, without a blank: 'Minute')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/cup_screens.rs:641
@@ -4510,7 +4510,7 @@ msgstr ""
 
 #. id: ec0a05d2 · original game · Match day (live match, ticker)
 #. use: fn match_ticker_minute
-#. note: mark after the number of the minute of the match in the ticker (what follows: 'Minute')
+#. note: mark after the number of the minute of the match in the ticker (what follows directly, without a blank: 'Minute')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/live_match.rs:273
@@ -5859,8 +5859,8 @@ msgstr ""
 #. id: c05bb226 · original game · Scorers and player statistics
 #. use: fn screen_player_info
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
-#. max: 153 px | about 39 characters | font micro4 | derived: width of the German text
-#. German: 153 px, 39 characters
+#. max: 152 px | about 39 characters | font micro4 | derived: width of the German text
+#. German: 152 px, 39 characters
 #: crates/bmp/src/game/scorers.rs:151
 msgctxt "bmp::game::scorers"
 msgid "IST FÜR'S NÄCHSTE SPIEL EINGEPLANT (NR."
@@ -6270,7 +6270,7 @@ msgstr ""
 
 #. id: 9763e375 · original game · End of the season (titles, promotion, high scores)
 #. use: fn rank_text
-#. note: mark after the number of the place in the table (what follows: 'Platz der ' and the league's name)
+#. note: mark after the number of the place in the table (what follows directly, without a blank: 'Platz der ' and the league's name)
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/season_end.rs:138
@@ -9420,7 +9420,7 @@ msgstr ""
 
 #. id: ca51e936 · original game · League tables, fixtures, strengths, opponent info
 #. use: fn screen_league_table, fn screen_fixtures
-#. note: mark after the number of the match day (what follows: 'SPIELTAG  ')
+#. note: mark after the number of the match day (what follows directly, without a blank: 'SPIELTAG  ')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/tables.rs:589
@@ -9431,7 +9431,7 @@ msgstr ""
 
 #. id: 3ef07a7c · original game · League tables, fixtures, strengths, opponent info
 #. use: fn screen_fixtures
-#. note: mark after the number of the minute of the match (what follows: 'MINUTE')
+#. note: mark after the number of the minute of the match (what follows directly, without a blank: 'MINUTE')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/tables.rs:730
@@ -11672,6 +11672,16 @@ msgstr ""
 #: crates/bmp-game/src/news.rs:1028
 msgctxt "bmp_game::news"
 msgid ".MIN)"
+msgstr ""
+
+#. id: 8b4d6227 · Mod 2026 · News of the original
+#. use: fn message_post_dated
+#. note: mark after the day in the date line of a mail; a blank and the month's name follow (4. November 2026)
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text; font assumed
+#. German: 3 px, 1 characters
+#: crates/bmp-game/src/news.rs:1280
+msgctxt "bmp_game::news|ordinal-date"
+msgid "."
 msgstr ""
 
 #. id: 43254c25 · original game · Season messages

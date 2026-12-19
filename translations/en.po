@@ -519,7 +519,7 @@ msgstr "POS CLUB"
 #, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "SP"
-msgstr "P"
+msgstr "PL"
 
 #. id: 123e3e2f · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_euro_table
@@ -528,9 +528,10 @@ msgstr "P"
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/archive_screens.rs:589
 #: crates/bmp/src/game/archive_screens.rs:879
+#, fuzzy
 msgctxt "bmp::game::archive_screens|won"
 msgid "S"
-msgstr ""
+msgstr "W"
 
 #. id: cb411dfa · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_euro_table
@@ -539,9 +540,10 @@ msgstr ""
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/archive_screens.rs:591
 #: crates/bmp/src/game/archive_screens.rs:881
+#, fuzzy
 msgctxt "bmp::game::archive_screens|drawn"
 msgid "U"
-msgstr ""
+msgstr "D"
 
 #. id: 5fe78c52 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_euro_table
@@ -550,9 +552,10 @@ msgstr ""
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/archive_screens.rs:593
 #: crates/bmp/src/game/archive_screens.rs:883
+#, fuzzy
 msgctxt "bmp::game::archive_screens|lost"
 msgid "N"
-msgstr ""
+msgstr "L"
 
 #. id: 095d9491 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_players, const ALL_TIME_LISTS
@@ -564,9 +567,10 @@ msgstr ""
 #: crates/bmp/src/game/archive_screens.rs:693
 #: crates/bmp/src/game/archive_screens.rs:695
 #: crates/bmp/src/game/archive_screens.rs:932
+#, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "TORE"
-msgstr ""
+msgstr "GOALS"
 
 #. id: 598c09e7 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_table, fn draw_euro_table
@@ -876,6 +880,7 @@ msgctxt "bmp::game::archive_screens"
 msgid "ROT"
 msgstr "RED"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-sponsorship.jpg, read-blurry; 'CONTRACT: 2 YEARS'
 #. id: fd5ca513 · original game · Player contracts
 #. use: const CONTRACT; part of a line: keep the blanks at its start and end
 #. note: LBL15..18, UI221..222, LBL319, DS:54be.
@@ -885,7 +890,7 @@ msgstr "RED"
 #, fuzzy
 msgctxt "bmp::game::contract"
 msgid "VERTRAG: "
-msgstr "TERM: "
+msgstr "CONTRACT: "
 
 #. id: 9308442d · original game · Player contracts
 #. use: const MONTHS; part of a line: keep the blanks at its start and end
@@ -896,8 +901,9 @@ msgstr "TERM: "
 #, fuzzy
 msgctxt "bmp::game::contract"
 msgid " MONAT"
-msgstr " MONTH"
+msgstr " MONTH| MONTHS"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-sponsorship.jpg, read-blurry; 'CONTRACT: 2 YEARS'
 #. id: 7390e4a5 · original game · Player contracts
 #. use: const YEARS; part of a line: keep the blanks at its start and end
 #. forms: follows a number; write singular|plural, e.g. " ANNO| ANNI", or one form for both
@@ -907,7 +913,7 @@ msgstr " MONTH"
 #, fuzzy
 msgctxt "bmp::game::contract"
 msgid " JAHR"
-msgstr " YEAR"
+msgstr " YEAR| YEARS"
 
 #. id: 2de08ec2 · original game · Player contracts
 #. use: const CANCELLABLE
@@ -919,6 +925,7 @@ msgctxt "bmp::game::contract"
 msgid "KüNDBAR"
 msgstr "ROLLING"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-sponsorship.jpg, read
 #. id: 9f295041 · original game · Player contracts
 #. use: const NO_INTEREST; centred between x=217 and x=313
 #. max: 96 px | about 25 characters | font micro4 | measured: centred between x=217 and x=313
@@ -927,7 +934,7 @@ msgstr "ROLLING"
 #, fuzzy
 msgctxt "bmp::game::contract"
 msgid "KEIN INTERESSE..."
-msgstr "NOT INTERESTED..."
+msgstr "NO INTEREST..."
 
 #. id: 41fbe66b · original game · Player contracts
 #. use: const STILL_BOUND
@@ -1165,7 +1172,7 @@ msgstr "  FANS "
 #. note: MOD2026: the haggle for offer of kind before it is signed, in up to HAGGLE_ROUNDS rounds
 #. max: 64 px | about 10 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 64 px, 10 characters
-#: crates/bmp/src/game/contract.rs:515
+#: crates/bmp/src/game/contract.rs:517
 #, fuzzy
 msgctxt "bmp::game::contract"
 msgid " pro Monat"
@@ -1192,6 +1199,7 @@ msgctxt "bmp::game::credits"
 msgid "ZINSEN PRO MONAT: "
 msgstr "INTEREST A MONTH: "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry; one head over both columns
 #. id: 7b48d34b · original game · Bank (loans, credits)
 #. use: const TABLE_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. max: 95 px | about 15 characters | font flow | derived: width of the German text | screen edge at 160 px
@@ -1200,8 +1208,9 @@ msgstr "INTEREST A MONTH: "
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Dauer  Zinssatz"
-msgstr "Term    Rate"
+msgstr "Current Inter."
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry
 #. id: a29d350a · original game · Bank (loans, credits)
 #. use: const MONTHS; part of a line: keep the blanks at its start and end
 #. max: 28 px | about 5 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -1210,7 +1219,7 @@ msgstr "Term    Rate"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid " Mon."
-msgstr " mo."
+msgstr " mths."
 
 #. id: d01ed3d0 · original game · Bank (loans, credits)
 #. use: const DEBTS_HERE; part of a line: keep the blanks at its start and end
@@ -1232,6 +1241,7 @@ msgctxt "bmp::game::credits"
 msgid "ZINSEN HIER: "
 msgstr "INTEREST: "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry
 #. id: 1cbc4ac3 · original game · Bank (loans, credits)
 #. use: const BALANCE; part of a line: keep the blanks at its start and end
 #. max: 73 px | about 11 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -1242,6 +1252,7 @@ msgctxt "bmp::game::credits"
 msgid "Kontostand:"
 msgstr "Balance:"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry
 #. id: 1e897619 · original game · Bank (loans, credits)
 #. use: const TOTAL_DEBTS; part of a line: keep the blanks at its start and end
 #. max: 98 px | about 15 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -1250,8 +1261,9 @@ msgstr "Balance:"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Gesamtschulden:"
-msgstr "Total debts:"
+msgstr "Debts in total:"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry
 #. id: a6f635de · original game · Bank (loans, credits)
 #. use: const INTEREST_MONTH; part of a line: keep the blanks at its start and end
 #. max: 83 px | about 13 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -1324,7 +1336,7 @@ msgstr "max. 1 million"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "von 1.000.000"
-msgstr "of 1.000.000"
+msgstr "of 1,000,000"
 
 #. id: 43dc9ea2 · original game · Bank (loans, credits)
 #. use: fn usury_fine_line; part of a line: keep the blanks at its start and end
@@ -1605,6 +1617,7 @@ msgctxt "bmp::game::cup_screens"
 msgid "Relegation"
 msgstr "Play-off"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read; match clock '55th min'
 #. id: cd9ba94f · original game · Cups (draws, rounds, results)
 #. use: const MINUTE
 #. max: 38 px | about 6 characters | font flow | derived: width of the German text
@@ -1613,8 +1626,9 @@ msgstr "Play-off"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "Minute"
-msgstr "Minute"
+msgstr "min"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-06.png, read
 #. id: 295c1d2d · original game · Cups (draws, rounds, results)
 #. use: const VERSUS; centred between x=0 and x=280
 #. max: 280 px | about 60 characters | font micro4 | measured: centred between x=0 and x=280
@@ -1623,7 +1637,7 @@ msgstr "Minute"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "GEGEN"
-msgstr "VERSUS"
+msgstr "VS"
 
 #. id: 01fe8b32 · original game · Cups (draws, rounds, results)
 #. use: fn cup_tier_pairing_label; part of a line: keep the blanks at its start and end
@@ -1638,23 +1652,26 @@ msgstr " V "
 
 #. id: e039e896 · Mod 2026 · Cups (draws, rounds, results)
 #. use: fn cup_list_draw
-#. note: mark after the number of the match day of a European cup's league phase (what follows: 'Spieltag ' and the cup's name)
+#. note: mark after the number of the match day of a European cup's league phase (what follows directly, without a blank: 'Spieltag ' and the cup's name)
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/cup_screens.rs:625
+#, fuzzy
 msgctxt "bmp::game::cup_screens|ordinal-day"
 msgid "."
-msgstr ""
+msgstr "th "
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read; match clock '55th min'
 #. id: 5a5ca867 · Mod 2026 · Cups (draws, rounds, results)
 #. use: fn cup_list_draw
-#. note: mark after the number of the minute of the match (what follows: 'Minute')
+#. note: mark after the number of the minute of the match (what follows directly, without a blank: 'Minute')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/cup_screens.rs:641
+#, fuzzy
 msgctxt "bmp::game::cup_screens|ordinal-minute"
 msgid "."
-msgstr ""
+msgstr "th "
 
 #. id: f7be4762 · Mod 2026 · Cups (draws, rounds, results)
 #. use: const LEAGUE_DAY; part of a line: keep the blanks at its start and end
@@ -1696,7 +1713,7 @@ msgstr "Table "
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "SP."
-msgstr "P."
+msgstr "PL."
 
 #. id: d98f0d98 · original game · Cups (draws, rounds, results)
 #. use: const TABLE_COLUMNS
@@ -1823,6 +1840,7 @@ msgctxt "bmp::game::cup_screens"
 msgid "ABER KLAR"
 msgstr "YOU BET"
 
+# source: The Manager (EN, 1992), screenshot amigapower14-p077.jpg, read; icon 'No Way!'
 #. id: edb209b9 · original game · Cups (draws, rounds, results)
 #. use: const ASK_NO; button of a question box (57x12)
 #. max: 56 px | about 13 characters | font micro4 | measured: button of a question box (57x12)
@@ -1831,8 +1849,9 @@ msgstr "YOU BET"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "KEIN GEDANKE"
-msgstr "NOT A CHANCE"
+msgstr "NO WAY!"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-4.png, read
 #. id: 12e87861 · original game · Cups (draws, rounds, results)
 #. use: const PRESS_KEY; centred between x=90 and x=237
 #. note: DS:26a0.
@@ -1842,7 +1861,7 @@ msgstr "NOT A CHANCE"
 #, fuzzy
 msgctxt "bmp::game::cup_screens"
 msgid "TASTE DRÜCKEN"
-msgstr "PRESS A KEY"
+msgstr "PRESS BUTTON"
 
 #. id: d09a3c87 · original game · Disk menu (save, settings)
 #. use: const SAVE_TITLE; centred between x=0 and x=320
@@ -2117,6 +2136,7 @@ msgctxt "bmp::game::disk"
 msgid "Nachholspiele"
 msgstr "Rearranged"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 8dd20882 · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
 #. note: UI417..424, UI127: row labels left (x 0x16..0x79) and right (x 0xac..0xed) with their y.
@@ -2126,8 +2146,9 @@ msgstr "Rearranged"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Zeitung"
-msgstr "Paper"
+msgstr "News"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 52adaaf7 · original game · Disk menu (save, settings)
 #. use: const ROW_LABELS
 #. note: UI417..424, UI127: row labels left (x 0x16..0x79) and right (x 0xac..0xed) with their y.
@@ -2137,7 +2158,7 @@ msgstr "Paper"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Blenden"
-msgstr "Fades"
+msgstr "Fading"
 
 #. id: c8f8fc56 · original game · Disk menu (save, settings)
 #. use: const LEAGUE_COLUMNS
@@ -2253,9 +2274,10 @@ msgstr "from 2m"
 #. max: 30 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 30 px, 9 characters
 #: crates/bmp/src/game/disk.rs:429
+#, fuzzy
 msgctxt "bmp::game::disk"
 msgid " - ENDE: "
-msgstr ""
+msgstr " - END: "
 
 #. id: c9e7e91e · original game · Disk menu (save, settings)
 #. use: const POINTS; start of a left-aligned text; part of a line: keep the blanks at its start and end
@@ -2684,45 +2706,50 @@ msgstr "GAME HAS BEEN SAVED (ERROR.MAN) - <KEY>"
 #. max: 76 px | about 13 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 76 px, 13 characters
 #: crates/bmp/src/game/finance_screens.rs:68
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "Saisonbilanz "
-msgstr ""
+msgstr "Season accounts "
 
 #. id: 9d0a8dd5 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTH_TITLE; start of a (through `title`); start of a (through `right_text`); part of a line: keep the blanks at its start and end
 #. max: 105 px | about 16 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 105 px, 16 characters
 #: crates/bmp/src/game/finance_screens.rs:69
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "Monatsabschluss "
-msgstr ""
+msgstr "Monthly accounts "
 
 #. id: f7897158 · Mod 2026 · bmp::game::finance_screens
 #. use: const STATEMENT_TITLE; start of a (through `title`); part of a line: keep the blanks at its start and end
 #. max: 81 px | about 12 characters | font flow | derived: width of the German text; joined with other text on the same line
 #. German: 81 px, 12 characters
 #: crates/bmp/src/game/finance_screens.rs:70
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "Kontoauszug "
-msgstr ""
+msgstr "Statement "
 
 #. id: 8359c31f · Mod 2026 · bmp::game::finance_screens
 #. use: const WHOLE_SEASON; part of a line: keep the blanks at its start and end
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 30 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:71
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "Saison "
-msgstr ""
+msgstr "Season "
 
 #. id: b079c8f3 · Mod 2026 · bmp::game::finance_screens
 #. use: const TABS
 #. max: 52 px | about 12 characters | font micro4 | derived: width of the German text
 #. German: 52 px, 12 characters
 #: crates/bmp/src/game/finance_screens.rs:72
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SAISONBILANZ"
-msgstr ""
+msgstr "SEASON"
 
 #. id: b872a348 · Mod 2026 · bmp::game::finance_screens
 #. use: const TABS, fn season_draw; left-aligned text
@@ -2730,18 +2757,20 @@ msgstr ""
 #. German: 23 px, 5 characters
 #: crates/bmp/src/game/finance_screens.rs:72
 #: crates/bmp/src/game/finance_screens.rs:639
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "MONAT"
-msgstr ""
+msgstr "MONTH"
 
 #. id: bd1cca10 · Mod 2026 · bmp::game::finance_screens
 #. use: const TABS
 #. max: 52 px | about 11 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 50 px, 11 characters
 #: crates/bmp/src/game/finance_screens.rs:72
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KONTOAUSZUG"
-msgstr ""
+msgstr "STATEMENT"
 
 #. id: 0be792f9 · Mod 2026 · bmp::game::finance_screens
 #. use: const FILTER_BUTTON, const KIND; left-aligned text
@@ -2749,27 +2778,30 @@ msgstr ""
 #. German: 26 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:73
 #: crates/bmp/src/game/finance_screens.rs:95
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "POSTEN"
-msgstr ""
+msgstr "ITEM"
 
 #. id: eb77a697 · Mod 2026 · bmp::game::finance_screens
 #. use: const STEP_BUTTONS
 #. max: 29 px | about 7 characters | font micro4 | derived: width of the German text
 #. German: 29 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:74
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "MONAT -"
-msgstr ""
+msgstr "MONTH -"
 
 #. id: cca8e6d3 · Mod 2026 · bmp::game::finance_screens
 #. use: const STEP_BUTTONS
 #. max: 29 px | about 7 characters | font micro4 | derived: width of the German text
 #. German: 29 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:74
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "MONAT +"
-msgstr ""
+msgstr "MONTH +"
 
 #. id: 21ad2b7c · Mod 2026 · bmp::game::finance_screens
 #. use: const STEP_BUTTONS
@@ -2816,18 +2848,20 @@ msgstr "EXPENSES"
 #. max: 21 px | about 5 characters | font micro4 | derived: width of the German text
 #. German: 21 px, 5 characters
 #: crates/bmp/src/game/finance_screens.rs:77
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SALDO"
-msgstr ""
+msgstr "NET"
 
 #. id: 925dce9a · Mod 2026 · bmp::game::finance_screens
 #. use: const LAST_YEAR; (through `right_text`)
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text
 #. German: 30 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:78
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "VORJAHR"
-msgstr ""
+msgstr "LAST YEAR"
 
 #. id: d7ba4e60 · Mod 2026 · bmp::game::finance_screens
 #. use: const SEASON
@@ -2864,18 +2898,20 @@ msgstr "BALANCE"
 #. max: 35 px | about 8 characters | font micro4 | derived: width of the German text
 #. German: 35 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:82
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SCHULDEN"
-msgstr ""
+msgstr "DEBTS"
 
 #. id: fe35edd4 · Mod 2026 · bmp::game::finance_screens
 #. use: const RUNNING_NOTE; left-aligned text
 #. max: 70 px | about 17 characters | font micro4 | derived: width of the German text
 #. German: 70 px, 17 characters
 #: crates/bmp/src/game/finance_screens.rs:85
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "* LAUFENDER MONAT"
-msgstr ""
+msgstr "* CURRENT MONTH"
 
 #. id: b0ec121c · Mod 2026 · bmp::game::finance_screens
 #. use: const CREDIT_NOTE; left-aligned text
@@ -2883,63 +2919,70 @@ msgstr ""
 #. German: 184 px, 46 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:86
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDITE ZÄHLEN NICHT ALS EINNAHME ODER AUSGABE"
-msgstr ""
+msgstr "LOANS COUNT NEITHER AS INCOME NOR AS EXPENSES"
 
 #. id: 7061a3d6 · Mod 2026 · bmp::game::finance_screens
 #. use: const SEASON_HINT; left-aligned text
 #. max: 157 px | about 38 characters | font micro4 | derived: width of the German text | screen edge at 312 px
 #. German: 157 px, 38 characters
 #: crates/bmp/src/game/finance_screens.rs:87
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "MONAT ANKLICKEN: ABSCHLUSS NACH POSTEN"
-msgstr ""
+msgstr "CLICK A MONTH: ITS ACCOUNTS BY ITEM"
 
 #. id: 06cfab62 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTH_HINT; left-aligned text
 #. max: 114 px | about 27 characters | font micro4 | derived: width of the German text | screen edge at 192 px
 #. German: 114 px, 27 characters
 #: crates/bmp/src/game/finance_screens.rs:88
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "POSTEN ANKLICKEN: BUCHUNGEN"
-msgstr ""
+msgstr "CLICK AN ITEM: ITS ENTRIES"
 
 #. id: 78ddd592 · Mod 2026 · bmp::game::finance_screens
 #. use: const LAST_SEASON; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 43 px | about 10 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 43 px, 10 characters
 #: crates/bmp/src/game/finance_screens.rs:89
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "VORSAISON "
-msgstr ""
+msgstr "LAST SEASON "
 
 #. id: 882559e1 · Mod 2026 · bmp::game::finance_screens
 #. use: const WHOLE; part of a line: keep the blanks at its start and end
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 30 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:90
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " GESAMT"
-msgstr ""
+msgstr " TOTAL"
 
 #. id: eed2dc62 · Mod 2026 · bmp::game::finance_screens
 #. use: const COURSE; (through `title`)
 #. max: 45 px | about 7 characters | font flow | derived: width of the German text
 #. German: 45 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:91
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "Verlauf"
-msgstr ""
+msgstr "Trend"
 
 #. id: 026e2d4c · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTH_LETTERS
 #. max: 54 px | about 12 characters | font micro4 | derived: width of the German text
 #. German: 54 px, 12 characters
 #: crates/bmp/src/game/finance_screens.rs:92
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "JASONDJFMAMJ"
-msgstr ""
+msgstr "JASONDJFMAMJ"
 
 #. id: 09463654 · Mod 2026 · bmp::game::finance_screens
 #. use: const DATE; left-aligned text
@@ -2956,18 +2999,20 @@ msgstr "DATE"
 #. max: 32 px | about 7 characters | font micro4 | derived: width of the German text | screen edge at 283 px
 #. German: 32 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:94
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "BUCHUNG"
-msgstr ""
+msgstr "ENTRY"
 
 #. id: 2d205639 · Mod 2026 · bmp::game::finance_screens
 #. use: const AMOUNT; (through `right_text`)
 #. max: 25 px | about 6 characters | font micro4 | derived: width of the German text
 #. German: 25 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:96
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "BETRAG"
-msgstr ""
+msgstr "AMOUNT"
 
 #. id: 4063ee36 · Mod 2026 · bmp::game::finance_screens
 #. use: const CARRIED
@@ -2975,108 +3020,120 @@ msgstr ""
 #. German: 91 px, 21 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:97
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ÜBERTRAG VOM VORMONAT"
-msgstr ""
+msgstr "BROUGHT FORWARD"
 
 #. id: 6a215844 · Mod 2026 · bmp::game::finance_screens
 #. use: const SEASON_START
 #. max: 97 px | about 23 characters | font micro4 | derived: width of the German text
 #. German: 97 px, 23 characters
 #: crates/bmp/src/game/finance_screens.rs:98
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ANFANGSSTAND DER SAISON"
-msgstr ""
+msgstr "SEASON OPENING BALANCE"
 
 #. id: 7adeb342 · Mod 2026 · bmp::game::finance_screens
 #. use: const BOOK_START
 #. max: 134 px | about 33 characters | font micro4 | derived: width of the German text
 #. German: 134 px, 33 characters
 #: crates/bmp/src/game/finance_screens.rs:99
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "STAND BEI BEGINN DER AUFZEICHNUNG"
-msgstr ""
+msgstr "BALANCE WHEN RECORDS BEGAN"
 
 #. id: 1fe0b091 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTH_END
 #. max: 103 px | about 24 characters | font micro4 | derived: width of the German text
 #. German: 103 px, 24 characters
 #: crates/bmp/src/game/finance_screens.rs:100
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KONTOSTAND AM MONATSENDE"
-msgstr ""
+msgstr "BALANCE AT MONTH END"
 
 #. id: a4fb84c1 · Mod 2026 · bmp::game::finance_screens
 #. use: const TODAY
 #. max: 67 px | about 16 characters | font micro4 | derived: width of the German text
 #. German: 67 px, 16 characters
 #: crates/bmp/src/game/finance_screens.rs:101
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KONTOSTAND HEUTE"
-msgstr ""
+msgstr "BALANCE TODAY"
 
 #. id: 11cfb819 · Mod 2026 · bmp::game::finance_screens
 #. use: const ALL_KINDS
 #. max: 16 px | about 4 characters | font micro4 | derived: width of the German text
 #. German: 16 px, 4 characters
 #: crates/bmp/src/game/finance_screens.rs:102
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ALLE"
-msgstr ""
+msgstr "ALL"
 
 #. id: f5a46da0 · Mod 2026 · bmp::game::finance_screens
 #. use: const PAGE; part of a line: keep the blanks at its start and end
 #. max: 23 px | about 6 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 23 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:103
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SEITE "
-msgstr ""
+msgstr "PAGE "
 
 #. id: f36dc8da · Mod 2026 · bmp::game::finance_screens
 #. use: const OF; part of a line: keep the blanks at its start and end
 #. max: 19 px | about 5 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 19 px, 5 characters
 #: crates/bmp/src/game/finance_screens.rs:104
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " VON "
-msgstr ""
+msgstr " OF "
 
 #. id: 0b795beb · Mod 2026 · bmp::game::finance_screens
 #. use: const START; part of a line: keep the blanks at its start and end
 #. max: 29 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 29 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:105
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ANFANG "
-msgstr ""
+msgstr "START "
 
 #. id: 333398ad · Mod 2026 · bmp::game::finance_screens
 #. use: const END; part of a line: keep the blanks at its start and end
 #. max: 19 px | about 5 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 19 px, 5 characters
 #: crates/bmp/src/game/finance_screens.rs:106
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ENDE "
-msgstr ""
+msgstr "END "
 
 #. id: 0990b35c · Mod 2026 · bmp::game::finance_screens
 #. use: const CREDITS; part of a line: keep the blanks at its start and end
 #. max: 31 px | about 8 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 31 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:107
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDITE "
-msgstr ""
+msgstr "LOANS "
 
 #. id: 0777fb68 · Mod 2026 · bmp::game::finance_screens
 #. use: const BANK_NAME
 #. max: 18 px | about 4 characters | font micro4 | derived: width of the German text
 #. German: 18 px, 4 characters
 #: crates/bmp/src/game/finance_screens.rs:108
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "BANK"
-msgstr ""
+msgstr "THE BANK"
 
 #. id: b22fe89f · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short
@@ -3085,9 +3142,10 @@ msgstr ""
 #. German: 39 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:113
 #: crates/bmp/src/game/finance_screens.rs:135
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ZUSCHAUER"
-msgstr ""
+msgstr "TICKETS"
 
 #. id: fc8fc8bb · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3095,9 +3153,10 @@ msgstr ""
 #. max: 97 px | about 23 characters | font micro4 | derived: width of the German text
 #. German: 97 px, 23 characters
 #: crates/bmp/src/game/finance_screens.rs:114
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SPONSOREN UND FERNSEHEN"
-msgstr ""
+msgstr "SPONSORS AND TELEVISION"
 
 #. id: 348f93b7 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short, fn entry_text
@@ -3107,9 +3166,10 @@ msgstr ""
 #: crates/bmp/src/game/finance_screens.rs:115
 #: crates/bmp/src/game/finance_screens.rs:137
 #: crates/bmp/src/game/finance_screens.rs:323
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SPENDEN"
-msgstr ""
+msgstr "DONATIONS"
 
 #. id: 80447957 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3118,9 +3178,10 @@ msgstr ""
 #. German: 60 px, 14 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:116
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRANSFERERLÖSE"
-msgstr ""
+msgstr "PLAYER SALES"
 
 #. id: 3f15b7a6 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short
@@ -3130,9 +3191,10 @@ msgstr ""
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:117
 #: crates/bmp/src/game/finance_screens.rs:139
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "PRÄMIEN"
-msgstr ""
+msgstr "BONUSES"
 
 #. id: 70c495f9 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short
@@ -3141,9 +3203,10 @@ msgstr ""
 #. German: 27 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:118
 #: crates/bmp/src/game/finance_screens.rs:140
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ZINSEN"
-msgstr ""
+msgstr "INTEREST"
 
 #. id: 4fbab3de · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short
@@ -3153,9 +3216,10 @@ msgstr ""
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:119
 #: crates/bmp/src/game/finance_screens.rs:141
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "GEHÄLTER"
-msgstr ""
+msgstr "SALARIES"
 
 #. id: 183023a4 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3163,9 +3227,10 @@ msgstr ""
 #. max: 113 px | about 26 characters | font micro4 | derived: width of the German text
 #. German: 113 px, 26 characters
 #: crates/bmp/src/game/finance_screens.rs:120
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "REISEKOSTEN UND VERWALTUNG"
-msgstr ""
+msgstr "TRAVEL AND ADMINISTRATION"
 
 #. id: 7389c935 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn entry_text
@@ -3174,9 +3239,10 @@ msgstr ""
 #. German: 58 px, 14 characters
 #: crates/bmp/src/game/finance_screens.rs:121
 #: crates/bmp/src/game/finance_screens.rs:340
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "STADIONBETRIEB"
-msgstr ""
+msgstr "STADIUM UPKEEP"
 
 #. id: 5da6bbce · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3184,9 +3250,10 @@ msgstr ""
 #. max: 57 px | about 13 characters | font micro4 | derived: width of the German text
 #. German: 57 px, 13 characters
 #: crates/bmp/src/game/finance_screens.rs:122
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "STADIONAUSBAU"
-msgstr ""
+msgstr "STADIUM WORKS"
 
 #. id: d2d0b902 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3194,9 +3261,10 @@ msgstr ""
 #. max: 114 px | about 27 characters | font micro4 | derived: width of the German text
 #. German: 114 px, 27 characters
 #: crates/bmp/src/game/finance_screens.rs:123
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRAINING UND TRAININGSLAGER"
-msgstr ""
+msgstr "TRAINING AND TRAINING CAMPS"
 
 #. id: 14467a8a · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short, fn entry_text
@@ -3206,9 +3274,10 @@ msgstr ""
 #: crates/bmp/src/game/finance_screens.rs:124
 #: crates/bmp/src/game/finance_screens.rs:146
 #: crates/bmp/src/game/finance_screens.rs:355
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "WERBUNG"
-msgstr ""
+msgstr "ADS-COSTS"
 
 #. id: 32046c07 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3216,9 +3285,10 @@ msgstr ""
 #. max: 70 px | about 16 characters | font micro4 | derived: width of the German text
 #. German: 70 px, 16 characters
 #: crates/bmp/src/game/finance_screens.rs:125
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRANSFERAUSGABEN"
-msgstr ""
+msgstr "PLAYER PURCHASES"
 
 #. id: 0412e8a9 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3226,9 +3296,10 @@ msgstr ""
 #. max: 75 px | about 18 characters | font micro4 | derived: width of the German text
 #. German: 75 px, 18 characters
 #: crates/bmp/src/game/finance_screens.rs:126
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ZINSEN UND ABGABEN"
-msgstr ""
+msgstr "INTEREST AND CHARGES"
 
 #. id: c5f938ec · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short
@@ -3237,9 +3308,10 @@ msgstr ""
 #. German: 41 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:127
 #: crates/bmp/src/game/finance_screens.rs:147
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SONSTIGES"
-msgstr ""
+msgstr "OTHER"
 
 #. id: 0b7d115d · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3247,9 +3319,10 @@ msgstr ""
 #. max: 29 px | about 7 characters | font micro4 | derived: width of the German text
 #. German: 29 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:128
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDITE"
-msgstr ""
+msgstr "LOANS"
 
 #. id: 3d15d640 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_short
@@ -3268,9 +3341,10 @@ msgstr "SPONSORS"
 #. max: 34 px | about 8 characters | font micro4 | derived: width of the German text
 #. German: 34 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:138
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRANSFER"
-msgstr ""
+msgstr "TRANSFER"
 
 #. id: 8ac288e6 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_short, fn entry_text
@@ -3279,9 +3353,10 @@ msgstr ""
 #. German: 47 px, 10 characters
 #: crates/bmp/src/game/finance_screens.rs:142
 #: crates/bmp/src/game/finance_screens.rs:338
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "VERWALTUNG"
-msgstr ""
+msgstr "ADMIN"
 
 #. id: 3cafd600 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_short
@@ -3300,9 +3375,10 @@ msgstr "GROUND"
 #. max: 27 px | about 6 characters | font micro4 | derived: width of the German text
 #. German: 27 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:144
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "AUSBAU"
-msgstr ""
+msgstr "WORKS"
 
 #. id: 80c71a70 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_short
@@ -3310,9 +3386,10 @@ msgstr ""
 #. max: 35 px | about 8 characters | font micro4 | derived: width of the German text
 #. German: 35 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:145
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRAINING"
-msgstr ""
+msgstr "TRAINING"
 
 #. id: 1740bd12 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_short
@@ -3320,9 +3397,10 @@ msgstr ""
 #. max: 25 px | about 6 characters | font micro4 | derived: width of the German text
 #. German: 25 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:148
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDIT"
-msgstr ""
+msgstr "LOAN"
 
 #. id: ca2c6d19 · Mod 2026 · bmp::game::finance_screens
 #. use: fn text_short
@@ -3330,9 +3408,10 @@ msgstr ""
 #. max: 25 px | about 6 characters | font micro4 | derived: width of the German text
 #. German: 25 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:156
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ABGABE"
-msgstr ""
+msgstr "CHARGE"
 
 #. id: 3ff76459 · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
@@ -3365,9 +3444,10 @@ msgstr "STANDING PLACES"
 #. German: 48 px, 11 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:165
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ÜBERDACHUNG"
-msgstr ""
+msgstr "ROOF"
 
 #. id: 08081b34 · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
@@ -3400,7 +3480,7 @@ msgstr "SCOREBOARD"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ZUSTAND"
-msgstr "CONDITION"
+msgstr "STATE"
 
 #. id: 542fda89 · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
@@ -3411,7 +3491,7 @@ msgstr "CONDITION"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KOMFORT"
-msgstr "COMFORT"
+msgstr "FACILITIES"
 
 #. id: 1aa8654c · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3419,9 +3499,10 @@ msgstr "COMFORT"
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 26 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:242
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "JANUAR"
-msgstr ""
+msgstr "JANUARY"
 
 #. id: d1b391fa · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3429,9 +3510,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 29 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:243
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "FEBRUAR"
-msgstr ""
+msgstr "FEBRUARY"
 
 #. id: aec385ad · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3440,9 +3522,10 @@ msgstr ""
 #. German: 19 px, 4 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:244
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "MÄRZ"
-msgstr ""
+msgstr "MARCH"
 
 #. id: 56a7c35b · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3450,9 +3533,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 20 px, 5 characters
 #: crates/bmp/src/game/finance_screens.rs:245
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "APRIL"
-msgstr ""
+msgstr "APRIL"
 
 #. id: bef99b00 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3460,9 +3544,10 @@ msgstr ""
 #. max: 39 px | about 8 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 14 px, 3 characters
 #: crates/bmp/src/game/finance_screens.rs:246
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "MAI"
-msgstr ""
+msgstr "MAY"
 
 #. id: ce773f41 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3470,9 +3555,10 @@ msgstr ""
 #. max: 39 px | about 8 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 18 px, 4 characters
 #: crates/bmp/src/game/finance_screens.rs:247
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "JUNI"
-msgstr ""
+msgstr "JUNE"
 
 #. id: 0010c86b · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3480,9 +3566,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 17 px, 4 characters
 #: crates/bmp/src/game/finance_screens.rs:248
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "JULI"
-msgstr ""
+msgstr "JULY"
 
 #. id: cb39b27b · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3490,9 +3577,10 @@ msgstr ""
 #. max: 39 px | about 8 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 28 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:249
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "AUGUST"
-msgstr ""
+msgstr "AUGUST"
 
 #. id: 28270769 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3500,9 +3588,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the German text
 #. German: 39 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:250
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SEPTEMBER"
-msgstr ""
+msgstr "SEPTEMBER"
 
 #. id: 646aa46d · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3510,9 +3599,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 29 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:251
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "OKTOBER"
-msgstr ""
+msgstr "OCTOBER"
 
 #. id: d4852985 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3520,9 +3610,10 @@ msgstr ""
 #. max: 39 px | about 8 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 37 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:252
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "NOVEMBER"
-msgstr ""
+msgstr "NOVEMBER"
 
 #. id: 5b0226a1 · Mod 2026 · bmp::game::finance_screens
 #. use: const MONTHS_UPPER
@@ -3530,9 +3621,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 34 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:253
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "DEZEMBER"
-msgstr ""
+msgstr "DECEMBER"
 
 #. id: e963a24f · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3540,9 +3632,10 @@ msgstr ""
 #. max: 70 px | about 16 characters | font micro4 | derived: width of the German text
 #. German: 70 px, 16 characters
 #: crates/bmp/src/game/finance_screens.rs:304
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SONSTIGE BUCHUNG"
-msgstr ""
+msgstr "OTHER ENTRY"
 
 #. id: d8c64436 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3550,9 +3643,10 @@ msgstr ""
 #. max: 41 px | about 10 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 41 px, 10 characters
 #: crates/bmp/src/game/finance_screens.rs:305
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "HEIMSPIEL "
-msgstr ""
+msgstr "HOME V "
 
 #. id: f4d0c07d · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3560,9 +3654,10 @@ msgstr ""
 #. max: 39 px | about 10 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 39 px, 10 characters
 #: crates/bmp/src/game/finance_screens.rs:306
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "DFB-POKAL "
-msgstr ""
+msgstr "DFB CUP V "
 
 #. id: afd273a1 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3570,9 +3665,10 @@ msgstr ""
 #. max: 53 px | about 14 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 53 px, 14 characters
 #: crates/bmp/src/game/finance_screens.rs:307
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "DFB-POKAL BEI "
-msgstr ""
+msgstr "DFB CUP AT "
 
 #. id: 9770ca50 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3580,9 +3676,10 @@ msgstr ""
 #. max: 48 px | about 12 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 48 px, 12 characters
 #: crates/bmp/src/game/finance_screens.rs:308
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "EUROPAPOKAL "
-msgstr ""
+msgstr "EURO CUP V "
 
 #. id: e5d43a29 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3590,9 +3687,10 @@ msgstr ""
 #. max: 36 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 36 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:309
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ENDSPIEL "
-msgstr ""
+msgstr "FINAL V "
 
 #. id: beee3b43 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3600,9 +3698,10 @@ msgstr ""
 #. max: 56 px | about 13 characters | font micro4 | derived: width of the German text
 #. German: 56 px, 13 characters
 #: crates/bmp/src/game/finance_screens.rs:310
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRIKOTSPONSOR"
-msgstr ""
+msgstr "SHIRT ADS"
 
 #. id: 9689c833 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3610,9 +3709,10 @@ msgstr ""
 #. max: 26 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 26 px, 7 characters
 #: crates/bmp/src/game/finance_screens.rs:314
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " BANDE)"
-msgstr ""
+msgstr " BOARD)"
 
 #. id: 2531bbe4 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3620,9 +3720,10 @@ msgstr ""
 #. max: 31 px | about 8 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 31 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:316
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " BANDEN)"
-msgstr ""
+msgstr " BOARDS)"
 
 #. id: 5b58d72c · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3630,9 +3731,10 @@ msgstr ""
 #. max: 64 px | about 15 characters | font micro4 | derived: width of the German text
 #. German: 64 px, 15 characters
 #: crates/bmp/src/game/finance_screens.rs:318
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "BANDENWERBUNG ("
-msgstr ""
+msgstr "STADIUM ADS ("
 
 #. id: 4b56dab1 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3640,9 +3742,10 @@ msgstr ""
 #. max: 55 px | about 13 characters | font micro4 | derived: width of the German text
 #. German: 55 px, 13 characters
 #: crates/bmp/src/game/finance_screens.rs:320
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "FERNSEHGELDER"
-msgstr ""
+msgstr "TV-RIGHTS"
 
 #. id: c1f53e32 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3650,9 +3753,10 @@ msgstr ""
 #. max: 72 px | about 16 characters | font micro4 | derived: width of the German text
 #. German: 72 px, 16 characters
 #: crates/bmp/src/game/finance_screens.rs:321
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SPONSOR-ZUSCHUSS"
-msgstr ""
+msgstr "SPONSOR'S SUBSIDY"
 
 #. id: 86382a09 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3661,9 +3765,10 @@ msgstr ""
 #. German: 113 px, 27 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:322
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ERFOLGSPRÄMIE DER SPONSOREN"
-msgstr ""
+msgstr "SPONSORS' SUCCESS BONUS"
 
 #. id: 9c5893bf · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3671,9 +3776,10 @@ msgstr ""
 #. max: 34 px | about 8 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 34 px, 8 characters
 #: crates/bmp/src/game/finance_screens.rs:324
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "VERKAUF "
-msgstr ""
+msgstr "SOLD "
 
 #. id: c4f13283 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3682,9 +3788,10 @@ msgstr ""
 #. German: 28 px, 7 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:325
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ABLÖSE "
-msgstr ""
+msgstr "FEE FOR "
 
 #. id: b0326ce1 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3693,9 +3800,10 @@ msgstr ""
 #. German: 54 px, 12 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:326
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SAISONPRÄMIE"
-msgstr ""
+msgstr "SEASON BONUS"
 
 #. id: 248cc769 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3704,9 +3812,10 @@ msgstr ""
 #. German: 61 px, 14 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:327
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TORJÄGERPRÄMIE"
-msgstr ""
+msgstr "TOP SCORER BONUS"
 
 #. id: 201182a2 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3715,9 +3824,10 @@ msgstr ""
 #. German: 50 px, 12 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:330
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "FINALPRÄMIE "
-msgstr ""
+msgstr "FINAL BONUS "
 
 #. id: 589da4cf · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3725,9 +3835,10 @@ msgstr ""
 #. max: 62 px | about 14 characters | font micro4 | derived: width of the German text
 #. German: 62 px, 14 characters
 #: crates/bmp/src/game/finance_screens.rs:332
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "GUTHABENZINSEN"
-msgstr ""
+msgstr "INTEREST EARNED"
 
 #. id: 59789d66 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3735,9 +3846,10 @@ msgstr ""
 #. max: 86 px | about 21 characters | font micro4 | derived: width of the German text
 #. German: 86 px, 21 characters
 #: crates/bmp/src/game/finance_screens.rs:333
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ZINSEN DER MITSPIELER"
-msgstr ""
+msgstr "INTEREST FROM MANAGERS"
 
 #. id: 90056b0f · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3746,9 +3858,10 @@ msgstr ""
 #. German: 39 px, 10 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:336
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "GEHÄLTER ("
-msgstr ""
+msgstr "SALARIES ("
 
 #. id: b95dfe32 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3756,9 +3869,10 @@ msgstr ""
 #. max: 34 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 34 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:336
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " SPIELER)"
-msgstr ""
+msgstr " PLAYERS)"
 
 #. id: ac00a2f9 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3766,9 +3880,10 @@ msgstr ""
 #. max: 48 px | about 11 characters | font micro4 | derived: width of the German text
 #. German: 48 px, 11 characters
 #: crates/bmp/src/game/finance_screens.rs:339
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "REISEKOSTEN"
-msgstr ""
+msgstr "TRAVEL COSTS"
 
 #. id: aa469174 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3776,9 +3891,10 @@ msgstr ""
 #. max: 62 px | about 15 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 62 px, 15 characters
 #: crates/bmp/src/game/finance_screens.rs:346
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "STADIONAUSBAU: "
-msgstr ""
+msgstr "STADIUM WORKS: "
 
 #. id: eb5e12f6 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3786,9 +3902,10 @@ msgstr ""
 #. max: 68 px | about 16 characters | font micro4 | derived: width of the German text
 #. German: 68 px, 16 characters
 #: crates/bmp/src/game/finance_screens.rs:348
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRAININGSBETRIEB"
-msgstr ""
+msgstr "TRAINING COSTS"
 
 #. id: 467f1868 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3796,9 +3913,10 @@ msgstr ""
 #. max: 69 px | about 17 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 69 px, 17 characters
 #: crates/bmp/src/game/finance_screens.rs:353
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " (TRAININGSLAGER)"
-msgstr ""
+msgstr " (TRAINING CAMP)"
 
 #. id: e27ec0b5 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3806,9 +3924,10 @@ msgstr ""
 #. max: 20 px | about 5 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 20 px, 5 characters
 #: crates/bmp/src/game/finance_screens.rs:356
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KAUF "
-msgstr ""
+msgstr "BOUGHT "
 
 #. id: 42966061 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3816,9 +3935,10 @@ msgstr ""
 #. max: 22 px | about 6 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 22 px, 6 characters
 #: crates/bmp/src/game/finance_screens.rs:357
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "LEIHE "
-msgstr ""
+msgstr "LOAN OF "
 
 #. id: 6fa4cfbf · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3826,9 +3946,10 @@ msgstr ""
 #. max: 54 px | about 13 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 54 px, 13 characters
 #: crates/bmp/src/game/finance_screens.rs:358
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDITZINSEN "
-msgstr ""
+msgstr "LOAN INTEREST: "
 
 #. id: 69e09c75 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3836,9 +3957,10 @@ msgstr ""
 #. max: 132 px | about 31 characters | font micro4 | derived: width of the German text
 #. German: 132 px, 31 characters
 #: crates/bmp/src/game/finance_screens.rs:359
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDITZINSEN (MONATSABRECHNUNG)"
-msgstr ""
+msgstr "LOAN INTEREST (MONTHLY)"
 
 #. id: ee612c58 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3847,9 +3969,10 @@ msgstr ""
 #. German: 80 px, 18 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:360
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ÜBERZIEHUNGSZINSEN"
-msgstr ""
+msgstr "OVERDRAFT INTEREST"
 
 #. id: ba90b067 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3858,9 +3981,10 @@ msgstr ""
 #. German: 69 px, 15 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:361
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "VERMÖGENSABGABE"
-msgstr ""
+msgstr "WEALTH CHARGE"
 
 #. id: ce81d93b · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3868,9 +3992,10 @@ msgstr ""
 #. max: 61 px | about 14 characters | font micro4 | derived: width of the German text
 #. German: 61 px, 14 characters
 #: crates/bmp/src/game/finance_screens.rs:362
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "WEIHNACHTSGELD"
-msgstr ""
+msgstr "CHRISTMAS BONUS"
 
 #. id: cafd55f3 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3879,9 +4004,10 @@ msgstr ""
 #. German: 65 px, 16 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:363
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "RANDALE: SCHÄDEN"
-msgstr ""
+msgstr "HOOLIGAN DAMAGE"
 
 #. id: 73bd96c7 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3890,9 +4016,10 @@ msgstr ""
 #. German: 96 px, 23 characters
 #. encoding: cp437
 #: crates/bmp/src/game/finance_screens.rs:364
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "STRAFE FÜR SPIELWERTUNG"
-msgstr ""
+msgstr "FINE FOR FORFEITED MATCH"
 
 #. id: e62546b4 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3900,9 +4027,10 @@ msgstr ""
 #. max: 41 px | about 9 characters | font micro4 | derived: width of the German text
 #. German: 41 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:365
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "NEUANFANG"
-msgstr ""
+msgstr "NEW START"
 
 #. id: 79c80acb · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3910,9 +4038,10 @@ msgstr ""
 #. max: 39 px | about 9 characters | font micro4 | derived: width of the German text
 #. German: 39 px, 9 characters
 #: crates/bmp/src/game/finance_screens.rs:366
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "AUSGLEICH"
-msgstr ""
+msgstr "ROUNDING"
 
 #. id: 64a16d23 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3920,9 +4049,10 @@ msgstr ""
 #. max: 44 px | about 11 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 44 px, 11 characters
 #: crates/bmp/src/game/finance_screens.rs:367
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDIT VON "
-msgstr ""
+msgstr "LOAN FROM "
 
 #. id: 98fba262 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3930,9 +4060,10 @@ msgstr ""
 #. max: 45 px | about 11 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 45 px, 11 characters
 #: crates/bmp/src/game/finance_screens.rs:368
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TILGUNG AN "
-msgstr ""
+msgstr "REPAID TO "
 
 #. id: 610ce70a · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3940,9 +4071,10 @@ msgstr ""
 #. max: 38 px | about 10 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 38 px, 10 characters
 #: crates/bmp/src/game/finance_screens.rs:369
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDIT AN "
-msgstr ""
+msgstr "LOAN TO "
 
 #. id: 96ac49eb · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3950,9 +4082,10 @@ msgstr ""
 #. max: 51 px | about 12 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 51 px, 12 characters
 #: crates/bmp/src/game/finance_screens.rs:370
+#, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TILGUNG VON "
-msgstr ""
+msgstr "REPAID BY "
 
 #. id: 4a1d9a95 · original game · Goal scenes
 #. use: const TORE_DISK_ERROR
@@ -4283,7 +4416,7 @@ msgstr "POS CLUB"
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "SP"
-msgstr "P"
+msgstr "PL"
 
 #. id: a2e46de1 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_crowd
@@ -4350,9 +4483,10 @@ msgstr "CLUB"
 #: crates/bmp/src/game/league_stats.rs:332
 #: crates/bmp/src/game/league_stats.rs:441
 #: crates/bmp/src/game/league_stats.rs:454
+#, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "TORE"
-msgstr ""
+msgstr "GLS"
 
 #. id: 906e8967 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_scorers, fn draw_assists
@@ -4440,9 +4574,10 @@ msgstr "PTS"
 #. max: 5 px | about 1 characters | font micro4 | derived: width of the German text
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/league_stats.rs:449
+#, fuzzy
 msgctxt "bmp::game::league_stats|won"
 msgid "S"
-msgstr ""
+msgstr "W"
 
 #. id: 8a06e29f · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_table
@@ -4450,9 +4585,10 @@ msgstr ""
 #. max: 5 px | about 1 characters | font micro4 | derived: width of the German text
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/league_stats.rs:451
+#, fuzzy
 msgctxt "bmp::game::league_stats|drawn"
 msgid "U"
-msgstr ""
+msgstr "D"
 
 #. id: 37b25f07 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_table
@@ -4460,9 +4596,10 @@ msgstr ""
 #. max: 5 px | about 1 characters | font micro4 | derived: width of the German text
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/league_stats.rs:453
+#, fuzzy
 msgctxt "bmp::game::league_stats|lost"
 msgid "N"
-msgstr ""
+msgstr "L"
 
 #. id: ecdc11f3 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines; part of a line: keep the blanks at its start and end
@@ -4481,9 +4618,10 @@ msgstr " PER GAME)"
 #. max: 2 px | about 1 characters | font micro4 | derived: width of the German text
 #. German: 2 px, 1 characters
 #: crates/bmp/src/game/league_stats.rs:567
+#, fuzzy
 msgctxt "bmp::game::league_stats|ordinal-day"
 msgid "."
-msgstr ""
+msgstr "th"
 
 #. id: d7e2a678 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines; part of a line: keep the blanks at its start and end
@@ -4491,9 +4629,10 @@ msgstr ""
 #. max: 41 px | about 11 characters | font micro4 | derived: width of the German text; joined with other text on the same line
 #. German: 41 px, 11 characters
 #: crates/bmp/src/game/league_stats.rs:568
+#, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid " SPIELTAG ("
-msgstr ""
+msgstr " MATCHDAY ("
 
 #. id: 0e35e132 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn record_lines; part of a line: keep the blanks at its start and end
@@ -4649,6 +4788,7 @@ msgctxt "bmp::game::league_stats"
 msgid "MEISTE REMIS"
 msgstr "MOST DRAWS"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read; match clock '55th min'
 #. id: c50882a5 · original game · Match day (live match, ticker)
 #. use: const MINUTE
 #. note: DS:25d4, DS:26c8.
@@ -4658,7 +4798,7 @@ msgstr "MOST DRAWS"
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Minute"
-msgstr "Minute"
+msgstr "min"
 
 #. id: 5e9ed821 · original game · Match day (live match, ticker)
 #. use: const PENALTY; start of a centred between x=4 and x=320
@@ -4838,15 +4978,17 @@ msgctxt "bmp::game::live_match"
 msgid " (Wechsel)"
 msgstr " (subbed)"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read; match clock '55th min'
 #. id: ec0a05d2 · original game · Match day (live match, ticker)
 #. use: fn match_ticker_minute
-#. note: mark after the number of the minute of the match in the ticker (what follows: 'Minute')
+#. note: mark after the number of the minute of the match in the ticker (what follows directly, without a blank: 'Minute')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/live_match.rs:273
+#, fuzzy
 msgctxt "bmp::game::live_match|ordinal-minute"
 msgid "."
-msgstr ""
+msgstr "th "
 
 #. id: c3f1cd45 · original game · Match day (live match, ticker)
 #. use: const SHOOTOUT_TITLE; centred between x=0 and x=320 (through `shootout_clubs_screen`); table head: the columns are placed by the blanks, keep every column where it is
@@ -4910,6 +5052,7 @@ msgctxt "bmp::game::live_match"
 msgid "gewinnt den"
 msgstr "wins the"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: fca884a0 · original game · Loading and saving games
 #. use: const DELETE_LABEL
 #. max: 31 px | about 7 characters | font micro4 | derived: width of the German text
@@ -5235,7 +5378,7 @@ msgstr "No messages."
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "GEHALT PRO MONAT (IN"
-msgstr "WAGES PER MONTH (IN"
+msgstr "SALARY PER MONTH (IN"
 
 #. id: c2e7dc9d · original game · Negotiations (transfers, sponsors)
 #. use: fn negotiate_input; part of a line: keep the blanks at its start and end
@@ -5270,6 +5413,7 @@ msgctxt "bmp::game::negotiation"
 msgid "VERTRAGSDAUER (IN SAISONS)"
 msgstr "CONTRACT TERM (IN SEASONS)"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: a3d53db8 · original game · Negotiations (transfers, sponsors)
 #. use: fn negotiate_input; text button (57x12)
 #. note: The negotiation panel for record slot and its input loop
@@ -5281,6 +5425,7 @@ msgctxt "bmp::game::negotiation"
 msgid "NEUER VERTRAG"
 msgstr "NEW CONTRACT"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 5fe570bb · original game · Negotiations (transfers, sponsors)
 #. use: fn negotiate_input; text button (57x12)
 #. note: The negotiation panel for record slot and its input loop
@@ -5290,7 +5435,7 @@ msgstr "NEW CONTRACT"
 #, fuzzy
 msgctxt "bmp::game::negotiation"
 msgid "ABBRUCH"
-msgstr "CANCEL"
+msgstr "ABORT"
 
 #. id: 7fbadda8 · original game · Negotiations (transfers, sponsors)
 #. use: fn show_dialog; line of the four-line message box
@@ -5512,6 +5657,7 @@ msgctxt "bmp::game::office"
 msgid "SAISONENDE"
 msgstr "SEASON END"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-2.png, read; '1st MATCHDAY'
 #. id: de92f3ff · original game · Office (main screen, calendar, authors' panel)
 #. use: const MATCHDAY; part of a line: keep the blanks at its start and end
 #. max: 52 px | about 9 characters | font flow | derived: width of the German text; joined with other text on the same line
@@ -5520,7 +5666,7 @@ msgstr "SEASON END"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid " Spieltag"
-msgstr " Matchday"
+msgstr " MATCHDAY"
 
 #. id: 3f36a4ab · original game · Office (main screen, calendar, authors' panel)
 #. use: const CUP
@@ -5562,6 +5708,7 @@ msgctxt "bmp::game::office"
 msgid "Nachholspiel"
 msgstr "Rearranged"
 
+# source: The Manager (EN, 1992), screenshot rawg-shot-1.jpg, read
 #. id: cd8a726c · original game · Office (main screen, calendar, authors' panel)
 #. use: const NO_MATCH_TODAY
 #. max: 51 px | about 9 characters | font flow | derived: width of the German text
@@ -5570,7 +5717,7 @@ msgstr "Rearranged"
 #, fuzzy
 msgctxt "bmp::game::office"
 msgid "Spielfrei"
-msgstr "No match"
+msgstr "No Match"
 
 #. id: 7eb3dabe · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
@@ -5594,6 +5741,7 @@ msgctxt "bmp::game::office"
 msgid "Dienstag"
 msgstr "Tuesday"
 
+# source: The Manager (EN, 1992), screenshot rawg-shot-1.jpg, read
 #. id: e3311b74 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5627,6 +5775,7 @@ msgctxt "bmp::game::office"
 msgid "Freitag"
 msgstr "Friday"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-2.png, read
 #. id: 744933d6 · original game · Office (main screen, calendar, authors' panel)
 #. use: const WEEKDAYS; centred between x=237 and x=312
 #. note: Weekday and month names (DS:242c, DS:23fc).
@@ -5709,6 +5858,7 @@ msgctxt "bmp::game::office"
 msgid "Juni"
 msgstr "June"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-2.png, read
 #. id: f92b1771 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 15 characters | font flow | measured: centred between x=237 and x=312
@@ -5719,6 +5869,7 @@ msgctxt "bmp::game::office"
 msgid "Juli"
 msgstr "July"
 
+# source: The Manager (EN, 1992), screenshot rawg-shot-1.jpg, read
 #. id: f91a94a8 · original game · Office (main screen, calendar, authors' panel)
 #. use: const MONTHS; centred between x=237 and x=312
 #. max: 75 px | about 10 characters | font flow | measured: centred between x=237 and x=312
@@ -5769,25 +5920,29 @@ msgctxt "bmp::game::office"
 msgid "Dezember"
 msgstr "December"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-2.png, read; '1st MATCHDAY'
 #. id: 479c0418 · original game · Office (main screen, calendar, authors' panel)
 #. use: fn office_banner
 #. note: mark after the number of the match day (what follows: ' Spieltag')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/office.rs:217
+#, fuzzy
 msgctxt "bmp::game::office|ordinal-day"
 msgid "."
-msgstr ""
+msgstr "th"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-2.png, read; calendar sheet '29th'; the DOS shot rawg-shot-1.jpg has '2ND'
 #. id: f02f5084 · original game · Office (main screen, calendar, authors' panel)
 #. use: fn office_draw_date_panel
 #. note: mark after the day of the month on the calendar sheet (nothing follows on the line; the month's name stands below it)
 #. max: 5 px | about 1 characters | font newbold | derived: width of the German text
 #. German: 5 px, 1 characters
 #: crates/bmp/src/game/office.rs:330
+#, fuzzy
 msgctxt "bmp::game::office|ordinal-date"
 msgid "."
-msgstr ""
+msgstr "th"
 
 #. id: ce57dc49 · original game · Office (main screen, calendar, authors' panel)
 #. use: const INFO_PANEL_TOP_LABELS; authors' panel (stored scrambled in the program)
@@ -6056,6 +6211,7 @@ msgctxt "bmp::game::scorers"
 msgid "EUROPACUP"
 msgstr "EURO CUP"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 5ed544f8 · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6067,6 +6223,7 @@ msgctxt "bmp::game::scorers"
 msgid "KONDITION"
 msgstr "FITNESS"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 8586792b · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
 #. note: UI193..=201: the labels of the "DATEN" block.
@@ -6076,7 +6233,7 @@ msgstr "FITNESS"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TECHNIK"
-msgstr "TECHNIQUE"
+msgstr "SKILL"
 
 #. id: 7b09ab18 · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
@@ -6142,7 +6299,7 @@ msgstr "SIDE(S)"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "GEHALT/M."
-msgstr "WAGES/MONTH"
+msgstr "SALARY/MONTH"
 
 #. id: 89a992b2 · original game · Scorers and player statistics
 #. use: const DATA_LABELS; centred in a box 58 px wide
@@ -6232,6 +6389,7 @@ msgctxt "bmp::game::scorers"
 msgid "RECHTS"
 msgstr "RIGHT"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: d33e5d8c · original game · Scorers and player statistics
 #. use: const MODE_TEXT
 #. note: UI225..=226: the list modes.
@@ -6243,6 +6401,7 @@ msgctxt "bmp::game::scorers"
 msgid "Liga"
 msgstr "League"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 12fb60c1 · original game · Scorers and player statistics
 #. use: const MODE_TEXT
 #. note: UI225..=226: the list modes.
@@ -6252,7 +6411,7 @@ msgstr "League"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "Spieler"
-msgstr "Players"
+msgstr "Player"
 
 #. id: a9a4555b · Mod 2026 · Scorers and player statistics
 #. use: const YEAR; part of a line: keep the blanks at its start and end
@@ -6263,7 +6422,7 @@ msgstr "Players"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid " JAHR"
-msgstr " YEAR"
+msgstr " YEAR| YEARS"
 
 #. id: 40784f6a · original game · Scorers and player statistics
 #. use: fn screen_player_info; start of a centred between x=89 and x=313; part of a line: keep the blanks at its start and end
@@ -6323,8 +6482,8 @@ msgstr "STATUS: "
 #. id: c05bb226 · original game · Scorers and player statistics
 #. use: fn screen_player_info
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
-#. max: 153 px | about 39 characters | font micro4 | derived: width of the German text
-#. German: 153 px, 39 characters
+#. max: 152 px | about 39 characters | font micro4 | derived: width of the German text
+#. German: 152 px, 39 characters
 #: crates/bmp/src/game/scorers.rs:151
 #, fuzzy
 msgctxt "bmp::game::scorers"
@@ -6419,6 +6578,7 @@ msgctxt "bmp::game::scorers"
 msgid "TENDENZ"
 msgstr "TREND"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: ebcb1034 · original game · Scorers and player statistics
 #. use: fn screen_player_info; left-aligned text
 #. note: The info window of record slot of squad FAR:304a: age, status, goals and games per competition, skills and contract, tendency and exhaustion
@@ -6428,7 +6588,7 @@ msgstr "TREND"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "ERSCHöPFUNG"
-msgstr "FATIGUE"
+msgstr "EXHAUSTION"
 
 #. id: 9639ada2 · original game · Scorers and player statistics
 #. use: fn screen_top_scorers; start of a centred between x=35 and x=285; part of a line: keep the blanks at its start and end
@@ -6776,13 +6936,14 @@ msgstr "THE END"
 
 #. id: 9763e375 · original game · End of the season (titles, promotion, high scores)
 #. use: fn rank_text
-#. note: mark after the number of the place in the table (what follows: 'Platz der ' and the league's name)
+#. note: mark after the number of the place in the table (what follows directly, without a blank: 'Platz der ' and the league's name)
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/season_end.rs:138
+#, fuzzy
 msgctxt "bmp::game::season_end|ordinal-place"
 msgid "."
-msgstr ""
+msgstr "th "
 
 #. id: da0cf6b6 · original game · Events during the season (offers, messages)
 #. use: const WINTER_BREAK; centred between x=0 and x=319 (through `matchday_show_title`)
@@ -7010,9 +7171,10 @@ msgstr " (INCL. VAT)"
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/season_events.rs:138
+#, fuzzy
 msgctxt "bmp::game::season_events|ordinal-date"
 msgid "."
-msgstr ""
+msgstr "th"
 
 #. id: ded27caa · original game · Events during the season (offers, messages)
 #. use: fn special_date_screen; centred between x=35 and x=19
@@ -7201,6 +7363,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "NR "
 msgstr "NO "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read-blurry
 #. id: 6bb7ff34 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7210,8 +7373,9 @@ msgstr "NO "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ART   "
-msgstr "POS   "
+msgstr "TYPE   "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: 8546e4a5 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7223,6 +7387,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "NAME                    "
 msgstr "NAME                    "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: 626ba746 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7235,6 +7400,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "SP  "
 msgstr "PL  "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: eb6df7cc · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7244,7 +7410,7 @@ msgstr "PL  "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "STÄRKEN  "
-msgstr "RATINGS  "
+msgstr "STRENGTH  "
 
 #. id: 4e14e8c8 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
@@ -7257,6 +7423,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "ST  "
 msgstr "ST  "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: a7dc6217 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7267,8 +7434,9 @@ msgstr "ST  "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "TO  "
-msgstr "GL  "
+msgstr "GO  "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: 25efb48e · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7278,8 +7446,9 @@ msgstr "GL  "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "GK RK  "
-msgstr "YC  RC  "
+msgstr "YC RC  "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: e0cc6e0e · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7291,6 +7460,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "STATUS      "
 msgstr "STATUS      "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: 02c64a3b · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7300,8 +7470,9 @@ msgstr "STATUS      "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "TD "
-msgstr "TR "
+msgstr "TD "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-squad-contract.jpg, read-blurry
 #. id: ef2f8bda · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7311,8 +7482,9 @@ msgstr "TR "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "V.DAUER  "
-msgstr "CONTR.  "
+msgstr "CONTRACT  "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-squad-contract.jpg, read-blurry
 #. id: d272cb24 · original game · Squad, line-up and tactics
 #. use: const COLUMN_HEADERS; part of a line: keep the blanks at its start and end
 #. note: DS:4c48..4c7c: list column headers.
@@ -7322,7 +7494,7 @@ msgstr "CONTR.  "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "  GEHALT"
-msgstr "  WAGES"
+msgstr "  SALARY"
 
 #. id: 0ca20e12 · original game · Squad, line-up and tactics
 #. use: const VALUE_HEADER; part of a line: keep the blanks at its start and end
@@ -7384,7 +7556,7 @@ msgstr "MID"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANG"
-msgstr "ATT"
+msgstr "FWD"
 
 #. id: d0563a16 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7406,6 +7578,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "VERL."
 msgstr "INJ."
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read-blurry; another shot and the manual have SELECTED, which is wider
 #. id: 96d73c79 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text
@@ -7414,8 +7587,9 @@ msgstr "INJ."
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "IM TEAM"
-msgstr "IN TEAM"
+msgstr "PICKED"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read-blurry
 #. id: 0869c791 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 31 px | about 7 characters | font micro4 | derived: width of the German text
@@ -7424,7 +7598,7 @@ msgstr "IN TEAM"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "RESERVE"
-msgstr "BENCH"
+msgstr "SUBSTIT."
 
 #. id: 067d9912 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7464,7 +7638,7 @@ msgstr "THE PLAYER'S SHIRT NUMBER"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ART DES SPIELERS: "
-msgstr "PLAYER'S POSITION: "
+msgstr "PLAYER'S TYPE: "
 
 #. id: ebf70e9c · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
@@ -7516,6 +7690,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "SPIELE GESAMT (LIGA U. POKAL)"
 msgstr "TOTAL GAMES (LEAGUE AND CUP)"
 
+# source: The Manager manual (EN), not seen on screen; 'Strength (Fitness, Skill, Form)'
 #. id: 88df84c0 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 95 px | about 23 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7524,7 +7699,7 @@ msgstr "TOTAL GAMES (LEAGUE AND CUP)"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "KONDITION,TECHNIK,FORM "
-msgstr "FITNESS,TECHNIQUE,FORM "
+msgstr "FITNESS,SKILL,FORM "
 
 #. id: 699f52a3 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7624,7 +7799,7 @@ msgstr "TERM OF THE PLAYER'S CONTRACT (IN SEASONS)"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "MONATLICHES GEHALT DES SPIELERS"
-msgstr "THE PLAYER'S MONTHLY WAGES"
+msgstr "THE PLAYER'S MONTHLY SALARY"
 
 #. id: 5966d871 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7664,8 +7839,9 @@ msgstr "MIDFIELDER"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ANGREIFER"
-msgstr "ATTACKER"
+msgstr "FORWARD"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 0ac21359 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 36 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7676,6 +7852,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "VERLETZT "
 msgstr "INJURED "
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 2f43678a · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 36 px | about 9 characters | font micro4 | derived: width of the German text
@@ -7745,7 +7922,7 @@ msgstr " MATCHES "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid " JAHR"
-msgstr " YEAR"
+msgstr " YEAR| YEARS"
 
 #. id: 3ef044fb · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
@@ -7787,6 +7964,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "HÄNGT HALT SO RUM..."
 msgstr "JUST HANGING AROUND..."
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 94ae771a · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 57 px | about 14 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7795,8 +7973,9 @@ msgstr "JUST HANGING AROUND..."
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid " (ERSCHöPFUNG:"
-msgstr " (FATIGUE:"
+msgstr " (EXHAUSTION:"
 
+# source: The Manager (EN, 1992), screenshot it-k40-p075.jpg, read-blurry; screen title 'Transfer market'
 #. id: f8591dd4 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 57 px | about 13 characters | font micro4 | derived: width of the German text
@@ -7807,6 +7986,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "TRANSFERMARKT"
 msgstr "TRANSFER MARKET"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read
 #. id: aa269a01 · original game · Squad, line-up and tactics
 #. use: fn ui_string
 #. max: 63 px | about 15 characters | font micro4 | derived: width of the German text
@@ -7827,6 +8007,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "Nicht mehr als "
 msgstr "No more than "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read-blurry; 'STRENGTH:40, 31 YEARS (L)'
 #. id: 12143459 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 30 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7837,6 +8018,7 @@ msgctxt "bmp::game::squad_screen"
 msgid "STÄRKE:"
 msgstr "STRENGTH:"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-yourteam.jpg, read-blurry; 'STRENGTH:40, 31 YEARS (L)'
 #. id: 76807cb9 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
 #. max: 22 px | about 6 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -7847,6 +8029,7 @@ msgctxt "bmp::game::squad_screen"
 msgid " JAHRE"
 msgstr " YEARS"
 
+# source: The Manager manual (EN), not seen on screen; 'Auto-Team selection is deactivated'; its first line does not fit the box
 #. id: 7223ecba · original game · Squad, line-up and tactics
 #. use: fn auto_lineup_disable; line of the two-line message box (top right)
 #. note: Switches the automatic lineup off after a manual change (with a message)
@@ -7856,7 +8039,7 @@ msgstr " YEARS"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ist deaktiviert !"
-msgstr "is switched off !"
+msgstr "is deactivated !"
 
 #. id: a03b5d98 · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
@@ -7867,7 +8050,7 @@ msgstr "is switched off !"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "ist aktiviert !"
-msgstr "is switched on !"
+msgstr "is activated !"
 
 #. id: ae2225dc · original game · Squad, line-up and tactics
 #. use: fn screen_squad_lineup; line of the two-line message box (top right)
@@ -7981,6 +8164,7 @@ msgctxt "bmp::game::stadium"
 msgid "STEHPLÄTZE AUSBAUEN"
 msgstr "EXPAND THE TERRACES"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: fc710380 · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
 #. note: DS:2818: help text of the stadium rows 0..9 (and status line ids 0..9).
@@ -7990,7 +8174,7 @@ msgstr "EXPAND THE TERRACES"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "PLÄTZE ÜBERDACHEN"
-msgstr "COVER MORE PLACES"
+msgstr "ROOF OVER SEATS"
 
 #. id: 7d376a4b · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
@@ -8034,7 +8218,7 @@ msgstr "RENOVATE THE STADIUM"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "KOMFORT VERBESSERN"
-msgstr "IMPROVE THE COMFORT"
+msgstr "IMPROVE THE FACILITIES"
 
 #. id: 6a8fe16c · original game · Stadium (stands, prices, building)
 #. use: const ROW_HELP; centred between x=151 and x=288
@@ -8045,8 +8229,9 @@ msgstr "IMPROVE THE COMFORT"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "EINTRITTSPREIS ÄNDERN"
-msgstr "CHANGE THE TICKET PRICE"
+msgstr "CHANGE ADMISSION CHARGE"
 
+# source: The Manager manual (EN), not seen on screen; 'very poor' to 'excellent'
 #. id: 85f4ba39 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
 #. note: DS:283c: condition / comfort levels 0..6.
@@ -8056,7 +8241,7 @@ msgstr "CHANGE THE TICKET PRICE"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "UNGENUEGEND"
-msgstr "INADEQUATE"
+msgstr "VERY POOR"
 
 #. id: 5ced2659 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
@@ -8091,6 +8276,7 @@ msgctxt "bmp::game::stadium"
 msgid "BEFRIEDIGEND"
 msgstr "SATISFACTORY"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: bde90dc1 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
 #. note: DS:283c: condition / comfort levels 0..6.
@@ -8102,6 +8288,7 @@ msgctxt "bmp::game::stadium"
 msgid "GUT"
 msgstr "GOOD"
 
+# source: The Manager manual (EN), not seen on screen; 'very poor' to 'excellent'
 #. id: ba63c606 · original game · Stadium (stands, prices, building)
 #. use: const QUALITY_NAMES
 #. note: DS:283c: condition / comfort levels 0..6.
@@ -8111,8 +8298,9 @@ msgstr "GOOD"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "SEHR GUT"
-msgstr "VERY GOOD"
+msgstr "EXCELLENT"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 49161526 · original game · Stadium (stands, prices, building)
 #. use: const SIZE_NAMES
 #. note: DS:2858: floodlight / scoreboard sizes 0..3.
@@ -8122,8 +8310,9 @@ msgstr "VERY GOOD"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "IS NICH"
-msgstr "NOPE"
+msgstr "NONE"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: b4dc34c0 · original game · Stadium (stands, prices, building)
 #. use: const SIZE_NAMES
 #. note: DS:2858: floodlight / scoreboard sizes 0..3.
@@ -8135,6 +8324,7 @@ msgctxt "bmp::game::stadium"
 msgid "KLEIN"
 msgstr "SMALL"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 529268c9 · original game · Stadium (stands, prices, building)
 #. use: const SIZE_NAMES
 #. note: DS:2858: floodlight / scoreboard sizes 0..3.
@@ -8146,6 +8336,7 @@ msgctxt "bmp::game::stadium"
 msgid "MITTEL"
 msgstr "MEDIUM"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 661bc530 · original game · Stadium (stands, prices, building)
 #. use: const SIZE_NAMES
 #. note: DS:2858: floodlight / scoreboard sizes 0..3.
@@ -8157,6 +8348,7 @@ msgctxt "bmp::game::stadium"
 msgid "GROß"
 msgstr "LARGE"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 511ab613 · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8166,8 +8358,9 @@ msgstr "LARGE"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "GESAMTKAPAZITÄT"
-msgstr "TOTAL CAPACITY"
+msgstr "CAPACITY"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 0cabb172 · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8179,6 +8372,7 @@ msgctxt "bmp::game::stadium"
 msgid "SITZPLÄTZE"
 msgstr "SEATS"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: f82eead1 · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8190,6 +8384,7 @@ msgctxt "bmp::game::stadium"
 msgid "STEHPLÄTZE"
 msgstr "STANDING PLACES"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 10fe1aaa · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8199,8 +8394,9 @@ msgstr "STANDING PLACES"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "ÜBERDACHTE PLÄTZE"
-msgstr "COVERED PLACES"
+msgstr "COVERED SEATS"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 4880c3e5 · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8212,6 +8408,7 @@ msgctxt "bmp::game::stadium"
 msgid "FLUTLICHT"
 msgstr "FLOODLIGHTS"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 891924db · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8223,6 +8420,7 @@ msgctxt "bmp::game::stadium"
 msgid "ANZEIGETAFEL"
 msgstr "SCOREBOARD"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 7a1a738c · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8232,8 +8430,9 @@ msgstr "SCOREBOARD"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "ZUSTAND"
-msgstr "CONDITION"
+msgstr "STATE"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 13bc58c2 · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8243,8 +8442,9 @@ msgstr "CONDITION"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "KOMFORT"
-msgstr "COMFORT"
+msgstr "FACILITIES"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 737199c8 · original game · Stadium (stands, prices, building)
 #. use: const ROW_LABELS
 #. note: DS:2868: row labels of the status table.
@@ -8254,7 +8454,7 @@ msgstr "COMFORT"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "EINTRITTSPREIS"
-msgstr "TICKET PRICE"
+msgstr "ADMISSION CHARGE"
 
 #. id: cbba49db · original game · Stadium (stands, prices, building)
 #. use: const YES; text button (57x12)
@@ -8277,6 +8477,7 @@ msgctxt "bmp::game::stadium"
 msgid "ACH NEE..."
 msgstr "NAH..."
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: e243a422 · original game · Stadium (stands, prices, building)
 #. use: const COSTS; part of a line: keep the blanks at its start and end
 #. max: 28 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -8287,6 +8488,7 @@ msgctxt "bmp::game::stadium"
 msgid "KOSTET "
 msgstr "COSTS "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: f79551c8 · original game · Stadium (stands, prices, building)
 #. use: const PER_1000; part of a line: keep the blanks at its start and end
 #. max: 36 px | about 9 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -8295,7 +8497,7 @@ msgstr "COSTS "
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid " PRO 1000"
-msgstr " PER 1000"
+msgstr " PER 1,000"
 
 #. id: 52de7d4e · original game · Stadium (stands, prices, building)
 #. use: const PER_POINT; part of a line: keep the blanks at its start and end
@@ -8317,6 +8519,7 @@ msgctxt "bmp::game::stadium"
 msgid "/Woche."
 msgstr "/week."
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 1724828e · original game · Stadium (stands, prices, building)
 #. use: const MAX_SIZE; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 48 px | about 12 characters | font micro4 | derived: width of the German text; joined with other text on the same line | screen edge at 166 px
@@ -8327,6 +8530,7 @@ msgctxt "bmp::game::stadium"
 msgid "MAX. GRößE: "
 msgstr "MAX. SIZE: "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: ac820ce1 · original game · Stadium (stands, prices, building)
 #. use: const COSTS_2; centred between x=151 and x=288; left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 137 px | about 36 characters | font micro4 | measured: centred between x=151 and x=288
@@ -8347,6 +8551,7 @@ msgctxt "bmp::game::stadium"
 msgid "MAX. STATUS: "
 msgstr "MAX. LEVEL: "
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: 6db5fc9f · original game · Stadium (stands, prices, building)
 #. use: const BALANCE; left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 61 px | about 15 characters | font micro4 | derived: width of the German text; joined with other text on the same line | screen edge at 166 px
@@ -8355,8 +8560,9 @@ msgstr "MAX. LEVEL: "
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "IHR KONTOSTAND:"
-msgstr "YOUR BALANCE:"
+msgstr "YOUR ACCOUNT:"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: f42d1a3f · original game · Stadium (stands, prices, building)
 #. use: const NOW; left-aligned text
 #. max: 38 px | about 8 characters | font micro4 | derived: width of the German text | screen edge at 202 px
@@ -8365,8 +8571,9 @@ msgstr "YOUR BALANCE:"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "MOMENTAN"
-msgstr "NOW"
+msgstr "AT THE MOMENT"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: c47e9bb1 · original game · Stadium (stands, prices, building)
 #. use: const AFTER; left-aligned text
 #. max: 46 px | about 11 characters | font micro4 | derived: width of the German text | screen edge at 128 px
@@ -8375,7 +8582,7 @@ msgstr "NOW"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "NACH AUSBAU"
-msgstr "AFTER WORKS"
+msgstr "AFTER IMPROVEMENTS"
 
 #. id: da99d520 · original game · Stadium (stands, prices, building)
 #. use: const EXPAND_BY; start of a centred between x=151 and x=288; part of a line: keep the blanks at its start and end
@@ -8458,6 +8665,7 @@ msgctxt "bmp::game::stadium"
 msgid " WOCHEN"
 msgstr " WEEKS"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-stadium.jpg, read-blurry
 #. id: f0633df6 · original game · Stadium (stands, prices, building)
 #. use: const WEEKS_SHORT; part of a line: keep the blanks at its start and end
 #. note: DS:4a18, DS:4f64..4f70 (" DM", " DM." and " DM)" are the currency and their tails).
@@ -8688,6 +8896,7 @@ msgctxt "bmp::game::start_menu"
 msgid "Spiel-Level"
 msgstr "Game level"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 3c9e04f4 · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8697,8 +8906,9 @@ msgstr "Game level"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "Endlosspiel"
-msgstr "Endless game"
+msgstr "Continuous game"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 67eb1cd0 · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8708,8 +8918,9 @@ msgstr "Endless game"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "1-Jahres-Spiel"
-msgstr "1-year game"
+msgstr "1 season game"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: bd30673d · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
 #. note: The mode rows of the dialog, top to bottom, with the bit each row sets.
@@ -8719,7 +8930,7 @@ msgstr "1-year game"
 #, fuzzy
 msgctxt "bmp::game::start_menu"
 msgid "3-Jahres-Spiel"
-msgstr "3-year game"
+msgstr "3 season game"
 
 #. id: f61c3cbc · original game · Start menu (new game, managers, clubs, level)
 #. use: const MODE_ROWS; centred between x=79 and x=185
@@ -8732,6 +8943,7 @@ msgctxt "bmp::game::start_menu"
 msgid "Histor. Start"
 msgstr "Historic start"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: cd6f6ecb · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8741,8 +8953,9 @@ msgstr "Historic start"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "!SERIEN"
-msgstr "!STREAKS"
+msgstr "!STATS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 0ee0f2a0 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8754,6 +8967,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "GEWONNEN"
 msgstr "WON"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: eab63cd9 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8765,6 +8979,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "VERLOREN"
 msgstr "LOST"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: a57ba5cb · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8776,6 +8991,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "UNENTSCHIEDEN"
 msgstr "DRAWN"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 597f1cbf · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8785,8 +9001,9 @@ msgstr "DRAWN"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "NICHT GEWONNEN"
-msgstr "WITHOUT A WIN"
+msgstr "NOT WON"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 205317c7 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8796,8 +9013,9 @@ msgstr "WITHOUT A WIN"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "NICHT VERLOREN"
-msgstr "UNBEATEN"
+msgstr "NOT LOST"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 569f8abc · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8807,8 +9025,9 @@ msgstr "UNBEATEN"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "OHNE GEGENTOR"
-msgstr "NOT CONCEDING"
+msgstr "NO GOALS CONCEDED"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: e2923b56 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8818,8 +9037,9 @@ msgstr "NOT CONCEDING"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "OHNE TORERFOLG"
-msgstr "NOT SCORING"
+msgstr "NO GOAL SCORED"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 1839be4a · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8829,8 +9049,9 @@ msgstr "NOT SCORING"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "TORE/SPIEL"
-msgstr "GOALS/MATCH"
+msgstr "GOALS/MAT."
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: b5c5b93a · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8840,8 +9061,9 @@ msgstr "GOALS/MATCH"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "GEGENTORE/SPIEL"
-msgstr "CONCEDED/MATCH"
+msgstr "CONCEDED GOA./MAT."
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: a8e67083 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8853,6 +9075,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "!REKORDE"
 msgstr "!RECORDS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: a002faa0 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8862,8 +9085,9 @@ msgstr "!RECORDS"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTER H-SIEG"
-msgstr "BIGGEST H-WIN"
+msgstr "BEST H-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 89e4b979 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8873,8 +9097,9 @@ msgstr "BIGGEST H-WIN"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTE H-NIEDERL."
-msgstr "HEAVIEST H-DEFEAT"
+msgstr "WORST H-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 21f26806 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8884,8 +9109,9 @@ msgstr "HEAVIEST H-DEFEAT"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "ERZIELTE H-TORE"
-msgstr "H-GOALS SCORED"
+msgstr "SCORED H-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 5a79b014 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8895,8 +9121,9 @@ msgstr "H-GOALS SCORED"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "KASSIERTE H-TORE"
-msgstr "H-GOALS CONCEDED"
+msgstr "CONCEDED H-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: f17b06fd · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8906,8 +9133,9 @@ msgstr "H-GOALS CONCEDED"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTER A-SIEG"
-msgstr "BIGGEST A-WIN"
+msgstr "BEST A-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 6d76844e · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8917,8 +9145,9 @@ msgstr "BIGGEST A-WIN"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "HöCHSTE A-NIEDERL."
-msgstr "HEAVIEST A-DEFEAT"
+msgstr "WORST A-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 4befdeb8 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8928,8 +9157,9 @@ msgstr "HEAVIEST A-DEFEAT"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "ERZIELTE A-TORE"
-msgstr "A-GOALS SCORED"
+msgstr "SCORED A-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 037767bf · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8939,8 +9169,9 @@ msgstr "A-GOALS SCORED"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "KASSIERTE A-TORE"
-msgstr "A-GOALS CONCEDED"
+msgstr "CONCEDED A-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 9da0a1c2 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8950,8 +9181,9 @@ msgstr "A-GOALS CONCEDED"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "!ZUSCHAUER"
-msgstr "!ATTENDANCE"
+msgstr "!SPECTATORS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 57a3cd60 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8961,8 +9193,9 @@ msgstr "!ATTENDANCE"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "BESUCHERZAHL"
-msgstr "TOTAL ATTENDANCE"
+msgstr "SPECTATORS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 1edbe126 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8972,8 +9205,9 @@ msgstr "TOTAL ATTENDANCE"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "SCHNITT/SPIEL"
-msgstr "AVERAGE/MATCH"
+msgstr "SPECTATORS/MATCH"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 8c3f725e · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8983,8 +9217,9 @@ msgstr "AVERAGE/MATCH"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "BENöTIGTER SCHNITT"
-msgstr "AVERAGE NEEDED"
+msgstr "CALCULATED MEAN"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 7f177271 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS; part of a line: keep the blanks at its start and end
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -8994,8 +9229,9 @@ msgstr "AVERAGE NEEDED"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "ZUSCHAUERREKORD: "
-msgstr "RECORD CROWD: "
+msgstr "ATTENDANCE RECORD: "
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: e87d7714 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS; part of a line: keep the blanks at its start and end
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9005,8 +9241,9 @@ msgstr "RECORD CROWD: "
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "MINUSKULISSE: "
-msgstr "LOWEST CROWD: "
+msgstr "WORST ATTENDANCE: "
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 4a433693 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9018,6 +9255,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "!FINANZEN"
 msgstr "!FINANCES"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: dc4982d7 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9029,6 +9267,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "KONTOSTAND"
 msgstr "BALANCE"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 8e5da425 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9038,8 +9277,9 @@ msgstr "BALANCE"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "SCHULDEN GESAMT"
-msgstr "TOTAL DEBTS"
+msgstr "DEBTS IN TOTAL"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 065603d5 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9049,8 +9289,9 @@ msgstr "TOTAL DEBTS"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "!EINNAHMEN+AUSGABEN / MONAT"
-msgstr "!INCOME+EXPENSES / MONTH"
+msgstr "!INCOME AND EXPENSES/MONTH"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 51f33f2b · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9060,8 +9301,9 @@ msgstr "!INCOME+EXPENSES / MONTH"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "EINNAHMEN (SPENDEN, SPONSOREN)"
-msgstr "INCOME (DONATIONS, SPONSORS)"
+msgstr "EARNINGS (DONATIONS, SPONSORS)"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 2dec6fdc · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_ITEMS, const DFB_STAGES; also drawn in font flow, where it must fit as well
 #. note: label of the statistics page, its value follows on the same line; a text that starts with ! is a heading (drawn in the larger font flow) and keeps the !
@@ -9072,18 +9314,21 @@ msgstr "INCOME (DONATIONS, SPONSORS)"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "AUSGABEN (GEHÄLTER, REISEKOSTEN)"
-msgstr "EXPENSES (WAGES, TRAVEL)"
+msgstr "EXPENSES (SALARIES,TRAVEL...)"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; the manual says T, H, A
 #. id: 0b453492 · original game · Statistics (finances, eternal table, history)
 #. use: const STAT_COLUMNS; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. note: initials of GESAMT, HEIM and AUSWÄRTS above the three value columns of the streaks; the blanks between the letters place them above the columns, keep them
 #. max: 77 px | about 17 characters | font flow | derived: width of the German text | screen edge at 228 px
 #. German: 77 px, 17 characters
 #: crates/bmp/src/game/stats_screens.rs:63
+#, fuzzy
 msgctxt "bmp::game::stats_screens|columns"
 msgid "G       H       A"
-msgstr ""
+msgstr "P       H       A"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: b0dbb707 · original game · Statistics (finances, eternal table, history)
 #. use: const NONE_YET_F
 #. note: DS:4a46, DS:4a56.
@@ -9095,6 +9340,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "(NOCH KEINE...)"
 msgstr "(NONE YET...)"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: f91e51c1 · original game · Statistics (finances, eternal table, history)
 #. use: const NONE_YET_M
 #. max: 57 px | about 16 characters | font micro4 | derived: width of the German text
@@ -9105,6 +9351,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "(NOCH KEINER...)"
 msgstr "(NONE YET...)"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-10.png, read
 #. id: 1a91f5b1 · Mod 2026 · Statistics (finances, eternal table, history)
 #. use: const TROPHIES, const MOD2026_TROPHIES
 #. note: LBL1..5, LBL6..10, LBL11..14: eternal table texts.
@@ -9115,7 +9362,7 @@ msgstr "(NONE YET...)"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "MEISTERSCHAFTEN"
-msgstr "LEAGUE TITLES"
+msgstr "CHAMPIONSHIPS"
 
 #. id: 21dbcda7 · Mod 2026 · Statistics (finances, eternal table, history)
 #. use: const TROPHIES, const MOD2026_TROPHIES
@@ -9129,6 +9376,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "DFB-POKALE"
 msgstr "DFB CUPS"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-10.png, read
 #. id: 56f51b7c · original game · Statistics (finances, eternal table, history)
 #. use: const TROPHIES
 #. note: LBL1..5, LBL6..10, LBL11..14: eternal table texts.
@@ -9138,8 +9386,9 @@ msgstr "DFB CUPS"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "LANDESMEISTER-POKALE"
-msgstr "EUROPEAN CUPS"
+msgstr "EUROPEAN CHAMP. CUPS"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-10.png, read; spelling corrected (screen: CUP WINNER'S CUPS)
 #. id: a11a02b7 · original game · Statistics (finances, eternal table, history)
 #. use: const TROPHIES
 #. note: LBL1..5, LBL6..10, LBL11..14: eternal table texts.
@@ -9151,6 +9400,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "POKALSIEGER-POKALE"
 msgstr "CUP WINNERS' CUPS"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-10.png, read
 #. id: 080e9f27 · original game · Statistics (finances, eternal table, history)
 #. use: const TROPHIES
 #. note: LBL1..5, LBL6..10, LBL11..14: eternal table texts.
@@ -9210,9 +9460,10 @@ msgstr "PTS"
 #. max: 22 px | about 5 characters | font micro4 | derived: width of the widest German text of this list
 #. German: 16 px, 4 characters
 #: crates/bmp/src/game/stats_screens.rs:115
+#, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "TORE"
-msgstr ""
+msgstr "GOALS"
 
 #. id: 986579e8 · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_ROWS
@@ -9254,6 +9505,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "Ewige Tabelle"
 msgstr "All-time table"
 
+# source: The Manager manual (EN), not seen on screen; the 'Past Data' column
 #. id: 789eefe1 · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_TITLE; centred between x=145 and x=313
 #. max: 168 px | about 28 characters | font flow | measured: centred between x=145 and x=313
@@ -9262,7 +9514,7 @@ msgstr "All-time table"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "Ewige Bilanz"
-msgstr "All-time record"
+msgstr "Past Data"
 
 #. id: 44e9d7ba · original game · Statistics (finances, eternal table, history)
 #. use: const NOT_YET; part of a line: keep the blanks at its start and end
@@ -9274,6 +9526,7 @@ msgctxt "bmp::game::stats_screens"
 msgid " KOMMT VIELLEICHT NOCH..."
 msgstr " MAYBE ONE DAY..."
 
+# source: The Manager manual (EN), not seen on screen; 'divided into Total, Home and Away'
 #. id: 7760c2a3 · original game · Statistics (finances, eternal table, history)
 #. use: const CAREER_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. max: 124 px | about 38 characters | font micro4 | derived: width of the German text | screen edge at 137 px
@@ -9284,6 +9537,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "GESAMT           HEIM         AUSWÄRTS"
 msgstr "TOTAL               HOME         AWAY"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-12.png, read; the head 'European Cup' only; the other heads are Polish in that shot
 #. id: 3fb59572 · original game · Statistics (finances, eternal table, history)
 #. use: const HISTORY_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. note: LBL19..25: history texts.
@@ -9293,7 +9547,7 @@ msgstr "TOTAL               HOME         AWAY"
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "Sais. Pl.   Liga       DfB-Pokal       Europapokal"
-msgstr "Seas. Pos.  League  DFB Cup        Europe"
+msgstr "Yr. Pos.   League  DFB Cup          European Cup"
 
 #. id: 2392a511 · original game · Statistics (finances, eternal table, history)
 #. use: const HISTORY_GRAPH_TITLE; centred between x=6 and x=262
@@ -9446,6 +9700,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "Ligaphase "
 msgstr "Lge phase "
 
+# source: The Manager (EN, 1992), screenshot mya-avg-05.png, mya-avg-06.png, read
 #. id: f027d660 · original game · Statistics (finances, eternal table, history)
 #. use: const CUP_NAMES
 #. note: UI127..130 (DS:24dc): competition names by (stage >> 3) & 3.
@@ -9455,7 +9710,7 @@ msgstr "Lge phase "
 #, fuzzy
 msgctxt "bmp::game::stats_screens"
 msgid "Pokal der Landesmeister"
-msgstr "European Cup"
+msgstr "Champions' Cup"
 
 #. id: b8cc9bfe · original game · Statistics (finances, eternal table, history)
 #. use: const CUP_NAMES
@@ -9468,6 +9723,7 @@ msgctxt "bmp::game::stats_screens"
 msgid "Pokal der Pokalsieger"
 msgstr "Cup Winners' Cup"
 
+# source: The Manager manual (EN), not seen on screen; icon caption on screen: UEFA-CUP
 #. id: 8b457a96 · original game · Statistics (finances, eternal table, history)
 #. use: const CUP_NAMES
 #. note: UI127..130 (DS:24dc): competition names by (stage >> 3) & 3.
@@ -9558,6 +9814,7 @@ msgctxt "bmp::game::tables"
 msgid "3. Liga"
 msgstr "3. Liga"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-table.jpg, read-blurry
 #. id: 8b30ecf0 · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_MODES; text button (57x12)
 #. note: LBL75..77 (DS:4b94): league table modes.
@@ -9569,6 +9826,7 @@ msgctxt "bmp::game::tables"
 msgid "HEIM"
 msgstr "HOME"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-table.jpg, read-blurry
 #. id: 8dfad7d7 · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_MODES, const STRENGTH_PARTS; text button (57x12)
 #. note: LBL75..77 (DS:4b94): league table modes.
@@ -9581,6 +9839,7 @@ msgctxt "bmp::game::tables"
 msgid "GESAMT"
 msgstr "TOTAL"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-table.jpg, read-blurry
 #. id: e044eadd · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_MODES; text button (57x12)
 #. note: LBL75..77 (DS:4b94): league table modes.
@@ -9592,6 +9851,7 @@ msgctxt "bmp::game::tables"
 msgid "AUSWÄRTS"
 msgstr "AWAY"
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-table.jpg, read-blurry; POS CLUB RESULTS PL W-D-L POINTS GOALS; the last head is unreadable
 #. id: ccf8a059 · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. note: LBL78: league table column header.
@@ -9601,8 +9861,9 @@ msgstr "AWAY"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN                           BILANZ         SP       S-U-N      PUNKTE     TORE      TORDIFF."
-msgstr "POS.  CLUB                                RECORD          PLD     W-D-L       POINTS     GOALS   DIFF."
+msgstr "POS    CLUB                                RESULTS      PL       W-D-L       POINTS     GOALS   DIFF."
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-table.jpg, read-blurry; 'Table TOTAL   6.MATCHDAY'
 #. id: aeaf92cb · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_TITLE; start of a centred between x=0 and x=268; start of a centred between x=5 and x=313; part of a line: keep the blanks at its start and end
 #. note: LBL79, LBL80.
@@ -9614,6 +9875,7 @@ msgctxt "bmp::game::tables"
 msgid "Tabelle "
 msgstr "Table "
 
+# source: The Manager (EN, 1992), screenshot en-cvg16-table.jpg, read-blurry; 'Table TOTAL   6.MATCHDAY'
 #. id: 0f16b679 · original game · League tables, fixtures, strengths, opponent info
 #. use: const MATCHDAY
 #. max: 56 px | about 8 characters | font flow | derived: width of the German text
@@ -9676,6 +9938,7 @@ msgctxt "bmp::game::tables"
 msgid "PLATZ, STÄRKE "
 msgstr "PLACE, STRENGTH "
 
+# source: The Manager manual (EN), not seen on screen; columns 'Fitness, Skill and Form'
 #. id: d5ef0f1a · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_HEADER; left-aligned text; table head: the columns are placed by the blanks, keep every column where it is
 #. note: LBL81, LBL82..85 (DS:4bb0), LBL86.
@@ -9685,8 +9948,9 @@ msgstr "PLACE, STRENGTH "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN               KONDITION   TECHNIK    FORM"
-msgstr "POS.  CLUB                    FITNESS       TECHN.        FORM"
+msgstr "POS    CLUB                    FITNESS       SKILL        FORM"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 7218f121 · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_PARTS; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
@@ -9697,6 +9961,7 @@ msgctxt "bmp::game::tables"
 msgid "ABWEHR"
 msgstr "DEFENCE"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: fc359052 · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_PARTS; text button (57x12)
 #. max: 56 px | about 13 characters | font micro4 | measured: text button (57x12)
@@ -9707,6 +9972,7 @@ msgctxt "bmp::game::tables"
 msgid "MITTELFELD"
 msgstr "MIDFIELD"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 35630d76 · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_PARTS; text button (57x12)
 #. max: 56 px | about 11 characters | font micro4 | measured: text button (57x12)
@@ -9715,7 +9981,7 @@ msgstr "MIDFIELD"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "STURM"
-msgstr "ATTACK"
+msgstr "FORWARD"
 
 #. id: b3316204 · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_TITLE; start of a centred between x=61 and x=248; part of a line: keep the blanks at its start and end
@@ -9778,6 +10044,7 @@ msgctxt "bmp::game::tables"
 msgid "WILL SAGEN: KEINE INFORMATIONEN VERFÜGBAR."
 msgstr "IN OTHER WORDS: NO INFORMATION AVAILABLE."
 
+# source: The Manager manual (EN), not seen on screen
 #. id: c7c21a38 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_FIXTURES; text button (57x12)
 #. max: 56 px | about 12 characters | font micro4 | measured: text button (57x12)
@@ -9786,7 +10053,7 @@ msgstr "IN OTHER WORDS: NO INFORMATION AVAILABLE."
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "RESTPROGRAMM"
-msgstr "FIXTURES"
+msgstr "REST OF SEASON"
 
 #. id: a6b1740f · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_SHOW; text button (57x12)
@@ -9888,6 +10155,7 @@ msgctxt "bmp::game::tables"
 msgid "TORE PRO SPIEL "
 msgstr "GOALS/MATCH "
 
+# source: The Manager manual (EN), not seen on screen
 #. id: aa85722a · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_SERIES; start of a left-aligned text; part of a line: keep the blanks at its start and end
 #. max: 28 px | about 7 characters | font micro4 | derived: width of the German text; joined with other text on the same line
@@ -9896,7 +10164,7 @@ msgstr "GOALS/MATCH "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "SERIEN "
-msgstr "STREAKS "
+msgstr "RUNS "
 
 #. id: 37c64fdd · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_IN_A_ROW; part of a line: keep the blanks at its start and end
@@ -9916,7 +10184,7 @@ msgstr " MATCHES IN A ROW "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KEINE BEMERKENSWERTE SERIE VORHANDEN."
-msgstr "NO STREAK WORTH MENTIONING."
+msgstr "NO RUN WORTH MENTIONING."
 
 #. id: d1df2ef1 · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_HISTORY; start of a left-aligned text; part of a line: keep the blanks at its start and end
@@ -10090,6 +10358,7 @@ msgctxt "bmp::game::tables"
 msgid "(GESAMT):  "
 msgstr "(TOTAL):  "
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: d6f4ca67 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10099,8 +10368,9 @@ msgstr "(TOTAL):  "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER H-SIEG"
-msgstr "BIGGEST H-WIN"
+msgstr "BEST H-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: 4e528c13 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10110,8 +10380,9 @@ msgstr "BIGGEST H-WIN"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE H-NIEDERL."
-msgstr "HEAVIEST H-DEFEAT"
+msgstr "WORST H-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: 2fe6beb9 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10121,8 +10392,9 @@ msgstr "HEAVIEST H-DEFEAT"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE H-TORE"
-msgstr "H-GOALS SCORED"
+msgstr "SCORED H-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: d5c046a3 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10132,8 +10404,9 @@ msgstr "H-GOALS SCORED"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE H-TORE"
-msgstr "H-GOALS CONCEDED"
+msgstr "CONCEDED H-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: bf5ac0ec · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10143,8 +10416,9 @@ msgstr "H-GOALS CONCEDED"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER A-SIEG"
-msgstr "BIGGEST A-WIN"
+msgstr "BEST A-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: 26d21378 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10154,8 +10428,9 @@ msgstr "BIGGEST A-WIN"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE A-NIEDERL."
-msgstr "HEAVIEST A-DEFEAT"
+msgstr "WORST A-RESULT"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: 5db8b59a · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10165,8 +10440,9 @@ msgstr "HEAVIEST A-DEFEAT"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE A-TORE"
-msgstr "A-GOALS SCORED"
+msgstr "SCORED A-GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: 0b3f127d · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS; left-aligned text
 #. note: UI101..108: record labels of slots 0..7.
@@ -10176,7 +10452,7 @@ msgstr "A-GOALS SCORED"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE A-TORE"
-msgstr "A-GOALS CONCEDED"
+msgstr "CONCEDED A-GOALS"
 
 #. id: 07fdbab9 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
@@ -10187,7 +10463,7 @@ msgstr "A-GOALS CONCEDED"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTER SIEG"
-msgstr "BIGGEST WIN"
+msgstr "BEST RESULT"
 
 #. id: 3af1f080 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
@@ -10198,7 +10474,7 @@ msgstr "BIGGEST WIN"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HöCHSTE NIEDERL."
-msgstr "HEAVIEST DEFEAT"
+msgstr "WORST RESULT"
 
 #. id: ef0f463f · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
@@ -10209,7 +10485,7 @@ msgstr "HEAVIEST DEFEAT"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "ERZIELTE TORE"
-msgstr "GOALS SCORED"
+msgstr "SCORED GOALS"
 
 #. id: 56cbe3a7 · original game · League tables, fixtures, strengths, opponent info
 #. use: const RECORD_LABELS_BOTH; left-aligned text
@@ -10220,8 +10496,9 @@ msgstr "GOALS SCORED"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "KASSIERTE TORE"
-msgstr "GOALS CONCEDED"
+msgstr "CONCEDED GOALS"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read; there on the statistics screen
 #. id: 193119f8 · original game · League tables, fixtures, strengths, opponent info
 #. use: const NO_RECORD
 #. note: LBL69.
@@ -10231,7 +10508,7 @@ msgstr "GOALS CONCEDED"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "NOCH KEINE EINTRAGUNG."
-msgstr "NO ENTRY YET."
+msgstr "NOTHING RECORDED YET."
 
 #. id: 82cdcfac · original game · League tables, fixtures, strengths, opponent info
 #. use: fn format_position_strength, fn draw_opponent_info_body
@@ -10240,30 +10517,33 @@ msgstr "NO ENTRY YET."
 #. German: 2 px, 1 characters
 #: crates/bmp/src/game/tables.rs:295
 #: crates/bmp/src/game/tables.rs:1256
+#, fuzzy
 msgctxt "bmp::game::tables|ordinal-place"
 msgid "."
-msgstr ""
+msgstr "th"
 
 #. id: ca51e936 · original game · League tables, fixtures, strengths, opponent info
 #. use: fn screen_league_table, fn screen_fixtures
-#. note: mark after the number of the match day (what follows: 'SPIELTAG  ')
+#. note: mark after the number of the match day (what follows directly, without a blank: 'SPIELTAG  ')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/tables.rs:589
 #: crates/bmp/src/game/tables.rs:708
+#, fuzzy
 msgctxt "bmp::game::tables|ordinal-day"
 msgid "."
-msgstr ""
+msgstr "th "
 
 #. id: 3ef07a7c · original game · League tables, fixtures, strengths, opponent info
 #. use: fn screen_fixtures
-#. note: mark after the number of the minute of the match (what follows: 'MINUTE')
+#. note: mark after the number of the minute of the match (what follows directly, without a blank: 'MINUTE')
 #. max: 3 px | about 1 characters | font flow | derived: width of the German text
 #. German: 3 px, 1 characters
 #: crates/bmp/src/game/tables.rs:730
+#, fuzzy
 msgctxt "bmp::game::tables|ordinal-minute"
 msgid "."
-msgstr ""
+msgstr "th "
 
 #. id: ef46194d · original game · League tables, fixtures, strengths, opponent info
 #. use: const HALF_ICONS; text button (57x12); part of a line: keep the blanks at its start and end
@@ -10367,6 +10647,7 @@ msgctxt "bmp::game::tables"
 msgid "ERGEBNIS"
 msgstr "RESULT"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: 8239fc79 · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10378,6 +10659,7 @@ msgctxt "bmp::game::training"
 msgid "Kondition"
 msgstr "Fitness"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: ef90add0 · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10387,8 +10669,9 @@ msgstr "Fitness"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Spiel"
-msgstr "Match play"
+msgstr "Match"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: 6339c37b · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10398,8 +10681,9 @@ msgstr "Match play"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Schuss"
-msgstr "Shooting"
+msgstr "Shot"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: a7d01ae5 · original game · Training and training camp
 #. use: const GROUP_A; centred between x=29 and x=191
 #. note: DS:255c: the training kinds of group A.
@@ -10411,6 +10695,7 @@ msgctxt "bmp::game::training"
 msgid "Taktik"
 msgstr "Tactics"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: d96dae5d · original game · Training and training camp
 #. use: const GROUP_B; centred between x=208 and x=290
 #. note: DS:256c: the training kinds of group B.
@@ -10420,8 +10705,9 @@ msgstr "Tactics"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Tor"
-msgstr "Goalkeeper"
+msgstr "Goalies"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: f608a6f3 · original game · Training and training camp
 #. use: const GROUP_B; centred between x=208 and x=290
 #. note: DS:256c: the training kinds of group B.
@@ -10433,6 +10719,7 @@ msgctxt "bmp::game::training"
 msgid "Abwehr"
 msgstr "Defence"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: 42e8d18d · original game · Training and training camp
 #. use: const GROUP_B; centred between x=208 and x=290
 #. note: DS:256c: the training kinds of group B.
@@ -10444,6 +10731,7 @@ msgctxt "bmp::game::training"
 msgid "Mittelfeld"
 msgstr "Midfield"
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: bdfdca13 · original game · Training and training camp
 #. use: const GROUP_B; centred between x=208 and x=290
 #. note: DS:256c: the training kinds of group B.
@@ -10453,7 +10741,7 @@ msgstr "Midfield"
 #, fuzzy
 msgctxt "bmp::game::training"
 msgid "Angriff"
-msgstr "Attack"
+msgstr "Forwards"
 
 #. id: 8ad53ca0 · original game · Training and training camp
 #. use: const CAMP_NAMES; line of the two-line message box (top right)
@@ -10590,6 +10878,7 @@ msgctxt "bmp::game::training"
 msgid "Möglichkeit gegeben..."
 msgstr "out of reach..."
 
+# source: The Manager (EN, 1992), screenshot en-k40-training.jpg, read-blurry
 #. id: 022d6dbc · original game · Training and training camp
 #. use: fn screen_training; centred between x=29 and x=193
 #. note: The training screen
@@ -10988,6 +11277,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "findet nicht statt"
 msgstr "is off"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-credits.jpg, read-blurry; credits screen; the glossary notes it on the transfer screen too
 #. id: 4010fbcb · original game · Transfer market
 #. use: fn screen_transfer_market; left-aligned text; part of a line: keep the blanks at its start and end
 #. note: The transfer market screen
@@ -10999,6 +11289,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "Kontostand:"
 msgstr "Balance:"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: 8bbd14dd · original game · Transfer market
 #. use: fn screen_transfer_market; text button (57x12)
 #. note: The transfer market screen
@@ -11010,6 +11301,7 @@ msgctxt "bmp::game::transfer_screen"
 msgid "LEIHEN"
 msgstr "LOAN"
 
+# source: The Manager manual (EN), not seen on screen
 #. id: bd027d19 · original game · Transfer market
 #. use: fn screen_transfer_market; text button (57x12)
 #. note: The transfer market screen
@@ -11054,6 +11346,7 @@ msgctxt "bmp::game::widgets"
 msgid "OKAY"
 msgstr "OKAY"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read
 #. id: 7e47d01c · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11062,8 +11355,9 @@ msgstr "OKAY"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Zuschauer"
-msgstr "Attendance"
+msgstr "Spectators"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read
 #. id: 84b2e308 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 12 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11074,6 +11368,7 @@ msgctxt "bmp::hd::facilities"
 msgid "Gelbe Karten"
 msgstr "Yellow cards"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read
 #. id: 913cf4f3 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 11 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11084,6 +11379,7 @@ msgctxt "bmp::hd::facilities"
 msgid "Rote Karten"
 msgstr "Red cards"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read
 #. id: 63f21534 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 8 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11094,6 +11390,7 @@ msgctxt "bmp::hd::facilities"
 msgid "Verletzt"
 msgstr "Injured"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read
 #. id: 017a6dc1 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11104,6 +11401,7 @@ msgctxt "bmp::hd::facilities"
 msgid "Spieler"
 msgstr "Players"
 
+# source: The Manager (EN, 1992), screenshot dazeland-amiga-manager-3.png, read
 #. id: 8824179d · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn scoreboard; label painted into HD artwork
 #. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11114,6 +11412,7 @@ msgctxt "bmp::hd::facilities"
 msgid "Chancen"
 msgstr "Chances"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-33.png, read
 #. id: 0cb6093c · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 16 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11122,7 +11421,7 @@ msgstr "Chances"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Sportnachrichten"
-msgstr "The Sports News"
+msgstr "Newsexpress Sport"
 
 #. id: 102349b9 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
@@ -11144,6 +11443,7 @@ msgctxt "bmp::hd::facilities"
 msgid "AUSGABE"
 msgstr "EDITION"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-sponsorship.jpg, read-blurry
 #. id: d9802acb · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 2 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11154,6 +11454,7 @@ msgctxt "bmp::hd::facilities"
 msgid "OK"
 msgstr "OK"
 
+# source: The Manager (EN, 1992), screenshot en-tgm43-sponsorship.jpg, read-blurry
 #. id: a43de7f5 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 4 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11194,6 +11495,7 @@ msgctxt "bmp::hd::facilities"
 msgid "BUNDESLIGA MANAGER   /   HIGHSCORES"
 msgstr "BUNDESLIGA MANAGER   /   HIGHSCORES"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read; screen title 'Sponsorship'
 #. id: ddcf6a85 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11202,8 +11504,9 @@ msgstr "BUNDESLIGA MANAGER   /   HIGHSCORES"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "SPONSOREN"
-msgstr "SPONSORS"
+msgstr "SPONSORSHIP"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: 0f06c0c9 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11214,6 +11517,7 @@ msgctxt "bmp::hd::facilities"
 msgid "EINNAHMEN"
 msgstr "INCOME"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: 302f1bf5 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 8 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11222,8 +11526,9 @@ msgstr "INCOME"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "AUSGABEN"
-msgstr "EXPENSES"
+msgstr "COSTS"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: d4bcb02a · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11232,8 +11537,9 @@ msgstr "EXPENSES"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Trikotwerbung"
-msgstr "Shirt sponsor"
+msgstr "Shirt ads"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: 43befe10 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11242,8 +11548,9 @@ msgstr "Shirt sponsor"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Bandenwerbung"
-msgstr "Advert boards"
+msgstr "Stadium ads"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: cc8ce83d · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 14 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11252,8 +11559,9 @@ msgstr "Advert boards"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "TV-]bertragung"
-msgstr "TV broadcasts"
+msgstr "TV-rights"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: 8c5afcd4 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 13 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11262,8 +11570,9 @@ msgstr "TV broadcasts"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Werbeausgaben"
-msgstr "Advertising"
+msgstr "Ads-costs"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-13.png, read
 #. id: 64d71429 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
 #. use: fn menu; label painted into HD artwork
 #. max: 5 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11360,6 +11669,7 @@ msgctxt "bmp::hd::office_art"
 msgid "HIGHSCORE"
 msgstr "HI-SCORES"
 
+# source: The Manager (EN, 1992), screenshot launchbox-shot-2.png, read
 #. id: 8b248b04 · Mod 2026 · HD view: labels painted into the office icons
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11370,6 +11680,7 @@ msgctxt "bmp::hd::office_art"
 msgid "HAUPT\nMENU"
 msgstr "MAIN\nMENU"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-15.png, read
 #. id: 43999538 · Mod 2026 · HD view: labels painted into the office icons
 #. use: const LABELS; label painted into HD artwork
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11378,7 +11689,7 @@ msgstr "MAIN\nMENU"
 #, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "WEITER"
-msgstr "CONTINUE"
+msgstr "PROCEED"
 
 #. id: 5d0df112 · Mod 2026 · HD view: labels painted into the office icons
 #. use: const LABELS; label painted into HD artwork
@@ -11425,9 +11736,10 @@ msgstr "ARCHIVE"
 #. max: 9 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 8 characters
 #: crates/bmp/src/hd/office_art.rs:223
+#, fuzzy
 msgctxt "bmp::hd::office_art"
 msgid "FINANZEN"
-msgstr ""
+msgstr "FINANCES"
 
 #. id: 9ffaa695 · Mod 2026 · HD view: labels painted into pictures
 #. use: fn labels; label painted into HD artwork
@@ -11451,6 +11763,7 @@ msgctxt "bmp::hd::typeface"
 msgid "AUS"
 msgstr "OFF"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-19.png, read
 #. id: 8f41875c · Mod 2026 · HD view: labels painted into pictures
 #. use: fn labels; label painted into HD artwork
 #. max: 7 characters | derived: length of the longest German text in this place; drawn into a picture
@@ -11459,16 +11772,18 @@ msgstr "OFF"
 #, fuzzy
 msgctxt "bmp::hd::typeface"
 msgid "EINSATZ"
-msgstr "EFFORT"
+msgstr "STRUGGLE"
 
+# source: The Manager (EN, 1992), screenshot mya-avg-22.png, read
 #. id: c32c211f · Mod 2026 · HD view
 #. use: fn new; label painted into HD artwork
 #. max: 6 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 6 characters
 #: crates/bmp/src/hd.rs:717
+#, fuzzy
 msgctxt "bmp::hd"
 msgid "JUGEND"
-msgstr ""
+msgstr "YOUTH"
 
 #. id: 0e4607bc · original game · Team editor: club page
 #. use: fn edit_panel; line of the team editor's message box
@@ -11755,9 +12070,10 @@ msgstr "OH NO !"
 #. German: 4 px, 1 characters
 #: crates/bmp/src/teamed/uefa.rs:34
 #: crates/bmp/src/teamed/uefa.rs:37
+#, fuzzy
 msgctxt "bmp::teamed::uefa|strength"
 msgid "A"
-msgstr ""
+msgstr "D"
 
 #. id: c5e6e088 · original game · Team editor: European clubs
 #. use: const HEADERS
@@ -11766,9 +12082,10 @@ msgstr ""
 #. German: 6 px, 1 characters
 #: crates/bmp/src/teamed/uefa.rs:35
 #: crates/bmp/src/teamed/uefa.rs:38
+#, fuzzy
 msgctxt "bmp::teamed::uefa|strength"
 msgid "M"
-msgstr ""
+msgstr "M"
 
 #. id: 3780e4d9 · original game · Team editor: European clubs
 #. use: const HEADERS
@@ -11777,9 +12094,10 @@ msgstr ""
 #. German: 5 px, 1 characters
 #: crates/bmp/src/teamed/uefa.rs:36
 #: crates/bmp/src/teamed/uefa.rs:39
+#, fuzzy
 msgctxt "bmp::teamed::uefa|strength"
 msgid "S"
-msgstr ""
+msgstr "F"
 
 #. id: c91b38e6 · original game · Team editor: European clubs
 #. use: const REFUSED_1; line of the team editor's message box
@@ -11864,9 +12182,10 @@ msgstr "The stadium roofing"
 #. max: 179 px | about 28 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 151 px, 24 characters
 #: crates/bmp-game/src/finance.rs:197
+#, fuzzy
 msgctxt "bmp_game::finance|floodlights"
 msgid "Die Errichtung der neuen"
-msgstr ""
+msgstr "The construction of the new"
 
 #. id: 76088b18 · original game · Finance texts
 #. use: const CONSTRUCTION_SUBJECT
@@ -11874,9 +12193,10 @@ msgstr ""
 #. max: 179 px | about 28 characters | font flow | derived: width of the widest German text of this list; font assumed
 #. German: 151 px, 24 characters
 #: crates/bmp-game/src/finance.rs:199
+#, fuzzy
 msgctxt "bmp_game::finance|scoreboard"
 msgid "Die Errichtung der neuen"
-msgstr ""
+msgstr "The construction of the new"
 
 #. id: 6a77349f · original game · Finance texts
 #. use: const CONSTRUCTION_SUBJECT
@@ -11942,7 +12262,7 @@ msgstr "scoreboard"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "Stadion-Komforts"
-msgstr "stadium comfort"
+msgstr "stadium facilities"
 
 #. id: 6c5e8980 · original game · Finance texts
 #. use: const CHANCE_LOST
@@ -12259,9 +12579,10 @@ msgstr "ARCHIVE"
 #. max: 8 characters | derived: length of the longest German text in this place; drawn into a picture
 #. German: 8 characters
 #: crates/bmp-game/src/mod2026.rs:909
+#, fuzzy
 msgctxt "bmp_game::mod2026"
 msgid "FINANZEN"
-msgstr ""
+msgstr "FINANCES"
 
 #. id: df744fb4 · Mod 2026 · Captions drawn into the icon sheet, currency (Mod 2026)
 #. use: const STATISTICS_CAPTION; caption drawn into the icon sheet by the mod's data generator
@@ -12338,7 +12659,7 @@ msgstr "MID"
 #, fuzzy
 msgctxt "bmp_game::mod_mail"
 msgid "ANG"
-msgstr "ATT"
+msgstr "FWD"
 
 #. id: 7eb28ad1 · Mod 2026 · Mails (Mod 2026)
 #. use: const TRANSFERS_HEAD; part of a line: keep the blanks at its start and end
@@ -12718,6 +13039,17 @@ msgctxt "bmp_game::news"
 msgid ".MIN)"
 msgstr ".MIN)"
 
+#. id: 8b4d6227 · Mod 2026 · News of the original
+#. use: fn message_post_dated
+#. note: mark after the day in the date line of a mail; a blank and the month's name follow (4. November 2026)
+#. max: 3 px | about 1 characters | font flow | derived: width of the German text; font assumed
+#. German: 3 px, 1 characters
+#: crates/bmp-game/src/news.rs:1280
+#, fuzzy
+msgctxt "bmp_game::news|ordinal-date"
+msgid "."
+msgstr "th"
+
 #. id: 43254c25 · original game · Season messages
 #. use: fn hooligan_damage
 #. note: Hooligans of the last home game (flag set at kick-off) damage the stadium
@@ -12771,7 +13103,7 @@ msgstr " in all."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "In der neuen Komfortbewertung"
-msgstr "In the new comfort rating"
+msgstr "In the new facilities rating"
 
 #. id: 65ff823a · original game · Season messages
 #. use: fn comfort_downgrade
@@ -12815,7 +13147,7 @@ msgstr "Injury in training:"
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (800.000 DM)."
-msgstr "Congrats on promotion (800.000 DM)."
+msgstr "Congrats on promotion (800,000 DM)."
 
 #. id: 8247e97c · original game · Season messages
 #. use: const PROMOTED_TO_SECOND
@@ -12826,7 +13158,7 @@ msgstr "Congrats on promotion (800.000 DM)."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (800.000 €)."
-msgstr "Congrats on promotion (800.000 €)."
+msgstr "Congrats on promotion (800,000 €)."
 
 #. id: eb0554b3 · original game · Season messages
 #. use: const PROMOTED_TO_FIRST
@@ -12837,7 +13169,7 @@ msgstr "Congrats on promotion (800.000 €)."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (1.600.000 DM)."
-msgstr "Congrats on promotion (1.600.000 DM)."
+msgstr "Congrats on promotion (1,600,000 DM)."
 
 #. id: ca3a8def · original game · Season messages
 #. use: const PROMOTED_TO_FIRST
@@ -12848,7 +13180,7 @@ msgstr "Congrats on promotion (1.600.000 DM)."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Gratulation zum Aufstieg (1.600.000 €)."
-msgstr "Congrats on promotion (1.600.000 €)."
+msgstr "Congrats on promotion (1,600,000 €)."
 
 #. id: 1fde9fd6 · original game · Season messages
 #. use: const SEASON_END_FLAG_LINES
@@ -12881,7 +13213,7 @@ msgstr "DFB refuses the licence. You go down."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Sie beginnen neu mit 500.000 DM."
-msgstr "You begin again with 500.000 DM."
+msgstr "You begin again with 500,000 DM."
 
 #. id: faa9331d · Mod 2026 · Season messages
 #. use: const RESTARTED_IN_EUROS
@@ -12892,7 +13224,7 @@ msgstr "You begin again with 500.000 DM."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Sie beginnen neu mit 500.000 €."
-msgstr "You begin again with 500.000 €."
+msgstr "You begin again with 500,000 €."
 
 #. id: c044fee4 · original game · Season messages
 #. use: const TOP_SCORER
@@ -12903,7 +13235,7 @@ msgstr "You begin again with 500.000 €."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "TorschÜtzenkönig aus Ihrem Team (250.000 DM)."
-msgstr "Top scorer from your team (250.000 DM)."
+msgstr "Top scorer from your team (250,000 DM)."
 
 #. id: 115888b6 · original game · Season messages
 #. use: const TOP_SCORER
@@ -12914,7 +13246,7 @@ msgstr "Top scorer from your team (250.000 DM)."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "TorschÜtzenkönig aus Ihrem Team (250.000 €)."
-msgstr "Top scorer from your team (250.000 €)."
+msgstr "Top scorer from your team (250,000 €)."
 
 #. id: 8b4f18a3 · original game · Season messages
 #. use: const EURO_QUALIFIED

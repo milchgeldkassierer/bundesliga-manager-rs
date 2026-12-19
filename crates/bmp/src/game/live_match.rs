@@ -269,7 +269,7 @@ fn match_ticker_minute(host: &mut Host, live: &LiveView, minute: u8, y: i16, pen
             text!(PENALTY).to_vec()
         } else {
             let mut t = minute.to_string().into_bytes();
-            // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match in the ticker (what follows: 'Minute')"
+            // i18n: ctx=ordinal-minute note="mark after the number of the minute of the match in the ticker (what follows directly, without a blank: 'Minute')"
             append_ordinal(&mut t, minute, text!("ordinal-minute", b"."));
             t.extend_from_slice(text!(MINUTE));
             t

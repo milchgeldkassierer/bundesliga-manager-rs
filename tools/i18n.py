@@ -1062,7 +1062,9 @@ def check_entry(fonts: textenc.Fonts, lang: str, e: PoEntry) -> list[tuple[str, 
     de, tr = e.msgid, e.msgstr
     cp437 = e.field_of("encoding") == "cp437"
     lead = lambda s: (len(s) - len(s.lstrip(" ")), len(s) - len(s.rstrip(" ")))
-    if lead(de) != lead(tr):
+    # The mark after an ordinal number may end in a blank the German full stop does not need.
+    mark = "|ordinal" in e.ctxt and lead(tr) == (0, 1)
+    if lead(de) != lead(tr) and not mark:
         out.append(("error", f"blanks at the ends differ: German has {lead(de)[0]} before and {lead(de)[1]} after"))
     for sym in "$#^" if e.field_of("slots") else "":
         if de.count(sym) != tr.count(sym):

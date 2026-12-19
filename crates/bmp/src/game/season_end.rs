@@ -134,7 +134,7 @@ fn office_redraw_with_header(ui: &mut ScreenSeason<'_>, state: &GameState) -> Ru
 /// The rank line of the report: "15.Platz der ZWEITE LIGA".
 fn rank_text(host: &Host, rank: i32, tier: u8) -> Vec<u8> {
     let mut buf = format_long_thousands(rank, host.number_format());
-    // i18n: ctx=ordinal-place note="mark after the number of the place in the table (what follows: 'Platz der ' and the league's name)"
+    // i18n: ctx=ordinal-place note="mark after the number of the place in the table (what follows directly, without a blank: 'Platz der ' and the league's name)"
     super::append_ordinal(&mut buf, rank as u8, text!("ordinal-place", b"."));
     buf.extend_from_slice(text!(PLACE_OF));
     let name = league_names()

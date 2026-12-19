@@ -209,17 +209,21 @@ pub fn has_forms(text: &[u8]) -> bool {
 /// The mark that makes the number `n` an ordinal, from the translation `mark` of the
 /// German full stop: `th` stands for the English marks (`1st`, `2nd`, `3rd`, `4th`,
 /// `11th`), `e` for the French ones (`1re`, `2e`); any other mark is written as it is
-/// (`.`, `ª`, `º`).
+/// (`.`, `ª`, `º`). German writes the next word directly after its full stop
+/// (`6.SPIELTAG`); a mark that needs a blank there ends in one (`th `), and the blank is
+/// kept.
 pub fn ordinal_mark(n: u8, mark: &'static [u8]) -> &'static [u8] {
-    match mark {
-        b"th" => match (n % 10, n % 100) {
-            (_, 11..=13) => b"th",
-            (1, _) => b"st",
-            (2, _) => b"nd",
-            (3, _) => b"rd",
-            _ => b"th",
-        },
-        b"e" if n == 1 => b"re",
+    let blank = mark.ends_with(b" ");
+    let english: [&[u8]; 2] = match (n % 10, n % 100) {
+        (_, 11..=13) => [b"th", b"th "],
+        (1, _) => [b"st", b"st "],
+        (2, _) => [b"nd", b"nd "],
+        (3, _) => [b"rd", b"rd "],
+        _ => [b"th", b"th "],
+    };
+    match mark.strip_suffix(b" ").unwrap_or(mark) {
+        b"th" => english[usize::from(blank)],
+        b"e" if n == 1 => [b"re".as_slice(), b"re "][usize::from(blank)],
         _ => mark,
     }
 }
@@ -411,6 +415,10 @@ msgstr "th"
             assert_eq!(ordinal_mark(1, b"e"), b"re");
             assert_eq!(ordinal_mark(2, b"e"), b"e");
             assert_eq!(ordinal_mark(2, b"."), b".");
+            assert_eq!(ordinal_mark(22, b"th "), b"nd ");
+            assert_eq!(ordinal_mark(12, b"th "), b"th ");
+            assert_eq!(ordinal_mark(1, b"e "), b"re ");
+            assert_eq!(ordinal_mark(3, "ª ".as_bytes()), "ª ".as_bytes());
         });
         assert!(!translated());
     }

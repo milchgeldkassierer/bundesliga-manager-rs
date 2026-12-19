@@ -51,14 +51,21 @@ impl Drop for Run {
 /// Builds the Mod 2026 data from `original` into a temp directory and runs the script
 /// `tests/mod2026/<script>.port.txt` headless on it; asserts that `bmp` exits 0.
 fn play(original: &Path, script: &str) -> Run {
+    play_in(original, script, "de", script)
+}
+
+/// [`play`] in the language `lang` (`--lang`), in directories named after `name`: two
+/// tests that play the same script run side by side.
+fn play_in(original: &Path, script: &str, lang: &str, name: &str) -> Run {
     let run = Run {
-        data: temp_dir(&format!("{script}-data")),
-        shots: temp_dir(&format!("{script}-shots")),
+        data: temp_dir(&format!("{name}-data")),
+        shots: temp_dir(&format!("{name}-shots")),
     };
     bmp_game::mod2026::build(original, &run.data).unwrap();
     std::fs::create_dir_all(&run.shots).unwrap();
     let script_path = repo_file(&format!("tests/mod2026/{script}.port.txt"));
     let output = Command::new(env!("CARGO_BIN_EXE_bmp"))
+        .args(["--lang", lang])
         .arg("--data")
         .arg(&run.data)
         .arg("run")
@@ -67,12 +74,14 @@ fn play(original: &Path, script: &str) -> Run {
         .arg("--shots")
         .arg(&run.shots)
         .args(["--time", SEEDS[0], "--time2", SEEDS[1]])
+        .env_remove("BMP_LANG")
+        .env_remove("BMP_LANG_CHOICE")
         .output()
         .unwrap();
     assert_eq!(
         output.status.code(),
         Some(0),
-        "{script}: {}",
+        "{script} ({lang}): {}",
         String::from_utf8_lossy(&output.stderr)
     );
     run
@@ -264,6 +273,40 @@ fn tier_tables(state: &GameState) -> [Vec<u8>; 3] {
             .map(|(_, &team)| team)
             .collect()
     })
+}
+
+/// A language changes the words and nothing else: run A played in the draft languages ends
+/// in the game the German run ends in, number for number. Only the mails differ, which a
+/// save keeps as they were written. (The newspaper's report draws random numbers until its
+/// page is full; it is written in German in every language for that reason.)
+#[test]
+fn a_language_changes_no_number_of_the_game() {
+    let Some(original) = bmp_formats::data_dir() else {
+        eprintln!("skipped: BMP_DATA is not set");
+        return;
+    };
+    let game = |lang: &str| {
+        let run = play_in(
+            &original,
+            "playthrough_endless",
+            lang,
+            &format!("language-{lang}"),
+        );
+        let bytes = std::fs::read(run.data.join("PLAYTHRU.MAN")).unwrap();
+        let mut state = GameState::from_savegame(&SaveGame::parse(&bytes).unwrap()).unwrap();
+        let mails = std::mem::take(&mut state.messages);
+        let kept = bmp_game::mod_save::from_save(&bytes).expect("a mod save");
+        (state, kept, mails)
+    };
+    let (state, kept, mails) = game("de");
+    let count = |mails: &[Vec<_>]| mails.iter().map(Vec::len).collect::<Vec<_>>();
+    for lang in ["it", "en"] {
+        let (other, other_kept, other_mails) = game(lang);
+        assert!(other == state, "{lang}: the game's state differs");
+        assert!(other_kept == kept, "{lang}: what the mod keeps differs");
+        assert_eq!(count(&other_mails), count(&mails), "{lang}: mails");
+        assert!(other_mails != mails, "{lang}: the mails are not translated");
+    }
 }
 
 /// Run A: a new endless game through match day 1 and the whole season 2026/27 to the first
