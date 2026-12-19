@@ -432,7 +432,10 @@ do them after that branch is merged, then run `tools/i18n.py extract` and
 
 ## 6. Decisions for the owner
 
-Nothing below is decided by this branch; each has a recommendation.
+Each has a recommendation. **Decided by the owner on 2026-12-19, as recommended: D1, D2 and
+D9** (Italian and English first; the original edition and Mod 2026 both get the switch; the
+machine drafts ship behind `--lang` only, without a button, until a native speaker has reviewed
+them). The others are open.
 
 | # | question | recommendation |
 |---|---|---|
