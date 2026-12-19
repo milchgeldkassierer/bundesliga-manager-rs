@@ -17,7 +17,7 @@ What exists on this branch:
 | Language layer | `crates/bmp-i18n` | core, loader, plural forms, ordinal marks, separator, checks, tests |
 | Language switch | `bmp --lang <code>`, `BMP_LANG` | works |
 | Language choice on the first screen | `crates/bmp/src/lang.rs`, `game/edition.rs` | built, **switched off** (3.3, decision D9) |
-| Conversion | every screen of the game, of Mod 2026, the team editor and the HD labels | 1337 of 1349 texts asked (4) |
+| Conversion | every screen of the game, of Mod 2026, the team editor and the HD labels | 1338 of 1350 texts asked (4) |
 | Letters for Italian | `crates/bmp-formats/data/accent_glyphs.txt`, HD typeface slots | drawn for the three fonts and the HD view (3.4) |
 | Width check | `crates/bmp-i18n/tests/translations.rs`, `tools/i18n.py check` | every file in `translations/` |
 | Guide for translators | [`TRANSLATING.md`](TRANSLATING.md) | |
@@ -25,7 +25,7 @@ What exists on this branch:
 With `--lang it` or `--lang en` every screen a player normally reaches shows the language's
 texts. German remain: the newspaper's reports (3.7), captions that are part of pictures (3.6),
 and names. The figures of section 1 were measured before the finance screens were merged and
-the conversion began; `tools/i18n.py inventory` prints today's (2318 texts, 1349 without the
+the conversion began; `tools/i18n.py inventory` prints today's (2319 texts, 1350 without the
 newspaper and the tools).
 
 ## 1. Inventory
@@ -425,7 +425,7 @@ commit that passes `tools/check.sh`; "texts" are the texts of the step's files t
 | 3 | the office and what hangs on it: `office`, `season_events`, `season_end` | 109 | done |
 | 4 | team: `squad_screen`, `training`, `contract`, `negotiation`, `transfer_screen` | 192 | done |
 | 5 | money and stadium: `stadium`, `credits`, `stats_screens`, `finance_screens`, `bmp_game::finance`, `sponsors` | 365 | done |
-| 6 | competitions: `tables`, `cup_screens`, `scorers`, `live_match`, `goal_scene`, `bmp_game::season`, the newspaper's frame and the mails of `bmp_game::news` | 226 | done |
+| 6 | competitions: `tables`, `cup_screens`, `scorers`, `live_match`, `goal_scene`, `bmp_game::season`, the newspaper's frame and the mails of `bmp_game::news` | 227 | done |
 | 7 | Mod 2026 screens: `league_stats`, `archive_screens`, `mod_mail`, `bmp_game::stats` | 238 | done |
 | 8 | team editor (`teamed`) | 38 | done |
 | 9 | HD labels (`hd`) | 49 | done; the mod's icon captions (11) are open (3.6) |
