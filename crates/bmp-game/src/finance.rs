@@ -15,6 +15,8 @@
 //!
 //! Full documentation with Ghidra addresses: `docs/re/logic/finance.md`.
 
+use bmp_i18n::text;
+
 use crate::ledger::{Ledger, Text};
 use crate::news::{
     MessageArg, NO_FREE_SLOT, message_delete, message_post, message_post_dated,
@@ -191,7 +193,9 @@ const CONSTRUCTION_SUBJECT: [&[u8]; 7] = [
     b"Der Ausbau der Sitzpl{tze",
     b"Der Ausbau der Stehpl{tze",
     b"Die ]berdachung des Stadions",
+    // i18n: ctx=floodlights note="the next line names what was built: 'Flutlichtmasten'"
     b"Die Errichtung der neuen",
+    // i18n: ctx=scoreboard note="the next line names what was built: 'Anzeigetafel'"
     b"Die Errichtung der neuen",
     b"Die Stadionrenovierung",
     b"Die Verbesserung des",
@@ -282,6 +286,7 @@ pub fn stadium_construction_daily(
 ) -> Vec<FinanceEvent> {
     let m = current_index(state);
     let mut events = Vec::new();
+    // i18n: asked CONSTRUCTION_SUBJECT
     for (item, subject) in CONSTRUCTION_SUBJECT.into_iter().enumerate() {
         let lock = &mut state.construction[item];
         *lock = lock.saturating_sub(1);
@@ -292,11 +297,18 @@ pub fn stadium_construction_daily(
         let [current, pending] = &mut manager.stadium[item];
         *current = current.wrapping_add(*pending);
         *pending = 0;
+        // Only the wording of the message is asked of the language layer. Items 3 and 4
+        // share their German first line; each has its own entry.
+        let done = text!(CONSTRUCTION_DONE);
         let lines = match item {
-            3 => [subject, b"Flutlichtmasten", CONSTRUCTION_DONE],
-            4 => [subject, b"Anzeigetafel", CONSTRUCTION_DONE],
-            6 => [subject, b"Stadion-Komforts", CONSTRUCTION_DONE],
-            _ => [subject, CONSTRUCTION_DONE, b""],
+            3 => [
+                text!("floodlights", subject),
+                text!(b"Flutlichtmasten"),
+                done,
+            ],
+            4 => [text!("scoreboard", subject), text!(b"Anzeigetafel"), done],
+            6 => [text!(subject), text!(b"Stadion-Komforts"), done],
+            _ => [text!(subject), done, b""],
         };
         let shown = if construction_shown_at_once(state.day_counter) {
             state.saved_manager = state.current_manager;
@@ -794,10 +806,10 @@ pub fn season_goal_messages(state: &GameState, rt: &mut Runtime) -> Vec<DialogLi
             .plays_relegation_playoff(league, usize::from(round_position(mgr, round)))
     {
         out.push([
-            line(b"Ihre Mannschaft"),
-            line(b"bestreitet das"),
-            line(b"Relegationsspiel."),
-            line(b"Viel Gl}ck."),
+            line(text!(b"Ihre Mannschaft")),
+            line(text!(b"bestreitet das")),
+            line(text!(b"Relegationsspiel.")),
+            line(text!(b"Viel Gl}ck.")),
         ]);
         return out;
     }
@@ -806,10 +818,10 @@ pub fn season_goal_messages(state: &GameState, rt: &mut Runtime) -> Vec<DialogLi
     }
     if state.day_of_month == 2 + flag4 && state.month == 11 {
         out.push([
-            line(b"Achtung !"),
-            line(b"Dies ist der letzte"),
-            line(b"Spieltag vor der"),
-            line(b"Winterpause."),
+            line(text!(b"Achtung !")),
+            line(text!(b"Dies ist der letzte")),
+            line(text!(b"Spieltag vor der")),
+            line(text!(b"Winterpause.")),
         ]);
     }
     let rk: [i16; 3] = match league {
@@ -821,18 +833,18 @@ pub fn season_goal_messages(state: &GameState, rt: &mut Runtime) -> Vec<DialogLi
     let own_left = left(own);
     let name = state.clubs[own].name();
     let mut has = name.to_vec();
-    has.extend_from_slice(b" hat");
+    has.extend_from_slice(text!(b" hat"));
     for (k, &rk_k) in rk.iter().enumerate() {
         let flags = &mut rt.goal_message_flags[m];
         if pts(rank(rk_k)) > own_left + mine && *flags & (1 << k) == 0 {
             *flags |= 1 << k;
             let [chance, goal]: [&[u8]; 2] = match (k, league) {
-                (0, _) => [CHANCE_LOST, b"MEISTER zu werden."],
+                (0, _) => [text!(CHANCE_LOST), text!(b"MEISTER zu werden.")],
                 // MOD2026: the UEFA cup places are the Europa League's.
-                (1, 0) if mod2026 => MOD2026_EUROPA_LOST,
-                (1, 0) => [CHANCE_LOST, b"den UEFA-CUP zu erreichen."],
-                (1, _) => [CHANCE_LOST, b"AUFZUSTEIGEN."],
-                _ => [CHANCE_LOST, b"DIE KLASSE ZU ERHALTEN."],
+                (1, 0) if mod2026 => [text!(MOD2026_EUROPA_LOST[0]), text!(MOD2026_EUROPA_LOST[1])],
+                (1, 0) => [text!(CHANCE_LOST), text!(b"den UEFA-CUP zu erreichen.")],
+                (1, _) => [text!(CHANCE_LOST), text!(b"AUFZUSTEIGEN.")],
+                _ => [text!(CHANCE_LOST), text!(b"DIE KLASSE ZU ERHALTEN.")],
             };
             if league == 0 || k != 0 {
                 out.push([mgr.name().to_vec(), has.clone(), line(chance), line(goal)]);
@@ -845,19 +857,19 @@ pub fn season_goal_messages(state: &GameState, rt: &mut Runtime) -> Vec<DialogLi
         if best < mine && *flags & (1 << (k + 3)) == 0 {
             *flags |= 1 << (k + 3);
             let goal: &[u8] = match (k, league) {
-                (0, _) => b"die MEISTERSCHAFT",
+                (0, _) => text!(b"die MEISTERSCHAFT"),
                 // MOD2026: the UEFA cup places are the Europa League's.
-                (1, 0) if mod2026 => MOD2026_EUROPA_SECURED,
-                (1, 0) => b"den UEFA-CUP-PLATZ",
-                (1, _) => b"den AUFSTIEG",
-                _ => b"den KLASSENERHALT",
+                (1, 0) if mod2026 => text!(MOD2026_EUROPA_SECURED),
+                (1, 0) => text!(b"den UEFA-CUP-PLATZ"),
+                (1, _) => text!(b"den AUFSTIEG"),
+                _ => text!(b"den KLASSENERHALT"),
             };
             if league == 0 || k != 0 {
                 out.push([
                     mgr.name().to_vec(),
                     has.clone(),
                     line(goal),
-                    line(b"auf jeden Fall gesichert."),
+                    line(text!(b"auf jeden Fall gesichert.")),
                 ]);
             }
         }

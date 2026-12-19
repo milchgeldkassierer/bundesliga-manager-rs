@@ -17,6 +17,7 @@ use bmp_game::finance::{BANK, CreditField, credit_sum};
 use bmp_game::ledger::{self, Book, Entry, KINDS, Kind, PERIODS, Sums, Text};
 use bmp_game::rng::{NumberFormat, format_long_thousands};
 use bmp_game::state::GameState;
+use bmp_i18n::text;
 
 use super::archive_screens::season_name;
 use super::league_stats::fit;
@@ -109,42 +110,42 @@ const BANK_NAME: &[u8] = b"BANK";
 /// The name of a kind in the month's list.
 fn kind_name(kind: Kind) -> &'static [u8] {
     match kind {
-        Kind::Gate => b"ZUSCHAUER",
-        Kind::Sponsors => b"SPONSOREN UND FERNSEHEN",
-        Kind::Donations => b"SPENDEN",
-        Kind::Sales => b"TRANSFERERL\x99SE",
-        Kind::Prizes => b"PR\x8eMIEN",
-        Kind::Interest => b"ZINSEN",
-        Kind::Wages => b"GEH\x8eLTER",
-        Kind::Administration => b"REISEKOSTEN UND VERWALTUNG",
-        Kind::Stadium => b"STADIONBETRIEB",
-        Kind::Building => b"STADIONAUSBAU",
-        Kind::Training => b"TRAINING UND TRAININGSLAGER",
-        Kind::Advertising => b"WERBUNG",
-        Kind::Purchases => b"TRANSFERAUSGABEN",
-        Kind::Charges => b"ZINSEN UND ABGABEN",
-        Kind::Other => b"SONSTIGES",
-        Kind::Credit => b"KREDITE",
+        Kind::Gate => text!(b"ZUSCHAUER"),
+        Kind::Sponsors => text!(b"SPONSOREN UND FERNSEHEN"),
+        Kind::Donations => text!(b"SPENDEN"),
+        Kind::Sales => text!(b"TRANSFERERL\x99SE"),
+        Kind::Prizes => text!(b"PR\x8eMIEN"),
+        Kind::Interest => text!(b"ZINSEN"),
+        Kind::Wages => text!(b"GEH\x8eLTER"),
+        Kind::Administration => text!(b"REISEKOSTEN UND VERWALTUNG"),
+        Kind::Stadium => text!(b"STADIONBETRIEB"),
+        Kind::Building => text!(b"STADIONAUSBAU"),
+        Kind::Training => text!(b"TRAINING UND TRAININGSLAGER"),
+        Kind::Advertising => text!(b"WERBUNG"),
+        Kind::Purchases => text!(b"TRANSFERAUSGABEN"),
+        Kind::Charges => text!(b"ZINSEN UND ABGABEN"),
+        Kind::Other => text!(b"SONSTIGES"),
+        Kind::Credit => text!(b"KREDITE"),
     }
 }
 
 /// The short name of a kind in the statement's column.
 fn kind_short(kind: Kind) -> &'static [u8] {
     match kind {
-        Kind::Gate => b"ZUSCHAUER",
-        Kind::Sponsors => b"SPONSOREN",
-        Kind::Donations => b"SPENDEN",
-        Kind::Sales | Kind::Purchases => b"TRANSFER",
-        Kind::Prizes => b"PR\x8eMIEN",
-        Kind::Interest | Kind::Charges => b"ZINSEN",
-        Kind::Wages => b"GEH\x8eLTER",
-        Kind::Administration => b"VERWALTUNG",
-        Kind::Stadium => b"STADION",
-        Kind::Building => b"AUSBAU",
-        Kind::Training => b"TRAINING",
-        Kind::Advertising => b"WERBUNG",
-        Kind::Other => b"SONSTIGES",
-        Kind::Credit => b"KREDIT",
+        Kind::Gate => text!(b"ZUSCHAUER"),
+        Kind::Sponsors => text!(b"SPONSOREN"),
+        Kind::Donations => text!(b"SPENDEN"),
+        Kind::Sales | Kind::Purchases => text!(b"TRANSFER"),
+        Kind::Prizes => text!(b"PR\x8eMIEN"),
+        Kind::Interest | Kind::Charges => text!(b"ZINSEN"),
+        Kind::Wages => text!(b"GEH\x8eLTER"),
+        Kind::Administration => text!(b"VERWALTUNG"),
+        Kind::Stadium => text!(b"STADION"),
+        Kind::Building => text!(b"AUSBAU"),
+        Kind::Training => text!(b"TRAINING"),
+        Kind::Advertising => text!(b"WERBUNG"),
+        Kind::Other => text!(b"SONSTIGES"),
+        Kind::Credit => text!(b"KREDIT"),
     }
 }
 
@@ -152,7 +153,7 @@ fn kind_short(kind: Kind) -> &'static [u8] {
 /// interest.
 fn text_short(text: Text) -> &'static [u8] {
     match text {
-        Text::WealthCharge => b"ABGABE",
+        Text::WealthCharge => text!(b"ABGABE"),
         text => kind_short(text.kind()),
     }
 }
@@ -254,12 +255,14 @@ const MONTHS_UPPER: [&[u8]; 12] = [
 
 /// A month's name in capitals.
 fn month_name(period: usize) -> Vec<u8> {
-    MONTHS_UPPER[ledger::month_of(period)].to_vec()
+    text!(MONTHS_UPPER[ledger::month_of(period)]).to_vec()
 }
 
 /// The first three letters of a month's name, for the season's table.
 fn month_short(period: usize) -> Vec<u8> {
-    MONTHS_UPPER[ledger::month_of(period)][..3].to_vec()
+    // German names have three letters or more; a translation may be shorter.
+    let name = text!(MONTHS_UPPER[ledger::month_of(period)]);
+    name[..name.len().min(3)].to_vec()
 }
 
 /// The year column `period` of the season that started in `start_year` lies in.
@@ -277,7 +280,7 @@ fn date_text(day: u16) -> Vec<u8> {
 fn lender_name(state: &GameState, lender: u16) -> Vec<u8> {
     match state.managers.get(usize::from(lender)) {
         Some(manager) if usize::from(lender) != BANK => text_to_upper_de(manager.name()),
-        _ => BANK_NAME.to_vec(),
+        _ => text!(BANK_NAME).to_vec(),
     }
 }
 
@@ -298,65 +301,73 @@ fn entry_text(state: &GameState, fmt: NumberFormat, e: &Entry) -> Vec<u8> {
     };
     let with = |head: &[u8], tail: Vec<u8>| [head, &tail].concat();
     match e.text {
-        Text::Unexplained => b"SONSTIGE BUCHUNG".to_vec(),
-        Text::GateLeague => with(b"HEIMSPIEL ", [club(), seen()].concat()),
-        Text::GateCup => with(b"DFB-POKAL ", [club(), seen()].concat()),
-        Text::GateCupAway => with(b"DFB-POKAL BEI ", [club(), seen()].concat()),
-        Text::GateEurope => with(b"EUROPAPOKAL ", [club(), seen()].concat()),
-        Text::GateFinal => with(b"ENDSPIEL ", club()),
-        Text::ShirtSponsor => b"TRIKOTSPONSOR".to_vec(),
+        Text::Unexplained => text!(b"SONSTIGE BUCHUNG").to_vec(),
+        Text::GateLeague => with(text!(b"HEIMSPIEL "), [club(), seen()].concat()),
+        Text::GateCup => with(text!(b"DFB-POKAL "), [club(), seen()].concat()),
+        Text::GateCupAway => with(text!(b"DFB-POKAL BEI "), [club(), seen()].concat()),
+        Text::GateEurope => with(text!(b"EUROPAPOKAL "), [club(), seen()].concat()),
+        Text::GateFinal => with(text!(b"ENDSPIEL "), club()),
+        Text::ShirtSponsor => text!(b"TRIKOTSPONSOR").to_vec(),
         Text::BoardSponsors => {
             let boards = number(fmt, i32::try_from(e.num).unwrap_or(0));
-            let noun: &[u8] = if e.num == 1 { b" BANDE)" } else { b" BANDEN)" };
-            [b"BANDENWERBUNG (".as_slice(), &boards, noun].concat()
+            let noun: &[u8] = if e.num == 1 {
+                text!(b" BANDE)")
+            } else {
+                text!(b" BANDEN)")
+            };
+            [text!(b"BANDENWERBUNG ("), &boards, noun].concat()
         }
-        Text::Television => b"FERNSEHGELDER".to_vec(),
-        Text::SponsorSubsidy => b"SPONSOR-ZUSCHUSS".to_vec(),
-        Text::SponsorBonus => b"ERFOLGSPR\x8eMIE DER SPONSOREN".to_vec(),
-        Text::Donations => b"SPENDEN".to_vec(),
-        Text::PlayerSold => with(b"VERKAUF ", player()),
-        Text::PlayerLeft => with(b"ABL\x99SE ", player()),
-        Text::SeasonBonus => b"SAISONPR\x8eMIE".to_vec(),
-        Text::TopScorer => b"TORJ\x8eGERPR\x8eMIE".to_vec(),
+        Text::Television => text!(b"FERNSEHGELDER").to_vec(),
+        Text::SponsorSubsidy => text!(b"SPONSOR-ZUSCHUSS").to_vec(),
+        Text::SponsorBonus => text!(b"ERFOLGSPR\x8eMIE DER SPONSOREN").to_vec(),
+        Text::Donations => text!(b"SPENDEN").to_vec(),
+        Text::PlayerSold => with(text!(b"VERKAUF "), player()),
+        Text::PlayerLeft => with(text!(b"ABL\x99SE "), player()),
+        Text::SeasonBonus => text!(b"SAISONPR\x8eMIE").to_vec(),
+        Text::TopScorer => text!(b"TORJ\x8eGERPR\x8eMIE").to_vec(),
         Text::FinalPrize => {
-            let cup = cup_names()[usize::from(e.arg).min(3)];
-            with(b"FINALPR\x8eMIE ", text_to_upper_de(cup))
+            let cup = text!(cup_names()[usize::from(e.arg).min(3)]);
+            with(text!(b"FINALPR\x8eMIE "), text_to_upper_de(cup))
         }
-        Text::CreditInterest => b"GUTHABENZINSEN".to_vec(),
-        Text::ManagersInterest => b"ZINSEN DER MITSPIELER".to_vec(),
+        Text::CreditInterest => text!(b"GUTHABENZINSEN").to_vec(),
+        Text::ManagersInterest => text!(b"ZINSEN DER MITSPIELER").to_vec(),
         Text::Wages => {
             let paid = number(fmt, i32::try_from(e.num).unwrap_or(0));
-            [b"GEH\x8eLTER (".as_slice(), &paid, b" SPIELER)"].concat()
+            [text!(b"GEH\x8eLTER ("), &paid, text!(b" SPIELER)")].concat()
         }
-        Text::Administration => b"VERWALTUNG".to_vec(),
-        Text::Travel => b"REISEKOSTEN".to_vec(),
-        Text::StadiumRunning => b"STADIONBETRIEB".to_vec(),
+        Text::Administration => text!(b"VERWALTUNG").to_vec(),
+        Text::Travel => text!(b"REISEKOSTEN").to_vec(),
+        Text::StadiumRunning => text!(b"STADIONBETRIEB").to_vec(),
         Text::Building => {
-            let item = BUILDINGS.get(usize::from(e.arg)).copied().unwrap_or(NONE);
-            with(b"STADIONAUSBAU: ", item.to_vec())
+            // i18n: asked BUILDINGS
+            let item = BUILDINGS
+                .get(usize::from(e.arg))
+                .map_or(NONE, |&item| text!(item));
+            with(text!(b"STADIONAUSBAU: "), item.to_vec())
         }
-        Text::TrainingRunning => b"TRAININGSBETRIEB".to_vec(),
+        Text::TrainingRunning => text!(b"TRAININGSBETRIEB").to_vec(),
         Text::TrainingCamp => {
             // The camp's name comes first: a narrow column keeps it and drops the bracket.
-            let camp = text_to_upper_de(super::training::camp_name(usize::from(e.arg)));
-            [camp.as_slice(), b" (TRAININGSLAGER)"].concat()
+            let camp = text!(super::training::camp_name(usize::from(e.arg)));
+            let camp = text_to_upper_de(camp);
+            [camp.as_slice(), text!(b" (TRAININGSLAGER)")].concat()
         }
-        Text::Advertising => b"WERBUNG".to_vec(),
-        Text::PlayerBought => with(b"KAUF ", player()),
-        Text::PlayerLoaned => with(b"LEIHE ", player()),
-        Text::LoanInterest => with(b"KREDITZINSEN ", lender_name(state, e.arg)),
-        Text::LoanInterestMonth => b"KREDITZINSEN (MONATSABRECHNUNG)".to_vec(),
-        Text::Overdraft => b"\x9aBERZIEHUNGSZINSEN".to_vec(),
-        Text::WealthCharge => b"VERM\x99GENSABGABE".to_vec(),
-        Text::ChristmasBonus => b"WEIHNACHTSGELD".to_vec(),
-        Text::Hooligans => b"RANDALE: SCH\x8eDEN".to_vec(),
-        Text::ForfeitFine => b"STRAFE F\x9aR SPIELWERTUNG".to_vec(),
-        Text::Restart => b"NEUANFANG".to_vec(),
-        Text::Rounding => b"AUSGLEICH".to_vec(),
-        Text::LoanTaken => with(b"KREDIT VON ", lender_name(state, e.arg)),
-        Text::LoanRepaid => with(b"TILGUNG AN ", lender_name(state, e.arg)),
-        Text::LoanGiven => with(b"KREDIT AN ", lender_name(state, e.arg)),
-        Text::LoanReturned => with(b"TILGUNG VON ", lender_name(state, e.arg)),
+        Text::Advertising => text!(b"WERBUNG").to_vec(),
+        Text::PlayerBought => with(text!(b"KAUF "), player()),
+        Text::PlayerLoaned => with(text!(b"LEIHE "), player()),
+        Text::LoanInterest => with(text!(b"KREDITZINSEN "), lender_name(state, e.arg)),
+        Text::LoanInterestMonth => text!(b"KREDITZINSEN (MONATSABRECHNUNG)").to_vec(),
+        Text::Overdraft => text!(b"\x9aBERZIEHUNGSZINSEN").to_vec(),
+        Text::WealthCharge => text!(b"VERM\x99GENSABGABE").to_vec(),
+        Text::ChristmasBonus => text!(b"WEIHNACHTSGELD").to_vec(),
+        Text::Hooligans => text!(b"RANDALE: SCH\x8eDEN").to_vec(),
+        Text::ForfeitFine => text!(b"STRAFE F\x9aR SPIELWERTUNG").to_vec(),
+        Text::Restart => text!(b"NEUANFANG").to_vec(),
+        Text::Rounding => text!(b"AUSGLEICH").to_vec(),
+        Text::LoanTaken => with(text!(b"KREDIT VON "), lender_name(state, e.arg)),
+        Text::LoanRepaid => with(text!(b"TILGUNG AN "), lender_name(state, e.arg)),
+        Text::LoanGiven => with(text!(b"KREDIT AN "), lender_name(state, e.arg)),
+        Text::LoanReturned => with(text!(b"TILGUNG VON "), lender_name(state, e.arg)),
     }
 }
 
@@ -538,22 +549,23 @@ fn tone(value: i32) -> u8 {
 /// and the steps through months and pages.
 fn button_labels(view: &View, sheets: usize) -> [(&'static [u8], bool); 8] {
     let mut labels: [(&[u8], bool); 8] = [(b"", false); 8];
+    // i18n: asked TABS
     for (i, tab) in TABS.into_iter().enumerate() {
-        labels[i] = (tab, view.page as usize == i);
+        labels[i] = (text!(tab), view.page as usize == i);
     }
     match view.page {
         Page::Season => {}
         Page::Month => {
-            labels[4].0 = STEP_BUTTONS[0];
-            labels[5].0 = STEP_BUTTONS[1];
+            labels[4].0 = text!(STEP_BUTTONS[0]);
+            labels[5].0 = text!(STEP_BUTTONS[1]);
         }
         Page::Statement => {
-            labels[3].0 = FILTER_BUTTON;
-            labels[4].0 = STEP_BUTTONS[0];
-            labels[5].0 = STEP_BUTTONS[1];
+            labels[3].0 = text!(FILTER_BUTTON);
+            labels[4].0 = text!(STEP_BUTTONS[0]);
+            labels[5].0 = text!(STEP_BUTTONS[1]);
             if sheets > 1 {
-                labels[6].0 = STEP_BUTTONS[2];
-                labels[7].0 = STEP_BUTTONS[3];
+                labels[6].0 = text!(STEP_BUTTONS[2]);
+                labels[7].0 = text!(STEP_BUTTONS[3]);
             }
         }
     }
@@ -621,11 +633,16 @@ fn season_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now
     let fmt = host.number_format();
     let (x, y, w, h) = TABLE;
     panel(host, x, y, w, h, false);
-    let mut head = SEASON_TITLE.to_vec();
+    let mut head = text!(SEASON_TITLE).to_vec();
     cat(&mut head, &season_name(state.start_year));
     title(host, &head, LEFT);
-    text_at(host, b"MONAT", LEFT, HEAD_Y, GOLD);
-    let heads = [INCOME, EXPENSES, BALANCE, LAST_YEAR];
+    text_at(host, text!(b"MONAT"), LEFT, HEAD_Y, GOLD);
+    let heads = [
+        text!(INCOME),
+        text!(EXPENSES),
+        text!(BALANCE),
+        text!(LAST_YEAR),
+    ];
     for (i, (head, right)) in heads.into_iter().zip(SEASON_COLS).enumerate() {
         right_text(host, head, right, HEAD_Y, if i == 3 { QUIET } else { GOLD });
     }
@@ -667,21 +684,21 @@ fn season_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now
     }
     let y = FIRST_Y + PERIODS as i16 * ROW;
     rule(host, LEFT, TABLE.0 + TABLE.2 - 6, y - 5);
-    text_at(host, SUM, LEFT, y + 3, GOLD);
+    text_at(host, text!(SUM), LEFT, y + 3, GOLD);
     cell(host, all[0], false, c0, w, y + 3, GOLD);
     cell(host, all[1], false, c1, w, y + 3, GOLD);
     cell(host, all[2], true, c2, w, y + 3, tone(all[2]));
     if let Some(past) = past {
         cell(host, all[3], true, c3, w, y + 3, QUIET);
-        let mut label = LAST_SEASON.to_vec();
+        let mut label = text!(LAST_SEASON).to_vec();
         cat(&mut label, &season_name(state.start_year.wrapping_sub(1)));
-        cat(&mut label, WHOLE);
+        cat(&mut label, text!(WHOLE));
         text_at(host, &label, LEFT, y + 3 + ROW, QUIET);
         let whole = result(&so_far(&past.sums, PERIODS - 1)).2;
         cell(host, whole, true, c3, w, y + 3 + ROW, QUIET);
     }
-    text_at(host, RUNNING_NOTE, LEFT, y + 3 + 3 * ROW, QUIET);
-    text_at(host, CREDIT_NOTE, LEFT, y + 3 + 4 * ROW, QUIET);
+    text_at(host, text!(RUNNING_NOTE), LEFT, y + 3 + 3 * ROW, QUIET);
+    text_at(host, text!(CREDIT_NOTE), LEFT, y + 3 + 4 * ROW, QUIET);
 
     chart_draw(host, book, &sums, now);
     let debts = credit_sum(
@@ -690,14 +707,14 @@ fn season_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now
         None,
     );
     let status = [
-        (8, [ACCOUNT, b" "].concat(), TEXT),
+        (8, [text!(ACCOUNT), b" "].concat(), TEXT),
         (56, money(fmt, book.balance()), GOLD),
-        (128, [DEBTS, b" "].concat(), TEXT),
+        (128, [text!(DEBTS), b" "].concat(), TEXT),
         (168, money(fmt, debts), QUIET),
     ];
     let labels = button_labels(view, 1);
     bar(host, &status, &labels);
-    text_at(host, SEASON_HINT, 8, BUTTON_Y[1] + 8, QUIET);
+    text_at(host, text!(SEASON_HINT), 8, BUTTON_Y[1] + 8, QUIET);
 }
 
 /// The chart beside the season's table: a bar up for the income and one down for the
@@ -706,7 +723,7 @@ fn season_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now
 fn chart_draw(host: &mut Host, book: &Book, sums: &Sums, now: usize) {
     let (x, y, w, h) = CHART;
     panel(host, x, y, w, h, false);
-    title(host, COURSE, CHART.0 + 5);
+    title(host, text!(COURSE), CHART.0 + 5);
     let past = book.previous.as_ref();
     let months: Vec<(i32, i32)> = (0..PERIODS)
         .map(|p| {
@@ -730,7 +747,13 @@ fn chart_draw(host: &mut Host, book: &Book, sums: &Sums, now: usize) {
         .unwrap_or(0)
         .max(1);
     let high = |value: i32| (i64::from(value.max(0)) * i64::from(BARS_H) / i64::from(most)) as i16;
-    text_at(host, INCOME, CHART.0 + 5, HEAD_Y, GAIN);
+    text_at(host, text!(INCOME), CHART.0 + 5, HEAD_Y, GAIN);
+    // The first letters of the months, July first; a translation that is not one letter
+    // per month is not used.
+    let letters = match text!(MONTH_LETTERS) {
+        letters if letters.len() == PERIODS => letters,
+        _ => MONTH_LETTERS,
+    };
     for (p, (&(income, expenses), &(income_before, expenses_before))) in
         months.iter().zip(&before).enumerate()
     {
@@ -763,7 +786,7 @@ fn chart_draw(host: &mut Host, book: &Book, sums: &Sums, now: usize) {
             line(host, x - 1, up, x + BAR_W, up, TEXT);
             line(host, x - 1, down, x + BAR_W, down, TEXT);
         }
-        let letter = &MONTH_LETTERS[p..=p];
+        let letter = &letters[p..=p];
         let color = if p == now { GOLD } else { QUIET };
         text_at(host, letter, x, BARS_ZERO + BARS_H as i16 + 9, color);
     }
@@ -778,7 +801,7 @@ fn chart_draw(host: &mut Host, book: &Book, sums: &Sums, now: usize) {
     );
     text_at(
         host,
-        EXPENSES,
+        text!(EXPENSES),
         CHART.0 + 5,
         BARS_ZERO + BARS_H as i16 + 19,
         LOSS,
@@ -787,7 +810,7 @@ fn chart_draw(host: &mut Host, book: &Book, sums: &Sums, now: usize) {
     // The course of the account: the balance at the end of each month, between the lowest
     // and the highest of them.
     let label_y = COURSE_TOP - 6;
-    text_at(host, ACCOUNT, CHART.0 + 5, label_y, GOLD);
+    text_at(host, text!(ACCOUNT), CHART.0 + 5, label_y, GOLD);
     let course: Vec<i32> = (0..=now.min(PERIODS - 1))
         .map(|p| book.closing(p))
         .collect();
@@ -796,7 +819,7 @@ fn chart_draw(host: &mut Host, book: &Book, sums: &Sums, now: usize) {
         // The quiet line's name, below the chart.
         right_text(
             host,
-            LAST_YEAR,
+            text!(LAST_YEAR),
             CHART.0 + CHART.2 - 4,
             COURSE_BOTTOM + 11,
             QUIET,
@@ -888,8 +911,8 @@ fn month_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now:
     let (x, y, w, h) = MAIN;
     panel(host, x, y, w, h, false);
     let month = view.month;
-    let mut head = MONTH_TITLE.to_vec();
-    cat(&mut head, MONTHS[ledger::month_of(month)]);
+    let mut head = text!(MONTH_TITLE).to_vec();
+    cat(&mut head, text!(MONTHS[ledger::month_of(month)]));
     cat(
         &mut head,
         format!(" {}", year_of(month, state.start_year)).as_bytes(),
@@ -904,11 +927,16 @@ fn month_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now:
     let colors = [TEXT, QUIET, TEXT, QUIET];
     let mut left_over = [0i32; 4];
     for (name, head_y, kinds, sign) in [
-        (INCOME, INCOME_HEAD_Y, &Kind::INCOME[..], 1),
-        (EXPENSES, EXPENSES_HEAD_Y, &Kind::EXPENSES[..], -1),
+        (text!(INCOME), INCOME_HEAD_Y, &Kind::INCOME[..], 1),
+        (text!(EXPENSES), EXPENSES_HEAD_Y, &Kind::EXPENSES[..], -1),
     ] {
         text_at(host, name, LEFT, head_y, GOLD);
-        let heads: [&[u8]; 4] = [&month_name(month), LAST_YEAR, SEASON, LAST_YEAR];
+        let heads: [&[u8]; 4] = [
+            &month_name(month),
+            text!(LAST_YEAR),
+            text!(SEASON),
+            text!(LAST_YEAR),
+        ];
         for (i, head) in heads.into_iter().enumerate() {
             let color = if i % 2 == 0 { GOLD } else { QUIET };
             right_text(host, head, MONTH_COLS[i], head_y, color);
@@ -941,7 +969,7 @@ fn month_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now:
             }
         }
         let y = head_y + (kinds.len() as i16 + 1) * ROW + 2;
-        text_at(host, &[SUM, b" ", name].concat(), LEFT, y, GOLD);
+        text_at(host, &[text!(SUM), b" ", name].concat(), LEFT, y, GOLD);
         for (c, value) in all.into_iter().enumerate() {
             let color = if c % 2 == 0 { GOLD } else { QUIET };
             cell(host, value, false, MONTH_COLS[c], MONTH_COL_W[c], y, color);
@@ -949,7 +977,7 @@ fn month_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now:
         }
     }
     rule(host, LEFT, right, RESULT_Y - 7);
-    text_at(host, BALANCE, LEFT, RESULT_Y, GOLD);
+    text_at(host, text!(BALANCE), LEFT, RESULT_Y, GOLD);
     for (c, value) in left_over.into_iter().enumerate() {
         let color = if c % 2 == 0 { tone(value) } else { QUIET };
         cell(
@@ -970,13 +998,21 @@ fn month_draw(host: &mut Host, state: &GameState, book: &Book, view: &View, now:
     };
     let credits = sums[month][Kind::Credit as usize];
     let status = [
-        (8, [START, &money(fmt, opening)].concat(), TEXT),
-        (98, [CREDITS, &amount(fmt, credits, true)].concat(), QUIET),
-        (176, [END, &money(fmt, book.closing(month))].concat(), GOLD),
+        (8, [text!(START), &money(fmt, opening)].concat(), TEXT),
+        (
+            98,
+            [text!(CREDITS), &amount(fmt, credits, true)].concat(),
+            QUIET,
+        ),
+        (
+            176,
+            [text!(END), &money(fmt, book.closing(month))].concat(),
+            GOLD,
+        ),
     ];
     let labels = button_labels(view, 1);
     bar(host, &status, &labels);
-    text_at(host, MONTH_HINT, BUTTON_X[2], BUTTON_Y[1] + 8, QUIET);
+    text_at(host, text!(MONTH_HINT), BUTTON_X[2], BUTTON_Y[1] + 8, QUIET);
 }
 
 /// The kind of the month's page under the pointer.
@@ -1014,33 +1050,33 @@ fn statement_draw(
     let fmt = host.number_format();
     let (x, y, w, h) = MAIN;
     panel(host, x, y, w, h, false);
-    let mut head = STATEMENT_TITLE.to_vec();
+    let mut head = text!(STATEMENT_TITLE).to_vec();
     match view.period {
         Some(p) => {
-            cat(&mut head, MONTHS[ledger::month_of(p)]);
+            cat(&mut head, text!(MONTHS[ledger::month_of(p)]));
             cat(
                 &mut head,
                 format!(" {}", year_of(p, state.start_year)).as_bytes(),
             );
         }
         None => {
-            cat(&mut head, WHOLE_SEASON);
+            cat(&mut head, text!(WHOLE_SEASON));
             cat(&mut head, &season_name(state.start_year));
         }
     }
     title(host, &head, LEFT);
-    text_at(host, DATE, DAY_X, HEAD_Y, GOLD);
-    text_at(host, BOOKING, TEXT_X, HEAD_Y, GOLD);
+    text_at(host, text!(DATE), DAY_X, HEAD_Y, GOLD);
+    text_at(host, text!(BOOKING), TEXT_X, HEAD_Y, GOLD);
     // A statement of one kind needs neither the kind's column nor the balance.
     let text_width = match view.filter {
         Some(_) => AMOUNT_RIGHT - 48 - TEXT_X,
         None => {
-            text_at(host, KIND, KIND_X, HEAD_Y, GOLD);
-            right_text(host, ACCOUNT, BALANCE_RIGHT, HEAD_Y, GOLD);
+            text_at(host, text!(KIND), KIND_X, HEAD_Y, GOLD);
+            right_text(host, text!(ACCOUNT), BALANCE_RIGHT, HEAD_Y, GOLD);
             KIND_X - TEXT_X - 3
         }
     };
-    right_text(host, AMOUNT, AMOUNT_RIGHT, HEAD_Y, GOLD);
+    right_text(host, text!(AMOUNT), AMOUNT_RIGHT, HEAD_Y, GOLD);
     rule(host, LEFT, MAIN.0 + MAIN.2 - 6, HEAD_Y + 2);
 
     let lines = statement(book, view.period, view.filter, now);
@@ -1058,7 +1094,9 @@ fn statement_draw(
                 }
             }
             None => {
-                let mut note = line.note.to_vec();
+                // The note is kept and compared in German and asked for here.
+                // i18n: asked BOOK_START, SEASON_START, CARRIED, MONTH_END, TODAY
+                let mut note = text!(line.note).to_vec();
                 if let (Some(kind), true) = (view.filter, line.note == SUM) {
                     cat(&mut note, b" ");
                     cat(&mut note, kind_name(kind));
@@ -1090,13 +1128,14 @@ fn statement_draw(
         }
     }
 
-    let filter = view.filter.map_or(ALL_KINDS, kind_name);
-    let mut page = PAGE.to_vec();
+    let filter = view.filter.map_or(text!(ALL_KINDS), kind_name);
+    let mut page = text!(PAGE).to_vec();
     cat(&mut page, &number(fmt, sheet as i32 + 1));
-    cat(&mut page, OF);
+    // i18n: asked OF
+    cat(&mut page, text!(OF));
     cat(&mut page, &number(fmt, sheets as i32));
     let status = [
-        (8, [KIND, b": ", filter].concat(), TEXT),
+        (8, [text!(KIND), b": ", filter].concat(), TEXT),
         (188, page, QUIET),
     ];
     let labels = button_labels(view, sheets);

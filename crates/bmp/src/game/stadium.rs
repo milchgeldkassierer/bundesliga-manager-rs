@@ -11,6 +11,7 @@ use bmp_game::rng::{format_long_thousands, ldiv, lmul};
 use bmp_game::scene_kits::club_colours;
 use bmp_game::stadium_view::{self, StadiumView};
 use bmp_game::state::{GameState, Manager, STADIUM_QUALITY_LEVELS, STADIUM_SIZE_LEVELS};
+use bmp_i18n::text;
 
 use super::widgets::{TextButtons, ui_dialog_box, ui_value_spinner, ui_wait_right_click_button};
 use super::{GAME_OPTION_A, GAME_OPTION_B, Session, currency};
@@ -319,18 +320,14 @@ pub fn status_row(
             )
         }
         4..=7 => {
-            let names: &[&[u8]] = if Manager::stadium_item_is_quality(r - 1) {
+            let names: &[&'static [u8]] = if Manager::stadium_item_is_quality(r - 1) {
                 &QUALITY_NAMES
             } else {
                 &SIZE_NAMES
             };
-            let name = |v: i32| {
-                names
-                    .get(v as u16 as usize)
-                    .copied()
-                    .unwrap_or(b"")
-                    .to_vec()
-            };
+            // i18n: asked QUALITY_NAMES, SIZE_NAMES
+            let name =
+                |v: i32| text!(names.get(v as u16 as usize).copied().unwrap_or(b"")).to_vec();
             let [cur, pend] = s[r - 1];
             (name(cur), (pend != 0).then(|| name(cur.wrapping_add(pend))))
         }
@@ -360,7 +357,7 @@ pub fn status_row(
             let mut fw = fmt;
             fw.pad_width = 2;
             let mut w = format_long_thousands(i32::from(m.build_days[r - 1] / 7 + 1), fw);
-            w.extend_from_slice(WEEKS_SHORT);
+            w.extend_from_slice(text!(WEEKS_SHORT));
             Some(w)
         }
         _ => None,
@@ -378,7 +375,7 @@ fn stadium_draw_status_panel(host: &mut Host, state: &GameState, balance_only: b
     host.number_no_separators = false;
     fill(host, 0x9a, 0x59, 0x120, 0x5e, 8);
     let t = money_text(
-        BALANCE,
+        text!(BALANCE),
         display(m.balance),
         host.number_format(),
         b"",
@@ -389,11 +386,12 @@ fn stadium_draw_status_panel(host: &mut Host, state: &GameState, balance_only: b
         return;
     }
     fill(host, 7, 0x69, 0x11f, 0xb8, 8);
-    text_at(host, NOW, 0x76, 0x6f, 1);
-    text_at(host, AFTER, 0xc0, 0x6f, 1);
-    for (r, label) in ROW_LABELS.iter().enumerate() {
+    text_at(host, text!(NOW), 0x76, 0x6f, 1);
+    text_at(host, text!(AFTER), 0xc0, 0x6f, 1);
+    // i18n: asked ROW_LABELS
+    for (r, &label) in ROW_LABELS.iter().enumerate() {
         let y = 0x77 + 8 * r as i16;
-        text_at(host, label, 0xa, y, 2);
+        text_at(host, text!(label), 0xa, y, 2);
         let (now, after, weeks) = status_row(m, r, host.number_format(), host.mod2026);
         text_at(host, &now, 0x76, y, 2);
         let (after, color) = match after {
@@ -464,21 +462,21 @@ pub fn status_line_show(host: &mut Host, session: &mut Session, text: StatusText
     }
     let (t, prompt) = match text {
         StatusText::None => return,
-        StatusText::Stadium(i) => (ROW_HELP[i.min(9)].to_vec(), false),
+        StatusText::Stadium(i) => (text!(ROW_HELP[i.min(9)]).to_vec(), false),
         StatusText::BankCredit(v) => {
-            let mut t = b"Kredit zu ".to_vec();
+            let mut t = text!(b"Kredit zu ").to_vec();
             t.extend_from_slice(&num(host, v));
-            t.extend_from_slice(b"% aufnehmen.");
+            t.extend_from_slice(text!(b"% aufnehmen."));
             (t, false)
         }
         StatusText::ManagerCredit(name) => {
-            let mut t = b"Kredit von ".to_vec();
+            let mut t = text!(b"Kredit von ").to_vec();
             t.extend_from_slice(name);
-            t.extend_from_slice(b" aufnehmen.");
+            t.extend_from_slice(text!(b" aufnehmen."));
             (t, false)
         }
         StatusText::Prompt(p) => (p.to_vec(), true),
-        StatusText::CampLegend(i) => (CAMP_LEGEND[i.min(4)].to_vec(), false),
+        StatusText::CampLegend(i) => (text!(CAMP_LEGEND[i.min(4)]).to_vec(), false),
         StatusText::CampPrice(name, price) => {
             let t = if price != 0 {
                 camp_price_text(name, price, host.number_format(), host.mod2026)
@@ -515,7 +513,7 @@ fn stadium_expansion_order(
     let cur = current(state);
     let m = &state.managers[cur];
     if m.balance.wrapping_sub(cost) < 0 {
-        ui_dialog_box(host, b"Zu wenig", b"Kleingeld vorhanden...")?;
+        ui_dialog_box(host, text!(b"Zu wenig"), text!(b"Kleingeld vorhanden..."))?;
         return Ok(-1);
     }
     let [it_cur, it_pend] = m.stadium[aa - 1];
@@ -528,19 +526,22 @@ fn stadium_expansion_order(
     host.set_font(2);
     host.number_no_separators = false;
     let (l1, l2) = if aa < 4 {
-        let mut l1 = EXPAND_BY.to_vec();
+        let mut l1 = text!(EXPAND_BY).to_vec();
         l1.extend_from_slice(&num(host, amount));
-        l1.extend_from_slice(EXPAND_TO);
+        l1.extend_from_slice(text!(EXPAND_TO));
         let mut l2 = num(host, amount.wrapping_add(total));
         l2.push(b' ');
-        l2.extend_from_slice(ROW_LABELS[aa]);
+        l2.extend_from_slice(text!(ROW_LABELS[aa]));
         (l1, l2)
     } else if aa < 6 {
-        (NEW_SIZE.to_vec(), SIZE_NAMES[amount as usize & 3].to_vec())
+        (
+            text!(NEW_SIZE).to_vec(),
+            text!(SIZE_NAMES[amount as usize & 3]).to_vec(),
+        )
     } else {
         (
-            NEW_STATUS.to_vec(),
-            QUALITY_NAMES[(amount as usize).min(QUALITY_NAMES.len() - 1)].to_vec(),
+            text!(NEW_STATUS).to_vec(),
+            text!(QUALITY_NAMES[(amount as usize).min(QUALITY_NAMES.len() - 1)]).to_vec(),
         )
     };
     centered(host, &l1, 0x97, 0x120, 0x25, 2, 0xff);
@@ -554,7 +555,7 @@ fn stadium_expansion_order(
         0xff,
     );
     let l3 = money_text(
-        COSTS_2,
+        text!(COSTS_2),
         display(cost),
         host.number_format(),
         b"",
@@ -562,17 +563,18 @@ fn stadium_expansion_order(
     );
     centered(host, &l3, 0x97, 0x120, 0x37, 2, 0xff);
     let l4 = if rest == 0 {
-        BUILD_TIME
+        text!(BUILD_TIME)
     } else {
-        BUILD_TIME_TOTAL
+        text!(BUILD_TIME_TOTAL)
     };
     centered(host, l4, 0x97, 0x120, 0x40, 2, 0xff);
     let mut l5 = num(host, days / 7 + 1);
-    l5.extend_from_slice(WEEKS);
+    l5.extend_from_slice(text!(WEEKS));
     centered(host, &l5, 0x97, 0x120, 0x49, 1, 0);
     let mut buttons = TextButtons::default();
-    buttons.register(host, 0x9e, 0x51, YES, 0x12);
-    buttons.register(host, 0xe3, 0x51, NO, 1);
+    buttons.register(host, 0x9e, 0x51, text!(YES), 0x12);
+    // i18n: asked NO
+    buttons.register(host, 0xe3, 0x51, text!(NO), 1);
     let r = loop {
         host.input_poll_mouse()?;
         let (mx, my) = host.mouse_xy();
@@ -647,8 +649,12 @@ fn price_text(
     per_1000: bool,
     mod2026: bool,
 ) -> Vec<u8> {
-    let per = if per_1000 { PER_1000 } else { PER_POINT };
-    money_text(COSTS, amount, fmt, per, mod2026)
+    let per = if per_1000 {
+        text!(PER_1000)
+    } else {
+        text!(PER_POINT)
+    };
+    money_text(text!(COSTS), amount, fmt, per, mod2026)
 }
 
 /// `"<camp>, <price> DM/Woche."` of the status line.
@@ -658,7 +664,13 @@ fn camp_price_text(
     fmt: bmp_game::rng::NumberFormat,
     mod2026: bool,
 ) -> Vec<u8> {
-    money_text(&[name, b", "].concat(), price, fmt, PER_WEEK, mod2026)
+    money_text(
+        &[name, b", "].concat(),
+        price,
+        fmt,
+        text!(PER_WEEK),
+        mod2026,
+    )
 }
 
 /// Handles a click on row `aa` (1..8) of the status table. Returns the result
@@ -674,14 +686,18 @@ fn handle_row(
     // For the ticket price (aa == 8) the original reads FAR:5787, the byte
     // after the seven construction locks, which nothing in the port models.
     if aa < 8 && state.construction[aa - 1] != 0 {
-        ui_dialog_box(host, b"Im Moment keine", b"Baufirma aufzutreiben.")?;
+        ui_dialog_box(
+            host,
+            text!(b"Im Moment keine"),
+            text!(b"Baufirma aufzutreiben."),
+        )?;
         return Ok(None);
     }
     let cur = current(state);
     let cap_left = capacity_left(&state.managers[cur], aa);
     fill(host, 0x97, 0x10, 0x120, 0x5f, 8);
     host.set_font(2);
-    centered(host, ROW_HELP[aa], 0x97, 0x120, 0x16, 0xb, 0);
+    centered(host, text!(ROW_HELP[aa]), 0x97, 0x120, 0x16, 0xb, 0);
     line(host, 0x97, 0x18, 0x120, 0x18, 0xb);
     let price = PRICES.get(aa).copied().unwrap_or(0);
     let t = if aa < 8 {
@@ -696,15 +712,15 @@ fn handle_row(
         if aa < 4 {
             let afford = lmul(ldiv(state.managers[cur].balance, price), 1000).max(0);
             if afford == 0 {
-                ui_dialog_box(host, b"Kein Geld f}r", b"neue Pl{tze da...")?;
+                ui_dialog_box(host, text!(b"Kein Geld f}r"), text!(b"neue Pl{tze da..."))?;
                 break 'body;
             }
             max = cap_left.min(afford);
-            let mut t = MAX_SIZE.to_vec();
+            let mut t = text!(MAX_SIZE).to_vec();
             t.extend_from_slice(&num(host, max));
             text_at(host, &t, 0x9a, 0x50, 1);
             let t = money_text(
-                COSTS_2,
+                text!(COSTS_2),
                 display(lmul(price, max / 1000)),
                 host.number_format(),
                 b".",
@@ -768,15 +784,15 @@ fn choose_level(
     let m = &state.managers[cur_m];
     let cur = m.stadium_level(aa - 1);
     let quality = Manager::stadium_item_is_quality(aa - 1);
-    let names: &[&[u8]] = if quality { &QUALITY_NAMES } else { &SIZE_NAMES };
+    let names: &[&'static [u8]] = if quality { &QUALITY_NAMES } else { &SIZE_NAMES };
     let top = names.len() as i16 - 1;
     if top == cur {
-        ui_dialog_box(host, b"Was denn...?", b"NOCH besser ???")?;
+        ui_dialog_box(host, text!(b"Was denn...?"), text!(b"NOCH besser ???"))?;
         return Ok(-1);
     }
     let afford = ldiv(m.balance, price);
     if afford <= 0 {
-        ui_dialog_box(host, b"Da m}ssen Sie erst", b"noch sparen...")?;
+        ui_dialog_box(host, text!(b"Da m}ssen Sie erst"), text!(b"noch sparen..."))?;
         return Ok(-1);
     }
     let mut lim = i32::from(top).min(afford) + i32::from(cur);
@@ -788,7 +804,8 @@ fn choose_level(
     for l in first..=top {
         let y = 7 * l + base_y;
         let color = if l > cur && i32::from(l) <= lim { 1 } else { 3 };
-        text_at(host, names[l as usize], 0x9a, y, color);
+        // i18n: asked QUALITY_NAMES, SIZE_NAMES
+        text_at(host, text!(names[l as usize]), 0x9a, y, color);
         if l > cur || cur == 0 {
             let t = money_text(
                 b"",
@@ -800,14 +817,14 @@ fn choose_level(
             text_at(host, &t, 0xd8, y, color);
         }
     }
-    let lim_name = names[lim as usize];
+    let lim_name = text!(names[lim as usize]);
     let max_row: i16 = if quality { 4 } else { 2 };
     host.number_pad = 1;
-    let mut t = MAX_STATUS.to_vec();
+    let mut t = text!(MAX_STATUS).to_vec();
     t.extend_from_slice(lim_name);
     text_at(host, &t, 0x9a, 0x50, 1);
     let t = money_text(
-        COSTS_OPEN,
+        text!(COSTS_OPEN),
         display(lmul(lim - i32::from(cur), price)),
         host.number_format(),
         b")",

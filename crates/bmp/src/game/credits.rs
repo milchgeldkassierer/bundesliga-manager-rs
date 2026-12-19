@@ -9,6 +9,7 @@ use bmp_game::finance::{BANK, CreditField, credit_sum, credit_take};
 use bmp_game::ledger::Text;
 use bmp_game::rng::{format_long_thousands, ldiv, lmul};
 use bmp_game::state::{Credit, GameState};
+use bmp_i18n::text;
 
 use super::stadium::{StatusText, status_line_show};
 use super::start_menu::Pictures;
@@ -98,13 +99,13 @@ pub fn credit_lines(c: &Credit, fmt: bmp_game::rng::NumberFormat, mod2026: bool)
     l1.extend_from_slice(b" (");
     l1.extend_from_slice(&f(i32::from(c.rate), false));
     l1.extend_from_slice(b"%)");
-    let mut l2 = DUE_ON.to_vec();
+    let mut l2 = text!(DUE_ON).to_vec();
     l2.extend_from_slice(&f(i32::from(c.payment_day), false));
     l2.push(b'.');
     l2.extend_from_slice(&f(i32::from(c.due_month) + 1, false));
     l2.push(b'.');
     l2.extend_from_slice(&f(i32::from(c.due_year), true));
-    let mut l3 = INTEREST_PER_MONTH.to_vec();
+    let mut l3 = text!(INTEREST_PER_MONTH).to_vec();
     l3.extend_from_slice(&f(display(c.interest_payment), false));
     l3.extend_from_slice(currency(mod2026));
     [l1, l2, l3]
@@ -130,16 +131,21 @@ fn money_text(
 /// `"maxmimal 4 Mio. DM"` (sic) from the bank.
 fn limit_line(bank: bool, mod2026: bool) -> Vec<u8> {
     let head: &[u8] = if bank {
-        b"maxmimal 4 Mio."
+        text!(b"maxmimal 4 Mio.")
     } else {
-        b"maximal 1 Mio."
+        text!(b"maximal 1 Mio.")
     };
     [head, currency(mod2026)].concat()
 }
 
 /// The last line of the usury dialog, `"von 1.000.000 DM belegt."`.
 fn usury_fine_line(mod2026: bool) -> Vec<u8> {
-    [b"von 1.000.000", currency(mod2026), b" belegt."].concat()
+    [
+        text!(b"von 1.000.000"),
+        currency(mod2026),
+        text!(b" belegt."),
+    ]
+    .concat()
 }
 
 /// Lists the used loan slots of `lender` (`None` only clears the separator
@@ -186,13 +192,13 @@ fn credit_summary_draw(host: &mut Host, state: &GameState) {
     line(host, 0x97, 0x9f, 0x102, 0x9f, 6);
     host.number_no_separators = false;
     let amount = |host: &Host, v: i32| money_text(b"", v, host.number_format(), host.mod2026);
-    centered(host, BALANCE, 0x72);
+    centered(host, text!(BALANCE), 0x72);
     let t = amount(host, m.balance);
     centered(host, &t, 0x7e);
-    centered(host, TOTAL_DEBTS, 0x8d);
+    centered(host, text!(TOTAL_DEBTS), 0x8d);
     let t = amount(host, credit_sum(m, CreditField::Principal, None));
     centered(host, &t, 0x99);
-    centered(host, INTEREST_MONTH, 0xa8);
+    centered(host, text!(INTEREST_MONTH), 0xa8);
     let t = amount(host, credit_sum(m, CreditField::Interest, None));
     centered(host, &t, 0xb4);
 }
@@ -204,6 +210,20 @@ fn restore_status_strip(host: &mut Host) {
         host.g
             .blit_bitmap_or_restore_page2(work, 0, 0xd9, screen, 0, 0xd9, 0x10b, 0xa);
     }
+}
+
+/// Shows the loan prompt `german` in the game's language on the status line and returns the
+/// x of the number typed after it: `x`, which the original has fixed behind the German
+/// prompt, moved by what a translated prompt is wider or narrower.
+fn prompt_show(host: &mut Host, session: &mut Session, german: &'static [u8], x: i16) -> i16 {
+    // i18n: asked ASK_AMOUNT, ASK_MONTHS, ASK_RATE
+    let shown = text!(german);
+    status_line_show(host, session, StatusText::Prompt(shown));
+    if std::ptr::eq(german, shown) {
+        return x;
+    }
+    // The status line has set its font.
+    x + host.g.rastport_text_width(&host.rp, shown) - host.g.rastport_text_width(&host.rp, german)
 }
 
 /// Why a loan request is refused.
@@ -250,8 +270,8 @@ fn take_loan(
     lender: usize,
     row: usize,
 ) -> Run<()> {
-    status_line_show(host, session, StatusText::Prompt(ASK_AMOUNT));
-    let amount = internal(ui_input_number(host, 0xba, 0xe1, 7, 0xb, 0xff)?);
+    let x = prompt_show(host, session, ASK_AMOUNT, 0xba);
+    let amount = internal(ui_input_number(host, x, 0xe1, 7, 0xb, 0xff)?);
     restore_status_strip(host);
     let mut refused = false;
     let lender_name = state.managers[lender.min(3)].name().to_vec();
@@ -263,37 +283,37 @@ fn take_loan(
                 refused = if GAME_OPTION_A == 1 {
                     dialog_okay(
                         host,
-                        b"So viel Geld",
-                        b"besitzt",
+                        text!(b"So viel Geld"),
+                        text!(b"besitzt"),
                         &lender_name,
-                        b"gar nicht...",
+                        text!(b"gar nicht..."),
                     )?
                 } else {
                     dialog_okay(
                         host,
                         &lender_name,
-                        b"So viel Geld",
-                        b"besitzt",
-                        b"gar nicht...",
+                        text!(b"So viel Geld"),
+                        text!(b"besitzt"),
+                        text!(b"gar nicht..."),
                     )?
                 };
             }
             LoanRefusal::ManagerLimit => {
                 refused = dialog_okay(
                     host,
-                    b"Sie k|nnen nur",
+                    text!(b"Sie k|nnen nur"),
                     &limit_line(false, mod2026),
-                    b"Kredit von einem",
-                    b"Mitspieler aufnehmen.",
+                    text!(b"Kredit von einem"),
+                    text!(b"Mitspieler aufnehmen."),
                 )?;
             }
             LoanRefusal::BankLimit => {
                 refused = dialog_okay(
                     host,
-                    b"Sie k|nnen nur",
+                    text!(b"Sie k|nnen nur"),
                     &limit_line(true, mod2026),
-                    b"Kredit von der",
-                    b"Bank aufnehmen.",
+                    text!(b"Kredit von der"),
+                    text!(b"Bank aufnehmen."),
                 )?;
             }
         }
@@ -301,41 +321,41 @@ fn take_loan(
     host.set_font(1);
     if !refused && amount != 0 {
         let (months, rate) = if lender != BANK {
-            status_line_show(host, session, StatusText::Prompt(ASK_MONTHS));
-            let months = ui_input_number(host, 0xd2, 0xe1, 2, 0xb, 0)?;
+            let x = prompt_show(host, session, ASK_MONTHS, 0xd2);
+            let months = ui_input_number(host, x, 0xe1, 2, 0xb, 0)?;
             restore_status_strip(host);
             if months > 24 {
-                refused = ui_dialog_box(host, b"Maximal", b"24 Monate.")?;
+                refused = ui_dialog_box(host, text!(b"Maximal"), text!(b"24 Monate."))?;
             }
             let mut rate = 0;
             if !refused && months != 0 {
-                status_line_show(host, session, StatusText::Prompt(ASK_RATE));
-                rate = ui_input_number(host, 0xaf, 0xe1, 2, 0xb, 0)?;
+                let x = prompt_show(host, session, ASK_RATE, 0xaf);
+                rate = ui_input_number(host, x, 0xe1, 2, 0xb, 0)?;
                 restore_status_strip(host);
                 if rate > 13 {
                     // No fine is actually charged.
                     dialog_okay(
                         host,
-                        b"Wegen Wucher werden Sie",
-                        b"mit einer",
-                        b"Disziplinarstrafe von",
+                        text!(b"Wegen Wucher werden Sie"),
+                        text!(b"mit einer"),
+                        text!(b"Disziplinarstrafe von"),
                         &usury_fine_line(mod2026),
                     )?;
                     refused = dialog_okay(
                         host,
-                        b"Okay...",
-                        b"War nur ein Scherz...",
-                        b"Das war aber trotzdem",
-                        b"kein fairer Zug...",
+                        text!(b"Okay..."),
+                        text!(b"War nur ein Scherz..."),
+                        text!(b"Das war aber trotzdem"),
+                        text!(b"kein fairer Zug..."),
                     )?;
                 }
                 if rate < 3 {
                     refused = dialog_okay(
                         host,
-                        b"Mindest-Prozentsatz:",
-                        b"l}cherliche",
-                        b"minimale",
-                        b"3 Prozent.",
+                        text!(b"Mindest-Prozentsatz:"),
+                        text!(b"l}cherliche"),
+                        text!(b"minimale"),
+                        text!(b"3 Prozent."),
                     )?;
                 }
             }
@@ -358,7 +378,7 @@ fn take_loan(
                 }
                 credit_summary_draw(host, state);
             } else {
-                ui_dialog_box(host, b"Schon 3 Kredite", b"aufgenommen.")?;
+                ui_dialog_box(host, text!(b"Schon 3 Kredite"), text!(b"aufgenommen."))?;
             }
         }
     }
@@ -429,12 +449,12 @@ pub fn screen_credits(
     let mut lender = BANK;
     credit_list_draw(host, state, Some(lender));
     host.set_font(1);
-    text_at(host, TABLE_HEADER, 0xa0, 0x18, 1);
+    text_at(host, text!(TABLE_HEADER), 0xa0, 0x18, 1);
     host.number_pad = 2;
     for r in 0..6i16 {
         let y = 0x25 + 11 * r;
         let mut t = num(host, i32::from(3 * (r + 1)));
-        t.extend_from_slice(MONTHS);
+        t.extend_from_slice(text!(MONTHS));
         text_at(host, &t, 0xa0 - 3 * i16::from(r > 2), y, 2);
         let mut t = num(host, i32::from(state.interest_rates[r as usize]));
         t.push(b'%');
@@ -490,8 +510,8 @@ pub fn screen_credits(
                     host.set_font(2);
                     let m = &state.managers[cur];
                     for (label, field, y) in [
-                        (DEBTS_HERE, CreditField::Principal, 0x8f),
-                        (INTEREST_HERE, CreditField::Interest, 0x98),
+                        (text!(DEBTS_HERE), CreditField::Principal, 0x8f),
+                        (text!(INTEREST_HERE), CreditField::Interest, 0x98),
                     ] {
                         let t = money_text(
                             label,

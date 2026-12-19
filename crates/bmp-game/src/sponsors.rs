@@ -16,6 +16,8 @@
 //! draws. Only haggling draws one more number from the session's generator; the mail about
 //! new offers draws its date from a copy of the game's generator.
 
+use bmp_i18n::text;
+
 use crate::league_layout::layout;
 use crate::mod2026::currency;
 use crate::rng::{NumberFormat, format_long_thousands, ldiv, lmul};
@@ -415,15 +417,15 @@ pub fn new_offers_mail_lines(open: &OpenOffers) -> [Vec<u8>; 3] {
         ..Default::default()
     };
     let amount = |v: i32| [format_long_thousands(v, fmt), currency(true).to_vec()].concat();
-    let mut lines = [NEW_OFFERS_HEAD.to_vec(), Vec::new(), Vec::new()];
+    let mut lines = [text!(NEW_OFFERS_HEAD).to_vec(), Vec::new(), Vec::new()];
     let mut next = 1;
     if open.best[0] > 0 {
-        lines[next] = [NEW_OFFERS_SHIRT, &amount(open.best[0])].concat();
+        lines[next] = [text!(NEW_OFFERS_SHIRT), &amount(open.best[0])].concat();
         next += 1;
     }
     if open.best[1] > 0 {
         let count = format_long_thousands(i32::from(open.free[1]), fmt);
-        let label = NEW_OFFERS_BOARDS[usize::from(open.free[1] > 1)];
+        let label = text!(NEW_OFFERS_BOARDS[usize::from(open.free[1] > 1)]);
         lines[next] = [&count[..], label, &amount(open.best[1])].concat();
     }
     lines

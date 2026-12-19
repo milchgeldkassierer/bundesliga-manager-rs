@@ -9,6 +9,7 @@ use bmp_game::league_layout::{is_mod2026, layout};
 use bmp_game::newgame::first_season_year;
 use bmp_game::rng::NumberFormat;
 use bmp_game::state::{GameState, Manager};
+use bmp_i18n::text;
 
 use super::tables::{
     cat, centered, club_name, fill, format_goals_per_game, format_team_record, icon, league_names,
@@ -58,6 +59,7 @@ const STAT_ITEMS: [&[u8]; 31] = [
     b"AUSGABEN (GEH[LTER, REISEKOSTEN)",
 ];
 /// `LBL[0]`: statistics column header.
+// i18n: ctx=columns note="initials of GESAMT, HEIM and AUSWÄRTS above the three value columns of the streaks; the blanks between the letters place them above the columns, keep them"
 const STAT_COLUMNS: &[u8] = b"G       H       A";
 /// `DS:54b2`: statistics column G/H/A -> `format_goals_per_game` side.
 const STAT_COLUMN_SIDE: [u8; 3] = [2, 0, 1];
@@ -150,8 +152,8 @@ const MOD2026_LEAGUE_PHASE: &[u8] = b"Ligaphase ";
 /// MOD2026: the mod's names for stages 1 and 2.
 pub(crate) fn dfb_stage(i: usize) -> &'static [u8] {
     match i {
-        1 | 2 if is_mod2026() => MOD2026_DFB_STAGES[i - 1],
-        _ => DFB_STAGES.get(i).copied().unwrap_or(b""),
+        1 | 2 if is_mod2026() => text!(MOD2026_DFB_STAGES[i - 1]),
+        _ => text!(DFB_STAGES.get(i).copied().unwrap_or(b"")),
     }
 }
 
@@ -174,11 +176,13 @@ const MOD2026_CUP_NAMES: [&[u8]; 4] = [
 /// The competition names (`UI[127..130]`) of the running game.
 pub(crate) fn cup_names() -> [&'static [u8]; 4] {
     // MOD2026: a mod game names the European cups by their real names.
-    if is_mod2026() {
+    let names = if is_mod2026() {
         MOD2026_CUP_NAMES
     } else {
         CUP_NAMES
-    }
+    };
+    // i18n: asked CUP_NAMES, MOD2026_CUP_NAMES
+    names.map(|name| text!(name))
 }
 
 /// `UI[120..131)`: the stage texts followed by the competition names, as
@@ -187,7 +191,7 @@ pub(crate) fn cup_names() -> [&'static [u8]; 4] {
 /// past the stage texts into the competition names, like the original.
 fn ui_stage_text(index: usize) -> &'static [u8] {
     match index.checked_sub(120) {
-        Some(i) if i < DFB_STAGES.len() => DFB_STAGES[i],
+        Some(i) if i < DFB_STAGES.len() => text!(DFB_STAGES[i]),
         Some(i) => cup_names()
             .get(i + 1 - DFB_STAGES.len())
             .copied()
@@ -413,13 +417,13 @@ fn attendance_finance_text(
         buf
     };
     match i {
-        20 if games == 0 => (NONE_YET_F.to_vec(), 0),
+        20 if games == 0 => (text!(NONE_YET_F).to_vec(), 0),
         20 => (num(fmt, records[0]), 0),
-        21 if games == 0 => (NONE_YET_M.to_vec(), 0),
+        21 if games == 0 => (text!(NONE_YET_M).to_vec(), 0),
         21 => (num(fmt, records[0] / games), 0),
         22 => (num(fmt, finance_needed_attendance(state, wealth_charge)), 0),
-        23 if records[1] == 0 => (NONE_YET_M.to_vec(), records[1]),
-        24 if records[2] == NO_LOWEST_ATTENDANCE => (NONE_YET_F.to_vec(), records[2]),
+        23 if records[1] == 0 => (text!(NONE_YET_M).to_vec(), records[1]),
+        24 if records[2] == NO_LOWEST_ATTENDANCE => (text!(NONE_YET_F).to_vec(), records[2]),
         23 | 24 => {
             let w = state.managers[m].values_1f4[if i == 23 { 0 } else { 2 }];
             let mut buf = b"(".to_vec();
@@ -492,7 +496,9 @@ pub fn screen_statistics(host: &mut Host, session: &mut Session, state: &mut Gam
     }
     let (mut x, mut y): (i16, i16) = (8, 0x10);
     let mut buf: Vec<u8> = Vec::new();
+    // i18n: asked STAT_ITEMS
     for (i, &label) in STAT_ITEMS.iter().enumerate() {
+        let label = text!(label);
         if i == 19 {
             (x, y) = (0xd1, 0x10);
         }
@@ -575,7 +581,7 @@ pub fn screen_statistics(host: &mut Host, session: &mut Session, state: &mut Gam
         }
     }
     host.set_font(1);
-    text_at(host, STAT_COLUMNS, 0x5c, 0x14, 0xb);
+    text_at(host, text!("columns", STAT_COLUMNS), 0x5c, 0x14, 0xb);
     host.set_font(2);
     fill(host, 0xd1, 0x69, 0x130, 0x76, 0);
     frame(host, 0xd0, 0x68, 0x131, 0x77, 6);
@@ -716,9 +722,9 @@ pub fn screen_eternal_table(
     panel(host, 0x91, 8, 0xa8, 0xb4, false);
     let rects = [icon(host, 0x10c, 0xc1, 0x22)];
     host.set_font(1);
-    centered(host, ETERNAL_TITLE, 5, 0x8c, 0x11, 0xb, 0xff);
+    centered(host, text!(ETERNAL_TITLE), 5, 0x8c, 0x11, 0xb, 0xff);
     line(host, 6, 0x13, 0x8b, 0x13, 0xb);
-    centered(host, CAREER_TITLE, 0x91, 0x139, 0x11, 0xb, 0xff);
+    centered(host, text!(CAREER_TITLE), 0x91, 0x139, 0x11, 0xb, 0xff);
     line(host, 0x92, 0x13, 0x138, 0x13, 0xb);
     let screen = host.screen();
     host.g
@@ -728,9 +734,10 @@ pub fn screen_eternal_table(
     host.set_font(2);
     let m = current(state);
     let mgr = state.managers[m].clone();
+    // i18n: asked TROPHIES, MOD2026_TROPHIES, CAREER_ROWS
     for (si, (&trophy, &row)) in trophies().iter().zip(&CAREER_ROWS).enumerate() {
         let k = si as i16;
-        centered(host, trophy, 0xb0, 0x11e, 0x17 * k + 0x1e, 1, 0);
+        centered(host, text!(trophy), 0xb0, 0x11e, 0x17 * k + 0x1e, 1, 0);
         // M(m)[0x39 + si]: titles won.
         let won = [
             mgr.titles,
@@ -740,14 +747,14 @@ pub fn screen_eternal_table(
             mgr.cup_wins[3],
         ][si];
         let (buf, color) = if won == 0 {
-            (NOT_YET.to_vec(), 1)
+            (text!(NOT_YET).to_vec(), 1)
         } else {
             (num(host.number_format(), i32::from(won)), 0xb)
         };
         centered(host, &buf, 0xb0, 0x119, 0x17 * k + 0x26, color, 0);
-        text_at(host, row, 0x94, 7 * k + 0x9c, 1);
+        text_at(host, text!(row), 0x94, 7 * k + 0x9c, 1);
     }
-    text_at(host, CAREER_HEADER, 0xb7, 0x93, 1);
+    text_at(host, text!(CAREER_HEADER), 0xb7, 0x93, 1);
     host.number_pad = 4;
     for row in 0..5usize {
         for c in 0..3usize {
@@ -819,34 +826,39 @@ pub fn history_cup_texts(league: u8, dfb: u8, euro: u8) -> ((Vec<u8>, u8), (Vec<
     // The buffer FAR [BP-0x9e] keeps the last string copied into it.
     let mut scratch: Vec<u8> = league_names()
         .get(usize::from(league))
-        .map_or_else(Vec::new, |s| s.to_vec());
+        .map_or_else(Vec::new, |&s| text!(s).to_vec());
     let dfb_col = if dfb & 0x80 != 0 {
-        (CUP_WINNER.to_vec(), 0xb)
+        (text!(CUP_WINNER).to_vec(), 0xb)
     } else {
         scratch = dfb_stage(usize::from(dfb & 7)).to_vec();
         (text_to_upper_de(&scratch), 1)
     };
     let mut color = 1;
     if euro & 0x80 != 0 {
-        scratch = EURO_WINNER.to_vec();
+        scratch = text!(EURO_WINNER).to_vec();
         color = 0xb;
     } else if euro & 7 != 0 {
         // UI[121 + stage]: the stage names without the empty first entry.
         scratch = ui_stage_text(121 + usize::from(euro & 7)).to_vec();
         // MOD2026 (PRD R20): a mod game's European cups start with the league phase.
         if is_mod2026() && euro & 7 == 1 {
-            scratch = MOD2026_LEAGUE_PHASE.to_vec();
+            scratch = text!(MOD2026_LEAGUE_PHASE).to_vec();
         }
     }
     if euro & 0xf8 == 0 {
-        scratch = NOT_TAKING_PART.to_vec();
+        scratch = text!(NOT_TAKING_PART).to_vec();
     } else {
         let comp = usize::from((euro & 0x18) >> 3);
         let mut name = cup_names()[comp].to_vec();
         // MOD2026: the real names fit the history's panel and stay whole.
         if (comp == 1 || comp == 2) && GAME_OPTION_A == GAME_OPTION_B && !is_mod2026() {
-            name.truncate(18 - comp);
-            name.push(b'.');
+            // The German names are cut and get a stop; a translated name only when it is
+            // longer than the cut.
+            let cut = 18 - comp;
+            if !bmp_i18n::translated() || name.len() > cut {
+                name.truncate(cut);
+                name.push(b'.');
+            }
         }
         cat(&mut scratch, &name);
     }
@@ -918,13 +930,13 @@ pub fn screen_manager_history(
     host.set_font(1);
     text_at(
         host,
-        HISTORY_HEADER,
+        text!(HISTORY_HEADER),
         10 - 3 * i16::from(GAME_OPTION_B == 3),
         0x11,
         0xb,
     );
     line(host, 5, 0x13, 0x138, 0x13, 0xb);
-    centered(host, HISTORY_GRAPH_TITLE, 6, 0x106, 0xa5, 0xb, 0xff);
+    centered(host, text!(HISTORY_GRAPH_TITLE), 6, 0x106, 0xa5, 0xb, 0xff);
     line(host, 6, 0xa7, 0x106, 0xa7, 0xb);
     let logged = state.logged_rounds;
     let n = (logged as i16).min(HISTORY_MAX);
@@ -939,7 +951,7 @@ pub fn screen_manager_history(
     crate::hd::charts::history(&mut host.g, host.rp.bitmap, &lines);
     host.set_font(2);
     if logged == 0 {
-        centered(host, HISTORY_EMPTY, 0, 0x140, 0x1d, 1, 7);
+        centered(host, text!(HISTORY_EMPTY), 0, 0x140, 0x1d, 1, 7);
         host.screen_fade(1)?;
         while wait_hit(host, &rects, 2)? != 2 {}
     } else {
@@ -957,17 +969,19 @@ pub fn screen_manager_history(
             text_at(host, &buf, 0xc, y, 1);
             host.number_pad = 2;
             if log[0] == 0xff {
-                text_at(host, HISTORY_NOT_YET, 0x2a, y, 1);
+                text_at(host, text!(HISTORY_NOT_YET), 0x2a, y, 1);
             } else {
                 let pos = history_place(log[0], log[1]);
                 let mut buf = num(host.number_format(), i32::from(pos));
                 cat(&mut buf, b".");
                 let color = if log[0] == 1 && log[1] == 0 { 0xb } else { 1 };
                 text_at(host, &buf, 0x2a, y, color);
-                let league = league_names()
-                    .get(usize::from(log[1]))
-                    .copied()
-                    .unwrap_or(b"");
+                let league = text!(
+                    league_names()
+                        .get(usize::from(log[1]))
+                        .copied()
+                        .unwrap_or(b"")
+                );
                 centered(host, &text_to_upper_de(league), 0x55, 0x55, y, 1, 0xff);
                 let ((dfb, dfb_color), (euro, euro_color)) =
                     history_cup_texts(log[1], log[2], log[3]);
