@@ -16,7 +16,7 @@ pub(super) struct Card {
 }
 
 pub(crate) fn show(host: &mut Host, mask: u8, caption: &[u8], heading: Option<(&[u8], &[u8])>) {
-    if mask == 0 || !host.mod2026 || !host.hd.available {
+    if !host.mod2026 || !host.hd.available {
         return;
     }
     let decode = |s: &[u8]| bmp_formats::font::decode_cp437(s).to_uppercase();
@@ -44,7 +44,7 @@ impl Card {
         let mut img = sk::Pixmap::new(320 * s, 240 * s).unwrap();
         let count = self.mask.count_ones();
         let (base, glow, accent) = match self.mask {
-            1 => ([16, 19, 30], [160, 126, 78], 0xffcf61),
+            0 | 1 => ([16, 19, 30], [160, 126, 78], 0xffcf61),
             2 => ([1, 29, 25], [7, 124, 80], 0xffd77e),
             8 => ([2, 17, 17], [0, 142, 66], 0x40f77b),
             16 => ([18, 12, 16], [176, 61, 4], 0xff7926),
@@ -66,7 +66,7 @@ impl Card {
             let dist = dx * dx + dy * dy;
             let light = (1. - dist / 33000.).max(0.);
             let beam = ((dx.abs() - 0.67 * dy).rem_euclid(73.) / 73.).powi(3);
-            let tint = if self.mask == 1 {
+            let tint = if self.mask <= 1 {
                 if y < 80. {
                     [14, 17, 25]
                 } else if y < 160. {
@@ -77,17 +77,36 @@ impl Card {
             } else {
                 base
             };
-            let shade = if y >= 190. {
+            let shade = if count > 0 && y >= 190. {
                 0.08
             } else {
                 light * light * 0.88 + beam * 0.075
             };
             let mut rgb = [0; 3];
             for j in 0..3 {
-                let b = if y >= 190. { base[j] } else { tint[j] };
+                let b = if count > 0 && y >= 190. {
+                    base[j]
+                } else {
+                    tint[j]
+                };
                 rgb[j] = (b as f32 * (1. - shade) + glow[j] as f32 * shade) as u8;
             }
             *p = sk::PremultipliedColorU8::from_rgba(rgb[0], rgb[1], rgb[2], 255).unwrap();
+        }
+        if count == 0 {
+            label(
+                &mut img,
+                &self.caption,
+                [
+                    160.,
+                    120.,
+                    (self.caption.chars().count() as f32 * 17.).min(290.),
+                    18.,
+                ],
+                0xffffff,
+                s,
+            );
+            return img;
         }
         let mut line = sk::Paint::default();
         line.set_color_rgba8((accent >> 16) as u8, (accent >> 8) as u8, accent as u8, 255);
@@ -161,11 +180,12 @@ mod tests {
         assert_ne!(SHEET, super::super::crests::SHEET);
         let mut unique = std::collections::HashSet::new();
         for (mask, caption) in [
+            (0, "RELEGATION"),
             (1, "LIGASPIEL"),
             (2, "DFB-POKAL"),
-            (4, "CHAMPIONS LEAGUE"),
-            (8, "CONFERENCE LEAGUE"),
-            (16, "EUROPA LEAGUE"),
+            (4, "EUROPAPOKAL"),
+            (8, "EUROPAPOKAL"),
+            (16, "EUROPAPOKAL"),
             (28, "EUROPAPOKAL"),
         ] {
             let mut card = Card {

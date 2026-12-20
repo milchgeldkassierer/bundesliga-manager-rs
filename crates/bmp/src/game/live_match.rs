@@ -250,15 +250,17 @@ pub fn match_screen_clear_background(host: &mut Host) {
 /// A match-day title in the centre of the flag, shown for 50 ticks.
 ///
 /// Origin: BMMAIN.EXE 1310:01f2 (matchday_show_title)
-pub fn matchday_show_title(host: &mut Host, title: &[u8], auto: bool, trophies: u8) -> Run<()> {
+pub fn matchday_show_title(
+    host: &mut Host,
+    title: &[u8],
+    auto: bool,
+    card: Option<(u8, &[u8])>,
+) -> Run<()> {
     match_screen_clear_background(host);
     centered(host, title, 0, 0x13f, 0x80, 0x1d, 0);
-    let caption = if trophies >= 4 && trophies.is_power_of_two() {
-        title_winner_texts(trophies.trailing_zeros() as u8).0
-    } else {
-        title
-    };
-    crate::hd::match_card::show(host, trophies, caption, None);
+    if let Some((trophies, caption)) = card {
+        crate::hd::match_card::show(host, trophies, caption, None);
+    }
     host.screen_fade(1)?;
     delay(host, auto, 50)
 }

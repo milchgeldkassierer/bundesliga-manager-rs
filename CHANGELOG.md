@@ -8,7 +8,8 @@ Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 
 - Liga und Nachholspiele zeigen die Meisterschale vor Schwarz-Rot-Gold. DFB-Pokal und Europapokale erhalten eigene Farben und die großen vorhandenen Trophäen, auch bei Elfmeterschießen und Titelgewinn.
 - Bei parallelen europäischen Spielen werden die Wettbewerbe der aktiven Manager zusammen angezeigt. Ohne beteiligte Manager erscheinen alle angesetzten Europapokale.
-- Relegation, Winterpause, Saisonende und Classic behalten ihre bisherigen Hintergründe.
+- Vier HD-Ankündigungen für Ligaspiel, DFB-Pokal, Europapokal und Relegation. Nachholspiele zählen zur Liga. Unter den europäischen Trophäen steht auch bei nur einem Wettbewerb „Europapokal“. Die Relegation zeigt Schwarz-Rot-Gold ohne Trophäe.
+- Winterpause, Saisonende und Classic bleiben unverändert.
 
 ### Build 008 · Rasen
 

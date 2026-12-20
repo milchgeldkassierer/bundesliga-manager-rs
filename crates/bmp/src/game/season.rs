@@ -173,21 +173,24 @@ impl SeasonUi for ScreenSeason<'_> {
             Title::SeasonEnd => text!(b"SAISONENDE"),
         };
         let auto = self.session.auto_play;
-        let trophies = match title {
-            Title::League | Title::Rescheduled => 1,
-            Title::DfbCup => 2,
-            _ => 0,
+        let card = match title {
+            Title::League | Title::Rescheduled => Some((1, text!(b"Ligaspiel"))),
+            Title::DfbCup => Some((2, text)),
+            Title::Relegation => Some((0, text!(b"Relegation"))),
+            Title::EuropeanCup => Some((28, text)),
+            Title::SeasonEnd => None,
         };
-        super::live_match::matchday_show_title(self.host, text, auto, trophies)
+        super::live_match::matchday_show_title(self.host, text, auto, card)
     }
     fn european_title(&mut self, state: &GameState, mask: u8) -> Result<(), Quit> {
         self.check()?;
         let trophies = bmp_game::season::european_trophies(state, mask);
+        let title = text!(b"Europapokal");
         super::live_match::matchday_show_title(
             self.host,
-            text!(b"Europapokal"),
+            title,
             self.session.auto_play,
-            trophies,
+            Some((trophies, title)),
         )
     }
 

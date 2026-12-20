@@ -34,7 +34,7 @@ pub fn winter_break(host: &mut Host, auto: bool) -> Run<()> {
         return Ok(());
     }
     host.screen_fade(0)?;
-    super::live_match::matchday_show_title(host, text!(WINTER_BREAK), auto, 0)?;
+    super::live_match::matchday_show_title(host, text!(WINTER_BREAK), auto, None)?;
     crate::gfx::Gfx::rastport_set_color(&mut host.rp, WINTER_BREAK_MARK as u8);
     host.g.rastport_put_pixel(&host.rp, 1, 1);
     Ok(())
