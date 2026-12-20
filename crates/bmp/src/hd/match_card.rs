@@ -77,7 +77,9 @@ impl Card {
             } else {
                 base
             };
-            let shade = if count > 0 && y >= 190. {
+            let shade = if count == 0 {
+                0.0
+            } else if y >= 190. {
                 0.08
             } else {
                 light * light * 0.88 + beam * 0.075
@@ -181,7 +183,8 @@ mod tests {
         let mut unique = std::collections::HashSet::new();
         for (mask, caption) in [
             (0, "RELEGATION"),
-            (1, "LIGASPIEL"),
+            (0, "LIGASPIEL"),
+            (1, "DEUTSCHE MEISTERSCHAFT"),
             (2, "DFB-POKAL"),
             (4, "EUROPAPOKAL"),
             (8, "EUROPAPOKAL"),
@@ -196,6 +199,16 @@ mod tests {
             };
             let img = card.image(2);
             assert!(unique.insert(img.data().to_vec()));
+            if mask == 0 {
+                for (y, row) in img.pixels().chunks_exact(640).enumerate() {
+                    let bg = img.pixels()[(y / 160) * 160 * 640];
+                    for (x, p) in row.iter().enumerate() {
+                        if !(214..266).contains(&y) || !(120..520).contains(&x) {
+                            assert_eq!(*p, bg);
+                        }
+                    }
+                }
+            }
             if let Some(dir) = std::env::var_os("BMP_CARD_EXPORT") {
                 let rgb: Vec<_> = img
                     .data()
@@ -203,7 +216,7 @@ mod tests {
                     .flat_map(|p| p[..3].iter().copied())
                     .collect();
                 crate::video::write_rgb_png(
-                    &std::path::Path::new(&dir).join(format!("cup{mask}.png")),
+                    &std::path::Path::new(&dir).join(format!("cup{mask}-{caption}.png")),
                     640,
                     480,
                     &rgb,

@@ -174,7 +174,7 @@ impl SeasonUi for ScreenSeason<'_> {
         };
         let auto = self.session.auto_play;
         let card = match title {
-            Title::League | Title::Rescheduled => Some((1, text!(b"Ligaspiel"))),
+            Title::League | Title::Rescheduled => Some((0, text!(b"Ligaspiel"))),
             Title::DfbCup => Some((2, text)),
             Title::Relegation => Some((0, text!(b"Relegation"))),
             Title::EuropeanCup => Some((28, text)),
