@@ -39,6 +39,12 @@ Bei ki_los=auto liefert Runtime::tier_of_club die aktuelle Spielklasse des Heimt
 
 Menschliche Heimteams behalten ihren gespeicherten Zustand. Neutrale Finals beginnen mit Stufe 6. Die Auslosung nutzt den festen Partiewert aus Spieltag, Paarung und Wettbewerb. Das Platzmuster bleibt bei Toren und Wiederholungen ortsfest. Die Darstellung verändert weder die Stadionwerte noch die Spielberechnung. Mit Build 007 lässt sich der bisherige Rasen vergleichen.
 
+## HD-Spieltagsanzeige
+
+SeasonUi::european_title erhält vor dem Spieltag dieselbe Wettbewerbsmaske wie die Simulation. Die Standardimplementierung verwendet weiterhin Title::EuropeanCup. Die HD-Anzeige wertet mit european_trophies nur die aktiven Paarungen aus. Für die Grafik gilt die Reihenfolge der Bilder 50 bis 54. Bit 0 ist die Meisterschale, Bit 1 der DFB-Pokal, Bit 2 die Champions League, Bit 3 die Conference League und Bit 4 die Europa League. Maske 0 lässt die Anzeige unverändert. Die Relegation verwendet intern eine Europapokalzeile und muss beim Elfmeterschießen deshalb gesondert ausgeschlossen werden.
+
+hd/match_card.rs nutzt die freigestellten Ausschnitte aus trophies.webp und zeichnet das Bild im jeweiligen Fenstermaßstab. Die Classic-Ebene bleibt beim Umschalten erhalten. Das Spiel wartet genauso lange wie bisher.
+
 ## Vom Spiel zur Szene
 
 - crates/bmp/src/game/live_match.rs bereitet in scene_venue die Spieldaten als MatchContext auf. TORE benötigt keine neuen Felder. Bei deutschen Teams gilt die Vereinsidentität unabhängig vom Ligaplatz. Die Kapazität des menschlichen Heimvereins ist die Summe fertiger Steh- und Sitzplätze. Ab einschließlich 54.000 gilt das Vereinsprofil, der Zustand des eigenen Rasens bleibt sichtbar. KI-Heimvereine verwenden ihr Profil direkt. Fehlt es, bleibt die generische Darstellung.

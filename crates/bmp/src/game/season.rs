@@ -173,7 +173,22 @@ impl SeasonUi for ScreenSeason<'_> {
             Title::SeasonEnd => text!(b"SAISONENDE"),
         };
         let auto = self.session.auto_play;
-        super::live_match::matchday_show_title(self.host, text, auto)
+        let trophies = match title {
+            Title::League | Title::Rescheduled => 1,
+            Title::DfbCup => 2,
+            _ => 0,
+        };
+        super::live_match::matchday_show_title(self.host, text, auto, trophies)
+    }
+    fn european_title(&mut self, state: &GameState, mask: u8) -> Result<(), Quit> {
+        self.check()?;
+        let trophies = bmp_game::season::european_trophies(state, mask);
+        super::live_match::matchday_show_title(
+            self.host,
+            text!(b"Europapokal"),
+            self.session.auto_play,
+            trophies,
+        )
     }
 
     fn winter_break(&mut self) -> Result<(), Quit> {
@@ -470,16 +485,10 @@ impl SeasonUi for ScreenSeason<'_> {
         }
     }
 
-    fn penalty_shootout_end(
-        &mut self,
-        state: &mut GameState,
-        _rt: &mut Runtime,
-        cup: u8,
-        slot: u8,
-    ) {
+    fn penalty_shootout_end(&mut self, state: &mut GameState, rt: &mut Runtime, cup: u8, slot: u8) {
         self.sync_format();
         if !self.quitting() {
-            let r = super::live_match::penalty_shootout_end(self, state, cup, slot);
+            let r = super::live_match::penalty_shootout_end(self, state, rt, cup, slot);
             self.keep(r);
         }
     }

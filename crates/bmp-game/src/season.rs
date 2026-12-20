@@ -1464,6 +1464,55 @@ fn ticker_chance<U: SeasonUi + ?Sized>(
     }
 }
 
+/// Bits 2..4 correspond to the trophy pictures after the league and domestic cup.
+/// Prefer the human clubs' ties. On a computer-only day show all scheduled cups.
+pub fn european_trophies(state: &GameState, mask: u8) -> u8 {
+    let mut human = 0;
+    let count = usize::from(cups::round_slots(state.event_state[1])) / 2;
+    for cup in 1..=3u8 {
+        if mask & (1 << cup) == 0 {
+            continue;
+        }
+        let start = usize::from(cup) * 16;
+        let extra = if crate::euro_league::active(state) {
+            crate::euro_league::extra_pairings(state, cup)
+        } else {
+            None
+        };
+        if state.cup_pairings[start..start + count]
+            .iter()
+            .chain(extra.iter().flatten())
+            .any(|pair| {
+                state
+                    .active_managers()
+                    .iter()
+                    .any(|m| pair.contains(&m.team))
+            })
+        {
+            human |= 1 << (cup + 1);
+        }
+    }
+    if human == 0 { (mask & 14) << 1 } else { human }
+}
+
+#[test]
+fn trophy_selection_uses_active_ties() {
+    let mut state = GameState::zeroed();
+    state.event_state[1] = 5;
+    state.manager_count = 2;
+    state.managers[0].team = 8;
+    state.managers[1].team = 17;
+    state.cup_pairings[16] = [73, 8];
+    state.cup_pairings[32] = [17, 83];
+    state.cup_pairings[49] = [17, 8]; // stale second slot after the semi-final
+    assert_eq!(european_trophies(&state, 14), 12);
+    assert_eq!(european_trophies(&state, 6), 12);
+    assert_eq!(european_trophies(&state, 10), 4);
+    assert_eq!(european_trophies(&state, 8), 16);
+    state.manager_count = 0;
+    assert_eq!(european_trophies(&state, 14), 28);
+}
+
 /// The match-day titles (`matchday_show_title` 1310:01f2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Title {
@@ -1505,6 +1554,11 @@ pub trait SeasonUi {
     ///
     /// Origin: BMMAIN.EXE 1310:01f2 (matchday_show_title)
     fn title(&mut self, state: &GameState, title: Title) -> Result<(), Self::Stop>;
+
+    /// Presentation hint for simultaneous European competitions. Other UIs keep the shared title.
+    fn european_title(&mut self, state: &GameState, _mask: u8) -> Result<(), Self::Stop> {
+        self.title(state, Title::EuropeanCup)
+    }
 
     /// Called on every pass through the winter break; the original shows "WINTERPAUSE" once,
     /// marking pixel (1, 1) of the screen, which [`SeasonUi::clear_screen`] clears again.
@@ -2214,7 +2268,6 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
             cups::matchday_second_relegation_match(state, rt, rng, &mut SeasonHooks(ui));
         }
     } else if wf & 0x70 != 0 {
-        ui.title(state, Title::EuropeanCup)?;
         // MOD2026 (PRD R20): with a league phase the day's bits are its cups, and a league
         // match day first plays the pairings that the cup rows do not hold.
         let mask = if crate::euro_league::active(state) {
@@ -2222,6 +2275,7 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
         } else {
             0x0e
         };
+        ui.european_title(state, mask)?;
         crate::euro_league::play_extra_pairings(state, rt, rng, mask);
         matchday_play(state, rt, rng, &mut SeasonHooks(ui), 0, mask);
     }

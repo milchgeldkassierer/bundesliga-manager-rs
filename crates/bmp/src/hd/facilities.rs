@@ -233,34 +233,33 @@ fn credits(sheets: &mut [Option<Image>], s: u32) {
     sheets[super::KRON as usize] = Some(credits);
 }
 
-fn trophies(sheets: &mut [Option<Image>], s: u32) {
-    let cups = &{
-        let mut img = crate::assets::image("trophies.webp");
-        // Colour key the navy backing before downsampling, including handle openings.
-        for p in img.data_mut().as_chunks_mut::<4>().0 {
-            let blue = p[2] as i32 - p[0] as i32;
-            let key = ((blue - 17) * 255 / 29).clamp(0, 255) as u8;
-            for (c, b) in p.iter_mut().zip([5, 22, 56, 255]) {
-                *c = c
-                    .saturating_sub((b as u32 * key as u32 / 255) as u8)
-                    .min(255 - key);
-            }
+pub(super) const AREAS: [[u32; 4]; 5] = [
+    [4, 125, 465, 465],
+    [486, 98, 356, 550],
+    [871, 46, 440, 612],
+    [1370, 88, 316, 564],
+    [1777, 62, 354, 591],
+];
+pub(super) fn cup_art() -> Image {
+    let mut img = crate::assets::image("trophies.webp");
+    // Colour key the navy backing before downsampling, including handle openings.
+    for p in img.data_mut().as_chunks_mut::<4>().0 {
+        let blue = p[2] as i32 - p[0] as i32;
+        let key = ((blue - 17) * 255 / 29).clamp(0, 255) as u8;
+        for (c, b) in p.iter_mut().zip([5, 22, 56, 255]) {
+            *c = c
+                .saturating_sub((b as u32 * key as u32 / 255) as u8)
+                .min(255 - key);
         }
-        img
-    };
+    }
+    img
+}
 
+fn trophies(sheets: &mut [Option<Image>], s: u32) {
+    let cups = &cup_art();
     let mut trophies = Image::new(21 * s, 113 * s).unwrap();
 
-    for (i, area) in [
-        [4, 125, 465, 465],
-        [486, 98, 356, 550],
-        [871, 46, 440, 612],
-        [1370, 88, 316, 564],
-        [1777, 62, 354, 591],
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    for (i, area) in AREAS.into_iter().enumerate() {
         let w = [21, 14, 16, 12, 13][i];
         paint(
             &mut trophies,

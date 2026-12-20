@@ -4,6 +4,12 @@
 
 Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 
+### HD-Spieltagsanzeige
+
+- Liga und Nachholspiele zeigen die Meisterschale vor Schwarz-Rot-Gold. DFB-Pokal und Europapokale erhalten eigene Farben und die großen vorhandenen Trophäen, auch bei Elfmeterschießen und Titelgewinn.
+- Bei parallelen europäischen Spielen werden die Wettbewerbe der aktiven Manager zusammen angezeigt. Ohne beteiligte Manager erscheinen alle angesetzten Europapokale.
+- Relegation, Winterpause, Saisonende und Classic behalten ihre bisherigen Hintergründe.
+
 ### Build 008 · Rasen
 
 - Jahreszeit und Platzqualität bestimmen die Farbe und sichtbare Abnutzung in Pixel-HD. Regen und Schnee verstärken die Spuren mit zunehmender Spielzeit.

@@ -250,9 +250,15 @@ pub fn match_screen_clear_background(host: &mut Host) {
 /// A match-day title in the centre of the flag, shown for 50 ticks.
 ///
 /// Origin: BMMAIN.EXE 1310:01f2 (matchday_show_title)
-pub fn matchday_show_title(host: &mut Host, title: &[u8], auto: bool) -> Run<()> {
+pub fn matchday_show_title(host: &mut Host, title: &[u8], auto: bool, trophies: u8) -> Run<()> {
     match_screen_clear_background(host);
     centered(host, title, 0, 0x13f, 0x80, 0x1d, 0);
+    let caption = if trophies >= 4 && trophies.is_power_of_two() {
+        title_winner_texts(trophies.trailing_zeros() as u8).0
+    } else {
+        title
+    };
+    crate::hd::match_card::show(host, trophies, caption, None);
     host.screen_fade(1)?;
     delay(host, auto, 50)
 }
@@ -1021,6 +1027,29 @@ fn shootout_clubs_screen(host: &mut Host, state: &GameState, title: &[u8], cup: 
     centered(host, &name(away), 0, 0x140, 0x9c, 0x1d, 0xff);
 }
 
+fn penalty_card(
+    host: &mut Host,
+    state: &GameState,
+    rt: &Runtime,
+    cup: u8,
+    slot: u8,
+    caption: &[u8],
+) {
+    if rt.relegation_mode != 0 {
+        return;
+    }
+    let [home, away] = state.cup_pairings[usize::from(cup) * 16 + usize::from(slot) / 2];
+    let mut names = state.clubs[usize::from(home)].name().to_vec();
+    names.extend_from_slice(b" - ");
+    names.extend_from_slice(state.clubs[usize::from(away)].name());
+    crate::hd::match_card::show(
+        host,
+        2 << cup,
+        caption,
+        Some((title_winner_texts(cup + 1).0, &names)),
+    );
+}
+
 /// The start of a penalty shoot-out with a human club: the "Elfmeterschiessen" screen with
 /// both clubs, a click, then the live screen with the first live score panel only (its
 /// computer crests loaded afresh).
@@ -1035,6 +1064,7 @@ pub fn penalty_shootout_start(
 ) -> Run<()> {
     let auto = ui.session.auto_play;
     shootout_clubs_screen(ui.host, state, text!(SHOOTOUT_TITLE), cup, slot);
+    penalty_card(ui.host, state, rt, cup, slot, text!(SHOOTOUT_TITLE));
     ui.live.slots = [0xff; 4];
     ui.live.badges_valid = false;
     ui.host.screen_fade(1)?;
@@ -1060,6 +1090,7 @@ pub fn penalty_shootout_goal(ui: &mut ScreenSeason<'_>, state: &GameState, rt: &
 pub fn penalty_shootout_end(
     ui: &mut ScreenSeason<'_>,
     state: &GameState,
+    rt: &Runtime,
     cup: u8,
     slot: u8,
 ) -> Run<()> {
@@ -1076,6 +1107,10 @@ pub fn penalty_shootout_end(
     buf.extend(format_long_thousands(i32::from(r[c + 1]), fmt));
     buf.extend_from_slice(AFTER_PENALTIES);
     centered(host, &buf, 0, 0x140, 0xc8, 0x1d, 0xff);
+    let mut result = text!(FINAL_SCORE).to_vec();
+    result.push(b' ');
+    result.extend(buf);
+    penalty_card(host, state, rt, cup, slot, &result);
     host.screen_fade(1)?;
     super::widgets::input_wait_click(host, auto)
 }
@@ -1776,6 +1811,7 @@ pub fn screen_title_winner(
             .blit_bitmap(pic, 0, 0, screen, 0x74, 0x54, 0x58, 0x58);
         host.g.free(pic);
     }
+    crate::hd::match_card::show(host, 1 << comp, title, Some((&name, wins)));
     host.screen_fade(1)?;
     host.input_wait_release()?;
     super::widgets::input_wait_click(host, auto)?;

@@ -2,6 +2,7 @@
 pub(crate) mod charts;
 pub(crate) mod crests;
 mod facilities;
+pub(crate) mod match_card;
 mod office_art;
 pub(crate) mod pixel2;
 mod typeface;
@@ -841,6 +842,7 @@ pub struct View {
     pub(crate) smooth: bool,
     pub(crate) classic_scene: bool,
     scene_image: Option<sk::Pixmap>,
+    card: Option<match_card::Card>,
     pub modern: bool,
     pub capture: Option<usize>,
     settings: Option<PathBuf>,
@@ -876,6 +878,7 @@ impl View {
             smooth: true,
             classic_scene: false,
             scene_image: None,
+            card: None,
             modern: modern && available,
             capture,
             settings,
@@ -955,6 +958,11 @@ impl View {
         let atlas = self.atlas.as_mut().unwrap();
         // A sheet is rasterized once per scale, on first use. Some cells have
         // a second layer (e.g. floodlights) installed with the base image.
+        let card = self
+            .card
+            .as_mut()
+            .filter(|_| frame.art[0].sheet == match_card::SHEET)
+            .map(|card| card.image(s as u32));
         let mut needed = [false; SHEET_COUNT];
         for cell in &frame.art[..WIDTH * frame.height / 2] {
             if let Some(flag) = needed.get_mut(cell.sheet as usize) {
@@ -1008,6 +1016,7 @@ impl View {
                 });
             }
             let sheet = match cell.sheet {
+                match_card::SHEET => card,
                 crests::SHEET => atlas.crests.get(cell.width as usize, s),
                 200..=229 | MOD_PHOTO => Some(press::photo(&mut atlas.photo, cell, s as u32)),
                 id => atlas
