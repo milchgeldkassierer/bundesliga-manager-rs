@@ -8,3 +8,4 @@ pub mod mixer;
 pub mod music;
 pub mod opl;
 pub mod voice;
+pub mod stadium;

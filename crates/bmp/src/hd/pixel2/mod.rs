@@ -223,6 +223,18 @@ impl Playback {
         }
     }
 
+    /// Only the contact frame, never a tween, approach or follow-through.
+    pub fn contact(&self, n: usize) -> Option<(bool, bool)> {
+        let f = self.motion.frames.get(n)?;
+        let m = f
+            .men
+            .iter()
+            .find(|m| m.age == 0. && matches!(m.act, Action::Kick | Action::Header))?;
+        let next = self.motion.frames.get(n + 1)?.ball;
+        let speed = (next.p.0 - f.ball.p.0).abs() + (next.p.1 - f.ball.p.1).abs();
+        Some((matches!(m.act, Action::Header), speed >= 40))
+    }
+
     pub fn set_frame(&mut self, n: usize, start: u32, ticks: u16) {
         self.frame = n;
         self.start = start;

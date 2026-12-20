@@ -9,6 +9,7 @@ use crate::voice::Voices;
 pub struct Mixer {
     pub music: Option<Music>,
     pub voices: Option<Voices>,
+    pub stadium: Option<crate::stadium::Stadium>,
     rate: u32,
     /// Position between the last two native music samples, 0..1.
     frac: f64,
@@ -32,6 +33,7 @@ impl Mixer {
         Self {
             music: None,
             voices: None,
+            stadium: None,
             rate: rate.max(1),
             frac: 0.0,
             prev: 0,
@@ -78,6 +80,9 @@ impl Mixer {
         }
         if let Some(v) = &mut self.voices {
             v.mix(out, self.rate);
+            if let Some(s) = &mut self.stadium {
+                s.mix(out,self.rate,v.current);
+            }
         }
     }
 

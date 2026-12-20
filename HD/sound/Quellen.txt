@@ -1,0 +1,33 @@
+BMP 1.3.0 Mod 2026 – optionale Stadiongeräusche
+
+Die hier verwendeten Aufnahmen sind bei Freesound mit CC0 1.0 gekennzeichnet.
+https://creativecommons.org/publicdomain/zero/1.0/
+Verwendete Ausschnitte der HQ-Vorschauen wurden geschnitten, überblendet,
+gefiltert und als Mono-PCM mit 24 kHz und angepasstem Pegel gespeichert.
+
+Philipp Feit / itmightgetloud – Sound Of Sankt Pauli
+Millerntor Stadium Crowd Reaction
+General Ambience 01 – https://freesound.org/people/itmightgetloud/sounds/829454/
+crowd.wav und crowd3.wav
+Chance Missed 01 – https://freesound.org/people/itmightgetloud/sounds/829452/
+miss.wav und miss2.wav bis miss5.wav
+Excited 01 – https://freesound.org/people/itmightgetloud/sounds/829453/
+surge.wav, surge2.wav bis surge4.wav, goal3.wav und goal4.wav
+
+D.jones – 19 Football Crowd - Reaction To Goal.flac
+https://freesound.org/people/D.jones/sounds/528799/
+goal.wav und crowd2.wav
+
+PARROT_ – Golo.m4a
+https://freesound.org/people/PARROT_/sounds/463492/
+goal2.wav
+
+Schüsse (kick) und Kopfbälle (header) sind synthetische Geräusche.
+Die Hörprobe verwendet denselben Mixer und dieselben Quellen wie das Spiel.
+Die Angaben beziehen sich ausschließlich auf das neue HD-Tonpaket.
+
+Tab wechselt zwischen HD und Classic. Die Tribünenkulisse wechselt pro
+Halbzeit. Jede Geräuschgruppe wird unabhängig gemischt. Zuerst werden
+alle Varianten gespielt. Beim Neumischen wird eine direkte Wiederholung
+vermieden. Zusätzliche Varianten sind optional. Ohne die sechs Grunddateien
+ohne Ziffer läuft der Originalton. Zum Austauschen das Spiel beenden.

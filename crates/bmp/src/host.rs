@@ -483,6 +483,11 @@ impl Host {
                         } => {
                             if !repeat {
                                 self.hd.toggle();
+                                if let Some(card) = &self.card
+                                    && let Some(s) = card.mixer().stadium.as_mut()
+                                {
+                                    s.modern = self.hd.modern;
+                                }
                                 win.invalidate();
                             }
                         }
@@ -805,7 +810,15 @@ impl Host {
         let path = self.data.join("SOUND").join("DIGI.VOC");
         let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let voices = bmp_sound::voice::Voices::from_digi(&bytes).map_err(|e| e.to_string())?;
-        card.mixer().voices = Some(voices);
+        let stadium = (self.mod2026 && self.hd.available)
+            .then(|| {
+                let folder = crate::assets::folder(&std::env::current_exe().ok()?)?;
+                bmp_sound::stadium::Stadium::load(&folder.join("sound"), self.hd.modern)
+            })
+            .flatten();
+        let mut mixer = card.mixer();
+        mixer.voices = Some(voices);
+        mixer.stadium = stadium;
         Ok(())
     }
 
@@ -819,7 +832,35 @@ impl Host {
 
     /// Origin: BMMAIN.EXE 176b:0182 (sound_play_voice)
     pub fn voice_play(&mut self, n: u8) {
-        self.with_voices(|v| v.play(n));
+        if let Some(card) = &self.card {
+            let mut mixer = card.mixer();
+            if let Some(v) = mixer.voices.as_mut() {
+                v.play(n);
+                if let Some(s) = mixer.stadium.as_mut() {
+                    s.event(n);
+                }
+            }
+        }
+    }
+
+    pub fn stadium_contact(&self, head: bool, strong: bool) {
+        if let Some(card) = &self.card
+            && let Some(s) = card.mixer().stadium.as_mut()
+        {
+            s.contact(head, strong);
+        }
+    }
+
+    pub fn stadium_end(&mut self) {
+        if let Some(card) = &self.card {
+            let mut mixer = card.mixer();
+            if let Some(s) = mixer.stadium.as_mut() {
+                s.end_period();
+            }
+            if let Some(v) = mixer.voices.as_mut() {
+                v.stop();
+            }
+        }
     }
 
     /// Origin: BMMAIN.EXE 176b:020f (sound_stop_voice)
@@ -1025,6 +1066,11 @@ impl Host {
             .inspect_err(|e| {
                 self.fatal_error(crate::game::fatal::DISK_ERROR, e);
             })?;
+        if self.mod2026
+            && let Some(id) = self.packed_crest(n, &img)
+        {
+            return Ok(id);
+        }
         let mut bitmap = Bitmap::from_image(&img);
         if !self.g.art.is_empty() {
             bitmap.art = crate::hd::sprite(n, img.width, img.height);
@@ -1056,6 +1102,20 @@ impl Host {
     /// data holds: [`Host::load_picture`] ends the game on a missing file.
     pub fn has_picture(&self, n: u16) -> bool {
         self.data.join("PIC").join(format!("{n}.VGA")).is_file()
+    }
+
+    /// Keep the logical bitmap intact. Both display layers travel with copies
+    /// through the manager cache, screen pages and mouse backups.
+    pub(crate) fn packed_crest(&mut self, n: u16, img: &vga::VgaImage) -> Option<BitmapId> {
+        if !self.hd.available || self.g.art.is_empty() || (img.width, img.height) != (38, 38) {
+            return None;
+        }
+        let (art, side) = crate::hd::crests::layers(n, img)?;
+        let mut bitmap = Bitmap::from_image(img);
+        bitmap.art = art;
+        let id = self.g.alloc(bitmap);
+        self.g.set_display_side(id, side);
+        Some(id)
     }
 
     /// MOD2026: a bitmap of the program's own picture `low` with its 2x version `high` as

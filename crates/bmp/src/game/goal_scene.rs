@@ -394,6 +394,14 @@ fn tore_play_frames(
             host.g.vga_copy_page(0, crate::gfx::PAGE_SIZE);
         }
         host.g.vga_show_page(0);
+        if let Some((head, strong)) = host
+            .hd
+            .playback
+            .as_ref()
+            .and_then(|p| p.contact(usize::from(i)))
+        {
+            host.stadium_contact(head, strong);
+        }
         wait_deadline(host)?;
         if i == 0 {
             host.g.timer_set_deadline(tore::FIRST_FRAME_HOLD_TICKS);

@@ -870,7 +870,7 @@ pub fn period_end(
     if !ui.live.closed {
         ui.live.closed = true;
         if ui.live.shown {
-            ui.host.voice_stop();
+            ui.host.stadium_end();
         }
         fill(ui.host, 0, 0, 0x13f, 0xef, 0);
     }
