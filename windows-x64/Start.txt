@@ -9,7 +9,7 @@ Menüs, Uhr und Anzeigetafel bleiben dabei in HD.
 M schaltet die Zwischenbilder von Pixel-HD ein oder aus.
 Bei jedem Programmstart ist Pixel-HD mit Zwischenbildern aktiv.
 
-Pixel-HD.ini enthält die Einstellungen für Build 007. Details in interface.md.
+Pixel-HD.ini enthält die Einstellungen für Build 008. Details in interface.md.
 
 Starte bmp.exe per Doppelklick. Eine Taste überspringt das Intro.
 Ein Linksklick schließt das Titelbild. Rechtsklick bestätigt oder geht zurück.

@@ -49,7 +49,7 @@ fn present(
         return Ok(());
     }
     let [home, away] = teams;
-    let venue = scene_venue(state, rt, home, away, comp, None, host.hd.options);
+    let venue = scene_venue(state, rt, home, away, comp, None, host.hd.options).at_minute(90);
     let cup = venue.competition;
     let triple = matches!(
         cup,

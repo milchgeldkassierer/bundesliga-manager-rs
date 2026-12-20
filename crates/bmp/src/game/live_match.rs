@@ -585,6 +585,7 @@ pub(super) fn scene_venue(
     };
     let ctx = MatchContext {
         home_id: id(h),
+        domestic_tier: (h < 64).then(|| rt.tier_of_club(h)),
         home_control: if id(h).is_none() {
             Control::Unknown
         } else if manager.is_some() {
@@ -1270,6 +1271,7 @@ pub fn ticker_event_start(
                 (e.kind == EVENT_GOAL).then_some(e.side),
                 host.hd.options,
             )
+            .at_minute(minute)
         } else {
             Default::default()
         };

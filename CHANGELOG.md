@@ -4,6 +4,12 @@
 
 Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 
+### Build 008 · Rasen
+
+- Jahreszeit und Platzqualität bestimmen die Farbe und sichtbare Abnutzung in Pixel-HD. Regen und Schnee verstärken die Spuren mit zunehmender Spielzeit.
+- Bei KI-Heimspielen steigt die Wahrscheinlichkeit für einen schlechten Rasen mit tieferer Spielklasse. Die neue Voreinstellung ist `ki_los=auto`. Die Optionen 0 und 1 bleiben verfügbar.
+- Eigene Plätze behalten ihren Zustand. Classic, Spielberechnung und Spielstände bleiben unverändert.
+
 ### Wappen und Stadionton
 
 - Optionales HD/Wappen.zip mit 199 SVG-Wappen und einem PNG. Classic verwendet eine heruntergerechnete Fassung. Ohne Archiv bleiben die bisherigen Wappen verfügbar.
@@ -11,7 +17,7 @@ Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 
 ### Pixel-HD im Spiel
 
-- Die Szenen nutzen den aktuellen Renderer mit sieben Funktionsstufen. Build 007 ist voreingestellt. Ältere Stufen sind für Vergleiche gedacht.
+- Die Szenen nutzen den aktuellen Renderer mit acht Funktionsstufen. Build 008 ist voreingestellt. Ältere Stufen sind für Vergleiche gedacht.
 - Spielpaarung, Trikots, Zuschauerzahl, Platzqualität, Wettbewerb und Heimverein steuern die Darstellung. Wetter, Flutlicht, Fanblöcke, Personal, Banden und Jubel ergänzen die Szenen.
 - 64 deutsche Vereine und Real Madrid haben Stadionprofile. Beim eigenen Verein schaltet das Profil ab 54.000 fertiggestellten Plätzen frei. Vier neutrale Finalstadien haben Vorrang.
 - Acht Titelfeiern für Meisterschaft, Pokale und Triple verwenden die tatsächlichen Ergebnisse. Die Szenen ändern weder Spielstände noch die Simulation.

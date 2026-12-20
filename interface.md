@@ -12,16 +12,32 @@ Die Datei Pixel-HD.ini liegt neben dem Ordner data. Änderungen gelten beim näc
 | 004 | Auslastung und vier neutrale Finalstadien |
 | 005 | Meisterschaft, Pokale und Triple als Titelszenen |
 | 006 | Sechs Vereinsprofile mit IDs 0, 1, 10, 20, 24 und 65 |
-| 007 | Alle 64 deutschen Vereine und Real Madrid, Standard |
+| 007 | Alle 64 deutschen Vereine und Real Madrid |
+| 008 | Jahreszeiten, gestaffelte KI-Rasenqualität und Abnutzung im Spiel, Standard |
 
 Die Builds sind kumulative Funktionsstufen im aktuellen Renderer. Sie reproduzieren keine historischen Einzelbilder. Auch 006 verwendet die aktuellen Profile. Das separate Szenenlabor bleibt unabhängig.
 
 | Schlüssel | Werte |
 | --- | --- |
-| ki_los | 0 für guten KI-Platz, 1 für eine pro Partie bestimmte Qualität von 1 bis 6 |
+| ki_los | auto für die Spielklasse ab Build 008, 0 für guten KI-Platz, 1 für gleichverteilte Auslosung von 1 bis 6 |
 | wetter | auto nach Monat und Partie, 0 klar, 1 bewölkt, 2 Regen, 3 Schnee, 4 Nebel |
 | licht | auto nach Wettbewerb, 0 Tag, 1 Flutlicht |
 | jubel, titel, fans, personal, banden, effekte | je 0 aus oder 1 an, innerhalb der gewählten Stufe |
+
+## Rasen ab Build 008
+
+In hd/pixel2/grass.rs bestimmt der Kalendermonat die Grundfarbe. März bis Mai sind frischgrün, Juni bis August wärmer, September bis November olivgrün und Dezember bis Februar kühler. Wetter und Beleuchtung kommen darüber. Die Abnutzung steigt mit der Spielminute bis zur 120. Minute. Nässe verstärkt die Spuren vor den Toren, am Elfmeterpunkt und im Mittelfeld.
+
+Bei ki_los=auto liefert Runtime::tier_of_club die aktuelle Spielklasse des Heimteams, auch im Pokal. Die Abstufung verwendet die Ligazugehörigkeit und bleibt bei Veränderungen der Live-Tabelle stabil. Die Zahlen sind gestalterische Vorgaben in Prozent.
+
+| Heimteam | 1 sehr schlecht | 2 | 3 | 4 | 5 | 6 sehr gut |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bundesliga und ausländische Teams | 0 | 2 | 5 | 13 | 34 | 46 |
+| 2. Liga | 2 | 6 | 15 | 26 | 31 | 20 |
+| 3. Liga | 7 | 14 | 25 | 27 | 19 | 8 |
+| Weitere deutsche Vereine | 15 | 23 | 27 | 22 | 10 | 3 |
+
+Menschliche Heimteams behalten ihren gespeicherten Zustand. Neutrale Finals beginnen mit Stufe 6. Die Auslosung nutzt den festen Partiewert aus Spieltag, Paarung und Wettbewerb. Das Platzmuster bleibt bei Toren und Wiederholungen ortsfest. Die Darstellung verändert weder die Stadionwerte noch die Spielberechnung. Mit Build 007 lässt sich der bisherige Rasen vergleichen.
 
 ## Vom Spiel zur Szene
 

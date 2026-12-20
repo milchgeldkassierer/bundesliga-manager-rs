@@ -39,6 +39,7 @@ pub struct Venue {
     pub club: Option<u8>,
     pub size: usize,
     pub condition: usize,
+    pub(super) grass: Option<grass::Grass>,
     pub competition: Competition,
     pub fill: u8,
     pub weather: Weather,
@@ -57,6 +58,7 @@ impl Default for Venue {
             club: None,
             size: 2,
             condition: 2,
+            grass: None,
             competition: Competition::Liga,
             fill: 100,
             weather: Weather::Clear,
@@ -88,7 +90,9 @@ impl Venue {
     }
     pub fn surface(self, x: i32, y: i32, mut c: Col) -> Col {
         let age = 2 - self.condition as i32;
-        if age > 0 {
+        if let Some(grass) = self.grass {
+            c = grass.paint(c, x, y, self.weather);
+        } else if age > 0 {
             let dx = x.min(1276 - x);
             let d = (dx - 76) * (dx - 76) / 3 + (y - 275) * (y - 275);
             let grain = hash((x / 4 + y / 3 * 432) as u32) % 25;

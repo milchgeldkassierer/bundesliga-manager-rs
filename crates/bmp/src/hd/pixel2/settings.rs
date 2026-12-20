@@ -21,8 +21,8 @@ impl Settings {
     }
     pub fn parse(text: &str) -> Self {
         let mut s = Self {
-            build: 7,
-            ai: AiCondition::Good,
+            build: 8,
+            ai: AiCondition::ByTier,
             weather: None,
             lights: None,
             jubel: true,
@@ -39,9 +39,11 @@ impl Settings {
             let v = value.trim();
             let on = v != "0";
             match key.trim() {
-                "build" => s.build = v.parse().ok().filter(|n| (1..=7).contains(n)).unwrap_or(7),
+                "build" => s.build = v.parse().ok().filter(|n| (1..=8).contains(n)).unwrap_or(8),
                 "ki_los" => {
-                    s.ai = if on {
+                    s.ai = if v == "auto" {
+                        AiCondition::ByTier
+                    } else if on {
                         AiCondition::DrawPerFixture
                     } else {
                         AiCondition::Good
@@ -74,6 +76,9 @@ impl Settings {
         s
     }
     pub fn apply(self, mut v: Venue) -> Venue {
+        if self.build < 8 {
+            v.grass = None;
+        }
         if self.build < 7 && (self.build < 6 || !matches!(v.club, Some(0 | 1 | 10 | 20 | 24 | 65)))
         {
             v.club = None
@@ -98,14 +103,14 @@ mod tests {
     use super::*;
     #[test]
     fn stages() {
-        for i in 1..=7 {
+        for i in 1..=8 {
             let s = Settings::parse(&format!("build={i}"));
             let v = s.apply(Venue {
                 club: Some(63),
                 fill: 31,
                 ..Default::default()
             });
-            assert_eq!(v.club.is_some(), i == 7);
+            assert_eq!(v.club.is_some(), i >= 7);
             assert_eq!(s.jubel, i >= 3);
             assert_eq!(s.titles, i >= 5);
             assert_eq!(v.fill == 31, i >= 4);

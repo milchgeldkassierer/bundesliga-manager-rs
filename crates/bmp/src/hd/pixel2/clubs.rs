@@ -18,6 +18,7 @@ pub enum AiCondition {
     #[default]
     Good,
     DrawPerFixture,
+    ByTier,
 }
 #[derive(Deserialize)]
 struct Manifest {
@@ -209,7 +210,7 @@ impl MatchContext {
     pub fn grade(self) -> u8 {
         if !self.neutral() && self.home_control == Control::Ai {
             return match self.ai_condition_mode {
-                AiCondition::Good => 6,
+                AiCondition::Good | AiCondition::ByTier => 6,
                 AiCondition::DrawPerFixture => 1 + (hash(self.seed ^ 0x70697463 ^ 0x68) % 6) as u8,
             };
         }

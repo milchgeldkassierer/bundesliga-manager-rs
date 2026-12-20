@@ -29,6 +29,7 @@ impl Weather {
 #[derive(Clone, Copy, Default)]
 pub struct MatchContext {
     pub home_id: Option<u8>,
+    pub domestic_tier: Option<u8>,
     pub home_control: clubs::Control,
     pub reference_capacity: Option<u32>,
     pub ai_condition_mode: clubs::AiCondition,
@@ -72,6 +73,7 @@ impl MatchContext {
             self.grade(),
             self.competition.unwrap_or(Competition::Liga),
         );
+        v.grass = Some(grass::Grass::new(self));
         v.club = club;
         v.fill = match (cap, self.attendance) {
             (Some(c), Some(n)) => ((u64::from(n.min(c)) * 100 + c as u64 / 2) / c as u64) as u8,
@@ -271,7 +273,10 @@ mod tests {
     }
     #[test]
     fn fixture_context() {
-        assert_eq!(MatchContext::default().venue(), Venue::default());
+        assert_eq!(
+            Settings::parse("build=007").apply(MatchContext::default().venue()),
+            Venue::default()
+        );
         let c = MatchContext {
             capacity: Some(14001),
             attendance: Some(7000),
