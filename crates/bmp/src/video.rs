@@ -266,7 +266,12 @@ impl Window {
         Ok(())
     }
 
-    fn present_rgb(&mut self, width: usize, height: usize, rgb: &[u8]) -> Result<(), String> {
+    pub(crate) fn present_rgb(
+        &mut self,
+        width: usize,
+        height: usize,
+        rgb: &[u8],
+    ) -> Result<(), String> {
         sdl2::hint::set(
             "SDL_RENDER_SCALE_QUALITY",
             if width > DISPLAY_W {

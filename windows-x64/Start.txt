@@ -1,13 +1,15 @@
-Bundesliga Manager Professional · Mod 2026 v1.4.0
+Bundesliga Manager Professional · Mod 2026 v1.5.0
 HD Edition für Windows x64
-Das Spiel startet in der ursprünglichen Darstellung (Classic), nur das Titelbild ist immer HD.
+Das Spiel startet direkt mit Mod 2026 in HD auf Deutsch.
 Tab wechselt zwischen Classic und HD. Die letzte Ansicht steht in Ansicht.ini.
 Ohne den Ordner HD gibt es nur Classic.
 Die Sprache (Deutsch, Italiano, English) wählst du auf dem Startbildschirm. Sie steht in Sprache.ini.
-N wechselt während einer HD-Spielszene zwischen Classic und Pixel-HD 2.0.
+N wechselt während einer HD-Spielszene zwischen Classic und Pixel-HD.
 Menüs, Uhr und Anzeigetafel bleiben dabei in HD.
-M schaltet die Zwischenbilder von Pixel-HD 2.0 ein oder aus.
-Bei jedem Programmstart ist Pixel-HD 2.0 mit Zwischenbildern aktiv.
+M schaltet die Zwischenbilder von Pixel-HD ein oder aus.
+Bei jedem Programmstart ist Pixel-HD mit Zwischenbildern aktiv.
+
+Pixel-HD.ini enthält die Einstellungen für Build 007. Details in interface.md.
 
 Starte bmp.exe per Doppelklick. Eine Taste überspringt das Intro.
 Ein Linksklick schließt das Titelbild. Rechtsklick bestätigt oder geht zurück.
@@ -16,7 +18,7 @@ Spielstände liegen in data. Sichere sie vor einem Update.
 Vorhandene Mod-2026-Karrieren aus 1.1.1 kannst du bei geschlossenem Spiel
 als Kopie mit eigenem Namen und der Endung .MAN dort ablegen.
 
-Port von milchgeldkassierer, lokal für den Windows-Direktstart angepasst.
+Entwicklungsstand mod_Wey auf Basis des folgenden Releases von milchgeldkassierer
 https://github.com/milchgeldkassierer/bundesliga-manager-rs/releases/tag/v1.4.0
 Lizenzen und Bildnachweise liegen im Ordner Lizenzen.
 Enthält deine lokalen Spieldaten. Für den eigenen Gebrauch.

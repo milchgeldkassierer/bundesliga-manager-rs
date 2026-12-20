@@ -1,18 +1,38 @@
-//! Pixel-HD 2.0 for the 182 x 96 match window. The port supplies the final,
-//! already mirrored object stream for file-based and generated attacks alike.
+//! Pixel-HD match renderer. Artwork is on a four-times integer grid,
+//! drawn directly with swatches. No filtering, GPU, source images or new TORE files.
+mod atmosphere;
+pub mod clubs;
+pub use atmosphere::{MatchContext, Weather};
 mod figures;
-mod motion;
+mod finals;
+pub(crate) mod motion;
+pub mod movement;
+
+mod seating;
 mod stadium;
+mod stands;
+mod venue;
+pub use venue::{Competition, Venue};
+
 use super::sk;
 use bmp_formats::tore::Scene;
 use bmp_game::scene_kits;
-use motion::{Action, Man, Motion};
 type Col = [u8; 3];
-struct Clip {
+pub(crate) struct Clip {
     scene: Scene,
     keepers: Vec<[Option<usize>; 2]>,
 }
-
+impl Clip {
+    fn new(mut scene: Scene, mirror: bool) -> Self {
+        bmp_formats::tore::mirror_scene(&mut scene, mirror);
+        let keepers = scene_kits::keeper_objects(&scene);
+        Self { scene, keepers }
+    }
+}
+use motion::{Action, Man, Motion};
+use movement::{Movement, flow::Flow};
+mod settings;
+pub(crate) use settings::Settings;
 type Pt = (i32, i32);
 fn add(a: Pt, b: Pt) -> Pt {
     (a.0 + b.0, a.1 + b.1)
@@ -56,15 +76,6 @@ impl<'a> Canvas<'a> {
             self.buf[at..at + 4].copy_from_slice(&[c[0], c[1], c[2], 255])
         }
     }
-    /// Covers `percent` of a pixel with `c`.
-    fn blend(&mut self, x: i32, y: i32, c: Col, percent: i32) {
-        let (i, j) = (x - self.origin.0, y - self.origin.1);
-        if i >= 0 && i < self.w && j >= 0 && j < self.h {
-            let at = ((j * self.w + i) * 4) as usize;
-            let under = [self.buf[at], self.buf[at + 1], self.buf[at + 2]];
-            self.put(x, y, mix(under, c, percent))
-        }
-    }
     fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: Col) {
         for j in y.max(self.origin.1)..(y + h).min(self.origin.1 + self.h) {
             for i in x.max(self.origin.0)..(x + w).min(self.origin.0 + self.w) {
@@ -103,12 +114,14 @@ impl<'a> Canvas<'a> {
         }
     }
 }
-struct Renderer {
+pub struct Renderer {
     pitch: sk::Pixmap,
+    seats: seating::Seats,
+    venue: Venue,
     kits: [Col; 12],
 }
 impl Renderer {
-    fn new(kits: Option<[Col; 12]>) -> Self {
+    pub fn at(kits: Option<[Col; 12]>, venue: Venue) -> Self {
         let kits = kits.unwrap_or([
             [181, 13, 35],
             [114, 5, 21],
@@ -123,44 +136,89 @@ impl Renderer {
             [20, 25, 109],
             [24, 28, 102],
         ]);
-        let pitch = stadium::pitch(&kits);
-        Self { pitch, kits }
-    }
-    fn background(&self, cam: Pt, time: f32, cheer: Option<f32>) -> sk::Pixmap {
-        let mut img = sk::Pixmap::new(728, 384).unwrap();
-        for (i, row) in img
-            .data_mut()
-            .as_chunks_mut::<{ 728 * 4 }>()
-            .0
-            .iter_mut()
-            .enumerate()
-        {
-            let start = ((cam.1 as usize + i) * 1280 + cam.0 as usize) * 4;
-            let end = start + row.len();
-            row.copy_from_slice(&self.pitch.data()[start..end]);
+        let seats = seating::Seats::new(venue);
+        let pitch = stadium::pitch(&kits, venue, &seats);
+        Self {
+            pitch,
+            kits,
+            venue,
+            seats,
         }
-        stadium::crowd(&mut Canvas::new(&mut img, cam), &self.kits, time, cheer);
-        img
     }
+    fn background(&self, cam: Pt, time: f32, goal: Option<(usize, bool, Pt)>) -> sk::Pixmap {
+        self.backdrop(cam, time, goal, None)
+    }
+    fn backdrop(
+        &self,
+        cam: Pt,
+        time: f32,
+        goal: Option<(usize, bool, Pt)>,
+        cheer: Option<(usize, f32)>,
+    ) -> sk::Pixmap {
+        let mut img = sk::Pixmap::new(728, 384).unwrap();
 
-    fn draw(&self, c: &Clip, timeline: &Motion, n: usize, t: f32) -> sk::Pixmap {
-        let s = timeline.sample(c, n, t);
-        let cam = (s.cam.0.clamp(0, 552), s.cam.1.clamp(0, 64));
-        let time = n as f32 + t;
-        let goal = timeline.goal.filter(|(f, _, _)| n >= *f);
-        let mut img = self.background(cam, time, goal.map(|v| time - v.0 as f32));
+        for (i, row) in img.data_mut().chunks_exact_mut(728 * 4).enumerate() {
+            let start = ((cam.1 as usize + i) * 1280 + cam.0 as usize) * 4;
+            row.copy_from_slice(&self.pitch.data()[start..start + row.len()]);
+        }
         let mut canvas = Canvas::new(&mut img, cam);
+
+        let mut venue = self.venue;
+        if let Some((side, _)) = cheer {
+            venue.scoring_home = Some(side == 0);
+        }
+        stadium::crowd(
+            &mut canvas,
+            &self.seats,
+            &self.kits,
+            time,
+            cheer
+                .map(|(_, age)| age)
+                .or_else(|| goal.map(|v| time - v.0 as f32)),
+            venue,
+        );
         for right in [false, true] {
             let impact = goal
                 .filter(|(_, side, _)| *side == right)
                 .map(|(f, _, p)| (time - f as f32, p));
-            stadium::net(&mut canvas, right, false, impact);
+            stadium::net(
+                &mut canvas,
+                right,
+                false,
+                impact.filter(|_| self.venue.effects),
+            );
         }
+        img
+    }
+    fn paint_sample(
+        &self,
+        c: &Clip,
+        timeline: &Motion,
+        n: usize,
+        t: f32,
+        debug: Option<&ttf_parser::Face>,
+        s: motion::Sample,
+        rigs: [Option<movement::Rig>; 27],
+        skeleton: bool,
+        cheer: Option<(usize, f32)>,
+    ) -> sk::Pixmap {
+        let cam = (s.cam.0.clamp(0, 552), s.cam.1.clamp(0, 64));
+        let mut img = self.backdrop(
+            cam,
+            n as f32 + t,
+            timeline.goal.filter(|(f, _, _)| n >= *f),
+            cheer,
+        );
+        let mut canvas = Canvas::new(&mut img, cam);
         let visible =
             |(x, y): Pt| x + 48 >= cam.0 && x < cam.0 + 728 && y + 44 >= cam.1 && y < cam.1 + 384;
-        for &(p, m) in s.actors.iter().flatten() {
-            if visible(p) {
-                figures::shadow(&mut canvas, p, m)
+        for (k, actor) in s.actors.iter().enumerate() {
+            if let Some((p, m)) = actor.filter(|&(p, _)| visible(p)) {
+                if let Some(r) = rigs[k] {
+                    figures::shadow_pose(&mut canvas, p, m, r.local(m))
+                } else {
+                    figures::shadow(&mut canvas, p, m)
+                }
             }
         }
         if s.ball.valid {
@@ -169,21 +227,118 @@ impl Renderer {
         for (k, o) in c.scene.frames[n].objects.iter().enumerate() {
             match o.sprite {
                 1000.. => stadium::net(&mut canvas, o.sprite != 1000, true, None),
-                142..=144 => figures::ball(&mut canvas, s.ball),
+                142..=144 => figures::match_ball(&mut canvas, s.ball, self.venue),
                 _ => {
                     if let Some((p, m)) = s.actors[k].filter(|&(p, _)| visible(p)) {
-                        figures::draw(&mut canvas, p, m, &self.kits)
+                        if let Some(r) = rigs[k] {
+                            r.paint(&mut canvas, p, m, &self.kits, cheer.is_some())
+                        } else {
+                            figures::draw(&mut canvas, p, m, &self.kits)
+                        }
                     }
+                }
+            }
+        }
+        self.venue.particles(&mut canvas, n as f32 + t, s.ball.p);
+        if let Some(font) = debug {
+            if skeleton {
+                for (k, rig) in rigs.iter().enumerate() {
+                    if let (Some((p, _)), Some(r)) = (s.actors[k], rig) {
+                        r.overlay(&mut canvas, p);
+                    }
+                }
+                return img;
+            }
+            for (k, o) in c.scene.frames[n].objects.iter().enumerate() {
+                if o.sprite > 145 {
+                    continue;
+                }
+                let (x, y) = s.actors[k].map_or(motion::pos(o), |v| v.0);
+                if visible((x, y)) {
+                    let label = format!("{} {},{}", o.sprite, o.x, o.y);
+                    let (x, y) = (x - cam.0, (y - cam.1 - 9).max(0));
+                    Canvas::new(&mut img, (0, 0)).rect(
+                        x,
+                        y,
+                        label.len() as i32 * 5 + 4,
+                        11,
+                        [9, 21, 33],
+                    );
+                    text(
+                        &mut img,
+                        font,
+                        &label,
+                        x + 2,
+                        y + 5,
+                        10,
+                        [255, 224, 108],
+                        false,
+                    );
                 }
             }
         }
         img
     }
 }
-
+struct Pen(sk::PathBuilder);
+impl ttf_parser::OutlineBuilder for Pen {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.0.move_to(x, y)
+    }
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.0.line_to(x, y)
+    }
+    fn quad_to(&mut self, x: f32, y: f32, a: f32, b: f32) {
+        self.0.quad_to(x, y, a, b)
+    }
+    fn curve_to(&mut self, x: f32, y: f32, a: f32, b: f32, u: f32, v: f32) {
+        self.0.cubic_to(x, y, a, b, u, v)
+    }
+    fn close(&mut self) {
+        self.0.close()
+    }
+}
+fn text(
+    p: &mut sk::Pixmap,
+    face: &ttf_parser::Face,
+    t: &str,
+    x: i32,
+    y: i32,
+    size: u32,
+    c: Col,
+    center: bool,
+) {
+    let s = size as f32 / face.units_per_em() as f32;
+    let mut paint = sk::Paint::default();
+    paint.set_color_rgba8(c[0], c[1], c[2], 255);
+    let advance = |c| {
+        face.glyph_index(c)
+            .and_then(|g| face.glyph_hor_advance(g))
+            .unwrap_or(face.units_per_em() / 2) as f32
+    };
+    let width = t.chars().map(advance).sum::<f32>().max(1.);
+    let s = s.min((if size == 23 { 450. } else { 380. }) / width);
+    let mut dx = x as f32 - if center { width * s * 0.5 } else { 0. };
+    for ch in t.chars() {
+        if let Some(g) = face.glyph_index(ch) {
+            let mut pen = Pen(sk::PathBuilder::new());
+            face.outline_glyph(g, &mut pen);
+            if let Some(path) = pen.0.finish() {
+                p.fill_path(
+                    &path,
+                    &paint,
+                    sk::FillRule::Winding,
+                    sk::Transform::from_row(s, 0., 0., -s, dx, y as f32 + size as f32 * 0.32),
+                    None,
+                );
+            }
+        }
+        dx += advance(ch) * s;
+    }
+}
 // PIC 8 shows midfield before the TORE player starts, including its initial delay.
-pub(super) fn midfield(kits: Option<[Col; 12]>) -> sk::Pixmap {
-    Renderer::new(kits).background((276, 32), 0., None)
+pub(super) fn midfield(venue: Venue, kits: Option<[Col; 12]>) -> sk::Pixmap {
+    Renderer::at(kits, venue).background((276, 32), 0., None)
 }
 
 // One renderer per attack. Only the current four-times pixel surface is
@@ -191,6 +346,8 @@ pub(super) fn midfield(kits: Option<[Col; 12]>) -> sk::Pixmap {
 pub(crate) struct Playback {
     clip: Clip,
     motion: Motion,
+    flow: Flow,
+    celebration: Option<(u32, usize)>,
     renderer: Renderer,
     frame: usize,
     start: u32,
@@ -199,6 +356,7 @@ pub(crate) struct Playback {
 }
 impl Playback {
     pub fn new(
+        venue: Venue,
         scene: &Scene,
         goal: bool,
         kits: Option<[Col; 12]>,
@@ -212,10 +370,14 @@ impl Playback {
                 keepers.to_vec()
             },
         };
+        let motion = Motion::new(&clip, goal);
+        let flow = Flow::new(&Movement::new(&clip, &motion, goal), &motion);
         Self {
-            motion: Motion::new(&clip, goal),
+            motion,
+            flow,
+            celebration: None,
             clip,
-            renderer: Renderer::new(kits),
+            renderer: Renderer::at(kits, venue),
             frame: 0,
             start: 0,
             duration: 0,
@@ -235,6 +397,11 @@ impl Playback {
         Some((matches!(m.act, Action::Header), speed >= 40))
     }
 
+    pub fn celebrate(&mut self, now: u32, side: u8) {
+        if !self.motion.frames.is_empty() {
+            self.celebration = Some((now, usize::from(side & 1)))
+        }
+    }
     pub fn set_frame(&mut self, n: usize, start: u32, ticks: u16) {
         self.frame = n;
         self.start = start;
@@ -249,12 +416,34 @@ impl Playback {
     }
 
     pub fn update(&mut self, now: f64, smooth: bool) -> Option<sk::Pixmap> {
+        if let Some((start, side)) = self.celebration {
+            let t = ((now - f64::from(start)) / 18.2065).clamp(0., 0.8) as f32;
+            if self.drawn == Some((usize::MAX, t)) {
+                return None;
+            }
+            self.drawn = Some((usize::MAX, t));
+            return Some(self.flow.celebrate(
+                &self.renderer,
+                &self.clip,
+                &self.motion,
+                side,
+                t,
+                None,
+            ));
+        }
         let t = self.phase(now, smooth);
         if self.drawn == Some((self.frame, t)) || self.frame >= self.motion.frames.len() {
             return None;
         }
         self.drawn = Some((self.frame, t));
-        Some(self.renderer.draw(&self.clip, &self.motion, self.frame, t))
+        Some(self.flow.draw(
+            &self.renderer,
+            &self.clip,
+            &self.motion,
+            self.frame,
+            t,
+            None,
+        ))
     }
 }
 
@@ -284,7 +473,7 @@ mod tests {
                     let mut scene = scene_gen::scene(kind, goal, 45817);
                     tore::mirror_scene(&mut scene, mirror);
                     let keepers = scene_kits::keeper_objects(&scene);
-                    let mut p = Playback::new(&scene, goal, Some(kits), &keepers);
+                    let mut p = Playback::new(Venue::default(), &scene, goal, Some(kits), &keepers);
                     let last = scene.frames.len() - 1;
                     for n in 0..=last {
                         p.set_frame(n, 100, tore::TICKS_NORMAL);

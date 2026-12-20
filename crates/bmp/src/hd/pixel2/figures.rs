@@ -7,7 +7,41 @@ const LIGHT: Col = [255, 251, 227];
 const BOOT: Col = [30, 33, 49];
 const SOLE: Col = [13, 19, 31];
 
+// Optional details for 3.1 only. A single profile travels with each track.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Profile {
+    variant: usize,
+    sleeves: bool,
+    tape: bool,
+    beard: bool,
+}
+impl Profile {
+    pub(super) fn new(look: usize, role: usize) -> Self {
+        let variant = if role == 4 {
+            0
+        } else {
+            (look + if role == 1 || role == 3 { 4 } else { 0 }) % 13
+        };
+        Self {
+            variant,
+            sleeves: role < 2 && matches!(variant, 2 | 6 | 11),
+            tape: role < 2 && matches!(variant, 1 | 4 | 8 | 11),
+            beard: role != 4 && matches!(variant, 3 | 7 | 9),
+        }
+    }
+    pub(super) fn offset(self) -> f32 {
+        self.variant as f32 * 2.4
+    }
+    pub(super) fn height(self) -> f32 {
+        match self.variant {
+            1 | 4 | 9 => 0.9,
+            3 | 6 | 12 => -1.,
+            _ => 0.,
+        }
+    }
+}
 struct Paint {
+    profile: Option<Profile>,
     kit: [Col; 4],
     accent: Col,
     pants: [Col; 3],
@@ -49,6 +83,7 @@ impl Paint {
             [243, 239, 213]
         };
         Self {
+            profile: None,
             kit: [
                 mix(body, [20, 17, 50], 55),
                 mix(body, [24, 26, 65], 28),
@@ -175,6 +210,10 @@ impl Cell {
                 self.put(at(x as i32, y as i32), c);
             }
         }
+        if let Some(style) = p.profile {
+            self.haircut(&at, view, style, p);
+            return;
+        }
         match look {
             0 | 3 | 9 => {
                 self.put(at(1, 0), p.hair[1]);
@@ -203,17 +242,17 @@ impl Cell {
 }
 
 #[derive(Clone, Copy, Default)]
-struct Pose {
-    hip: Pt,
-    neck: Pt,
-    head: Pt,
-    feet: [Pt; 2],
-    knees: [Pt; 2],
-    hands: [Pt; 2],
-    elbows: [Pt; 2],
-    prone: bool,
+pub(super) struct Pose {
+    pub hip: Pt,
+    pub neck: Pt,
+    pub head: Pt,
+    pub feet: [Pt; 2],
+    pub knees: [Pt; 2],
+    pub hands: [Pt; 2],
+    pub elbows: [Pt; 2],
+    pub prone: bool,
 }
-fn flip(m: Man) -> bool {
+pub(super) fn flip(m: Man) -> bool {
     matches!(m.face, 3..=5)
 }
 fn view(m: Man) -> i32 {
@@ -231,7 +270,7 @@ fn local(m: Man) -> Pt {
         m.aim
     }
 }
-fn pose(m: Man) -> Pose {
+pub(super) fn pose(m: Man) -> Pose {
     let side = view(m);
     let forward = match side {
         0 => 1.,
@@ -442,11 +481,25 @@ fn arm(c: &mut Cell, p: &Paint, m: Man, b: &Pose, k: usize, shoulder: Pt) {
     } else {
         [p.kit[0], p.kit[2], p.kit[3]]
     };
-    let sleeve = if m.keeper() { shirt } else { p.skin };
+    let sleeve = if m.keeper() || p.profile.is_some_and(|s| s.sleeves) {
+        shirt
+    } else {
+        p.skin
+    };
     c.stroke(shoulder, elbow, 4, sleeve, !far);
     c.stroke(elbow, hand, if m.keeper() { 4 } else { 3 }, sleeve, !far);
     c.stroke(shoulder, cuff, 5, shirt, !far);
     c.brush(add(cuff, (-1, 0)), add(cuff, (1, 0)), 1, p.accent);
+    if let Some(style) = p.profile {
+        let wrist = lerp(elbow, hand, 0.65);
+        if style.sleeves {
+            c.dot(wrist, 3, p.kit[1]);
+        }
+        if style.tape && !far {
+            c.dot(wrist, 3, [175, 182, 183]);
+            c.put(add(wrist, (-1, -1)), [242, 239, 213]);
+        }
+    }
     if m.keeper() {
         c.dot(hand, 5, [33, 39, 57]);
         c.dot(hand, 4, [184, 175, 135]);
@@ -498,6 +551,17 @@ fn leg(c: &mut Cell, p: &Paint, m: Man, b: &Pose, k: usize) {
     c.brush(add(foot, (0, 1)), add(toe, (1, 1)), 1, SOLE);
     c.put(add(foot, (1, -1)), [193, 195, 186]);
     c.put(add(foot, (0, -1)), [110, 124, 151]);
+    if let Some(s) = p.profile {
+        match s.variant {
+            0 | 3 | 10 => c.brush(add(foot, (0, -1)), add(foot, (1, -1)), 1, [212, 207, 181]),
+            2 | 6 | 8 => c.put(add(foot, (0, -1)), [174, 128, 64]),
+            _ => {}
+        }
+        if matches!(s.variant, 2 | 5 | 9) {
+            let lace = lerp(sock, foot, 0.74);
+            c.brush(add(lace, a), add(lace, t), 1, [193, 198, 185]);
+        }
+    }
 }
 
 fn body(c: &mut Cell, p: &Paint, b: &Pose, side: i32) {
@@ -565,8 +629,21 @@ fn body(c: &mut Cell, p: &Paint, b: &Pose, side: i32) {
     }
 }
 pub(super) fn draw(dst: &mut Canvas, origin: Pt, m: Man, kits: &[Col; 12]) {
-    let p = Paint::new(m, kits);
-    let b = pose(m);
+    draw_pose(dst, origin, m, kits, pose(m))
+}
+pub(super) fn draw_pose(dst: &mut Canvas, origin: Pt, m: Man, kits: &[Col; 12], b: Pose) {
+    paint_person(dst, origin, m, kits, b, None)
+}
+pub(super) fn paint_person(
+    dst: &mut Canvas,
+    origin: Pt,
+    m: Man,
+    kits: &[Col; 12],
+    b: Pose,
+    profile: Option<Profile>,
+) {
+    let mut p = Paint::new(m, kits);
+    p.profile = profile;
     let mut c = Cell([[BLANK; 48]; 44]);
     let side = view(m);
     let across = if side == 0 { 2 } else { 4 };
@@ -614,7 +691,9 @@ fn shade(d: &mut Canvas, center: Pt, w: i32, h: i32, alpha: u8) {
     }
 }
 pub(super) fn shadow(d: &mut Canvas, o: Pt, m: Man) {
-    let b = pose(m);
+    shadow_pose(d, o, m, pose(m))
+}
+pub(super) fn shadow_pose(d: &mut Canvas, o: Pt, m: Man, b: Pose) {
     let at = |x: i32| if flip(m) { 47 - x } else { x };
     let (w, a) = match m.act {
         Action::Dive | Action::Slide => (19, (58. + m.age * 20.) as u8),
@@ -640,9 +719,13 @@ pub(super) fn ball_shadow(d: &mut Canvas, b: Ball) {
     let h = (b.ground.1 - b.p.1 - 8).clamp(0, 40);
     shade(d, b.ground, 6 - h / 15, 2, (154 - 2 * h) as u8)
 }
-pub(super) fn ball(d: &mut Canvas, b: Ball) {
+pub(super) fn match_ball(d: &mut Canvas, b: Ball, venue: Venue) {
     let (x, y) = b.p;
-    let angle = (b.spin * 2.).round() * std::f32::consts::TAU / 24.;
+    let angle = if venue.effects {
+        b.spin * std::f32::consts::TAU / 12.
+    } else {
+        0.
+    };
     let (sn, cs) = angle.sin_cos();
     for j in -6..=6 {
         for i in -6..=6 {
@@ -665,6 +748,14 @@ pub(super) fn ball(d: &mut Canvas, b: Ball) {
                 [14, 23, 37]
             } else if dark {
                 [30, 34, 53]
+            } else if venue.weather == Weather::Snow {
+                if i + j > 2 {
+                    [205, 63, 12]
+                } else if i + j < -3 {
+                    [255, 187, 78]
+                } else {
+                    [255, 104, 12]
+                }
             } else if j > 3 || i + j > 5 {
                 [141, 161, 178]
             } else if i + j > 2 {
@@ -676,4 +767,112 @@ pub(super) fn ball(d: &mut Canvas, b: Ball) {
         }
     }
     d.put(x - 2, y - 3, [255, 255, 255]);
+}
+
+// Small silhouette changes survive at normal game scale. Coordinates are
+// relative to the head, so hair and beard rotate with diving goalkeepers.
+impl Cell {
+    fn haircut(&mut self, at: &impl Fn(i32, i32) -> Pt, view: i32, s: Profile, p: &Paint) {
+        let [dark, mid, high] = p.hair;
+        let [shade, skin, lit] = p.skin;
+        let back = view >= 3;
+        let side = view == 0 || view == 3;
+        match s.variant {
+            0 | 8 => {
+                // side part
+                self.brush(at(1, 1), at(4, 0), 2, mid);
+                self.put(at(2, 0), high);
+                self.put(at(3, 0), high);
+                self.put(at(5, 1), dark);
+                if s.variant == 8 {
+                    self.put(at(0, 4), mid);
+                    self.put(at(0, 5), dark);
+                }
+            }
+            1 | 11 => {
+                // tight crop
+                self.brush(at(2, 0), at(5, 0), 1, dark);
+                self.brush(at(2, 1), at(5, 1), 1, mid);
+                self.put(at(3, 1), high);
+                if !back {
+                    self.put(at(5, 2), skin);
+                    self.put(at(4, 2), shade);
+                }
+                if side {
+                    self.put(at(1, 4), skin);
+                }
+            }
+            2 | 6 => {
+                // swept fringe and a short nape
+                self.brush(at(1, 1), at(4, 0), 2, mid);
+                self.brush(at(2, 0), at(5, 0), 1, high);
+                self.put(at(5, -1), mid);
+                self.put(at(6, 1), mid);
+                self.put(at(0, 5), dark);
+                self.put(at(0, 6), mid);
+                if s.variant == 6 {
+                    self.put(at(1, 6), dark);
+                    self.put(at(1, 7), mid);
+                }
+                if back {
+                    self.brush(at(1, 5), at(5, 5), 1, mid);
+                }
+            }
+            3 | 10 => {
+                // receding hairline
+                self.brush(at(2, 0), at(5, 0), 1, skin);
+                self.brush(at(3, 0), at(4, 0), 1, lit);
+                if !back {
+                    self.brush(at(3, 1), at(5, 1), 1, skin);
+                    self.brush(at(4, 2), at(5, 2), 1, lit);
+                }
+                self.put(at(1, 2), mid);
+            }
+            4 | 9 => {
+                // small curls
+                self.brush(at(1, 1), at(5, 1), 3, mid);
+                for (u, v) in [(1, 0), (3, -1), (5, 0), (6, 1), (0, 2)] {
+                    self.put(at(u, v), mid);
+                    self.put(at(u + 1, v + 1), dark);
+                }
+                self.put(at(2, 0), high);
+                self.put(at(4, 1), high);
+                self.put(at(0, 4), dark);
+            }
+            5 => {
+                // close shave
+                self.brush(at(2, 0), at(5, 0), 1, skin);
+                self.brush(at(1, 1), at(5, 1), 1, skin);
+                self.brush(at(2, 1), at(3, 0), 1, lit);
+                self.brush(at(0, 2), at(5, 2), 1, shade);
+                self.brush(at(2, 2), at(5, 2), 1, skin);
+                if back {
+                    self.brush(at(1, 3), at(5, 3), 1, shade);
+                }
+            }
+            _ => {
+                self.brush(at(1, 0), at(4, 0), 2, mid);
+                self.brush(at(1, 0), at(3, 0), 1, high);
+                self.put(at(1, 4), dark);
+                if !back {
+                    self.put(at(4, 2), mid);
+                    self.put(at(5, 2), dark);
+                }
+            }
+        }
+        if s.beard && !back {
+            let beard = mix(shade, dark, 68);
+            self.brush(at(2, 5), at(3, 6), 1, beard);
+            self.brush(at(3, 6), at(5, 6), 1, beard);
+            if view == 2 {
+                self.put(at(5, 5), beard)
+            }
+            if s.variant == 7 {
+                self.brush(at(4, 5), at(5, 5), 1, dark)
+            }
+        }
+        if side && !back {
+            self.put(at(2, 4), skin);
+        }
+    }
 }

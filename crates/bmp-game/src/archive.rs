@@ -765,23 +765,41 @@ impl Archive {
 /// decided, with the marks of extra time and penalties that the round's completion takes
 /// off. Called with [`crate::cup_history::remember_round`], which keeps the rounds before.
 pub(crate) fn remember_final(state: &GameState, rt: &mut Runtime, cup_mask: u8) {
-    if !rt.mod2026 || rt.euro_extra_pass || rt.relegation_mode != 0 {
-        return;
-    }
-    for cup in 0..4u8 {
-        if cup_mask >> cup & 1 == 0 || state.event_state[usize::from(cup)] != FINAL_ROUND {
-            continue;
-        }
-        let decided = if cup == 0 {
-            rt.dfb_first_round_half == 0
-        } else {
-            state.euro_second_leg_pending[usize::from(cup) - 1] != 0
-                && !(euro_league::active(state)
-                    && euro_league::phase(state, cup) < euro_league::PHASE_KNOCKOUT)
-        };
-        if decided {
+    for cup in 0..4 {
+        if final_decided(state, rt, cup_mask, cup) {
             rt.archive.remember_final(state, cup);
         }
+    }
+}
+
+/// Same decision for result presentation and the archive. Call after the last period.
+pub fn final_decided(state: &GameState, rt: &Runtime, cup_mask: u8, cup: u8) -> bool {
+    if cup >= 4
+        || !rt.mod2026
+        || rt.euro_extra_pass
+        || rt.relegation_mode != 0
+        || cup_mask >> cup & 1 == 0
+        || state.event_state[usize::from(cup)] != FINAL_ROUND
+    {
+        return false;
+    }
+    if cup == 0 {
+        rt.dfb_first_round_half == 0
+    } else {
+        state.euro_second_leg_pending[usize::from(cup) - 1] != 0
+            && !(euro_league::active(state)
+                && euro_league::phase(state, cup) < euro_league::PHASE_KNOCKOUT)
+    }
+}
+
+impl Archive {
+    /// The running season only. The previous holders are not evidence of a triple.
+    pub fn current_winner(&self, cup: usize) -> Option<u8> {
+        let &[home, away, h, a] = self.finals.get(cup)?;
+        if home == 0xff || away == 0xff {
+            return None;
+        }
+        Some(if a > h % 10 { away } else { home })
     }
 }
 

@@ -26,6 +26,7 @@ pub mod stadium;
 pub mod start_menu;
 pub mod stats_screens;
 pub mod tables;
+mod title_scene;
 pub mod training;
 pub mod transfer_screen;
 pub mod widgets;

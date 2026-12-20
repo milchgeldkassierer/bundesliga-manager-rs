@@ -212,6 +212,7 @@ pub fn tore_scene_play(
         };
         if host.mod2026 && host.hd.available {
             host.hd.playback = Some(crate::hd::pixel2::Playback::new(
+                host.hd.venue,
                 &scene,
                 goal,
                 pics.colours,
@@ -221,7 +222,16 @@ pub fn tore_scene_play(
         let result = tore_play_frames(host, pics, &scene, i16::from(screen_y), replay, &keepers);
         // Keep the last image valid on both VGA pages until the event panel is overwritten.
         host.hd.update_scene(f64::from(host.g.bios_ticks));
-        host.hd.playback = None;
+        if result.is_ok()
+            && goal
+            && replay == 0
+            && host.hd.options.jubel
+            && let Some(p) = host.hd.playback.as_mut()
+        {
+            p.celebrate(host.g.bios_ticks, 1 - scoring_side.min(1));
+        } else {
+            host.hd.playback = None;
+        }
         result?;
     }
     host.g.mouse_pointer_show();
@@ -473,6 +483,8 @@ pub fn goal_scene(
             if !auto {
                 host.delay_ticks(20)?;
             }
+            host.hd.update_scene(f64::from(host.g.bios_ticks));
+            host.hd.playback = None;
             let key = host.read_key_nowait();
             if !((replay as i8) < 3 && (key == b'r' || key == b'w')) {
                 break;

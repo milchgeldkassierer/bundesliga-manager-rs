@@ -1,5 +1,7 @@
 # Bundesliga Manager Professional (Rust Port)
 
+**1.5.0 · mod_Wey** — [Changelog](CHANGELOG.md) · [Pixel-HD integration](interface.md) · [Stadium format](Stadionformat.md)
+
 > **Disclaimer.** This project is not affiliated with Software 2000, the DFL, the DFB or
 > any football club. No original game data is included; you need your own copy of the game.
 

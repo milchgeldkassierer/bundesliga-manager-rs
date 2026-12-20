@@ -48,6 +48,7 @@ pub struct ScreenSeason<'a> {
     /// The same of game font 1.
     headline_width: Box<TextWidth>,
     pub(crate) live: LiveView,
+    already_decided: bool,
     /// The cup draw screen.
     draw: DrawBoard,
 }
@@ -81,6 +82,7 @@ impl<'a> ScreenSeason<'a> {
             text_width,
             headline_width,
             live: LiveView::default(),
+            already_decided: false,
             draw: DrawBoard::default(),
         }
     }
@@ -492,6 +494,9 @@ impl SeasonUi for ScreenSeason<'_> {
     ) {
         self.sync_format();
         if !self.quitting() {
+            if from == 1 && cup_mask == 0 && self.host.mod2026 {
+                self.already_decided = super::title_scene::champion(state).is_some();
+            }
             let r = super::live_match::period_start(self, state, rt, league_mask, cup_mask, from);
             self.keep(r);
         }
@@ -558,6 +563,21 @@ impl SeasonUi for ScreenSeason<'_> {
     ) {
         self.sync_format();
         if !self.quitting() {
+            if self.host.mod2026
+                && !self.session.auto_play
+                && !self.already_decided
+                && tier == Some(0)
+                && to == 90
+                && cup_mask == 0
+                && rt.relegation_mode == 0
+            {
+                let result = super::title_scene::league(self.host, state, rt);
+                self.already_decided = true;
+                if result.is_err() {
+                    self.keep(result);
+                    return;
+                }
+            }
             let r = self.lend(rng, rt, |ui| {
                 super::live_match::period_end(ui, state, league_mask, cup_mask, tier, to)
             });
@@ -576,6 +596,13 @@ impl SeasonUi for ScreenSeason<'_> {
     ) {
         self.sync_format();
         if !self.quitting() {
+            if self.host.mod2026 && !self.session.auto_play && cup_mask != 0 {
+                let result = super::title_scene::cups(self.host, state, rt, cup_mask);
+                if result.is_err() {
+                    self.keep(result);
+                    return;
+                }
+            }
             let relegation = rt.relegation_mode != 0;
             let r = self.lend(rng, rt, |ui| {
                 super::live_match::matchday_results(

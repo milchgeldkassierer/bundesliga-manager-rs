@@ -10,6 +10,7 @@ const GILT: Col = [239, 180, 66];
 
 fn glyph(c: char) -> [u8; 7] {
     match c {
+        '-' => [0, 0, 0, 31, 0, 0, 0],
         'A' => [14, 17, 17, 31, 17, 17, 17],
         'B' => [30, 17, 17, 30, 17, 17, 30],
         'C' => [15, 16, 16, 16, 16, 16, 15],
@@ -96,7 +97,7 @@ fn boards(d: &mut Canvas) {
         }
     }
 }
-fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
+fn terraces(d: &mut Canvas, kits: &[Col; 12], venue: Venue, seats: &seating::Seats) {
     d.rect(0, 0, 1280, 144, DARK);
     let coat = [
         [81, 91, 117],
@@ -108,21 +109,38 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
         [41, 55, 82],
         [158, 141, 108],
     ];
-    for j in 0..13 {
+    for j in 0..12 {
         let y = 10 + j * 10;
         let t = if j < 5 { 48 - j * 6 } else { 23 - j };
         d.rect(0, y - 3, 1280, 8, [25, 36, 55]);
         d.rect(0, y + 3, 1280, 1, [81, 89, 101]);
-        for i in 0..165 {
+        for i in 0..160 {
             let seed = hash((i + 271 * j) as u32 + 18);
-            let x = i * 8 + (seed % 3) as i32 + (j % 2) * 4;
+            let x = i * 8 + 3 + (seed % 3) as i32;
             let y = y + (seed >> 4 & 3) as i32;
             let club = if x < 640 { 0 } else { 3 };
+            if !seats.occupied(x, j) {
+                let sx = i * 8 + 4;
+                let sy = 10 + j * 10;
+                let base = venue
+                    .profile()
+                    .map(|p| p.stand.as_ref().map_or(p.seat, |g| g.seat(p.seat, seed)))
+                    .or_else(|| finals::seat(venue))
+                    .unwrap_or([49, 68, 95]);
+                d.rect(sx - 3, sy - 3, 6, 5, base);
+                d.rect(sx - 3, sy - 3, 6, 1, mix(base, WHITE, 19));
+                d.rect(sx - 3, sy + 1, 6, 1, mix(base, DARK, 55));
+                continue;
+            }
             let colour = if seed % 11 < 5 {
                 mix(kits[club], coat[(seed >> 6 & 7) as usize], 39)
             } else {
                 coat[(seed >> 7 & 7) as usize]
             };
+            let colour = venue
+                .profile()
+                .filter(|_| venue.club.is_some() && x < 640)
+                .map_or(colour, |p| mix(colour, p.seat, 54));
             let c = mix(colour, DARK, t);
             let head = mix(
                 if seed % 7 < 6 {
@@ -148,10 +166,10 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
                     [43, 36, 43]
                 },
             );
-            if seed.is_multiple_of(8) {
+            if seed % 8 == 0 {
                 d.rect(x - 2, y - 2, 5, 1, mix(WHITE, DARK, t + 20))
             }
-            if seed.is_multiple_of(17) {
+            if seed % 17 == 0 {
                 d.line((x - 2, y), (x - 4, y - 6), c);
                 d.line((x + 2, y), (x + 4, y - 6), c);
                 d.rect(x - 5, y - 8, 11, 2, mix(kits[club], WHITE, 34));
@@ -171,8 +189,14 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
         }
         d.rect(0, y - 5, 1280, 1, [118, 126, 133]);
     }
-    for i in 0..7 {
-        let x = 69 + i * 196;
+    let stand = venue.profile().and_then(|p| p.stand.as_ref());
+    let spacing = stand.map_or(196, |g| g.aisle_spacing());
+    let step = venue
+        .profile()
+        .filter(|_| stand.is_some())
+        .map_or([115, 122, 128], |p| mix(p.seat, [190, 185, 173], 58));
+    for i in 0..=(1280 - 52 + 18) / spacing {
+        let x = 52 + i * spacing;
         d.rect(x - 19, 54, 40, 25, [18, 26, 42]);
         d.rect(x - 19, 53, 40, 2, [100, 106, 112]);
         d.rect(x - 19, 55, 3, 24, [67, 76, 92]);
@@ -182,7 +206,7 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
         for j in 0..13 {
             let w = 10 + j / 3;
             d.rect(x - w, 75 + j * 4, w * 2, 4, [56, 64, 78]);
-            d.rect(x - w, 75 + j * 4, w * 2, 1, [115, 122, 128]);
+            d.rect(x - w, 75 + j * 4, w * 2, 1, step);
         }
         for k in [-1, 1] {
             d.line((x + k * 10, 74), (x + k * 15, 126), [165, 150, 110]);
@@ -192,7 +216,7 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
         // reserved for the advertising boards alongside the pitch.
         for j in 0..2 {
             let id = i * 2 + j;
-            if id % 5 == 1 {
+            if id % 5 == 1 || !seats.occupied(x + 58 + 78 * j, 11) {
                 continue;
             }
             let v = x + 34 + 78 * j + (id * 7) % 13;
@@ -229,27 +253,43 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12]) {
     }
     boards(d)
 }
-pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f32>) {
+pub(super) fn crowd(
+    d: &mut Canvas,
+    seats: &seating::Seats,
+    kits: &[Col; 12],
+    time: f32,
+    cheer: Option<f32>,
+    venue: Venue,
+) {
     let beat = (time * 0.55) as i32;
-    let roar = cheer.is_some_and(|s| s < 16.);
-    for i in 0..128 {
-        let q = hash(i + 627);
-        let x = (q % 1279) as i32;
-        let y = if i.is_multiple_of(3) {
-            35
-        } else {
-            86 + (q / 39 % 35) as i32
-        };
-        if x < d.origin.0 - 25
-            || x > d.origin.0 + d.w + 25
-            || (x - 69).rem_euclid(196).min((69 - x).rem_euclid(196)) < 25
-        {
+    if !venue.fans || venue.fill == 0 {
+        return;
+    }
+    let big = venue.derby || venue.final_match;
+    for &(x, y, q) in &seats.moving {
+        if x < d.origin.0 - 25 || x > d.origin.0 + d.w + 25 {
             continue;
         }
+        let i = q % 10007;
         let kit = kits[if x < 640 { 0 } else { 3 }];
+        let roar = cheer.is_some_and(|s| s < 16.)
+            && venue.scoring_home.is_none_or(|home| home == (x < 640));
         let dye = mix(kit, [91, 94, 123], 28);
+        if (big || venue.night())
+            && (q % 83 + (time * 2.) as u32) % if venue.arena().is_some() { 37 } else { 83 } == 0
+        {
+            d.rect(x - 3, y, 7, 1, [211, 229, 255]);
+            d.rect(x, y - 3, 1, 7, [255; 3]);
+            continue;
+        }
+        if roar && i % 3 != 0 {
+            let lift = ((time * 1.2 + (q % 5) as f32).sin() * 2.) as i32;
+            d.rect(x - 2, y - 5 + lift, 5, 7, dye);
+            d.rect(x - 1, y - 8 + lift, 3, 3, [203, 155, 122]);
+            d.rect(x - 2, y - 9 + lift, 4, 2, DARK);
+        }
         let wave = (beat + i as i32).rem_euclid(5);
-        if i.is_multiple_of(7) {
+        if i % 10 == 0 || (big && i % 13 == 1) {
             d.line((x - 2, y + 5), (x, y - 15), [186, 174, 151]);
             for j in 0..18 {
                 let v = y - 15 + ([0, 1, 2, 1, 0][((wave + j / 3) % 5) as usize]);
@@ -259,7 +299,7 @@ pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f
                     d.rect(x + j, v, 1, 3, mix(dye, DARK, 20))
                 }
             }
-        } else if roar || i.is_multiple_of(4) {
+        } else if roar || i % 4 == 0 {
             let u = y - 5 - wave - if roar { 5 } else { 0 };
             d.line((x - 2, y), (x - 5, u), dye);
             d.line((x + 2, y), (x + 5, u), dye);
@@ -269,140 +309,57 @@ pub(super) fn crowd(d: &mut Canvas, kits: &[Col; 12], time: f32, cheer: Option<f
     }
 }
 
-/// Smooth noise around 0 (about -1..1) with one bump per unit.
-fn noise(x: f32, y: f32) -> f32 {
-    let (fx, fy) = (x.floor(), y.floor());
-    let ease = |v: f32| v * v * (3. - 2. * v);
-    let (u, v) = (ease(x - fx), ease(y - fy));
-    let at = |i: i32, j: i32| {
-        let n = (fx as i32 + i).wrapping_mul(7919) ^ (fy as i32 + j).wrapping_mul(104_729);
-        (hash(n as u32) & 0xffff) as f32 / 32767.5 - 1.
-    };
-    let row = |j| at(0, j) * (1. - u) + at(1, j) * u;
-    row(0) * (1. - v) + row(1) * v
-}
-
-/// How worn the turf is, 0..1: the goal mouths, the penalty spots, the kick-off spot and the
-/// lanes of the linesmen.
-fn wear(x: f32, y: f32) -> f32 {
-    // Both halves are mirrored at the halfway line.
-    let x = if x > 638. { 1276. - x } else { x };
-    let spot = |cx: f32, cy: f32, along: f32, across: f32, slope: f32| {
-        let (dx, dy) = (x - cx, y - cy);
-        // The goal line leans; `slope` is its rise per pixel.
-        let (u, v) = (dx / along, (dy + slope * dx) / across);
-        (-(u * u + v * v)).exp()
-    };
-    let mouth = spot(84., 279., 46., 13., 0.53);
-    let six = spot(128., 276., 40., 26., 0.5) * 0.45;
-    let penalty = spot(176., 281., 17., 7., 0.) * 0.75;
-    let middle = spot(638., 292., 34., 13., 0.) * 0.6;
-    let lane = (-((y - 188.) / 5.).powi(2)).exp() * 0.4;
-    (mouth + six + penalty + middle + lane).min(1.)
-}
-
-/// The grass alone, the same for every match: mown bands, lush and dry patches, blades and
-/// worn places. Patches and bands follow the perspective, blades stand upright.
-fn turf() -> &'static [Col] {
-    static TURF: std::sync::OnceLock<Vec<Col>> = std::sync::OnceLock::new();
-    TURF.get_or_init(|| {
-        const LUSH: Col = [42, 90, 43];
-        const DRY: Col = [124, 139, 66];
-        const SOIL: Col = [126, 103, 66];
-        let mut out = Vec::with_capacity(1280 * 268);
-        for y in 180i32..448 {
-            let depth = (y - 180) as f32 / 267.;
-            let band = 72. + 47. * depth;
-            let near = band / 119.;
-            for x in 0..1280i32 {
-                // Place on the ground, in pixels of the front edge.
-                let gx = (x - 638) as f32 / near;
-                let gy = (y - 180) as f32 * 2.3 / near;
-                let broad =
-                    noise(gx / 170. + 9., gy / 150.) * 0.6 + noise(gx / 61., gy / 70. + 5.) * 0.4;
-                let clump =
-                    noise(gx / 15., gy / 17. + 40.) * 0.6 + noise(gx / 6., gy / 8. + 90.) * 0.4;
-
-                // Mown bands: the grass lies towards or away from the viewer. The edge wavers
-                // with the mower and the tufts and fades over a hand's breadth.
-                let edge = gx / 119. + 0.5 + (noise(gy / 90., 3.) * 2.5 + clump * 3.5) / 119.;
-                let side = (edge * std::f32::consts::PI).sin() * 9.;
-                let light = side.clamp(-1., 1.)
-                    * if edge.floor() as i32 % 7 == 0 {
-                        0.8
-                    } else {
-                        1.
-                    };
-                let mut c = mix([60, 108, 49], [82, 130, 57], (50. + 50. * light) as i32);
-                c = mix(c, LUSH, (broad.max(0.) * 46.) as i32);
-                c = mix(
-                    c,
-                    DRY,
-                    ((-broad).max(0.) * 36. + (clump - 0.35).max(0.) * 22.) as i32,
-                );
-
-                // Blades: short upright strokes, finer and fainter in the distance.
-                let long = 2 + (depth * 2.6) as i32;
-                let shift = (hash(x as u32 * 31 + 7) % 8) as i32;
-                let v = hash((x * 5003 + (y + shift) / long * 77) as u32);
-                let blade = (v % 17) as f32 - 8.;
-                let grain = (hash((x + y * 1291) as u32) % 7) as f32 - 3.;
-                let mut tone = blade * (0.75 + 0.75 * depth) + grain * 0.8 + clump * 6.;
-                if v.is_multiple_of(29) {
-                    tone += 11. + 7. * depth;
-                } else if v.is_multiple_of(23) {
-                    tone -= 13. + 8. * depth;
-                }
-
-                // Worn places show dry grass first and soil where most studs have been.
-                let worn = wear(x as f32, y as f32);
-                if worn > 0.03 {
-                    let w = (worn + clump * 0.3 * worn.sqrt() + blade * 0.012).clamp(0., 1.);
-                    c = mix(c, DRY, (w * 70.) as i32);
-                    c = mix(c, SOIL, ((w - 0.38).max(0.) * 105.) as i32);
-                }
-                // Single stud marks and divots.
-                let divot = noise(gx / 3.2 + 300., gy / 4.5);
-                if divot > 0.83 - worn * 0.25 && noise(gx / 48., gy / 48. + 700.) > 0.1 {
-                    c = mix(c, [84, 78, 46], 38);
-                }
-                for k in &mut c {
-                    *k = (f32::from(*k) + tone).clamp(0., 255.) as u8;
-                }
-                // The boards and the stand keep the light off the far edge.
-                let far = y - 180;
-                if far < 16 {
-                    c = mix(c, [24, 44, 34], (16 - far) * 7 / 2)
-                }
-                out.push(c);
-            }
-        }
-        out
-    })
-}
-
-/// Line marking: chalk sits on the blades, so grass shows through and its edges fray.
 fn chalk(d: &mut Canvas, a: Pt, b: Pt) {
-    let n = (b.0 - a.0).abs().max((b.1 - a.1).abs()).max(1);
-    let flat = (b.0 - a.0).abs() > (b.1 - a.1).abs();
-    for i in 0..=n {
-        let p = lerp(a, b, i as f32 / n as f32);
-        for s in 0..3 {
-            let (x, y) = add(p, if flat { (0, s) } else { (s, 0) });
-            let v = (hash((x * 3 + y * 4099) as u32) % 23) as i32;
-            let thin = (noise(x as f32 / 19., y as f32 / 11. + 60.) * 9.) as i32;
-            let cover =
-                if s == 1 { 96 } else { 76 } - v + thin - (wear(x as f32, y as f32) * 26.) as i32;
-            d.blend(x, y, LINE, cover.clamp(12, 96));
-        }
+    for s in 0..3 {
+        let off = if (b.0 - a.0).abs() > (b.1 - a.1).abs() {
+            (0, s)
+        } else {
+            (s, 0)
+        };
+        d.line(
+            add(a, off),
+            add(b, off),
+            if s == 2 { [156, 195, 145] } else { LINE },
+        );
     }
 }
-pub(super) fn pitch(kits: &[Col; 12]) -> sk::Pixmap {
+pub(super) fn pitch(kits: &[Col; 12], venue: Venue, seats: &seating::Seats) -> sk::Pixmap {
     let mut img = sk::Pixmap::new(1280, 448).unwrap();
     let mut d = Canvas::new(&mut img, (0, 0));
-    terraces(&mut d, kits);
-    for (i, &c) in turf().iter().enumerate() {
-        d.put(i as i32 % 1280, 180 + i as i32 / 1280, c)
+    terraces(&mut d, kits, venue, seats);
+    venue.finish(&mut d, kits);
+    let pattern = venue.profile().map_or(0, |p| p.turf);
+    for y in 180i32..448 {
+        let depth = y - 180;
+        let width = 72 + depth * 47 / 267;
+        for x in 0..1280 {
+            let stripe = (x - 638 + width / 2).div_euclid(width).rem_euclid(2);
+            let stripe = match pattern {
+                1 => stripe ^ (depth / 34 % 2),
+                2 => depth / 34 % 2,
+                3 => (x + depth).div_euclid(width) % 2,
+                _ => stripe,
+            };
+            let c = if stripe == 0 {
+                [56, 133, 78]
+            } else {
+                [49, 123, 73]
+            };
+            let mut c = mix(c, [122, 177, 71], (depth / 17) * 2);
+            let v = hash((x / 2 + y * 641) as u32);
+            let patch = hash((x / 5 + y / 4 * 270) as u32);
+            let change = (v % 7) as i32 - 3 + (patch % 5) as i32 - 2;
+            for k in &mut c {
+                *k = (*k as i32 + change) as u8
+            }
+            if depth < 12 {
+                c = mix(c, [20, 53, 52], (12 - depth) * 4)
+            }
+            if v % 161 == 0 {
+                c = mix(c, WHITE, 11);
+            }
+            d.put(x, y, venue.turf(venue.surface(x, y, c), x, y))
+        }
     }
     for i in [false, true] {
         let m = |x, y| (if i { 1276 - x } else { x }, y);
@@ -433,9 +390,10 @@ pub(super) fn pitch(kits: &[Col; 12]) -> sk::Pixmap {
         }
         // Corner pole and little triangular pennant.
         let (x, y) = m(240, 180);
-        d.rect(x, y - 17, 2, 17, WHITE);
+        let pole = if venue.night() { 13 } else { 17 };
+        d.rect(x, y - pole, 2, pole, WHITE);
         for j in 0..9 {
-            d.rect(x + 1 + j, y - 17, 1, 7 - j * 2 / 3, [235, 152, 47]);
+            d.rect(x + 1 + j, y - pole, 1, 7 - j * 2 / 3, [235, 152, 47]);
         }
         // Net and post shadows on the turf.
         for j in 0..6 {
@@ -461,6 +419,24 @@ pub(super) fn pitch(kits: &[Col; 12]) -> sk::Pixmap {
         a = b;
     }
     d.rect(635, 291, 7, 4, LINE);
+    if venue.final_match && venue.branding {
+        for x in (0..1280).step_by(2) {
+            let t = (x / 10) % 3;
+            d.rect(
+                x,
+                141,
+                2,
+                3,
+                match t {
+                    0 => GILT,
+                    1 => WHITE,
+                    _ => [178, 128, 47],
+                },
+            );
+        }
+    }
+    finals::paper(&mut d, venue, kits);
+    venue.sideline(&mut d);
     img
 }
 
@@ -479,8 +455,9 @@ pub(super) fn net(d: &mut Canvas, right: bool, front: bool, impact: Option<(f32,
             return (x, y);
         }
         let center = world(p);
-        let fall = 1. - (((x - center.0).abs() + (y - center.1).abs()) as f32 / 58.).min(1.);
-        let offset = (age * 1.35 + 0.9).sin() * (6. - age) * 1.6 * fall;
+        let distance = (((x - center.0).pow(2) + (y - center.1).pow(2)) as f32).sqrt();
+        let phase = (age + 0.65 - distance / 30.).max(0.);
+        let offset = (phase * 1.6).sin() * (6. - age) * 1.7 * (1. - distance / 74.).max(0.);
         (
             (x - offset.round() as i32).max(0),
             y - (offset * 0.45) as i32,
@@ -554,27 +531,138 @@ pub(super) fn net(d: &mut Canvas, right: bool, front: bool, impact: Option<(f32,
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn turf_is_green_and_worn_before_the_goals() {
-        let average = |x0: i32, y0: i32| {
-            let mut sum = [0i32; 3];
-            for (x, y) in (0..400).map(|i| (x0 + i % 20, y0 + i / 20)) {
-                let c = turf()[((y - 180) * 1280 + x) as usize];
-                sum = std::array::from_fn(|k| sum[k] + i32::from(c[k]));
+// Repeat in world space. A 728-pixel camera always contains a whole
+// 352-pixel panel, including both emblems and the full competition name.
+const PANEL_WIDTH: i32 = 352;
+pub(super) fn european_boards(d: &mut Canvas, cup: Competition) {
+    let (navy, accent) = match cup {
+        Competition::Champions => ([22, 35, 92], [91, 145, 246]),
+        Competition::Europa => ([28, 23, 32], [255, 109, 13]),
+        Competition::Conference => ([11, 32, 31], [10, 214, 78]),
+        Competition::Dfb => ([8, 79, 56], [139, 204, 86]),
+        Competition::Liga => return,
+    };
+    let white = [247, 248, 255];
+    let title = if cup == Competition::Dfb {
+        "DFB-POKAL".to_string()
+    } else {
+        cup.title().to_ascii_uppercase()
+    };
+    let dx = title.len() as i32 * 6 + 19;
+    for tile in -2..=2 {
+        let x = 640 + tile * PANEL_WIDTH;
+        let l = x - PANEL_WIDTH / 2;
+        for y in 0..30 {
+            d.rect(
+                l,
+                146 + y,
+                PANEL_WIDTH,
+                1,
+                mix(
+                    navy,
+                    accent,
+                    if y == 0 || y == 29 { 58 } else { (29 - y) / 5 },
+                ),
+            );
+            for sign in [-1, 1] {
+                let u = match cup {
+                    Competition::Champions => (y - 15) / 3,
+                    Competition::Europa => (y - 15).abs() / 2,
+                    _ => (y - 15) * (y - 15) / 30,
+                };
+                for k in 0..(159 - dx) {
+                    let pos = x + sign * (175 - k);
+                    if k + u < 8 {
+                        d.put(pos, y + 146, accent)
+                    } else if k + u < 13 {
+                        d.put(pos, y + 146, mix(navy, accent, 46))
+                    }
+                }
             }
-            sum.map(|v| v / 400)
-        };
-        for (x, y) in [(300, 400), (500, 240), (800, 350), (1000, 420)] {
-            let [r, g, b] = average(x, y);
-            assert!(g > r + 20 && g > b + 20, "{x},{y}: {r} {g} {b}");
         }
-        for x in [74, 1276 - 94] {
-            let [r, g, _] = average(x, 269);
-            assert!(r + 10 > g, "{x}: {r} {g}");
+        logo(d, x, 153, &title, 2, white, 0);
+        for center in [x - dx, x + dx] {
+            if cup == Competition::Dfb {
+                for y in 0..22 {
+                    let w = if y < 5 {
+                        8
+                    } else if y > 17 {
+                        6
+                    } else {
+                        (7 - y / 3).max(3)
+                    };
+                    d.rect(center - w, 150 + y, 2 * w, 1, GILT);
+                    d.rect(center - w + 2, 150 + y, 2, 1, [255, 231, 141]);
+                    if y == 5 || y == 17 {
+                        d.rect(center - w, 150 + y, 2 * w, 1, [134, 84, 29]);
+                    }
+                }
+            } else if cup == Competition::Champions {
+                // Five-pointed stars on the surface of a ball.
+                for v in -12..=12 {
+                    for u in -12..=12 {
+                        let rr = u * u + v * v;
+                        if (127..=144).contains(&rr) {
+                            d.put(center + u, 160 + v, white);
+                        }
+                    }
+                }
+                for (cx, cy, r) in [
+                    (0, 0, 6),
+                    (-1, -9, 4),
+                    (-9, -3, 4),
+                    (9, -3, 4),
+                    (-6, 7, 5),
+                    (6, 7, 5),
+                ] {
+                    for j in -r..=r {
+                        let w: i32 = match j + r {
+                            n if n < r * 2 / 3 => n / 3,
+                            n if n <= r => r - (n - r * 2 / 3),
+                            n => r / 2 + (n - r) / 4,
+                        };
+                        for i in -w..=w {
+                            if j > r / 3 && i.abs() < (j - r / 3) {
+                                continue;
+                            }
+                            let (u, v) = (cx + i, cy + j);
+                            if u * u + v * v <= 144 {
+                                d.put(center + u, 160 + v, white)
+                            }
+                        }
+                    }
+                }
+            } else {
+                let europa = cup == Competition::Europa;
+                for y in -10i32..=10 {
+                    let edge = if europa {
+                        12 - (y.abs() - 4).max(0)
+                    } else {
+                        12 - (y * y * 6 / 100)
+                    };
+                    for s in [-1, 1] {
+                        d.rect(center + s * edge - 1, 160 + y, 3, 1, accent);
+                    }
+                }
+                for y in 0..23 {
+                    let w = if europa {
+                        (6 - y / 3).max(1)
+                    } else {
+                        (5 - y / 5).max(2)
+                    };
+                    let w = if y >= 20 { 4 } else { w };
+                    d.rect(center - w, 149 + y, 2 * w + 1, 1, white);
+                    if y < 20 {
+                        d.rect(center - w, 149 + y, 1, 1, [155, 174, 187]);
+                        if y % 2 == 0 || !europa {
+                            d.put(center + w / 2, 149 + y, [138, 148, 165]);
+                        }
+                        if europa {
+                            d.put(center - w / 2, 149 + y, [92, 108, 124]);
+                        }
+                    }
+                }
+            }
         }
     }
 }

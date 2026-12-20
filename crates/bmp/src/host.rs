@@ -737,6 +737,72 @@ impl Host {
         hit
     }
 
+    /// HD-only title insert. Keep the 182:96 field aspect on a 4:3 screen.
+    /// No game timer, input queue or simulation RNG drives the animation.
+    pub(crate) fn celebrate_title(
+        &mut self,
+        mut show: crate::hd::pixel2::movement::flow::title::Show,
+        name: &str,
+    ) -> Run<()> {
+        use sdl2::{event::Event, keyboard::Keycode};
+        let Backend::Window { win, composed, .. } = &mut self.backend else {
+            return Ok(());
+        };
+        let Ok(font) = ttf_parser::Face::parse(crate::assets::bytes("Tektur.ttf"), 0) else {
+            return Ok(());
+        };
+        let mut rgb = vec![0u8; 728 * 546 * 3];
+        let mut last = Instant::now();
+        let mut sounded = false;
+        if let Some(card) = &self.card
+            && let Some(s) = card.mixer().stadium.as_mut()
+        {
+            s.event(1)
+        }
+        let result = (|| -> Run<()> {
+            while show.locked() {
+                for event in win.events.poll_iter() {
+                    match event {
+                        Event::Quit { .. } => return Err(Quit),
+                        Event::KeyDown {
+                            keycode: Some(Keycode::Escape),
+                            ..
+                        } => return Ok(()),
+                        _ => {}
+                    }
+                }
+                if !sounded && show.time >= show.whistle {
+                    sounded = true;
+                    if let Some(card) = &self.card {
+                        let mut mixer = card.mixer();
+                        if let Some(v) = mixer.voices.as_mut() {
+                            v.play(3)
+                        }
+                        if let Some(s) = mixer.stadium.as_mut() {
+                            s.event(2)
+                        }
+                    }
+                }
+                let image = show.frame(&font, name);
+                for (p, c) in rgb[81 * 728 * 3..]
+                    .chunks_exact_mut(3)
+                    .zip(image.data().chunks_exact(4))
+                {
+                    p.copy_from_slice(&c[..3]);
+                }
+                win.present_rgb(728, 546, &rgb).map_err(|_| Quit)?;
+                std::thread::sleep(Duration::from_millis(16).saturating_sub(last.elapsed()));
+                show.tick(last.elapsed().as_secs_f32());
+                last = Instant::now();
+            }
+            Ok(())
+        })();
+        win.invalidate();
+        *composed = None;
+        self.stadium_end();
+        result
+    }
+
     /// Seconds since the program started (virtual time when scripted).
     pub fn now_secs(&self) -> f64 {
         match &self.backend {

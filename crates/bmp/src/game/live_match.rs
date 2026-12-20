@@ -503,9 +503,127 @@ fn live_pairing(state: &GameState, rt: &Runtime, i: usize, cup_mode: bool) -> (u
 }
 
 /// Every manager whose club is `team`.
-fn managers_of(state: &GameState, team: u8) -> impl Iterator<Item = usize> + '_ {
+pub(super) fn managers_of(state: &GameState, team: u8) -> impl Iterator<Item = usize> + '_ {
     let n = state.active_managers().len();
     (0..n).filter(move |&j| state.managers[j].team == team)
+}
+
+// One source for the live panel and Pixel-HD, including the 200000 marker.
+fn attendance(
+    state: &GameState,
+    rt: &Runtime,
+    h: u8,
+    a: u8,
+    row: u8,
+    cup_mode: bool,
+) -> (u8, i32, Option<i32>) {
+    let mut mi = state.manager_index_of_team(h, 0xfe);
+    if mi == 0 {
+        mi = state.manager_index_of_team(a, 0xfe);
+    }
+    let mut v = if mi != 0 {
+        rt.news_records[usize::from(mi - 1) & 3].spectators
+    } else {
+        0
+    };
+    if v > 200_000 {
+        v -= 200_000;
+    }
+    // MOD2026: a league match at a computer club's ground shows the crowd of that
+    // club's real stadium instead of "(AUSW.)" (PRD R13).
+    let mut ground = None;
+    if v == 0 && mi != 0 && !cup_mode && is_mod2026() && managers_of(state, h).next().is_none() {
+        let tier = usize::from(row).min(2);
+        if let Some(crowd) = home_crowd(state, h, a, state.competition_rounds[tier]) {
+            v = crowd;
+            ground = stadium_capacity(state, h);
+        }
+    }
+    (mi, v, ground)
+}
+
+pub(super) fn scene_venue(
+    state: &GameState,
+    rt: &Runtime,
+    h: u8,
+    a: u8,
+    comp: u8,
+    scorer: Option<u8>,
+    options: crate::hd::pixel2::Settings,
+) -> crate::hd::pixel2::Venue {
+    use crate::hd::pixel2::{MatchContext, clubs::Control};
+
+    let neutral =
+        (10..=13).contains(&comp) && bmp_game::cups::mod_neutral_final(state, rt, comp - 10);
+    let (_, count, _) = attendance(state, rt, h, a, comp, comp >= 10);
+    let manager = managers_of(state, h).next().map(|i| &state.managers[i]);
+    let id = |team: u8| match team {
+        0..=63 => Some(bmp_game::reputation::club_identity(state, team)),
+        64..=199 => Some(team),
+        _ => None,
+    };
+    let reference = stadium_capacity(state, h).and_then(|n| n.try_into().ok());
+    let seats = manager
+        .map(|m| (m.stadium[0][0].max(0) as u32).saturating_add(m.stadium[1][0].max(0) as u32));
+    let derby = match (id(h), id(a)) {
+        (Some(x), Some(y)) => matches!(
+            (x.min(y), x.max(y)),
+            (1, 15)
+                | (10, 24)
+                | (12, 20)
+                | (11, 13)
+                | (0, 56)
+                | (13, 54)
+                | (7, 63)
+                | (21, 32)
+                | (5, 13)
+                | (12, 14)
+                | (1, 26)
+                | (2, 57)
+        ),
+        _ => false,
+    };
+    let ctx = MatchContext {
+        home_id: id(h),
+        home_control: if id(h).is_none() {
+            Control::Unknown
+        } else if manager.is_some() {
+            Control::Manager
+        } else {
+            Control::Ai
+        },
+        reference_capacity: reference,
+        capacity: if neutral {
+            Some(76000)
+        } else {
+            seats.or(reference)
+        },
+        attendance: if neutral {
+            Some(76000)
+        } else if count > 0 || manager.is_some() {
+            Some(count.max(0) as u32)
+        } else {
+            None
+        },
+        condition: if neutral {
+            None
+        } else {
+            manager.map(|m| m.stadium[5][0].clamp(1, 6) as u8)
+        },
+        ai_condition_mode: options.ai,
+        month: u8::try_from(state.month + 1).ok(),
+        weather: options.weather,
+        floodlights: options.lights,
+        seed: bmp_game::scene_gen::seed_of(state.day_counter, [h, a], comp.into()),
+        relegation: rt.relegation_mode != 0,
+        derby: derby && !neutral,
+        final_match: neutral,
+        ..Default::default()
+    };
+    options.apply(
+        ctx.for_chance(comp, scorer.unwrap_or(0), scorer.is_some())
+            .venue(),
+    )
 }
 
 /// The whole live screen: per live match the score panel with both crests (a manager's club
@@ -596,29 +714,7 @@ fn match_draw_live_screen_slots(
             let name = state.clubs[usize::from(team)].name().to_vec();
             draw_text_split_two_lines(host, &name, nx0, nx1, y + 0x0c);
         }
-        let mut mi = state.manager_index_of_team(h, 0xfe);
-        if mi == 0 {
-            mi = state.manager_index_of_team(a, 0xfe);
-        }
-        let mut v = if mi != 0 {
-            rt.news_records[usize::from(mi - 1) & 3].spectators
-        } else {
-            0
-        };
-        if v > 200_000 {
-            v -= 200_000;
-        }
-        // MOD2026: a league match at a computer club's ground shows the crowd of that
-        // club's real stadium instead of "(AUSW.)" (PRD R13).
-        let mut ground = None;
-        if v == 0 && mi != 0 && !cup_mode && is_mod2026() && managers_of(state, h).next().is_none()
-        {
-            let tier = usize::from(rt.live_matches[i].row).min(2);
-            if let Some(crowd) = home_crowd(state, h, a, state.competition_rounds[tier]) {
-                v = crowd;
-                ground = stadium_capacity(state, h);
-            }
-        }
+        let (mi, v, ground) = attendance(state, rt, h, a, rt.live_matches[i].row, cup_mode);
         let mut col = 1;
         let text = if v != 0 {
             let fmt = NumberFormat {
@@ -1091,7 +1187,7 @@ fn side_manager(state: &GameState, e: &TickerEvent) -> Option<usize> {
 pub fn ticker_event_start(
     ui: &mut ScreenSeason<'_>,
     state: &GameState,
-    _rt: &Runtime,
+    rt: &Runtime,
     e: &TickerEvent,
 ) -> Run<()> {
     let hm = side_manager(state, e);
@@ -1164,6 +1260,19 @@ pub fn ticker_event_start(
     // viewport before any delay or sound can present the empty original pitch.
     if host.mod2026 && host.hd.available {
         let kits = bmp_game::scene_kits::match_colours(state, e.home, e.away);
+        host.hd.venue = if matches!(e.kind, EVENT_GOAL | EVENT_CHANCE) {
+            scene_venue(
+                state,
+                rt,
+                e.home,
+                e.away,
+                e.comp,
+                (e.kind == EVENT_GOAL).then_some(e.side),
+                host.hd.options,
+            )
+        } else {
+            Default::default()
+        };
         host.hd.show_midfield(kits);
         crate::hd::scene_region(&mut host.g, screen, yb + 5);
     }

@@ -20,6 +20,7 @@ pub enum Action {
 
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Man {
+    pub id: u16,
     pub role: usize, // 0/1 field, 2/3 keeper, 4 referee
     pub look: usize,
     pub face: i32,  // E, SE, S, SW, W, NW, N, NE
@@ -63,7 +64,7 @@ pub fn base(id: u16) -> u16 {
     };
     if n >= 34 { 58 - n } else { n }
 }
-fn direction((x, y): Pt, fallback: i32) -> i32 {
+pub(super) fn direction((x, y): Pt, fallback: i32) -> i32 {
     if x == 0 && y == 0 {
         return fallback;
     }
@@ -192,7 +193,7 @@ fn track(c: &Clip, i: usize, prev: Option<&Moment>) -> [Option<usize>; 27] {
     links
 }
 impl Motion {
-    pub(super) fn new(c: &Clip, is_goal: bool) -> Self {
+    pub fn new(c: &Clip, is_goal: bool) -> Self {
         let frames = &c.scene.frames;
         let mut moments: Vec<Moment> = Vec::with_capacity(frames.len());
         let mut appearance = 0;
@@ -202,10 +203,10 @@ impl Motion {
                 ball: parse_ball(f),
                 ..Default::default()
             };
-            if let Some(last) = moments.last()
-                && let Some(d) = shift(u.ball, last.ball)
-            {
-                u.ball.spin = last.ball.spin + length(d) / 4.3 * if d.0 < 0 { -1. } else { 1. };
+            if let Some(last) = moments.last() {
+                if let Some(d) = shift(u.ball, last.ball) {
+                    u.ball.spin = last.ball.spin + length(d) / 4.3 * if d.0 < 0 { -1. } else { 1. };
+                }
             }
             u.next = track(c, i, moments.last());
             for (k, o) in f.objects.iter().enumerate() {
@@ -237,6 +238,7 @@ impl Motion {
                 };
                 let keeper = r == 2 || r == 3;
                 let mut m = Man {
+                    id: o.sprite,
                     role: r,
                     face: default,
                     moving: d != (0, 0),
@@ -414,50 +416,6 @@ impl Motion {
                     }
                 }
             }
-        }
-    }
-
-    pub(super) fn sample(&self, c: &Clip, n: usize, t: f32) -> Sample {
-        let f = &self.frames[n];
-        let g = self.frames.get(n + 1).unwrap_or(f);
-        let mut ball = f.ball;
-        if shift(g.ball, f.ball).is_some() {
-            ball.p = lerp(ball.p, g.ball.p, t);
-            ball.ground = lerp(ball.ground, g.ball.ground, t);
-            ball.spin += (g.ball.spin - ball.spin) * t;
-        }
-        let mut actors = [None; 27];
-        for (k, obj) in c.scene.frames[n].objects.iter().enumerate() {
-            if obj.sprite >= 142 {
-                continue;
-            }
-            let mut m = f.men[k];
-            let mut p = pos(obj);
-            if let Some(j) = f.next[k] {
-                let next = g.men[j];
-                p = lerp(p, pos(&c.scene.frames[n + 1].objects[j]), t);
-                m.phase += (next.phase - m.phase) * t;
-                if m.act == next.act {
-                    m.age += (next.age - m.age) * t;
-                } else if next.act == Action::Dive && m.keeper() && t > 0. {
-                    m = next;
-                    m.age = t - 1.;
-                } else if matches!(next.act, Action::Kick | Action::Header) && t > 0.5 {
-                    m = next;
-                    m.age -= 1. - t;
-                } else if t >= 0.65 && !matches!(m.act, Action::Dive | Action::Slide) {
-                    m = next;
-                }
-                if m.act == Action::Dive {
-                    m.aim = delta(ball.p, p)
-                }
-            }
-            actors[k] = Some((p, m));
-        }
-        Sample {
-            cam: lerp(f.cam, g.cam, t),
-            actors,
-            ball,
         }
     }
 }

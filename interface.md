@@ -1,0 +1,38 @@
+# Mod 2026 · 1.5.0 · Pixel-HD
+
+## Bedienung
+
+Die Datei Pixel-HD.ini liegt neben dem Ordner data. Änderungen gelten beim nächsten Start. Ohne Datei gelten die mitgelieferten Standardwerte. Tab wechselt die gesamte Ansicht, N die Spielszenen in HD, M die Zwischenbilder. Bei der kurzen Titelfeier sind die Umschalter gesperrt.
+
+| build | Ab dieser Stufe verfügbar |
+| --- | --- |
+| 001 | Pixelspieler, Bewegung und generische Stadien |
+| 002 | Wetter, Derby-Atmosphäre, Publikum und Personal |
+| 003 | Torjubel beim ersten Abspielen |
+| 004 | Auslastung und vier neutrale Finalstadien |
+| 005 | Meisterschaft, Pokale und Triple als Titelszenen |
+| 006 | Sechs Vereinsprofile mit IDs 0, 1, 10, 20, 24 und 65 |
+| 007 | Alle 64 deutschen Vereine und Real Madrid, Standard |
+
+Die Builds sind kumulative Funktionsstufen im aktuellen Renderer. Sie reproduzieren keine historischen Einzelbilder. Auch 006 verwendet die aktuellen Profile. Das separate Szenenlabor bleibt unabhängig.
+
+| Schlüssel | Werte |
+| --- | --- |
+| ki_los | 0 für guten KI-Platz, 1 für eine pro Partie bestimmte Qualität von 1 bis 6 |
+| wetter | auto nach Monat und Partie, 0 klar, 1 bewölkt, 2 Regen, 3 Schnee, 4 Nebel |
+| licht | auto nach Wettbewerb, 0 Tag, 1 Flutlicht |
+| jubel, titel, fans, personal, banden, effekte | je 0 aus oder 1 an, innerhalb der gewählten Stufe |
+
+## Vom Spiel zur Szene
+
+- crates/bmp/src/game/live_match.rs bereitet in scene_venue die Spieldaten als MatchContext auf. TORE benötigt keine neuen Felder. Bei deutschen Teams gilt die Vereinsidentität unabhängig vom Ligaplatz. Die Kapazität des menschlichen Heimvereins ist die Summe fertiger Steh- und Sitzplätze. Ab einschließlich 54.000 gilt das Vereinsprofil, der Zustand des eigenen Rasens bleibt sichtbar. KI-Heimvereine verwenden ihr Profil direkt. Fehlt es, bleibt die generische Darstellung.
+- Die Zuschauerzahl stammt von der Ergebnisanzeige. Neutrale Finals haben Vorrang und werden als ausverkauft dargestellt. Wetter und KI-Zustand verwenden Spieltag und Paarung ohne Eingriff in den Zufallsgenerator der Simulation.
+- hd/pixel2/atmosphere.rs ordnet 0–2 der Liga, 10 dem DFB-Pokal, 11 der Champions League, 12 der Conference League und 13 der Europa League zu. Im Relegationsmodus steht 11 für Liga. Die Wettbewerbe steuern Banden und Beleuchtung.
+- goal_scene.rs und hd/pixel2/mod.rs nutzen denselben Kontext für Vorlauf und Wiedergabe. Die Darstellung arbeitet mit der vorhandenen Bildfolge und den Trikotfarben des Spiels.
+- game/season.rs und game/title_scene.rs prüfen die sortierte Tabelle und entschiedene Finals. Vor Saisonende muss der Vorsprung auch unter Berücksichtigung der Nachholspiele reichen. Für das Triple zählen die Meisterschaft, der DFB-Pokal und die Champions League derselben Saison. Die ersten fünf Varianten gelten für Liga, DFB-Pokal, Conference und Europa League, zwei nur für Champions League und die achte nur für das Triple. Nur menschliche Sieger im Mod mit aktiven HD-Szenen sehen die Feier. Classic und automatischer Ablauf überspringen sie.
+
+## Paket und Merge
+
+Das vollständige HD-Verzeichnis mitliefern. HD/Wappen.zip enthält SVGs und einen Bitmap-Ersatz. Der Classic-Modus rastert die Wappen in kleiner Auflösung. HD/Stadien.zip folgt dem [Stadionformat](Stadionformat.md). HD/sound enthält optionale Geräusche mit Quellenangaben. Fehlen die Zusatzpakete, greifen bisherige Wappen, generische Stadien beziehungsweise bisheriger Ton. Originaldaten und Spielstände gehören ausschließlich ins lokale data-Verzeichnis.
+
+Beim Merge die Reihenfolge der Ergebnisprüfung vor dem Zurücksetzen der Spielrunde erhalten. Den Finalentscheid in bmp-game/src/archive.rs und die Anzeige gemeinsam testen. Es gibt keine zusätzlichen Felder im Spielstand. Für die Abnahme beide Seiten, Relegation, Auswärtspartien, ausverkaufte Finals, 53.999 und 54.000 Plätze sowie Tab, N und M prüfen.

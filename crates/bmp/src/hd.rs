@@ -835,6 +835,8 @@ pub fn remember(file: &Path, modern: bool) {
 
 pub struct View {
     pub(crate) available: bool,
+    pub(crate) venue: pixel2::Venue,
+    pub(crate) options: pixel2::Settings,
     pub(crate) playback: Option<pixel2::Playback>,
     pub(crate) smooth: bool,
     pub(crate) classic_scene: bool,
@@ -868,6 +870,8 @@ impl View {
                 .is_some_and(|path| remembered(path) == Some(true));
         Self {
             available,
+            venue: Default::default(),
+            options: pixel2::Settings::read(data),
             playback: None,
             smooth: true,
             classic_scene: false,
@@ -882,7 +886,7 @@ impl View {
     }
 
     pub(crate) fn show_midfield(&mut self, kits: Option<[[u8; 3]; 12]>) {
-        self.scene_image = Some(pixel2::midfield(kits));
+        self.scene_image = Some(pixel2::midfield(self.venue, kits));
     }
 
     pub(crate) fn scene_visible(&self) -> bool {
