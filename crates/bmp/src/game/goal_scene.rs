@@ -133,7 +133,7 @@ fn tore_read_anzahl(host: &Host) -> Option<Anzahl> {
 ///
 /// Origin: BMMAIN.EXE 24a4:05ec (tore_scene_play)
 #[allow(clippy::too_many_arguments)]
-pub fn tore_scene_play(
+fn tore_scene_play(
     host: &mut Host,
     pics: &ScenePics,
     rng: &mut Rng,
@@ -146,6 +146,7 @@ pub fn tore_scene_play(
     name: &mut String,
     author: &mut Vec<u8>,
     made: &mut Option<Scene>,
+    pool: Option<(&mut super::scene_pool::Pool, u32)>,
 ) -> Run<bool> {
     host.g.mouse_pointer_hide(0);
     // DS:07b2: format_long_thousands writes no separators from here on.
@@ -155,9 +156,14 @@ pub fn tore_scene_play(
     // A replay opens the file of `name` first; every failed open or read draws a new file,
     // in a replay too (24a4:0748 and 24a4:07b3 jump back to the draw at 24a4:0624).
     let mut draw = replay == 0;
+    let mut pool = pool;
     let scene = loop {
         if std::mem::replace(&mut draw, true) {
-            let choice = tore::select_scene(counts, goal, force_e, &mut j_flag, &mut || rng.rand());
+            let mut choice = tore::select_scene(counts, goal, force_e, &mut j_flag, &mut || rng.rand());
+            if let Some((pool, seed)) = pool.take() {
+                *made = pool.choose(&mut choice, counts, crate::package::classic_scenes(), seed)
+                    .map(|kind| bmp_game::scene_gen::scene(kind, goal, seed));
+            }
             force_e = choice.force_e;
             *name = choice.file_name();
             // MOD2026 (PRD R38): a penalty and a joke scene are shown from their files.
@@ -440,7 +446,7 @@ fn tore_play_frames(
 ///
 /// Origin: BMMAIN.EXE 2a58:0ca3 (match_ticker_events, 2a58:1290..1300)
 #[allow(clippy::too_many_arguments)]
-pub fn goal_scene(
+pub(super) fn goal_scene(
     host: &mut Host,
     live: &mut LiveView,
     rng: &mut Rng,
@@ -452,6 +458,7 @@ pub fn goal_scene(
     author: &mut Vec<u8>,
     kits: Option<&[Rgb; KIT_COLOUR_COUNT]>,
     mut made: Option<Scene>,
+    mut pool: Option<(&mut super::scene_pool::Pool, u32)>,
 ) -> Run<u8> {
     let mut pics = match_screen_load_pictures(host, live);
     if let (Some(p), Some(colours)) = (&mut pics, kits) {
@@ -478,6 +485,7 @@ pub fn goal_scene(
                 &mut name,
                 author,
                 &mut made,
+                pool.take(),
             )?;
             replay += 1;
             if !auto {

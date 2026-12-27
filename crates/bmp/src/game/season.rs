@@ -350,16 +350,20 @@ impl SeasonUi for ScreenSeason<'_> {
         } else {
             None
         };
-        // MOD2026 (PRD R38): most of the chances are shown as a scene the port makes, drawn
-        // from numbers of its own (the game's random numbers stay as they are).
-        let made = if self.host.mod2026 {
+        // A portable game decides between files and live generation after
+        // the original draw, so special scenes never consume an ordinary slot.
+        let mut pool = None;
+        let mut made = None;
+        if self.host.mod2026 {
             self.session.scene_count = self.session.scene_count.wrapping_add(1);
             let seed =
                 bmp_game::scene_gen::seed_of(state.day_counter, teams, self.session.scene_count);
-            bmp_game::scene_gen::for_chance(goal, seed, &mut self.session.recent_kinds)
-        } else {
-            None
-        };
+            if crate::package::active() {
+                pool = Some((&mut self.session.scene_pool, seed));
+            } else {
+                made = bmp_game::scene_gen::for_chance(goal, seed, &mut self.session.recent_kinds);
+            }
+        }
         let r = super::goal_scene::goal_scene(
             self.host,
             &mut self.live,
@@ -372,6 +376,7 @@ impl SeasonUi for ScreenSeason<'_> {
             &mut self.session.goal_scene_author,
             kits.as_ref(),
             made,
+            pool,
         );
         match r {
             Ok(scene) => scene,

@@ -80,3 +80,22 @@ Das [Datenformat](DATAFORMAT.md#classic-verwalten) beschreibt bmp-assets/2 und d
 Die Windows-Verwaltung und die Paketwahl verwenden die Sprache in settings.ini unter [Start] sprache. Die Einstellungen --lang und BMP_LANG haben für den jeweiligen Start Vorrang. Die Kataloge unter data/texts ergänzen den eingebauten Bestand. Die UI-Kontexte stehen in translations/portable.pot. Bei Änderungen an den Schlüsseln auch de.pot und beide PO-Dateien aktualisieren.
 
 match_report/localized.rs erhält die bereits gezogene Situation und die vorhandenen Fakten. Das Modul stellt keine neuen Zufallsanfragen. Das Zeitungslayout prüft die Breite der Überschrift und den Platz für vollständige Sätze. Die Funktion captions::paint verändert nur Arbeitskopien der Classic-Grafiken. Die Texte der HD-Ebene werden bei der Erstellung der Bildflächen eingesetzt.
+
+## Szenenauswahl
+
+Im portablen Paket bestimmt `[Assets] szenen` in settings.ini die Quelle. Die Einstellung `[Grafik] szenen` bestimmt die Darstellung. Ein Wechsel per N ist daher kein Wechsel des Archivs. Die Auswahl der importierten Bewegungen greift, wenn das aktive Classic-Archiv Szenen enthält. Sonst wird assets/General/scenes.zip verwendet.
+
+Für die erste Wiedergabe liefert `tore::select_scene` weiterhin Variante, Nummer und Elfmeter-Status. Die Nummer und der von Paarung, Spieltag und Sitzungszähler abgeleitete Wert bestimmen den Startpunkt für die Suche unter den verbliebenen Einträgen. Die Spielsimulation liefert das Ergebnis. Die Auswahl verbraucht keine weiteren Zufallszahlen der Simulation.
+
+| Gruppe | Standardarchiv je Ergebnis | Zusätzliche Live-Varianten der HD-Quelle |
+|---|---|---|
+| Normale Tore | 2.T bis 43.T | 10 |
+| Normale Fehlversuche | 2.V bis 43.V | 9 |
+| Elfmeter | 2 bis 5 mit TE bzw. VE | keine |
+| Sonderszenen | 2.TJ bzw. 2.VJ | keine |
+
+Maßgeblich sind die Obergrenzen in ANZAHL. Pro Sitzung gibt es sechs unabhängige Listen. Erst bei leerer Liste werden die Einträge erneut bereitgestellt. An der Grenze zweier Durchläufe wird der letzte Eintrag bei vorhandener Alternative vermieden. Bei der HD-Quelle haben möglichst andere Angriffsmuster als die letzten drei Vorrang. Die Zuordnung nach Nummer folgt dem mitgelieferten Generator und ist bei selbst bearbeiteten Bildern nur eine Annäherung. Ein Eintrag kann dadurch später drankommen, fällt aber nicht aus dem Durchlauf heraus.
+
+Die Classic-Quelle verwendet ausschließlich die importierten Dateien. Die Steuerung gilt für den Paketstart von BMP 2.0. Der separate Legacy-Pfad behält das Verhalten aus 1.4.0. Die Auswahl wird nicht im MAN-Spielstand gespeichert.
+
+Tests in game/scene_pool.rs prüfen fünf Durchläufe je Quelle bei konstantem Ziehungswert sowie abwechselnde Tore und Chancen in kleinen Gruppen über 120 Schritte. game/goal_scene.rs prüft den Verbrauch der ursprünglichen Zufallszahlen. Für die manuelle Abnahme nach einer Szene R oder W drücken und prüfen, dass dieselbe Szene wiederholt wird.

@@ -65,6 +65,8 @@ Der Bereich Spiel wird bei der ersten Karriere gefüllt. Fehlt ein Schlüssel, g
 
 ### 1.4 Spielszenen und Stadionton
 
+- [Szenenauswahl](../interface.md#szenenauswahl) mit getrennten Durchläufen je Ergebnis und Szenengruppe. Der frühere 90-Prozent-Anteil live erzeugter Angriffe entfällt im Paketspiel. Jede passende Datei wird vor dem erneuten Auffüllen einmal verwendet. Bei importierter Classic-Quelle entfallen live erzeugte Ersatzangriffe.
+
 - Die Darstellung erhält über den Spielkontext Paarung, Heimverein, Wettbewerb, Trikots, Zuschauer und Platzdaten. Die Bildfolge und das Spielergebnis kommen aus unterschiedlichen Schichten. Für die Prüfung den Einstieg in `game/goal_scene.rs`, die Zeitsteuerung in `host.rs` und die Darstellung in `hd/pixel2` getrennt lesen.
 - Die eigenständige HD-Ausgabe erzeugt 94 Szenen. Importierte Bewegungsdaten lassen sich unabhängig vom Grafikstil auswählen. Dadurch ist beispielsweise HD mit importierten Bewegungen möglich. Der Schalter Torszenen im Spielmenü entscheidet, ob die Szenen überhaupt erscheinen.
 - Pixel-HD verwendet standardmäßig Build 008. Die vorherigen Stufen bleiben für Vergleiche erreichbar. Zwischenposen, Bewegungsrichtung und Ballführung werden in der Darstellung berechnet. Bei der Abnahme Dribbling, Schusskontakt, stehende Frames, Spiegelung, Wiederholung und Übergang zur Anzeigetafel getrennt prüfen.

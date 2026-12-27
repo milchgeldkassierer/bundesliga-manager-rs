@@ -49,6 +49,7 @@ struct Active {
     portraits: media::Portraits,
     classic: Files,
     scenes: Files,
+    classic_scenes: bool,
     mana: ManaDat,
     style: Presentation,
     flag: Option<resvg::usvg::Tree>,
@@ -237,6 +238,10 @@ pub fn screen(n: u16) -> Vec<u8> {
     }
     pixels
 }
+pub fn classic_scenes() -> bool {
+    ACTIVE.get().is_some_and(|a| a.classic_scenes)
+}
+
 pub fn scene(path: &Path, name: &str) -> std::io::Result<Vec<u8>> {
     if let Some(a) = ACTIVE.get() {
         return a
@@ -360,12 +365,12 @@ fn activate(root: &Path, id: &str, check_only: bool) -> Result<PathBuf> {
     }
     let classic = library::current(root)?;
     let portraits = media::Portraits::load(&manifest, &data, &classic)?;
-    let scenes = if Ini::read(root)?.get("Assets","szenen")
+    let classic_scenes = Ini::read(root)?.get("Assets","szenen")
         .unwrap_or_default()
         .trim()
         == "Classic"
-        && classic.contains_key("scenes/ANZAHL")
-    {
+        && classic.contains_key("scenes/ANZAHL");
+    let scenes = if classic_scenes {
         classic
             .iter()
             .filter_map(|(k, v)| Some((k.strip_prefix("scenes/")?.to_owned(), v.clone())))
@@ -431,6 +436,7 @@ fn activate(root: &Path, id: &str, check_only: bool) -> Result<PathBuf> {
             flag,
             profile,
             scenes,
+            classic_scenes,
         })
         .map_err(|_| "package already selected")?;
     if !crate::assets::loaded() {

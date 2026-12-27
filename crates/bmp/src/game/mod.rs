@@ -12,6 +12,7 @@ pub mod edition;
 pub mod fatal;
 pub mod finance_screens;
 pub mod goal_scene;
+mod scene_pool;
 pub mod league_stats;
 pub mod live_match;
 pub mod load_game;
@@ -88,6 +89,7 @@ pub struct Session {
     /// MOD2026 (PRD R38): the chances this session has shown as a scene; part of the seed
     /// of the next made scene.
     pub scene_count: u32,
+    scene_pool: scene_pool::Pool,
     /// MOD2026 (PRD R38): the kinds of the last made scenes, so that none comes again at once.
     pub recent_kinds: bmp_game::scene_gen::RecentKinds,
 }
@@ -108,6 +110,7 @@ impl Session {
             goal_scene_author: Vec::new(),
             autosave_day: None,
             scene_count: 0,
+            scene_pool: scene_pool::Pool::default(),
             recent_kinds: bmp_game::scene_gen::RecentKinds::default(),
         }
     }

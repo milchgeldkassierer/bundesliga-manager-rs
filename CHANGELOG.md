@@ -42,6 +42,13 @@ Die beiden Büroverknüpfungen gehören zum Mod-Spielbetrieb. „Classic“ beze
 
 **Grenze der Namenszuordnung.** Die KI liefert einen Platz im Ausgangskader. Der Spielstand enthält keine durchgängige eindeutige Personen-ID für diese Ereignisse. Nach Transfers kann ein Name deshalb mehrdeutig bleiben. Die Anzeige zieht keinen zufälligen Ersatzspieler und ändert weder Kartenstatistik noch Spielstand.
 
+#### Torszenen wiederholen sich trotz großer Auswahl
+
+- **Bisher** ersetzte der Mod bei normalen Angriffen mit 90 Prozent Wahrscheinlichkeit die gezogene Datei durch eine live berechnete Szene. Zehn Grundmuster lieferten unterschiedliche Bewegungen, aber häufig ähnliche Angriffe. Für die Dateien gab es keine Sperre gegen Wiederholungen. Das galt auch bei ausgewählter Classic-Quelle.
+- **Ab 2.0 im portablen Paket** läuft jede Datei in ihrer Gruppe einmal, bevor der nächste Durchlauf beginnt. Tore, vergebene Chancen, Elfmeter und Sonderszenen bleiben getrennt. Das HD-Archiv liefert 42 reguläre Tore und 42 Fehlversuche. Pro Durchlauf kommen zehn bzw. neun live berechnete Varianten dazu. Bei aktivierten importierten Szenen stammen die Bewegungen vollständig aus dem ausgewählten Archiv.
+- **Grenzen.** Die Zahl der Dateien ist größer als die Zahl der unterschiedlichen Angriffsarten. Ähnliche Abläufe bleiben möglich. Der Verlauf gilt für die laufende Sitzung. Ein Neustart beginnt eine neue Auswahl. Einzelne Sondergruppen enthalten nur eine Datei.
+- **Review.** Die Auswahl liegt in `crates/bmp/src/game/scene_pool.rs`. `season.rs` übergibt den Sitzungskontext. `goal_scene.rs` lässt zuerst die ursprüngliche Ziehung laufen. Manuelle Wiederholungen verbrauchen keinen weiteren Eintrag. Die Matchengine und ihre Zufallsfolge bleiben unverändert. [Details und Testfälle](interface.md#szenenauswahl)
+
 ### Regression und Review
 
 - Die Tests `desk_links_leave_the_frame_and_mail_free` und `opponent_booking_distinguishes_namesakes_transfers_and_empty_slots` prüfen die Klickgrenzen und die Zuordnung gegnerischer Karten.
