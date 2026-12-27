@@ -11,7 +11,7 @@ parser.add_argument("portraits", type=Path, nargs="?")
 parser.add_argument("sdl", type=Path)
 parser.add_argument("--editor", type=Path, default=ROOT/"tools/editor/target/release/BMP2026Eddi.exe")
 args = parser.parse_args()
-for binary in (args.exe, args.exe.with_name("bmh.exe"), args.editor):
+for binary in (args.exe, args.editor):
     if not binary.is_file():
         parser.error(f"Build missing executable first: {binary}")
 out = args.output.resolve()
@@ -34,8 +34,7 @@ for stem in ["bundesliga-26-27","england-2026","frankreich-2026","italien-2026",
     shutil.copyfile(ROOT/f"data/packages/{stem}.bmpdata",packs/f"{stem}.bmpdata")
 if args.portraits:
     build(ROOT/"docs/mod2026/data",ROOT/"HD",packs/"bundesliga-26-27.bmpdata","Bundesliga 26-27",args.portraits)
-shutil.copyfile(args.exe,out/"bmp.exe")
-shutil.copyfile(args.exe.with_name("bmh.exe"),out/"bmh.exe")
+shutil.copyfile(args.exe,out/"bmp2026.exe")
 shutil.copyfile(args.editor,out/"BMP2026Eddi.exe")
 (out/"docs/editor").mkdir(parents=True)
 for name in ["README.md","interface.md","HANDBUCH.md"]:
@@ -58,7 +57,7 @@ for doc in [out/"CHANGELOG.md",out/"docs/CHANGES-2.0.md",out/"docs/editor/HANDBU
     text = doc.read_text("utf8").replace("../tools/editor/", "editor/").replace("tools/editor/HANDBUCH.md", "docs/editor/HANDBUCH.md")
     text = text.replace("../../docs/", "../")
     doc.write_text(text, "utf8")
-subprocess.run([out/"bmp.exe","poc-assets","hd-index"],check=True)
-subprocess.run([out/"bmp.exe","poc-scenes"],check=True)
+subprocess.run([out/"bmp2026.exe","poc-assets","hd-index"],check=True)
+subprocess.run([out/"bmp2026.exe","poc-scenes"],check=True)
 for package in packs.glob("*.bmpdata"):
-    subprocess.run([out/"bmp.exe","poc-check",package.stem],check=True)
+    subprocess.run([out/"bmp2026.exe","poc-check",package.stem],check=True)

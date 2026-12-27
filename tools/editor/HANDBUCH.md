@@ -6,7 +6,7 @@
 
 ## 1. Erster Start
 
-1. Schließe das Spiel. Entpacke die Windows-Ausgabe in einen beschreibbaren Ordner. Lass die drei EXE-Dateien, die SDL-Bibliothek, `data` und `assets` zusammen.
+1. Schließe das Spiel. Entpacke die Windows-Ausgabe in einen beschreibbaren Ordner. Lass die beiden EXE-Dateien, die SDL-Bibliothek, `data` und `assets` zusammen.
 2. Starte `BMP2026Eddi.exe`. Neben dem Editor erkennt das Programm den Ordner mit `data/packages`. Alternativ lässt sich ein Spielordner mitgeben.
 3. Kontrolliere den angezeigten Ordner und die Paketliste. Auch inaktive oder fehlerhafte Archive sollen hier sichtbar sein. Ein Paket, das das Startmenü ausblendet, kann also im Editor auftauchen.
 4. Wähle die Sprache der Oberfläche. Die Übersetzung der Paketbeschreibung pflegst du separat. Ein Wechsel der Editorsprache übersetzt keine eigenen Vereinsnamen.
@@ -17,7 +17,7 @@
 .\BMP2026Eddi.exe --classic
 ```
 
-Der zweite Aufruf öffnet direkt die Classic-Verwaltung. Dafür müssen die Programme neben der Installation liegen. Ein fremder Spielordner kann für die normale Datenbearbeitung geöffnet werden. Für den Import verwende die drei Programme aus dem Zielordner.
+Der zweite Aufruf öffnet direkt die Classic-Verwaltung. Dafür müssen die Programme neben der Installation liegen. Ein fremder Spielordner kann für die normale Datenbearbeitung geöffnet werden. Für den Import verwende die beiden Programme aus dem Zielordner.
 
 ## 2. Was wird wo gespeichert?
 
@@ -42,7 +42,7 @@ Ein zusätzliches Datenpaket schützt nicht vor Änderungen an gemeinsamen Asset
 5. Prüfe die Kopie mit dem Spiel. Die GUI-Anwendung kann unter Windows über PowerShell mit explizitem Warten geprüft werden.
 
 ```powershell
-$check = Start-Process -FilePath .\bmp.exe -ArgumentList 'poc-check','liga-test-26' -Wait -PassThru -WindowStyle Hidden
+$check = Start-Process -FilePath .\bmp2026.exe -ArgumentList 'poc-check','liga-test-26' -Wait -PassThru -WindowStyle Hidden
 $check.ExitCode
 ```
 
@@ -100,8 +100,8 @@ Wähle die Quelle bewusst. Die allgemeinen Bewegungen liegen in `assets/General/
 Im Reiter Classic den Originalordner oder BMMAIN.EXE wählen. Die drei Varianten sind Grafik mit Schriften, Grafik mit zusätzlichen Vereinsdaten und reine Vereinsdaten. Die Übernahme der Szenen ist separat wählbar. Bei einem reinen Vereinsimport bleibt die aktive Grafikauswahl erhalten. Die Konsole bietet dieselben Arbeitswege.
 
 ```powershell
-.\bmh.exe --help
-.\bmh.exe --import-classic "D:\Spiele\BMP\BMMAIN.EXE" --clubs --classic-scenes
+.\bmp2026.exe --help
+.\bmp2026.exe --import-classic "D:\Spiele\BMP\BMMAIN.EXE" --clubs --classic-scenes
 ```
 
 Die Ausgabe enthält bei Erfolg JSON. Code 2 steht für einen Fehler. Die Originalinstallation bleibt Quelle. Eigene Importe, Sicherungen und Spielstände gehören nicht in weitergegebene Mod-Pakete.

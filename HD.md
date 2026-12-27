@@ -59,7 +59,7 @@ Voraussetzungen sind eine x64 Developer PowerShell für Visual Studio mit Window
 ./tools/Build-HD.ps1 -SdlDll "C:/SDL2/lib/x64/SDL2.dll" -Destination "./out/BMP-HD"
 ```
 
-Der Befehl nutzt Cargo.lock, das Profil `portable` mit Thin LTO und das Feature `windows-portable`. Er kopiert bmp.exe, SDL2.dll, HD, Start.txt und Lizenzen. Ergänze lokal einen eigenen Mod-2026-Ordner `data` neben bmp.exe. Das Skript fasst keine Spielstände an. Ein Doppelklick auf bmp.exe startet das Spiel. Weder WebP-DLL noch Grafikwerkzeuge sind zum Spielen nötig.
+Der Befehl nutzt Cargo.lock, das Profil `portable` mit Thin LTO und das Feature `windows-portable`. Er kopiert bmp2026.exe, SDL2.dll, HD, Start.txt und Lizenzen. Ergänze lokal einen eigenen Mod-2026-Ordner `data` neben bmp2026.exe. Das Skript fasst keine Spielstände an. Ein Doppelklick auf bmp2026.exe startet das Spiel. Weder WebP-DLL noch Grafikwerkzeuge sind zum Spielen nötig.
 
 ## HD-Ressourcen
 
@@ -79,7 +79,7 @@ $env:CARGO_ENCODED_RUSTFLAGS = @('-L',(Resolve-Path windows-x64).Path,'-Ctarget-
 $env:BMP_DATA = (Resolve-Path ./Originaldaten).Path
 cargo test --locked --release --target x86_64-pc-windows-msvc -p bmp --features windows-portable --bin bmp -- assets:: hd:: intro::hd:: game::goal_scene:: game::live_match:: window_host_presents --test-threads=1
 $env:BMP_HD_SHOTS = '6'
-./out/BMP-HD/bmp.exe --data ./Testdaten run --nosound --script tests/hd/Spieltag.txt --shots ./out/Bilder --time 45817 --time2 45841
+./out/BMP-HD/bmp2026.exe --data ./Testdaten run --nosound --script tests/hd/Spieltag.txt --shots ./out/Bilder --time 45817 --time2 45841
 ```
 
 `BMP_HD_SHOTS` aktiviert zusätzlich zum VGA-Bild die skalierte Ansicht. Für den Saisonlauf die Variable entfernen. Die separate Stadionvorschau lässt sich mit `./tools/Stadion.ps1 -Game "./out/BMP-HD" -Output "./Debug"` aus einem vollständigen lokalen Spielordner und dem aktuellen Quellcode neu bauen. Die benötigten Ausschnitte erzeugen die Rust-Tests selbst.

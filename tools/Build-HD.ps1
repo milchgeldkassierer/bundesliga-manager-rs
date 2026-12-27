@@ -18,7 +18,7 @@ try {
     cargo build --locked --profile portable --target $target -p bmp --features windows-portable
     if ($LASTEXITCODE) { throw "Cargo build failed" }
     New-Item -ItemType Directory -Path $out | Out-Null
-    Copy-Item -LiteralPath "$($meta.target_directory)\$target\portable\bmp.exe" -Destination $out
+    Copy-Item -LiteralPath "$($meta.target_directory)\$target\portable\bmp.exe" -Destination "$out\bmp2026.exe"
     Copy-Item -LiteralPath $dll -Destination "$out\SDL2.dll"
     Copy-Item -LiteralPath windows-x64/Start.txt,windows-x64/Lizenzen -Destination $out -Recurse
     foreach ($asset in Get-Content crates/bmp/hd-files.txt) {

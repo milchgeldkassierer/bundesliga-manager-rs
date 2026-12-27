@@ -1,6 +1,6 @@
 Bundesliga Manager Professional · 2.0.0 · Windows x64
 
-Den Ordner vollständig entpacken und bmp.exe starten.
+Den Ordner vollständig entpacken und bmp2026.exe starten.
 Die erste Frage mit Nein beantworten, um direkt in HD zu spielen.
 Classic lässt sich später aus einer eigenen Installation importieren.
 
@@ -18,7 +18,7 @@ Die Karrieren liegen getrennt unter saves. Die Bundesliga verwendet
 weiterhin saves/mod2026.
 
 BMP2026Eddi.exe öffnet den Editor. Vor dem Bearbeiten eigene Kopien
-anlegen. bmh.exe --help zeigt die Importoptionen für die Konsole.
+anlegen. bmp2026.exe --help zeigt die Importoptionen für die Konsole.
 
 docs/editor/HANDBUCH.md   Editor und Arbeitsabläufe
 docs/CHANGES-2.0.md       Änderungen gegenüber 1.4.0

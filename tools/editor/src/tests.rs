@@ -171,14 +171,14 @@ fn real_packages_roundtrip_copy_enable_disable_portraits_crests_and_poc_check() 
         assert_eq!(parsed.to_bytes(), *first_scene);
     }
 
-    // Run real bmp.exe poc-check on mod2026 in POC_ROOT (read-only!)
-    let bmp_exe = poc.join("bmp.exe");
+    // Run real bmp2026.exe poc-check on mod2026 in POC_ROOT (read-only!)
+    let bmp_exe = poc.join("bmp2026.exe");
     if bmp_exe.is_file() {
         let status = Command::new(&bmp_exe)
             .current_dir(poc)
             .args(["poc-check", "mod2026"])
             .status()?;
-        assert!(status.success(), "bmp.exe poc-check mod2026 failed");
+        assert!(status.success(), "bmp2026.exe poc-check mod2026 failed");
     }
 
     Ok(())

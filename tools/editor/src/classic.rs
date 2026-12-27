@@ -46,15 +46,15 @@ fn run(root: PathBuf, args: Vec<String>) -> Result<(Value, Option<String>)> {
     let args: Vec<_> = args.iter().map(String::as_str).collect();
     let mut package = None;
     if args.first() == Some(&"--import-classic") {
-        let reply: Value = serde_json::from_slice(&execute(&root, "bmh.exe", &args)?)?;
+        let reply: Value = serde_json::from_slice(&execute(&root, "bmp2026.exe", &args)?)?;
         package = reply["package"]
             .as_str()
             .and_then(|path| Path::new(path).file_stem())
             .map(|s| s.to_string_lossy().into_owned());
     } else if !args.is_empty() {
-        execute(&root, "bmp.exe", &args)?;
+        execute(&root, "bmp2026.exe", &args)?;
     }
-    let info = serde_json::from_slice(&execute(&root, "bmp.exe", &["poc-assets", "list"])?)?;
+    let info = serde_json::from_slice(&execute(&root, "bmp2026.exe", &["poc-assets", "list"])?)?;
     Ok((info, package))
 }
 
@@ -110,10 +110,9 @@ impl Classic {
             return;
         };
         if dir.canonicalize().ok() != root.canonicalize().ok()
-            || !dir.join("bmh.exe").is_file()
-            || !dir.join("bmp.exe").is_file()
+            || !dir.join("bmp2026.exe").is_file()
         {
-            ui.label(lang.t("Bitte den Editor direkt aus dem Spielordner neben bmh.exe und bmp.exe starten.|Run the editor from the game folder beside bmh.exe and bmp.exe.|Avvia l’editor dalla cartella del gioco accanto a bmh.exe e bmp.exe."));
+            ui.label(lang.t("Bitte den Editor direkt aus dem Spielordner neben bmp2026.exe starten.|Run the editor from the game folder beside bmp2026.exe.|Avvia l’editor dalla cartella del gioco accanto a bmp2026.exe."));
             return;
         }
         let mut job = (self.inventory.is_none() && !self.failed).then(Vec::new);
@@ -200,7 +199,7 @@ mod tests {
         let source = PathBuf::from(std::env::var_os("BMP_EDITOR_IMPORT_TEST").unwrap());
         let temp = tempfile::tempdir()?;
         let root = temp.path();
-        for name in ["bmp.exe","bmh.exe","SDL2.dll","data/packages/bundesliga-26-27.bmpdata"] {
+        for name in ["bmp2026.exe","SDL2.dll","data/packages/bundesliga-26-27.bmpdata"] {
             let path=root.join(name);
             std::fs::create_dir_all(path.parent().unwrap())?;
             std::fs::copy(source.join(name),path)?;

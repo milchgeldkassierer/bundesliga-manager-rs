@@ -12,8 +12,7 @@ Vergleichsbasis ist **v1.4.0** (`8f3d1f39`). Die Zwischenstände unter 1.5.0 geh
 
 | Bestandteil | Verantwortung | Einstieg für die Durchsicht |
 |---|---|---|
-| bmp.exe | GUI, Spiel, Paketaktivierung und Prüfkommandos | crates/bmp/src/main.rs, package/mod.rs |
-| bmh.exe | Konsoleneinstieg zum selben Import | crates/bmp/src/bin/bmh.rs |
+| bmp2026.exe | GUI, Spiel, Classic-Import, Paketaktivierung und Prüfkommandos | crates/bmp/src/main.rs, package/mod.rs |
 | BMP2026Eddi.exe | Eigenständige Anwendung für Paketautoren | tools/editor/src/main.rs |
 | data/packages | Vereins- und Spielerdaten, Wettbewerbe, Wappen, Präsentationen, optionale Porträts und Stadien | package/profile.rs, bmp-game/src/mod2026/ |
 | data/texts | Englische und italienische Kataloge, deutsche Ausgangstexte im Programm | lang.rs, package/captions.rs, translations |
@@ -70,7 +69,7 @@ Der Bereich Spiel wird bei der ersten Karriere gefüllt. Fehlt ein Schlüssel, g
 
 ### 1.5 Classic, Lokalisierung und Editor
 
-Classic wird als lokales Archiv konvertiert. Indizierte PNGs bewahren die Palettenreihenfolge, Schriften ihre Metriken. Die Verwaltung prüft einzelne Archive, wechselt die aktive Auswahl und kann ältere Archive umwandeln. Bei gleichen Daten werden vorhandene Archive wiederverwendet. `bmh.exe --help` erklärt die drei Importumfänge. Beim Import der Vereinsdaten in das deutsche Profil rücken die letzten zwei der zweiten und dritten Liga nach unten. Keine DOS-Spielstände werden importiert.
+Classic wird als lokales Archiv konvertiert. Indizierte PNGs bewahren die Palettenreihenfolge, Schriften ihre Metriken. Die Verwaltung prüft einzelne Archive, wechselt die aktive Auswahl und kann ältere Archive umwandeln. Bei gleichen Daten werden vorhandene Archive wiederverwendet. `bmp2026.exe --help` erklärt die drei Importumfänge. Beim Import der Vereinsdaten in das deutsche Profil rücken die letzten zwei der zweiten und dritten Liga nach unten. Keine DOS-Spielstände werden importiert.
 
 Deutsch ist die Ausgangssprache. Englisch und Italienisch umfassen Menüs, Zeitungsberichte, Bildtexte und Paketbeschreibungen. Bei fehlender lokaler Kurzbeschreibung greift Englisch. Bereits gespeicherte Nachrichten ändern sich nicht rückwirkend. Die feste Zeichenbreite und die verfügbare Pixelbreite werden getrennt berücksichtigt. Die Breitenliste liegt im Repository unter `docs/i18n/textbreiten-poc2.tsv`.
 

@@ -10,7 +10,7 @@
 ## 2.0.0 · POC gegenüber v1.4.0
 
 - BMP2026Eddi im Spielordner mit eigener Classic-Ansicht und Import im Hintergrund. Die Porträt- und Pokalvorschau nutzt einen Zwischenspeicher. Beim Ersetzen importierter Vereinswappen bleiben die indizierte Palette und 38 × 38 Pixel erhalten.
-- Konsolenimport mit bmh.exe und einem Pfad zur Originalinstallation. Optional Vereinsdaten und originale Torszenen übernehmen. JSON-Ausgabe und Rückgabecode für Skripte.
+- Konsolenimport direkt mit `bmp2026.exe --import-classic` und einem Pfad zur Originalinstallation. Optional Vereinsdaten und originale Torszenen übernehmen. JSON-Ausgabe und Rückgabecode für Skripte.
 - Bundesliga 26-27 und die fiktive Oberliga 26-27 nutzen wie England, Italien, Spanien und Frankreich SVG-Flaggen und fünf getrennte WebP-Trophäen. Eigene Farbpaletten für Liga und Pokal. Spaniens Ligatitel liegt im unteren roten Streifen. Der vertikale Versatz ist mit `leagueTitleOffsetY` im Paket editierbar. Bei den beiden deutschen Paketen, England und Spanien erweitert 16:9 nur die Seiten (flagExtendEdges). Der Editor unterstützt beide Präsentationsformate.
 - Einheitliche Schriftgröße für die Paketliste in Classic und HD. Pro Paket eine Überschrift und zwei Beschreibungszeilen ohne Ligazahlen und Relegationsangabe.
 

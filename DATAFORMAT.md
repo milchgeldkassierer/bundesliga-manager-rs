@@ -1,6 +1,6 @@
 # BMP 2.0 · Datenpaket-POC
 
-Beim Start liest bmp.exe die Paketmanifeste. Die letzte aktive Auswahl aus settings.ini hat Vorrang. Ohne verfügbare Auswahl ist Bundesliga 26-27 voreingestellt. Neue Dateien erkennt das Spiel beim nächsten Start.
+Beim Start liest bmp2026.exe die Paketmanifeste. Die letzte aktive Auswahl aus settings.ini hat Vorrang. Ohne verfügbare Auswahl ist Bundesliga 26-27 voreingestellt. Neue Dateien erkennt das Spiel beim nächsten Start.
 
 ## Eintrag im Hauptmenü
 
@@ -45,7 +45,7 @@ Der Paketbau mit `tools/build_dataset.py --portraits <ZIP-oder-Ordner>` benötig
 
 - data/texts enthält die englischen und italienischen PO-Kataloge. Deutsch ist die Quellsprache.
 - Der Kontext `mod2026.report` enthält die Kurzberichte für Englisch und Italienisch. Die Platzhalter in geschweiften Klammern müssen unverändert bleiben. `match.image` enthält die Ereignisbeschriftungen. Das Programm lädt geänderte Kataloge beim Neustart. Die deutschen Berichte verwenden weiterhin die ursprüngliche Textauswahl.
-- Zum Prüfen einer Sprache beispielsweise `bmp.exe --lang it poc-run mod2026` verwenden. Die Wahl im normalen Startmenü bleibt davon unberührt.
+- Zum Prüfen einer Sprache beispielsweise `bmp2026.exe --lang it poc-run mod2026` verwenden. Die Wahl im normalen Startmenü bleibt davon unberührt.
 - data/packages enthält je Land und Saison eine ZIP-Datei mit der Endung .bmpdata.
 - assets/HD enthält gemeinsame HD-Oberfläche und Managerbilder.
 - assets/General enthält Stadiongeräusche und scenes.zip mit eigenen Szenen.
@@ -172,8 +172,8 @@ Das Standardpaket verwendet 18, 18 und 20 Vereine sowie acht Vereine im Pool. Di
 Die Verzeichnisse docs/mod2026/data und HD dienen als Vorlagen. Das Grafikverzeichnis benötigt Wappen.zip, optional Stadien.zip und je nach Präsentationsformat interface/trophies.webp oder presentation/trophies/. Das Werkzeug schreibt ausschließlich neue Dateien. Für eine neue Variante die Daten in einer Arbeitskopie bearbeiten und einen eigenen Dateinamen wählen.
 
 ```powershell
-python tools/build_dataset.py Daten Grafik Ausgabe/data/packages/testliga.bmpdata --name "Testliga" --check Ausgabe/bmp.exe
-python tools/test_dataset.py Ausgabe/bmp.exe Ausgabe/data/packages/bundesliga-26-27.bmpdata
+python tools/build_dataset.py Daten Grafik Ausgabe/data/packages/testliga.bmpdata --name "Testliga" --check Ausgabe/bmp2026.exe
+python tools/test_dataset.py Ausgabe/bmp2026.exe Ausgabe/data/packages/bundesliga-26-27.bmpdata
 ```
 
 poc-check prüft die Ressourcen einschließlich der Wappen und gibt bei Format 2 ein JSON mit den tatsächlich geladenen Liga- und Pokalnamen, Verbandsnamen, der ersten Trikotfarbe und dem Stadionstatus zurück. Es legt keine Spielstände an. test_dataset.py verwendet die Mod-2026-Ausgangsdaten als Testvorlage und erzeugt temporär eine abweichende Liga und absichtlich ungültige Archive.
@@ -183,36 +183,36 @@ poc-check prüft die Ressourcen einschließlich der Wappen und gibt bei Format 2
 Im Repository unter Windows mit der bisherigen SDL2-Buildumgebung ausführen. Der Zielordner muss neu sein. Portraets ist ein ZIP oder ein Ordner mit den 26 nummerierten PNG-Dateien. SDL enthält die Windows-Bibliothek und deren Lizenz.
 
 ```powershell
-cargo build --locked --release -p bmp --bin bmp --bin bmh --features windows-portable
+cargo build --locked --release -p bmp --bin bmp --features windows-portable
 cargo build --locked --release --manifest-path tools/editor/Cargo.toml
 python tools/package_poc.py target/release/bmp.exe Ausgabe Portraets SDL
-Ausgabe/bmp.exe poc-check mod2026
-Ausgabe/bmp.exe poc-import D:/BMP/BMMAIN.EXE --clubs
-Ausgabe/bmp.exe poc-run mod2026 --script tests/mod2026/playthrough_one_year.port.txt --shots QA --time 45817 --time2 45841
+Ausgabe/bmp2026.exe poc-check mod2026
+Ausgabe/bmp2026.exe --import-classic D:/BMP/BMMAIN.EXE --clubs
+Ausgabe/bmp2026.exe poc-run mod2026 --script tests/mod2026/playthrough_one_year.port.txt --shots QA --time 45817 --time2 45841
 ```
 
 Ohne Schalter werden Grafiken, Schriften und verfügbare Szenen importiert. --clubs ergänzt die Vereinsdaten. --clubs-only importiert ausschließlich die Vereinsdaten und Wappen. Der Import überschreibt keine Archive. Der alte Startpfad mit data/MOD2026.DAT bleibt für bestehende Installationen erhalten.
 
 ## Classic-Import aus CMD und PowerShell
 
-`bmh.exe` ist der Konsolenstarter neben `bmp.exe`. Die Quelle ist ein Originalordner, ein Installationsordner mit Unterordner `data` oder der Pfad zur vorhandenen Original-EXE. Die Quelldatei wird nicht ausgeführt. Absolute und relative Pfade sind möglich. Die Ausgabe landet im Spielordner neben der EXE. Das Spiel vor dem Import schließen.
+Der Import läuft direkt über `bmp2026.exe --import-classic`. Ohne Argumente öffnet sich das Spiel. Die Quelle ist ein Originalordner, ein Installationsordner mit Unterordner `data` oder der Pfad zur vorhandenen Original-EXE. Die Quelldatei wird nicht ausgeführt. Absolute und relative Pfade sind möglich. Die Ausgabe landet im Spielordner neben der EXE. Das Spiel vor dem Import schließen.
 
 ```powershell
-.\bmh.exe "D:\Spiele\BMP"
-.\bmh.exe --import-classic "D:\Spiele\BMP\BMMAIN.EXE" --clubs
-.\bmh.exe --import-classic "D:\Spiele\BMP" --clubs-only
-.\bmh.exe --import-classic "D:\Spiele\BMP" --classic-scenes
+.\bmp2026.exe --import-classic "D:\Spiele\BMP"
+.\bmp2026.exe --import-classic "D:\Spiele\BMP\BMMAIN.EXE" --clubs
+.\bmp2026.exe --import-classic "D:\Spiele\BMP" --clubs-only
+.\bmp2026.exe --import-classic "D:\Spiele\BMP" --classic-scenes
 ```
 
 Ein Beispiel pro Variante. Der einfache Aufruf legt das Classic-Archiv an und aktiviert es für Tab. `--clubs` erstellt zusätzlich ein eigenes Datenpaket mit Vereinen, Spielern und Wappen. `--clubs-only` lässt die Classic-Auswahl unverändert. `--classic-scenes` aktiviert die importierten Torszenen und ist auch zusammen mit `--clubs` möglich. Ohne diesen Schalter bleibt die Szenenauswahl unverändert. Spielstände werden nicht importiert.
 
-Auf Erfolg folgt eine JSON-Zeile mit den Zielpfaden `classic` und `package` (jeweils `null` falls nicht angefordert) und `classicScenesRequested`. Bei einem Fehler erscheint eine Diagnose auf stderr. Rückgabecode 0 bedeutet Erfolg, 2 einen Fehler. In CMD mit `%ERRORLEVEL%` und in PowerShell mit `$LASTEXITCODE` prüfen. Das Spiel selbst unterstützt `bmp.exe --import-classic <Pfad>` mit denselben Optionen. Für Skripte und sichtbare Ausgabe empfiehlt sich `bmh.exe`.
+Auf Erfolg folgt eine JSON-Zeile mit den Zielpfaden `classic` und `package` (jeweils `null` falls nicht angefordert) und `classicScenesRequested`. Bei einem Fehler erscheint eine Diagnose auf stderr. Rückgabecode 0 bedeutet Erfolg, 2 einen Fehler. Für PowerShell das Kommando mit `| Out-Host` abschließen und danach `$LASTEXITCODE` lesen. In CMD mit `start "" /wait bmp2026.exe --import-classic "D:/Spiele/BMP"` auf das Ende warten und dann `%ERRORLEVEL%` prüfen.
 
 ## Classic verwalten
 
 Im Spielordner `BMP2026Eddi.exe --classic` starten oder im Editor links Classic wählen. Die Paketliste wird nach einem Import aktualisiert. Der Editor verwendet die Importprogramme aus seinem eigenen Installationsordner. Die bisherige Verwaltung ist ebenfalls verfügbar.
 
-Spiel schließen und unter Windows `Classic verwalten.cmd` neben bmp.exe starten. Der Dialog verwendet Windows PowerShell und Windows Forms. Grafiken und Vereinsdaten können getrennt oder gemeinsam importiert werden. Ein Archiv lässt sich prüfen, aktivieren oder konvertieren. „Nur HD verwenden“ schaltet Classic ab. Die Auswahl der Szenendaten bleibt separat gespeichert. Ohne passende Classic-Daten werden die HD-Szenen verwendet. Die Änderungen gelten beim nächsten Spielstart.
+Spiel schließen und unter Windows `Classic verwalten.cmd` neben bmp2026.exe starten. Der Dialog verwendet Windows PowerShell und Windows Forms. Grafiken und Vereinsdaten können getrennt oder gemeinsam importiert werden. Ein Archiv lässt sich prüfen, aktivieren oder konvertieren. „Nur HD verwenden“ schaltet Classic ab. Die Auswahl der Szenendaten bleibt separat gespeichert. Ohne passende Classic-Daten werden die HD-Szenen verwendet. Die Änderungen gelten beim nächsten Spielstart.
 
 `settings.ini` unter [Assets] classic enthält den Dateinamen oder `off`. Ohne Auswahl wird ein vorhandenes `classic.zip` aus dem ersten POC verwendet. „Konvertieren“ aktiviert das neu erzeugte Archiv und lässt die Quelle stehen. Der Import verwendet `classic-<crc32>.zip` mit der Prüfsumme des Manifests. Identische Daten werden wiederverwendet. Bei abweichendem oder beschädigtem Inhalt wird eine freie Endung von -1 bis -99 gewählt. Zum Entfernen erst deaktivieren oder ein anderes Archiv auswählen und dann das gewünschte ZIP aus assets/Classic verschieben. Datenpakete und Spielstände bleiben davon unabhängig.
 
@@ -228,17 +228,17 @@ HD verwendet den offenen Ordner assets/HD, Classic jeweils ein ZIP. Beide haben 
 ### Befehle im Spielordner
 
 ```text
-bmp.exe poc-assets list
-bmp.exe poc-assets check classic.zip
-bmp.exe poc-assets upgrade classic.zip
-bmp.exe poc-assets use classic.zip
-bmp.exe poc-assets classic-scenes
-bmp.exe poc-assets hd-scenes
-bmp.exe poc-assets disable
-bmp.exe poc-assets hd-check
+bmp2026.exe poc-assets list
+bmp2026.exe poc-assets check classic.zip
+bmp2026.exe poc-assets upgrade classic.zip
+bmp2026.exe poc-assets use classic.zip
+bmp2026.exe poc-assets classic-scenes
+bmp2026.exe poc-assets hd-scenes
+bmp2026.exe poc-assets disable
+bmp2026.exe poc-assets hd-check
 ```
 
-Den Archivnamen bei Bedarf durch einen Namen aus list ersetzen. hd-check vergleicht die HD-Dateien mit dem ausgelieferten Index. Nur beim Paketbau erzeugt `bmp.exe poc-assets hd-index` einen neuen Referenzindex.
+Den Archivnamen bei Bedarf durch einen Namen aus list ersetzen. hd-check vergleicht die HD-Dateien mit dem ausgelieferten Index. Nur beim Paketbau erzeugt `bmp2026.exe poc-assets hd-index` einen neuen Referenzindex.
 
 ## Sprache im POC
 

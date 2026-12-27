@@ -130,7 +130,7 @@ In `squads.json` unterstützt jeder Spielereintrag neben `birth_date` (`YYYY-MM-
 
 | Plattform | Status | Hinweise |
 |---|---|---|
-| **Windows (x64)** | Gebaut & getestet | Lokaler Release-Build (`BMP2026Eddi.exe`) + automatisierte Tests gegen isolierte Kopien aller Pakete inkl. `bmp.exe poc-check` |
+| **Windows (x64)** | Gebaut & getestet | Lokaler Release-Build (`BMP2026Eddi.exe`) + automatisierte Tests gegen isolierte Kopien aller Pakete inkl. `bmp2026.exe poc-check` |
 | **Linux (x64)** | CI vorbereitet | `.github/workflows/editor.yml` (`ubuntu-latest`, `cargo test --release --locked` & `cargo build --release --locked`) |
 | **macOS (arm64/x64)** | CI vorbereitet | `.github/workflows/editor.yml` (`macos-latest`, `cargo test --release --locked` & `cargo build --release --locked`) |
 
@@ -143,4 +143,4 @@ cargo build --release --locked
 
 ## Classic-Import
 
-Reiter 8 ist `Classic`. Der Editor ruft `bmh.exe --import-classic <Pfad>` im Hintergrund mit getrennten Argumenten auf. Zusatzoptionen sind `--clubs`, `--clubs-only` oder `--classic-scenes`. Die Ausgabe ist in DATAFORMAT.md beschrieben. Archivliste und Auswahl verwenden `bmp.exe poc-assets` mit list, use, disable, classic-scenes oder hd-scenes. Der ausgewählte Spielordner muss für diese Aufrufe dem Installationsordner des Editors entsprechen.
+Reiter 8 ist `Classic`. Der Editor ruft `bmp2026.exe --import-classic <Pfad>` im Hintergrund mit getrennten Argumenten auf. Zusatzoptionen sind `--clubs`, `--clubs-only` oder `--classic-scenes`. Die Ausgabe ist in DATAFORMAT.md beschrieben. Archivliste und Auswahl verwenden `bmp2026.exe poc-assets` mit list, use, disable, classic-scenes oder hd-scenes. Der ausgewählte Spielordner muss für diese Aufrufe dem Installationsordner des Editors entsprechen.

@@ -6,7 +6,7 @@
 
 [![Hauptmenü in HD 16:9](docs/qa/bilder/Home169.png)](docs/qa/Final.md)
 
-The portable 2.0 package includes five datasets and standalone HD resources. The original installation is optional for Classic. The upstream instructions below also cover the original DOS-data workflow.
+Start **bmp2026.exe** to play. Use `bmp2026.exe --import-classic <path>` for Classic imports. The portable 2.0 package includes five datasets and standalone HD resources. The original installation is optional for Classic. The upstream instructions below also cover the original DOS-data workflow.
 
 > **Disclaimer.** This project is not affiliated with Software 2000, the DFL, the DFB or
 > any football club. No original game data is included; you need your own copy for Classic.

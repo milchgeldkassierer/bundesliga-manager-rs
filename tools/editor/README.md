@@ -15,7 +15,7 @@ Paket-, Kader-, Grafik-, Stadion- und Szeneneditor für **Bundesliga Manager Pro
 
 ## Classic
 
-Mit `BMP2026Eddi.exe --classic` direkt zur Classic-Verwaltung wechseln. Der Editor muss neben `bmh.exe` und `bmp.exe` liegen. Als Quelle den Originalordner eintragen oder BMMAIN.EXE auswählen. Je nach Auswahl werden nur die Grafiken mit Schriften, zusätzlich die Vereinsdaten oder nur die Vereinsdaten importiert. Torszenen lassen sich getrennt umschalten. Archive werden erst bei Bedarf geprüft. Ergebnisse stehen nach dem Import im Reiter Pakete und unter Classic.
+Mit `BMP2026Eddi.exe --classic` direkt zur Classic-Verwaltung wechseln. Der Editor muss neben `bmp2026.exe` liegen. Als Quelle den Originalordner eintragen oder BMMAIN.EXE auswählen. Je nach Auswahl werden nur die Grafiken mit Schriften, zusätzlich die Vereinsdaten oder nur die Vereinsdaten importiert. Torszenen lassen sich getrennt umschalten. Archive werden erst bei Bedarf geprüft. Ergebnisse stehen nach dem Import im Reiter Pakete und unter Classic.
 
 ## Verwendung
 

@@ -1,2 +1,2 @@
 @echo off
-start "" /wait "%~dp0bmp.exe" poc-assets
+start "" /wait "%~dp0bmp2026.exe" poc-assets

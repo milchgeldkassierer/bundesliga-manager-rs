@@ -8,13 +8,13 @@ Windows x64, MSVC-Buildtools mit Windows SDK, Rust stable (Edition 2024), Python
 
 ```powershell
 $env:CARGO_ENCODED_RUSTFLAGS = "-L$([char]31)$PWD/windows-x64$([char]31)-Ctarget-feature=+crt-static"
-cargo build --release --locked -p bmp --bin bmp --bin bmh --features windows-portable
+cargo build --release --locked -p bmp --bin bmp --features windows-portable
 Remove-Item Env:CARGO_ENCODED_RUSTFLAGS
 cargo build --release --locked --manifest-path tools/editor/Cargo.toml
 python tools/package_poc.py target/release/bmp.exe ../BMP-Windows D:/SDL2-x64
 ```
 
-Die Befehle setzen ein Repository ohne Umleitung des Cargo-Zielordners voraus. Für abweichende Pfade den ersten Parameter sowie `--editor <Pfad>` anpassen. Das Skript übernimmt alle fünf freigegebenen Spielpakete, erstellt den HD-Index, generiert die Szenendaten und prüft jedes Paket mit dem ausführbaren Spiel. Für den normalen Build ist kein externer Porträtordner nötig. Der optionale zusätzliche Positionsparameter vor dem SDL-Ordner ist für einen Neuaufbau der deutschen Vorlage vorgesehen. Dafür benötigt der Generator zusätzlich Pillow und die eigenen Porträtquellen.
+Cargo erzeugt intern bmp.exe. Das Paketwerkzeug liefert sie als bmp2026.exe mit integriertem Classic-Import aus. Die Befehle setzen ein Repository ohne Umleitung des Cargo-Zielordners voraus. Für abweichende Pfade den ersten Parameter sowie `--editor <Pfad>` anpassen. Das Skript übernimmt alle fünf freigegebenen Spielpakete, erstellt den HD-Index, generiert die Szenendaten und prüft jedes Paket mit dem ausführbaren Spiel. Für den normalen Build ist kein externer Porträtordner nötig. Der optionale zusätzliche Positionsparameter vor dem SDL-Ordner ist für einen Neuaufbau der deutschen Vorlage vorgesehen. Dafür benötigt der Generator zusätzlich Pillow und die eigenen Porträtquellen.
 
 ## Tests
 
@@ -28,7 +28,7 @@ $env:BMP_EDITOR_TEST_ROOT = (Resolve-Path ../BMP-Windows).Path
 cargo test --release --locked --manifest-path tools/editor/Cargo.toml
 ```
 
-Der Editor prüft die realen Pakete bei gesetztem BMP_EDITOR_TEST_ROOT an temporären Kopien. Für die sonst übersprungenen Tests eine Wegwerfkopie mit einem per bmh importierten bmp-…-Paket anlegen. BMP_EDITOR_IMPORT_TEST zeigt auf diesen Ordner, BMP_IMPORT_SOURCE auf die eigene Originalinstallation, BMP_GRASS_PREVIEW auf eine beschreibbare Ausgabedatei. Im Editor-Testbefehl `-- --include-ignored` anhängen. Keine persönlichen Archive in den Quellbaum kopieren.
+Der Editor prüft die realen Pakete bei gesetztem BMP_EDITOR_TEST_ROOT an temporären Kopien. Für die sonst übersprungenen Tests eine Wegwerfkopie mit einem per --import-classic importierten bmp-…-Paket anlegen. BMP_EDITOR_IMPORT_TEST zeigt auf diesen Ordner, BMP_IMPORT_SOURCE auf die eigene Originalinstallation, BMP_GRASS_PREVIEW auf eine beschreibbare Ausgabedatei. Im Editor-Testbefehl `-- --include-ignored` anhängen. Keine persönlichen Archive in den Quellbaum kopieren.
 
 Die Präsentationstests benötigen BMP_CARD_ROOT (Spielordner), BMP_CARD_ID (Paket) und BMP_CARD_EXPORT (bestehender Ausgabeordner). Für jeden Durchlauf einen eigenen Prozess starten, da die Aktivierung global ist. Als Testfilter nach `--` jeweils `--ignored --exact game::live_match::tests::package_cards_classic` und `--ignored --exact hd::match_card::tests::package_cards` verwenden.
 

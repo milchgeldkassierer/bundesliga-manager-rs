@@ -493,6 +493,17 @@ fn run() -> Result<ExitCode, String> {
     if std::env::args_os().nth(1).is_none() {
         return run_portable().map(|()| ExitCode::SUCCESS);
     }
+    #[cfg(all(windows, feature = "windows-portable"))]
+    if matches!(std::env::args().nth(1).as_deref(), Some("--help" | "-h" | "/?")) {
+        println!("bmp2026.exe                    Spiel starten
+bmp2026.exe --import-classic <Ordner oder EXE> [--clubs | --clubs-only] [--classic-scenes]
+  Ohne Zusatz       Classic-Grafiken und Schriften importieren
+  --clubs           Zusaetzlich Vereine, Spieler und Wappen
+  --clubs-only      Nur Vereinsdaten und Wappen
+  --classic-scenes  Importierte Torszenen aktivieren
+Keine Spielstaende. JSON bei Erfolg (0), Fehler auf stderr (2).");
+        return Ok(ExitCode::SUCCESS);
+    }
     // A shell import never opens the language picker or the game window.
     if matches!(std::env::args_os().nth(1).as_deref().and_then(|v| v.to_str()),
         Some("--import-classic" | "--import")) {
@@ -542,7 +553,29 @@ fn run() -> Result<ExitCode, String> {
     }
 }
 
+// Portable builds remain GUI applications on double-click. For CLI calls
+// inherit the shell's console only if the caller did not supply output pipes.
+#[cfg(all(windows, feature = "windows-portable"))]
+fn attach_shell() {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetStdHandle(kind: u32) -> *mut std::ffi::c_void;
+        fn AttachConsole(pid: u32) -> i32;
+    }
+    // SAFETY: documented STD_OUTPUT_HANDLE / STD_ERROR_HANDLE constants.
+    // No returned handles are dereferenced or closed here.
+    unsafe {
+        if GetStdHandle(-11i32 as u32).is_null() && GetStdHandle(-12i32 as u32).is_null() {
+            AttachConsole(u32::MAX);
+        }
+    }
+}
+
 fn main() -> ExitCode {
+    #[cfg(all(windows, feature = "windows-portable"))]
+    if std::env::args_os().nth(1).is_some() {
+        attach_shell();
+    }
     match run() {
         Ok(code) => code,
         Err(e) => {
