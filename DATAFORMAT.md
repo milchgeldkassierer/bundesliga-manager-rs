@@ -1,4 +1,112 @@
-# BMP 2.0 · Datenpaket-POC
+# BMP 2.0.0 · Datenpaket-Format `bmp-data/2`
+
+Ein **Datenpaket** ist ein ZIP-Archiv mit der Endung `.bmpdata`. Es legt die Ausgangsdaten einer Karriere fest. Das Spiel findet es unter `data/packages` neben `bmp2026.exe`. Für ein neues Land brauchst du keine eigene EXE. Das Regelprofil hat weiterhin drei Ligen und 64 nationale Vereine.
+
+**Für Paketautoren** · [Erste Kopie](#erste-kopie) · [Archivaufbau](#archivaufbau) · [Feldreferenz](#feldreferenz) · [Ligen](#ligazusammenstellung) · [Grafiken](#spielvorschau-und-trophäen) · [Prüfung](#paket-prüfen) · [Fehlersuche](#fehlersuche)
+
+**Für Entwickler** · [Manifest](#vertrag-für-datenpakete) · [Generator](#ein-datenpaket-ohne-rust-build-erstellen) · [Classic-Import](#classic-import) · [Grenzen](#grenzen-des-prototyps) · [Stadionformat](Stadionformat.md)
+
+## Erste Kopie
+
+1. Spiel schließen. Im Editor `BMP2026Eddi.exe` die Bundesliga auswählen und eine Kopie mit ID `testliga-26` und Anzeigename „Testliga 26-27“ erzeugen. Danach ausdrücklich die Kopie öffnen.
+2. Unter den Wettbewerben den Namen der ersten Liga ändern. Die interne Liga-ID zunächst beibehalten. In den Trikots beim ersten Verein die Heimfarbe ändern. Speichern und die Kopie erneut öffnen.
+3. [Die Datei prüfen](#paket-prüfen). Im Startmenü die neue Zeile wählen. In einer neuen Karriere Ligatitel und Trikot prüfen. Die bestehende Bundesliga bleibt unter ihrer bisherigen ID erreichbar.
+4. Zum Entfernen der Testvariante das Paket im Editor deaktivieren oder `testliga-26.disabled` danebenlegen. Die Spielstände bleiben unter `saves/testliga-26`.
+
+### Dasselbe Beispiel ohne Editor
+
+Das folgende vollständige Beispiel läuft im entpackten Spielordner mit Python 3.10 oder neuer. Als `testliga.py` speichern und einmal mit `python testliga.py` ausführen. Es übernimmt Wappen, Porträts, Quellenangaben und unveränderte Archiveinträge aus der mitgelieferten Bundesliga. Es erzeugt eine **Testkopie**, keine neu recherchierte Liga. Zum Test des generischen Stadions entfallen die Stadionprofile. Die Datei wird nur neu angelegt. Bei einem zweiten Aufruf schützt der Modus `x` den bestehenden Stand.
+
+```python
+import json
+from pathlib import Path
+import subprocess
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(__file__).resolve().parent
+packs = root / "data" / "packages"
+target = packs / "testliga-26.bmpdata"
+with ZipFile(packs / "bundesliga-26-27.bmpdata") as source:
+    files = {path: source.read(path) for path in source.namelist()}
+
+manifest = json.loads(files["manifest.json"])
+manifest.update(id=target.stem, name="Testliga 26-27", enabled=True,
+                description={"de": "Test mit blauen Trikots",
+                             "en": "Test with blue shirts",
+                             "it": "Prova con maglie blu"},
+                stadiums=None)
+files.pop("Stadien.zip", None)
+rules = json.loads(files["competitions.json"])
+rules["leagues"][0].update(name="Testliga", shortName="TESTLIGA", icon="TESTLIGA")
+kits = json.loads(files["kits.json"])
+kits[0]["home"]["shirt"] = "174CA6"
+for path, value in [("manifest.json", manifest), ("competitions.json", rules),
+                    ("kits.json", kits)]:
+    files[path] = json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8")
+
+with ZipFile(target, "x", ZIP_DEFLATED) as archive:
+    for path, data in files.items():
+        archive.writestr(path, data)
+result = subprocess.run([root / "bmp2026.exe", "poc-check", target.stem],
+                        capture_output=True, encoding="utf-8")
+if result.returncode:
+    raise SystemExit(result.stderr or "Paketprüfung fehlgeschlagen")
+print(result.stdout.strip())
+```
+
+Die Ausgabe muss unter anderem `"id":"testliga-26"`, als ersten Liganamen `Testliga`, `"shirt0":[23,76,166]` und `"stadiums":false` enthalten. Die Prüfung startet keine Karriere. Ein fehlgeschlagener Test lässt die neu erzeugte Datei zur Diagnose liegen.
+
+## Archivaufbau
+
+Beispiel für ein reguläres Paket mit allen optionalen Medien. Beim manuellen Packen den **Inhalt** des Arbeitsordners auswählen. Die Datei `manifest.json` muss direkt auf der obersten Ebene liegen. ZIP mit Deflate oder unkomprimierten Einträgen verwenden. Die angegebenen Pfade sind einschließlich Großschreibung verbindlich. Als Trenner dient `/`. JSON als UTF-8 ohne BOM schreiben. Zahlen und boolesche Werte ohne Anführungszeichen speichern.
+
+```text
+testliga-26.bmpdata
+├── manifest.json
+├── competitions.json
+├── clubs.json
+├── squads.json
+├── foreign.json
+├── kits.json
+├── coefficients.json
+├── Wappen.zip
+├── Stadien.zip                  optional
+├── managers/                    optional, fortlaufend ab 05.webp
+└── presentation/
+    ├── pre-match.json
+    ├── flag.svg                 falls flagSvg gesetzt ist
+    ├── LICENSE-flag-icons.txt   je nach Quelle
+    └── trophies/
+        ├── league.webp
+        ├── cup.webp
+        ├── champions.webp
+        ├── europa.webp
+        └── conference.webp
+```
+
+Die inneren ZIPs bleiben als Dateien im äußeren ZIP. Gemeinsame HD-Grafiken, Sprachkataloge, Sounds, Szenen, Classic-Archive, Einstellungen und Spielstände liegen außerhalb. Das Format `bmp-assets/2` weiter unten beschreibt gemeinsam genutzte Medien und ist kein Ersatz für das Paketmanifest.
+
+| Ebene | Versionsfeld | Stand im ausgelieferten Paket |
+|---|---|---|
+| Datenpaket | manifest.json → format / version | bmp-data / 2 |
+| Ligen | competitions.json → formatVersion | 2 |
+| Spielvorschau | presentation/pre-match.json → version | 2 |
+| Wappenarchiv | Wappen.zip → info.json → format / version | bmp-crests / 1 |
+| Stadionarchiv, falls vorhanden | Stadien.zip → info.json → format / version | bmp-stadiums / 2 |
+
+Die Versionen werden unabhängig gelesen. Beim Ändern eines Vereins erhöht man keine dieser Nummern. Die Spielversion 2.0.0 gehört ebenfalls nicht in diese Felder.
+
+## Die fünf mitgelieferten Vorlagen
+
+Die Tabelle beschreibt die Dateien der Windows-Ausgabe 2.0.0. Die drei Abstiegszahlen stehen in Ligenreihenfolge. Ein Plus kennzeichnet zusätzliche Relegation zur nächsttieferen Liga.
+
+| Datei | country / association | Größen | Pool | Direkter Abstieg | Besonderheit |
+|---|---|---|---:|---|---|
+| bundesliga-26-27.bmpdata | DE / GER | 18 / 18 / 20 | 8 | 2+ / 2+ / 4 | Stadionprofile und Zusatzporträts |
+| england-2026.bmpdata | GB / ENG | 20 / 20 / 20 | 4 | 3 / 3 / 4 | Englische Flagge, FA Cup |
+| frankreich-2026.bmpdata | FR / FRA | 18 / 18 / 18 | 10 | 2+ / 2+ / 3 | Beispiel für drei kleine Ligen |
+| italien-2026.bmpdata | IT / ITA | 20 / 20 / 20 | 4 | 3 / 3 / 4 | Vorjahreswerte als Zahlenpaare |
+| spanien-2026.bmpdata | ES / ESP | 20 / 20 / 20 | 4 | 3 / 3 / 4 | SVG mit Wappen und verschobenem Ligatitel |
 
 Beim Start liest bmp2026.exe die Paketmanifeste. Die letzte aktive Auswahl aus settings.ini hat Vorrang. Ohne verfügbare Auswahl ist Bundesliga 26-27 voreingestellt. Neue Dateien erkennt das Spiel beim nächsten Start.
 
@@ -90,6 +198,128 @@ Die ID besteht aus 1 bis 40 Kleinbuchstaben, Ziffern und Bindestrichen. Der Anze
 | presentation/trophies/*.webp | Fünf transparente Einzelbilder in Präsentationsformat 2 |
 | presentation/trophies.webp | Nur im bisherigen Präsentationsformat 1. Das Sammelbild mit Quellrechtecken bleibt lesbar |
 
+## Feldreferenz
+
+Die Beispiele in diesem Abschnitt zeigen einzelne Datensätze. Dateien mit mehreren Datensätzen sind JSON-Arrays. Ein einzelner Verein allein ist kein ladbares Paket. Für die Vollständigkeit gelten die Anzahlen in der folgenden Tabelle.
+
+### Welche Nummer gehört wohin?
+
+Ein **Slot** ist die feste Nummer des Vereins in den Ausgangsdaten. Die Nummer beginnt bei 0. Der Tabellenplatz dagegen beginnt bei 1 und ändert sich während der Saison. Der Dateiname des Wappens folgt dem Slot, die historische Bildnummer in `clubs.json` hat zusätzlich einen Versatz von 80.
+
+| Bezug | Erster nationaler Verein | Letzter nationaler Verein | Erster internationaler Verein |
+|---|---:|---:|---:|
+| slot | 0 | 63 | 64 |
+| Index in clubs.json und squads.json | 0 | 63 | – |
+| Index in foreign.json | – | – | 0 |
+| Index in kits.json | 0 | 63 | 64 |
+| crest in clubs.json | 80 | 143 | – |
+| id in Wappen.zip | 0 | 63 | 64 |
+| SVG-Datei im Wappenarchiv | clubs/000.svg | clubs/063.svg | clubs/064.svg |
+| club_id in Stadien.zip | 0 | 63 | 64 |
+
+**Beispiel für einen Vereinswechsel.** Beim Austausch der Vereine auf den Plätzen 0 und 18 die Vereins- und Kaderinhalte sowie die Trikots tauschen. Danach die Felder `slot`, `crest` und gegebenenfalls `league` an den Zielplatz anpassen. Auch die beiden Wappengrafiken, ihre Metadaten und die Stadionzuordnungen mitnehmen. Allein eine Namensänderung in `clubs.json` bewegt weder Kader noch Grafik. Bei veränderter Vereinsidentität immer eine neue Paket-ID verwenden. Die Prüfung des Ligaprofils erkennt keinen Tausch zweier Vereine bei gleicher Ligagröße.
+
+### manifest.json
+
+| Schlüssel | Typ | Regel für neue Pakete |
+|---|---|---|
+| format, version | Text, Ganzzahl | `"bmp-data"`, `2` |
+| source | Text | `dataset` für selbst erstellte Pakete. `classic` für den besonderen Importpfad mit strength.json und indizierten Wappen |
+| id | Text | 1–40 Zeichen aus a–z, 0–9 und Bindestrich. `mod2026` und der Dateistamm `bundesliga-26-27` bezeichnen dieselbe Vorlage. |
+| name | Text | 1–64 Zeichen, keine Steuerzeichen, kein reiner Leerraum. Kurze Titel verwenden, da die Menüzeile schmaler ist. |
+| enabled | Wahrheitswert, optional | Ohne Eintrag aktiv. `false` sperrt das Paket. Der Text `"false"` ist kein Wahrheitswert. |
+| description | Objekt, optional | Schlüssel de, en und it. Pro Sprache ein kurzer Text. Ersatzsprache Englisch. |
+| competitions, clubs, squads, foreign, kits, coefficients, presentation | Text je Schlüssel | Die festen Pfade im [Manifestbeispiel](#vertrag-für-datenpakete) übernehmen. Sie sind nicht frei umbenennbar. |
+| crests | Text | `Wappen.zip` für dataset, `crests/` für classic |
+| stadiums | Text oder null | `Stadien.zip` bei vorhandenem Archiv. Sonst null oder weglassen und auch das Archiv entfernen. |
+| managerPortraits | Liste von Pfaden, optional | [Zusätzliche Porträts](#zusätzliche-managerporträts) ab 05 in aufsteigender Reihenfolge |
+
+Das Startmenü liest nur Manifeste bis einschließlich 65.536 Byte. Ein korrektes Manifest allein garantiert nicht, dass die zugehörigen Ressourcen geladen werden können.
+
+### clubs.json · 64 nationale Mannschaften
+
+```json
+{
+  "slot": 0, "name": "FC TESTSTADT", "crest": 80,
+  "stadium": {"name": "Sportpark", "capacity": 28000},
+  "previousTable": {
+    "wins": 15, "draws": 9, "losses": 10,
+    "goals_for": 54, "goals_against": 41, "rank": 6
+  }
+}
+```
+
+- `slot`, `name`, `crest` und die Vorjahresdaten angeben. Der nationale Name belegt maximal 22 Byte in CP437. Der JSON-Text selbst bleibt UTF-8. Nicht darstellbare Zeichen vermeiden.
+- In Wettbewerbsformat 2 ergibt sich die Liga aus der Reihenfolge. Ein vorhandenes Feld `league` muss exakt zur Liga- oder Pool-ID passen. `table_league` kann die frühere Liga beschreiben und bestimmt keine aktuelle Zugehörigkeit.
+- Für neue Pakete `previousTable` verwenden. Die Werte sind ganze Zahlen. Tore, Gegentore und Rang sowie die intern gebildeten Werte `2 × wins + draws` und `2 × losses + draws` müssen jeweils zwischen 0 und 255 liegen. Diese historische Darstellung dient der Stärkeberechnung. Für die laufende Tabelle gilt die Drei-Punkte-Regel.
+- Alternative für bestehende Pakete wie Italien sind `previousPoints` und `previousGoals` mit jeweils zwei Zahlen sowie `previousRank`. Ist `previousPoints` gesetzt, haben diese drei Felder Vorrang. Die Varianten nicht mischen.
+- `stadium.capacity` ist die optionale Kapazität als positive Ganzzahl. Sie ist unabhängig von der grafischen Zuordnung in Stadien.zip. Redaktionelle Angaben wie `sources`, `source` und `fetched` bei der Weitergabe erhalten.
+
+### squads.json · 64 Kader
+
+```json
+{
+  "slot": 0, "club": "FC TESTSTADT",
+  "players": [
+    {"name": "MEIER", "position": "TW", "market_value_eur": 1500000,
+     "birth_date": "2001-08-23", "foot": "R"},
+    {"name": "KLEIN", "position": "AB", "age": 25, "foot": "L+R"}
+  ]
+}
+```
+
+| Schlüssel | Bedeutung |
+|---|---|
+| slot, players | Slot wie im Vereinsarray. Bis zu 20 Spieler je Kader. Für vollständige Mannschaften alle 20 Plätze belegen. |
+| club | Lesbarer Kontrollname. Die Zuordnung erfolgt nach Slot. |
+| name | Name des Spielers mit maximal 25 Byte in CP437. Die Reihenfolge der Spieler ist relevant für die Namensplätze bei Ereignissen. |
+| position | Redaktionelle Angabe wie TW, AB, MF oder ST. Das Feld sortiert die Spieler nicht automatisch. Die Reihenfolge der Vorlage übernehmen. |
+| market_value_eur | Optionaler Marktwert in ganzen Euro ohne Währungszeichen. Das Spiel leitet daraus einen Stärkewert ab. |
+| age, birth_date | Optionales festes Alter von 15 bis 55 hat Vorrang. Sonst dient das Geburtsdatum im Format JJJJ-MM-TT zur Altersberechnung am 1. Juli 2026. |
+| foot | Optional `L`, `R` oder `L+R`. Für die automatische Vorgabe das Feld weglassen. |
+
+### foreign.json · 136 internationale Mannschaften
+
+```json
+{"slot": 64, "name": "CITY FC", "country": "ENG", "competition": "CL", "strength": 85}
+```
+
+Das Beispiel gilt für ein deutsches Paket. Bei Index 0 beginnt Slot 64. `name` darf maximal 19 CP437-Byte belegen. `country` muss auf einen der 39 **ausländischen** Verbände verweisen. `competition` folgt den Slotbereichen CL 64–108, EL 109–153 und UCOL 154–199. `strength` ist eine Ganzzahl, für reguläre Teams im Bereich 0–99 halten. Der Lader übernimmt diesen Wert für alle drei Stärkekomponenten. Ein eingetragener Kaderwert allein ersetzt `strength` nicht.
+
+### coefficients.json · 40 Verbände
+
+```json
+{"code": "GER", "name": "DEUTSCHLAND", "seasons": [16.214, 17.125, 19.357, 18.421, 21.785]}
+```
+
+- Der eigene Verband steht an Index 0 und entspricht `competitions.association`. `code` besteht aus drei eindeutigen Großbuchstaben A–Z. Der Name hat höchstens 20 Zeichen.
+- `seasons` enthält genau fünf Zahlen von 0 bis 31,875, älteste zuerst. Im JSON Dezimalpunkte verwenden. Das Spiel rundet intern auf Achtelpunkte. Die Reihenfolge der Verbände ist nicht die aktuelle Rangfolge.
+- Beim Länderwechsel den eigenen Verband an die erste Stelle bringen und die Länder aller ausländischen Vereine prüfen. Beispiel England verwendet `country: "GB"` im Wettbewerbsprofil und `association: "ENG"`. Ein ausländischer Verein darf in diesem Paket nicht ebenfalls ENG tragen.
+
+### kits.json · 200 Trikotpaare
+
+```json
+{
+  "slot": 0,
+  "home": {"shirt": "174CA6", "shorts": "FFFFFF", "second": "FCDB31"},
+  "away": {"shirt": "FFFFFF", "shorts": "174CA6"}
+}
+```
+
+Für jeden Slot beide Ausrüstungen angeben. `shirt` und `shorts` sind Pflicht, `second` ist optional. Jede Farbe besteht aus sechs Hex-Ziffern in der Reihenfolge Rot, Grün, Blau ohne führendes #. In der Spielvorschau werden Farben dagegen als drei Zahlen geschrieben.
+
+### Wappen.zip und Stadien.zip
+
+`Wappen.zip` enthält im Stamm eine `info.json`. Das Beispiel zeigt den ersten Eintrag in gekürzter Form.
+
+```json
+{"format":"bmp-crests","version":1,"clubs":[{"id":0,"file":"clubs/000.svg"}]}
+```
+
+Für das echte Archiv sind 200 eindeutige IDs von 0 bis 199 erforderlich. Jede ID verweist auf `clubs/NNN.svg` oder `clubs/NNN.png` mit dreistelliger Nummer. PNG ist die Alternative bei fehlender SVG. Beim Formatwechsel auch den Eintrag in info.json ändern. Maximal 512 ZIP-Einträge, 2 MiB pro gelesener Datei, 32 MiB insgesamt für die Wappendaten. Die vollständige Ladeprüfung versucht, alle Wappen zu rendern.
+
+`Stadien.zip` enthält eine eigene `info.json` mit `format: "bmp-stadiums"` und `version: 2`. Der Eintrag `{"club_id":0,"venue_id":"sportpark","reference_capacity":28000,"unlock_capacity":54000}` verweist auf `venues/sportpark.json`. Für die ID sind 1–48 Zeichen aus a–z, 0–9 und Bindestrich erlaubt. Mehrere Vereine dürfen ein Profil teilen. Die Finalkennungen heißen `dfb`, `champions`, `europa` und `conference`. Ein fehlendes Vereinsprofil erlaubt das generische Stadion. Ein beschädigtes, im Manifest angekündigtes Archiv kann dagegen den Paketstart verhindern. [Details zum Stadionformat](Stadionformat.md)
+
 ### Spielvorschau und Trophäen
 
 Die Versionsnummer in `presentation/pre-match.json` gilt unabhängig vom Paketformat. So sieht die spanische Konfiguration aus.
@@ -137,6 +367,8 @@ Beispiel für die erste Liga mit 20 Vereinen, drei direkten Absteigern und zusä
 }
 ```
 
+Bei `formatVersion: 2` kann man die berechneten Felder `firstSlot`, `matchdays`, `directPromotion` und `playoffs` weglassen. Dasselbe gilt für `firstSlot`, `teamCount` und `directPromotion` im Objekt `pool`. Wer sie mitliefert, muss sie bei Regeländerungen konsistent halten. Für 18/18/20 beginnen die Ligen bei Slot 0, 18 und 36 und der Pool bei 56. Für 20/20/20 sind es 0, 20, 40 und 60.
+
 Der Spielplan, die Aufstiegsplätze, die Relegationspaarungen und der Pool folgen automatisch. Der nationale Pokal nutzt weiterhin alle 64 Vereine. Die ersten Slots belegen die Vereine der ersten Liga, direkt danach folgen Liga 2 und 3. Die übrigen 4 bis 10 Vereine bilden den Pool. Für den Aufstieg aus dem Pool gilt weiterhin das Renommee. Lizenzentzug und der Neustart nach dem Abstieg aus Liga 3 bleiben Sonderfälle.
 
 Die Reihenfolge der Vereine, Kader, Wappen und Trikots bleibt bei einer Größenänderung erhalten. Der Paketgenerator lässt die abgeleiteten Liga-IDs aus der gepackten Vereinstabelle weg. Vorhandene explizite Liga-IDs müssen zu den Slotbereichen passen. Ältere Wettbewerbsdateien mit `formatVersion` 1 bleiben lesbar.
@@ -145,7 +377,7 @@ Für eine Variante mit eigenen Karrieren die Datei kopieren und den Dateinamen, 
 
 ### Wechsel der Liga und Darstellung
 
-In competitions.json bezeichnet country das Land mit zwei Großbuchstaben und association den ersten Eintrag der Verbandsliste mit drei Großbuchstaben. Die Wettbewerbsstruktur wird gegen ruleset mod2026 geprüft. startYear muss 2026 sein. Die drei Ligen und nationalCup verwenden name für Überschriften (bis 18 Zeichen), shortName für schmale Flächen (bis 10) und icon für maximal zwei Zeilen mit je neun Zeichen. Für die erste Liga und den Pokal kann victory die drei kurzen Texte für den Titeljubel enthalten. Fehlen diese, gilt shortName. Vereins- und Wettbewerbsnamen müssen mit der BMP-Schrift darstellbar sein.
+In competitions.json bezeichnet country das Land mit zwei Großbuchstaben und association den ersten Eintrag der Verbandsliste mit drei Großbuchstaben. Die Wettbewerbsstruktur wird gegen ruleset mod2026 geprüft. startYear muss 2026 sein. Die drei Ligen und nationalCup verwenden name für Überschriften (bis 18 Zeichen), shortName für schmale Flächen (bis 10) und icon für maximal zwei Zeilen mit je neun Zeichen. Für die erste Liga und den Pokal kann victory die drei kurzen Texte für den Titeljubel enthalten. Fehlen diese, gilt shortName. Vereins- und Wettbewerbsnamen müssen mit der BMP-Schrift darstellbar sein. Bei Wettbewerbsnamen führende und abschließende Leerzeichen sowie die reservierten Zeichen `[]{}|~^` vermeiden. Für die Jubeltexte unter `victory` je Sprache (`de`, `en`, `it`) höchstens 26 druckbare ASCII-Zeichen verwenden.
 
 ```json
 {
@@ -165,7 +397,7 @@ Beim Import dient das Paket mit der ID `mod2026` als Vorlage. Fehlt es, wird das
 
 ## Grenzen des Prototyps
 
-Das Standardpaket verwendet 18, 18 und 20 Vereine sowie acht Vereine im Pool. Die Drei-Punkte-Regel, die Startsaison, das slotbezogene Ausgangsrenommee, die Anzahl der Verbände, die Startplatzbereiche der Europapokale und die europäischen Wettbewerbstypen bleiben an das bestehende Profil gebunden. Der Produktname, historische Inhalte und einzelne redaktionelle Texte bleiben erhalten. Die Paketauswahl erfolgt als Dialog vor dem Spiel. Die Umschaltung zwischen Ländern innerhalb einer Karriere ist nicht vorgesehen. Das eigenständige Intro nutzt die HD-Grafik. Die DOS-Titelmusik und DIGI.VOC sind nicht enthalten. Die Szenenfamilien E und J nutzen zunächst Varianten von Alleingang und Torwartfehler. Der Classic-Import erwartet die DOS-Installation mit BMMAIN.EXE und PIC. Ein bereits konvertierter Port ohne Originaldaten genügt nicht.
+Das Standardpaket verwendet 18, 18 und 20 Vereine sowie acht Vereine im Pool. Die Drei-Punkte-Regel, die Startsaison, das slotbezogene Ausgangsrenommee, die Anzahl der Verbände, die Startplatzbereiche der Europapokale und die europäischen Wettbewerbstypen bleiben an das bestehende Profil gebunden. Der Produktname, historische Inhalte und einzelne redaktionelle Texte bleiben erhalten. Die Paketauswahl erfolgt im Hauptmenü vor der Karriere. Die Umschaltung zwischen Ländern innerhalb einer Karriere ist nicht vorgesehen. Das eigenständige Intro nutzt die HD-Grafik. Die DOS-Titelmusik und DIGI.VOC sind nicht enthalten. Die Szenenfamilien E und J nutzen zunächst Varianten von Alleingang und Torwartfehler. Der Classic-Import erwartet die DOS-Installation mit BMMAIN.EXE und PIC. Ein bereits konvertierter Port ohne Originaldaten genügt nicht.
 
 ## Ein Datenpaket ohne Rust-Build erstellen
 
@@ -178,14 +410,49 @@ python tools/test_dataset.py Ausgabe/bmp2026.exe Ausgabe/data/packages/bundeslig
 
 poc-check prüft die Ressourcen einschließlich der Wappen und gibt bei Format 2 ein JSON mit den tatsächlich geladenen Liga- und Pokalnamen, Verbandsnamen, der ersten Trikotfarbe und dem Stadionstatus zurück. Es legt keine Spielstände an. test_dataset.py verwendet die Mod-2026-Ausgangsdaten als Testvorlage und erzeugt temporär eine abweichende Liga und absichtlich ungültige Archive.
 
+## Paket prüfen
+
+In PowerShell im entpackten Spielordner ausführen. Für die Kopie aus dem ersten Abschnitt lautet die Paket-ID `testliga-26`. Für die mitgelieferte Bundesliga lautet sie `mod2026`, obwohl die Datei anders heißt.
+
+```powershell
+.\bmp2026.exe poc-check testliga-26 | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "Paketprüfung fehlgeschlagen" }
+```
+
+Der Befehl erwartet die **ID ohne Dateiendung**. Er lädt die Paketdaten und die Ressourcen der Installation. Auch deaktivierte Pakete lassen sich so prüfen. Bei Erfolg liefert das Programm JSON und Exitcode 0. Es legt dabei keinen Spielstand an.
+
+| Ausgabe | Was kontrollieren? |
+|---|---|
+| `id`, `format` | Richtige Kopie und Formatversion |
+| `leagues`, `cup`, `association` | Geladene Namen der drei Ligen, des Pokals und des Verbands |
+| `teams`, `rounds` | Mannschaften und Spieltage je Liga |
+| `directRelegation`, `playoffs` | Direkte Absteiger und Relegation je Liga |
+| `shirt0` | RGB-Werte des ersten Heimtrikots in Dezimalschreibweise |
+| `portraitCount`, `stadiums` | Gesamtzahl der Porträts und Vorhandensein des Stadionarchivs |
+
+Eine erfolgreiche Prüfung erkennt zum Beispiel kein vertauschtes Paar gültiger Wappen. Vor der Weitergabe eine neue Testkarriere starten, den ersten und letzten Verein jeder Liga kontrollieren, Heim- und Auswärtstrikots vergleichen und die Liga- und Pokalvorschau in beiden Bildformaten öffnen. Danach speichern und erneut laden. Bei geänderten Aufstiegsregeln auch einen Saisonwechsel testen.
+
+## Fehlersuche
+
+| Symptom | Prüfung und Abhilfe |
+|---|---|
+| Paket fehlt im Hauptmenü | Dateiendung und Ablageort kontrollieren. `manifest.json` direkt im ZIP-Stamm ablegen, maximal 65.536 Bytes. Aktivierung, Markierungsdateien und doppelte IDs prüfen. |
+| Paket sichtbar, Laden schlägt fehl | Das Menü liest zunächst das Manifest. Mit `poc-check` die vollständigen Dateien prüfen. Pfade mit Großschreibung, JSON-Typen und Anzahl der Einträge vergleichen. |
+| Auch die unveränderte Bundesliga scheitert | Mit `poc-check mod2026` die Basisinstallation prüfen. EXE, SDL2, gemeinsame Assets und Sprachdateien zusammen im entpackten Spielordner belassen. |
+| Falscher Kader, Trikot oder Wappen | Den gleichen Slot in allen Listen und die ID im Wappenarchiv vergleichen. Der Vereinsname dient nicht als Schlüssel. |
+| Ligaprofil passt nicht zum Spielstand | Bestehende Karrieren samt `Ligaprofil.json` sichern. Für geänderte Ligagrößen oder Aufstiegsregeln eine neue Paket-ID verwenden. Die Schutzdatei bestehender Spielstände erhalten. |
+| Generisches Stadion trotz Archiv | Vereinszuordnung, Stadionoption und Freischaltkapazität im Stadionprofil prüfen. `stadiums: true` bestätigt nur das Archiv. |
+
+Für reproduzierbare Fehlermeldungen die Paket-ID, Spielversion, Änderung gegenüber der Vorlage, Ausgabe von `poc-check` und den betroffenen Slot angeben. Persönliche Spielstände gehören nicht ins Datenpaket.
+
 ## Bauen und prüfen
 
-Im Repository unter Windows mit der bisherigen SDL2-Buildumgebung ausführen. Der Zielordner muss neu sein. Portraets ist ein ZIP oder ein Ordner mit den 26 nummerierten PNG-Dateien. SDL enthält die Windows-Bibliothek und deren Lizenz.
+Im Repository unter Windows mit der bisherigen SDL2-Buildumgebung ausführen. Der Zielordner muss neu sein. Standardmäßig werden die fertigen Pakete übernommen. Zum Neubau der Bundesliga kann vor SDL noch Portraets angegeben werden. Portraets ist ein ZIP oder ein Ordner mit den 26 nummerierten PNG-Dateien. SDL enthält die Windows-Bibliothek und deren Lizenz.
 
 ```powershell
 cargo build --locked --release -p bmp --bin bmp --features windows-portable
 cargo build --locked --release --manifest-path tools/editor/Cargo.toml
-python tools/package_poc.py target/release/bmp.exe Ausgabe Portraets SDL
+python tools/package_poc.py target/release/bmp.exe Ausgabe SDL
 Ausgabe/bmp2026.exe poc-check mod2026
 Ausgabe/bmp2026.exe --import-classic D:/BMP/BMMAIN.EXE --clubs
 Ausgabe/bmp2026.exe poc-run mod2026 --script tests/mod2026/playthrough_one_year.port.txt --shots QA --time 45817 --time2 45841
@@ -240,7 +507,7 @@ bmp2026.exe poc-assets hd-check
 
 Den Archivnamen bei Bedarf durch einen Namen aus list ersetzen. hd-check vergleicht die HD-Dateien mit dem ausgelieferten Index. Nur beim Paketbau erzeugt `bmp2026.exe poc-assets hd-index` einen neuen Referenzindex.
 
-## Sprache im POC
+## Sprache und Übersetzungen
 
 Über die drei Sprachschaltflächen in `Classic verwalten.cmd` lässt sich die Sprache ohne Classic-Import ändern. Der Dialog speichert de, en oder it in `settings.ini unter [Start] sprache`. Die Einstellung gilt für alle Datenpakete ab dem nächsten Spielstart. Nachrichten in bestehenden Spielständen behalten ihren Text.
 

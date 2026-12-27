@@ -2,8 +2,9 @@
 
 ## 2.0.0 · Windows und Review von 1.4.0 aus
 
-[Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
+[Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
 
+- Die Datenformat-Dokumentation enthält die Feldreferenz für bmp-data/2, die Zuordnung der Vereinsnummern, fünf Paketvorlagen, eine ausführbare Testliga und Hilfe bei Ladefehlern.
 - Einstellungen für Spiel, Grafik, Sprache, Classic-Quelle, Pixel-HD und letzte Paketwahl stehen zentral in settings.ini. Altwerte werden beim ersten Start übernommen.
 - Fünf Länderpakete. bundesliga-26-27.bmpdata behält die Kennung mod2026 und den bisherigen Spielstandordner. Die fiktive Liga wird nicht ausgeliefert.
 

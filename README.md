@@ -2,7 +2,7 @@
 
 **2.0.0 · Mod_2026-2.0** — [Changelog](CHANGELOG.md) · [Pixel-HD integration](interface.md) · [Stadium format](Stadionformat.md)
 
-[Review ab v1.4.0](docs/CHANGES-2.0.md) · [Windows-Build](docs/BUILD-2.0.md) · [Editor](tools/editor/HANDBUCH.md) · [Alle QA-Vergleiche](docs/qa/README.md)
+[Review ab v1.4.0](docs/CHANGES-2.0.md) · [Windows-Build](docs/BUILD-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editor](tools/editor/HANDBUCH.md) · [Alle QA-Vergleiche](docs/qa/README.md)
 
 [![Hauptmenü in HD 16:9](docs/qa/bilder/Home169.png)](docs/qa/Final.md)
 
