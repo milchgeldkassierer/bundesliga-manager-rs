@@ -64,7 +64,7 @@ def build(source, art, output, name, portraits=None):
     datasets = dict(competitions=profile, clubs=clubs, squads=read("squads"),
                     foreign=read("foreign"), kits=read("kits"), coefficients=read("coefficients"))
     stadiums = art / "Stadien.zip"
-    manifest = dict(format="bmp-data", version=2, id=package_id, name=name, source="dataset",
+    manifest = dict(format="bmp-data", version=2, dataFormatVersion="1.0", minBmpVersion="2.0.0", id=package_id, name=name, source="dataset",
                     crests="Wappen.zip", stadiums=stadiums.name if stadiums.is_file() else None,
                     presentation="presentation/pre-match.json")
     manifest["enabled"] = True

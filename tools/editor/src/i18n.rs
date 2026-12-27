@@ -15,7 +15,7 @@ impl Lang {
     }
 }
 
-pub const TABS: [&str; 9] = [
+pub const TABS: [&str; 10] = [
     "Pakete|Packages|Pacchetti",
     "Vereine & Ligen|Clubs & Leagues|Club e Leghe",
     "Kader|Squads|Rose",
@@ -25,6 +25,7 @@ pub const TABS: [&str; 9] = [
     "Grafiken|Graphics|Grafica",
     "Stadien & Szenen|Stadiums & Scenes|Stadi e Scene",
     "Classic|Classic|Classic",
+    "Werkstatt|Workshop|Officina",
 ];
 
 pub const ALL_KEYS: &[&str] = &[

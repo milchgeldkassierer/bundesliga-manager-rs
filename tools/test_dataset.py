@@ -49,6 +49,11 @@ def test(game, source):
         packs.mkdir(parents=True)
         for field, change in [
             ("ok", lambda d: None),
+            ("legacy", lambda d: [d["manifest.json"].pop(k, None) for k in ("dataFormatVersion", "minBmpVersion")]),
+            ("minBmpVersion", lambda d: d["manifest.json"].update(minBmpVersion="99.0.0")),
+            ("minBmpVersion", lambda d: d["manifest.json"].update(minBmpVersion="2.0")),
+            ("dataFormatVersion", lambda d: d["manifest.json"].update(dataFormatVersion="1.99")),
+            ("dataFormatVersion", lambda d: d["manifest.json"].update(dataFormatVersion=1.0)),
             ("kits.json", lambda d: d["kits.json"][1]["away"].update(shorts="XX")),
             ("coefficients.json", lambda d: d["coefficients.json"][1].update(code="ITA")),
             ("foreign.json", lambda d: d["foreign.json"][0].update(country="XYZ")),
@@ -59,7 +64,7 @@ def test(game, source):
             target = packs / "fixture.bmpdata"
             variant(source, target, change)
             run = subprocess.run([exe, "poc-check", target.stem], capture_output=True, timeout=60)
-            if field == "ok":
+            if field in ("ok","legacy"):
                 assert run.returncode == 0, run.stderr
                 result = json.loads(run.stdout)
                 assert result["association"] == "ITALIA" and result["shirt0"] == [1, 35, 69], result

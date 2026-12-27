@@ -143,7 +143,7 @@ pub fn packages_tab(
                                                 }
                                             });
                                             let meta = format!(
-                                                "{}  ·  Format {}{}",
+                                                "{}  ·  Container {}{}",
                                                 s.id,
                                                 s.version.map_or("?".into(), |v| v.to_string()),
                                                 if s.has_careers { "  ·  Spielstände" } else { "" }
@@ -200,7 +200,7 @@ pub fn packages_tab(
                                 ui.label(RichText::new("·").color(theme::HD_MUTED));
                                 ui.label(
                                     RichText::new(format!(
-                                        "Format {}",
+                                        "Container {}",
                                         s.version.map_or("?".into(), |v| v.to_string())
                                     ))
                                     .color(theme::HD_MUTED),
@@ -266,7 +266,7 @@ pub fn packages_tab(
                                     ui.colored_label(
                                         theme::HD_SKY,
                                         lang.t(
-                                            "Format 1 erkannt – wird beim Speichern automatisch nach Format 2 übernommen.|Format 1 detected – will be upgraded to Format 2 on save.|Formato 1 rilevato – salvato come Formato 2.",
+                                            "Container 1 erkannt – wird beim Speichern automatisch nach Container 2 übernommen.|Format 1 detected – will be upgraded to Format 2 on save.|Formato 1 rilevato – salvato come Formato 2.",
                                         ),
                                     );
                                     ui.add_space(6.0);
@@ -366,6 +366,7 @@ pub fn clubs_and_leagues_tab(
             let t0 = comp["leagues"][0]["teamCount"].as_u64().unwrap_or(18) as usize;
             let t1 = comp["leagues"][1]["teamCount"].as_u64().unwrap_or(18) as usize;
             let t2 = comp["leagues"][2]["teamCount"].as_u64().unwrap_or(20) as usize;
+            let mut exchange=None;
             let before_clubs = clubs.clone();
             let before_squads = squads.clone();
             let avail_h = (ui.available_height() - 4.0).max(400.0);
@@ -838,30 +839,7 @@ pub fn clubs_and_leagues_tab(
                             }
                         });
                     });
-                    if let Some(j) = do_swap_club {
-                        if let Some(arr) = clubs.as_array_mut() {
-                            arr.swap(i, j);
-                            arr[i]["slot"] = json!(i);
-                            arr[i]["crest"] = json!(80 + i);
-                            arr[j]["slot"] = json!(j);
-                            arr[j]["crest"] = json!(80 + j);
-                        }
-                        if let Some(sa) = squads.as_array_mut() {
-                            sa.swap(i, j);
-                            sa[i]["slot"] = json!(i);
-                            sa[j]["slot"] = json!(j);
-                        }
-                        if let Ok(mut kits) = pkg.json("kits.json") {
-                            if let Some(ka) = kits.as_array_mut() {
-                                ka.swap(i, j);
-                                ka[i]["slot"] = json!(i);
-                                ka[j]["slot"] = json!(j);
-                            }
-                            let _ = pkg.set_json("kits.json", &kits);
-                        }
-                        pkg.structural_change = true;
-                        state.club = j;
-                    }
+                    if let Some(j)=do_swap_club { exchange=Some((i,j)); }
                 });
             });
 
@@ -871,6 +849,7 @@ pub fn clubs_and_leagues_tab(
             if squads != before_squads {
                 pkg.set_json("squads.json", &squads)?;
             }
+            if let Some((a,b))=exchange {crate::studio::swap(pkg,a,b)?;state.club=b;state.crest_tex=None;}
         }
         1 => {
             let mut comp = pkg.json("competitions.json")?;

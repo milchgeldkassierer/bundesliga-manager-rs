@@ -252,6 +252,8 @@ fn club_pack(root: &Path, src: &Path) -> Result<(String, Files)> {
     }
     let id = format!("bmp-{:08x}", hash.finalize());
     let mut manifest: Value = serde_json::from_slice(get(&files, "manifest.json")?)?;
+    super::compat::check(&manifest)?;
+    super::compat::stamp(&mut manifest);
     manifest["id"] = json!(id);
     manifest["source"] = json!("classic");
     manifest["name"] = json!(format!("BMP Import {}", &id[4..]));

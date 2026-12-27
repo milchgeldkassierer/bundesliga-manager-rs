@@ -270,6 +270,32 @@ impl Card {
     }
 }
 
+/// Render the same center and side strips for the editor's isolated preview.
+pub(crate) fn preview(mask: u8, caption: String, wide: bool, path: &std::path::Path) -> std::io::Result<()> {
+    let width = if wide {1280} else {960};
+    let mut card = Card {mask, caption, heading: None, cache: None, sides: None, width: 0};
+    let mut out = sk::Pixmap::new(width, 720).unwrap();
+    let left = (width - 960) / 2;
+    let center = card.image(3, width);
+    for y in 0..720 {
+        let i = (y * width + left) as usize;
+        out.pixels_mut()[i..i + 960].copy_from_slice(
+            &center.pixels()[y as usize * 960..(y as usize + 1) * 960],
+        );
+    }
+    if left > 0 {
+        let sides = card.sides(3, left * 2);
+        for y in 0..720usize {
+            for x in 0..320 {
+                out.pixels_mut()[y * 1280 + x + if x >= 160 { 960 } else { 0 }] =
+                    sides.pixels()[y * 320 + x];
+            }
+        }
+    }
+    let rgb: Vec<_> = out.data().chunks_exact(4).flat_map(|p| p[..3].iter().copied()).collect();
+    crate::video::write_rgb_png(path,width,720,&rgb)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

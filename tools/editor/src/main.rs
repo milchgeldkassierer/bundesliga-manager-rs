@@ -6,7 +6,10 @@ mod dialogs;
 #[path = "pixel2_bridge.rs"]
 mod hd;
 mod i18n;
+#[path="../../../crates/bmp/src/package/compat.rs"]
+mod compat;
 mod packages;
+mod studio;
 mod scenes;
 mod stadium_editor;
 #[cfg(test)]
@@ -71,6 +74,7 @@ struct App {
     summaries: Vec<PackageSummary>,
     selected_pkg: Option<usize>,
     pkg: Option<Package>,
+    studio:studio::Studio,
     tab: usize,
     sub_tab_stadium_scene: usize, // 0 = Stadiums, 1 = Scenes
     data_ui: DataUiState,
@@ -180,6 +184,7 @@ impl App {
             match Package::open(&s.path) {
                 Ok(p) => {
                     self.selected_pkg = Some(idx);
+                    self.studio.start(&p);
                     self.pkg = Some(p);
                     self.media_ui.previews.clear();
                     self.data_ui.copy_id.clear();
@@ -356,7 +361,8 @@ impl eframe::App for App {
             .frame(theme::steel_plate_frame())
             .show(ctx, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    if let Some(p) = &self.pkg {
+                    if let Some(p) = &mut self.pkg {
+                        self.studio.toolbar(ui,p,lang);
                         ui.label(
                             RichText::new(format!("{} ({})", p.name(), p.id()))
                                 .strong()
@@ -568,6 +574,9 @@ impl eframe::App for App {
                                     self.status = s;
                                 }
                             }
+                            9 => if let Some(p)=&mut self.pkg {
+                                self.studio.ui(ui,lang,&self.game_root,p,&mut self.data_ui.club,&mut self.dialogs,&mut self.completed_dialog)?;
+                            },
                             8 => self.classic.ui(ui, lang, &self.game_root, &mut self.dialogs, is_dirty),
                             _ => {
                                 ui.horizontal(|ui| {
@@ -619,6 +628,13 @@ impl eframe::App for App {
                 });
             });
 
+        if let Some(p)=&self.pkg {self.studio.track(p);}
+        if std::mem::take(&mut self.studio.reset){
+            self.media_ui.previews.clear();
+            self.data_ui.crest_tex=None;
+            self.data_ui.foreign_crest_tex=None;
+            self.stadium_ui.loaded_pkg_id.clear();
+        }
         // Save confirmation modal (with career-protection copy offer!)
         if self.confirm_save {
             egui::Modal::new("save_pkg_modal".into()).show(ctx, |ui| {
@@ -643,6 +659,7 @@ impl eframe::App for App {
                         if let Some(p) = &mut self.pkg {
                             match p.save() {
                                 Ok(()) => {
+                                    self.studio.start(p);
                                     self.status = lang
                                         .t("Paket in Format 2 gespeichert (+ .bak)|Saved in Format 2 (+ .bak)|Salvato in Formato 2")
                                         .into();
@@ -674,6 +691,9 @@ fn main() -> eframe::Result {
                 app.tab = t;
             }
             i += 2;
+        } else if args[i] == "--workshop" {
+            app.tab = 9;
+            i += 1;
         } else if args[i] == "--classic" {
             app.tab = 8;
             i += 1;

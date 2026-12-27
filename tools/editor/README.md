@@ -4,6 +4,10 @@
 
 Paket-, Kader-, Grafik-, Stadion- und Szeneneditor für **Bundesliga Manager Professional 2.0** (`bmp-data/2` & `bmp-assets/2`).
 
+## Werkstatt
+
+Direktstart mit `BMP2026Eddi.exe --workshop`. [Vereinsprofil, Transfers, Ligaplan, Spielvorschau, Prüfung, CSV und Sicherungen](HANDBUCH.md#12-werkstatt) verwenden den aktuellen Paketentwurf.
+
 ## Funktionen
 
 - **Paketverwaltung:** Alle `.bmpdata`-Pakete (aktiv, deaktiviert, fehlerhaft) auflisten, über `manifest.enabled` + `.disabled` umschalten, sicher speichern (`.bak` + Konfliktschutz) oder unter neuer ID kopieren.

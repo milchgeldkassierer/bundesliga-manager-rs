@@ -1,8 +1,8 @@
-# BMP 2.0.0 · Datenpaket-Format `bmp-data/2`
+# BMP 2.0.0 · Datenformat 1.0 im Container `bmp-data/2`
 
 Ein **Datenpaket** ist ein ZIP-Archiv mit der Endung `.bmpdata`. Es legt die Ausgangsdaten einer Karriere fest. Das Spiel findet es unter `data/packages` neben `bmp2026.exe`. Für ein neues Land brauchst du keine eigene EXE. Das Regelprofil hat weiterhin drei Ligen und 64 nationale Vereine.
 
-**Für Paketautoren** · [Erste Kopie](#erste-kopie) · [Archivaufbau](#archivaufbau) · [Feldreferenz](#feldreferenz) · [Ligen](#ligazusammenstellung) · [Grafiken](#spielvorschau-und-trophäen) · [Prüfung](#paket-prüfen) · [Fehlersuche](#fehlersuche)
+**Für Paketautoren** · [Versionen](#datenformat-und-mindestversion) · [Erste Kopie](#erste-kopie) · [Archivaufbau](#archivaufbau) · [Feldreferenz](#feldreferenz) · [Ligen](#ligazusammenstellung) · [Grafiken](#spielvorschau-und-trophäen) · [Prüfung](#paket-prüfen) · [Fehlersuche](#fehlersuche)
 
 **Für Entwickler** · [Manifest](#vertrag-für-datenpakete) · [Generator](#ein-datenpaket-ohne-rust-build-erstellen) · [Classic-Import](#classic-import) · [Grenzen](#grenzen-des-prototyps) · [Stadionformat](Stadionformat.md)
 
@@ -56,6 +56,34 @@ print(result.stdout.strip())
 
 Die Ausgabe muss unter anderem `"id":"testliga-26"`, als ersten Liganamen `Testliga`, `"shirt0":[23,76,166]` und `"stadiums":false` enthalten. Die Prüfung startet keine Karriere. Ein fehlgeschlagener Test lässt die neu erzeugte Datei zur Diagnose liegen.
 
+## Datenformat und Mindestversion
+
+Seit BMP2026 2.0.0 beschreibt das Manifest zwei unabhängige Anforderungen. Beide Werte sind **JSON-Zeichenketten**. Das Beispiel zeigt einen Ausschnitt aus dem Manifest.
+
+```json
+{
+  "format": "bmp-data",
+  "version": 2,
+  "dataFormatVersion": "1.0",
+  "minBmpVersion": "2.0.0"
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `version` | Ganzzahl für den bisherigen Containeraufbau. Der Leser kennt 1 und 2, der Editor schreibt 2. |
+| `dataFormatVersion` | Version des Datenvertrags als Haupt- und Nebenversion. Dieser Leser kennt 1.0. |
+| `minBmpVersion` | Kleinste erforderliche Spielversion mit drei Zahlen. Gleichheit reicht. Der mitgelieferte Editor hat denselben Kompatibilitätsstand wie das Spiel. |
+
+Die Prüfung vergleicht Zahlen von links nach rechts. 2.10.0 ist neuer als 2.9.0. Die Komponenten sind nichtnegative Dezimalzahlen ohne Vorzeichen, Leerzeichen, führende Nullen oder Versionszusätze. Ein JSON-Wert wie `1.0` ohne Anführungszeichen oder ein explizites `null` ist ungültig.
+
+- **Altbestand** · Fehlt eines der Felder, gilt für dieses Feld der Startwert 1.0 bzw. 2.0.0. Laden verändert die Datei nicht. Beim nächsten Speichern oder Kopieren ergänzt der Editor fehlende Angaben. Generator und Classic-Import liefern sie ebenfalls mit.
+- **Unverträgliche Pakete** · Das Spiel überspringt sie vor der Auswahl. Bleibt deswegen keine gültige Wahl, nennt es Paket und Grund. Der Editor meldet den Fehler beim Öffnen. `poc-check` prüft die Anforderung auch bei direkter Angabe der ID.
+- **Paketpflege** · Neue Spieler, Trikots und Kader ändern die Formatversion nicht. Wenn ein Paket bei unverändertem Datenschema eine zukünftige Spielkorrektur voraussetzt, genügt eine höhere Mindestversion.
+- **Künftige Erweiterungen** · Eine hypothetische zusätzliche Ligagröße könnte etwa Format 1.1 und Spiel 2.1.0 erfordern. Zuerst muss der neue Leser diese Regel tatsächlich unterstützen. Er muss die bisherigen Fälle weiter testen. Eine neue Hauptversion benötigt einen expliziten Leser oder eine Migration. Das reine Hochsetzen der Nummern erweitert die Liga-Engine nicht.
+
+Die gemeinsame Prüfung liegt in `crates/bmp/src/package/compat.rs`. Für den nächsten Release die Version des Spiels und des Editors synchron halten. Die Standardwerte für Altarchive bleiben auf dem ersten unterstützten Stand. Vor Einführung der Versionsprüfung ausgelieferte Programme können die neuen Angaben ignorieren.
+
 ## Archivaufbau
 
 Beispiel für ein reguläres Paket mit allen optionalen Medien. Beim manuellen Packen den **Inhalt** des Arbeitsordners auswählen. Die Datei `manifest.json` muss direkt auf der obersten Ebene liegen. ZIP mit Deflate oder unkomprimierten Einträgen verwenden. Die angegebenen Pfade sind einschließlich Großschreibung verbindlich. Als Trenner dient `/`. JSON als UTF-8 ohne BOM schreiben. Zahlen und boolesche Werte ohne Anführungszeichen speichern.
@@ -88,7 +116,9 @@ Die inneren ZIPs bleiben als Dateien im äußeren ZIP. Gemeinsame HD-Grafiken, S
 
 | Ebene | Versionsfeld | Stand im ausgelieferten Paket |
 |---|---|---|
-| Datenpaket | manifest.json → format / version | bmp-data / 2 |
+| Datenformat | manifest.json → dataFormatVersion | 1.0 |
+| Spiel ab | manifest.json → minBmpVersion | 2.0.0 |
+| Container | manifest.json → format / version | bmp-data / 2 |
 | Ligen | competitions.json → formatVersion | 2 |
 | Spielvorschau | presentation/pre-match.json → version | 2 |
 | Wappenarchiv | Wappen.zip → info.json → format / version | bmp-crests / 1 |
@@ -174,6 +204,7 @@ Die ID besteht aus 1 bis 40 Kleinbuchstaben, Ziffern und Bindestrichen. Der Anze
 ```json
 {
   "format": "bmp-data", "version": 2, "source": "dataset",
+  "dataFormatVersion": "1.0", "minBmpVersion": "2.0.0",
   "id": "mod2026", "name": "Bundesliga 26-27",
   "competitions": "competitions.json", "clubs": "clubs.json",
   "squads": "squads.json", "foreign": "foreign.json",
@@ -223,6 +254,8 @@ Ein **Slot** ist die feste Nummer des Vereins in den Ausgangsdaten. Die Nummer b
 
 | Schlüssel | Typ | Regel für neue Pakete |
 |---|---|---|
+| dataFormatVersion | Text | `"1.0"` · [Kompatibilität](#datenformat-und-mindestversion) |
+| minBmpVersion | Text | `"2.0.0"` · Mindestversion von BMP2026 |
 | format, version | Text, Ganzzahl | `"bmp-data"`, `2` |
 | source | Text | `dataset` für selbst erstellte Pakete. `classic` für den besonderen Importpfad mit strength.json und indizierten Wappen |
 | id | Text | 1–40 Zeichen aus a–z, 0–9 und Bindestrich. `mod2026` und der Dateistamm `bundesliga-26-27` bezeichnen dieselbe Vorlage. |
@@ -423,6 +456,7 @@ Der Befehl erwartet die **ID ohne Dateiendung**. Er lädt die Paketdaten und die
 
 | Ausgabe | Was kontrollieren? |
 |---|---|
+| `dataFormatVersion`, `minBmpVersion` | Datenvertrag und erforderliche Spielversion |
 | `id`, `format` | Richtige Kopie und Formatversion |
 | `leagues`, `cup`, `association` | Geladene Namen der drei Ligen, des Pokals und des Verbands |
 | `teams`, `rounds` | Mannschaften und Spieltage je Liga |

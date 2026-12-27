@@ -54,7 +54,7 @@ pub const TEXT_MUTED: Color32 = HD_MUTED;
 pub struct HdArt {
     pub loaded_for: std::path::PathBuf,
     pub slate_bg: Option<TextureHandle>,
-    pub tab_icons: [Option<TextureHandle>; 9],
+    pub tab_icons: [Option<TextureHandle>; 10],
     pub icon_open: Option<TextureHandle>,
     pub icon_save: Option<TextureHandle>,
 }
@@ -109,6 +109,7 @@ impl HdArt {
             slice(office.as_ref(), 2, 1, "hd_ico_gfx"),
             slice(office.as_ref(), 3, 1, "hd_ico_stadium"),
             slice(actions.as_ref(), 1, 1, "hd_ico_classic"),
+            slice(actions.as_ref(), 1, 2, "hd_ico_workshop"),
         ];
         self.icon_open = slice(actions.as_ref(), 1, 1, "hd_ico_open");
         self.icon_save = slice(actions.as_ref(), 2, 1, "hd_ico_save");

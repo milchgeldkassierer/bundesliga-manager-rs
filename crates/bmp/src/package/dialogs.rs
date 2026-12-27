@@ -208,8 +208,8 @@ pub fn choose(root: &Path) -> Result<String> {
 
 // Only read the small manifest when listing packages. Full validation runs on activation.
 pub(super) fn packages(root: &Path) -> Result<Vec<(String, String, bool)>> {
-    use std::io::Read;
     let last = super::Ini::read(root)?.get("Start","paket").unwrap_or_default().to_owned();
+    let mut incompatible=Vec::new();
     let mut choices = Vec::new();
     for f in fs::read_dir(root.join("data/packages"))? {
         let p = f?.path();
@@ -227,23 +227,18 @@ pub(super) fn packages(root: &Path) -> Result<Vec<(String, String, bool)>> {
         if p!=super::file(root,id){continue;}
         let info = (|| -> Option<serde_json::Value> {
             let mut z = zip::ZipArchive::new(fs::File::open(&p).ok()?).ok()?;
-            let file = z.by_name("manifest.json").ok()?;
-            if file.size() > 65536 {
-                return None;
-            }
-            serde_json::from_reader(file.take(65537)).ok()
+            super::compat::header(&mut z).ok()
         })();
         let Some(m) = info else {
             continue;
         };
         if m.get("enabled").is_some_and(|v| v != true)
             || p.with_extension("disabled").exists()
-            || m["format"] != "bmp-data"
             || m["id"] != id
-            || !matches!(m["version"].as_u64(), Some(1 | 2))
         {
             continue;
         }
+        if let Err(reason)=super::compat::check(&m){incompatible.push(format!("{id}: {reason}"));continue;}
         let name = m["name"]
             .as_str()
             .filter(|s| {
@@ -252,6 +247,7 @@ pub(super) fn packages(root: &Path) -> Result<Vec<(String, String, bool)>> {
             .unwrap_or(id);
         choices.push((id.to_string(), name.to_string(), m["source"] == "classic"));
     }
+    if choices.is_empty() && !incompatible.is_empty(){return Err(incompatible.join("\n").into())}
     choices.sort_by_key(|(id, _, imported)| (id != super::package_id(last.trim()), id != "mod2026", *imported, id.clone()));
     Ok(choices)
 }

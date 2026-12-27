@@ -2,6 +2,7 @@
 mod archive;
 mod bundle;
 mod captions;
+mod compat;
 mod dialogs;
 mod import;
 pub(crate) mod library;
@@ -271,10 +272,7 @@ fn activate(root: &Path, id: &str, check_only: bool) -> Result<PathBuf> {
     }
     let mut data = read(&file(root, id))?;
     let manifest: serde_json::Value = serde_json::from_slice(get(&data, "manifest.json")?)?;
-    if manifest["format"] != "bmp-data"
-        || !matches!(manifest["version"].as_u64(), Some(1 | 2))
-        || manifest["id"] != id
-    {
+    if manifest["id"] != id {
         return Err("invalid package manifest".into());
     }
     if manifest.get("enabled").is_some_and(|v| !v.is_boolean()) {
@@ -547,11 +545,20 @@ pub fn command(root: &Path, cmd: &str, args: &[String]) -> std::result::Result<(
         }
         "poc-check" => {
             activate(root, package_id(value), true).map_err(|e| e.to_string())?;
+            if args.get(1).map(String::as_str)==Some("--card") {
+                let mask = args.get(2).and_then(|v|v.parse::<u8>().ok()).filter(|m| matches!(m,0|1|2|4|8|16|28)).ok_or("card mask")?;
+                let title = args.get(3).filter(|s|s.chars().count()<=40).ok_or("card title")?;
+                let dest=root.join("editor-card.png");
+                if dest.exists(){return Err("editor-card.png already exists".into())}
+                crate::hd::match_card::preview(mask,title.to_uppercase(),args.get(4).is_some_and(|s|s=="wide"),&dest).map_err(|e|e.to_string())?;
+            }
             if let Some(p) = profile::active() {
                 use bmp_formats::font::decode_cp437 as decode;
                 println!(
                     "{}",
                     serde_json::json!({"id":value,"format":2,
+                    "dataFormatVersion":compat::FORMAT,
+                    "minBmpVersion":asset("manifest.json").and_then(|raw|serde_json::from_slice::<serde_json::Value>(raw).ok()).and_then(|m|m.get("minBmpVersion").cloned()).unwrap_or_else(||serde_json::json!(compat::BASE)),
                     "portraitCount":portrait_count(),
                     "teams":m::package_layout().team_count,
                     "rounds":m::package_layout().round_count,

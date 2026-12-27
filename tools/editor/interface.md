@@ -45,9 +45,15 @@ Die Bundesliga-Datei bundesliga-26-27.bmpdata verwendet weiterhin mod2026 als in
 - Beim Aktivieren wird `manifest.enabled = true` gesetzt und eine vorhandene `.disabled`-Datei entfernt.
 - Beim Deaktivieren wird `manifest.enabled = false` gesetzt und `<id>.disabled` angelegt.
 
+### 2.1.1 Kompatibilität und Werkstatt
+
+Spiel und Editor lesen den Kopf über `crates/bmp/src/package/compat.rs`. Vor dem Entpacken der Nutzdaten gelten höchstens 65.536 Bytes für das Manifest, Container 1 oder 2, Datenformat `"1.0"` und die Mindestversion `"2.0.0"` als Vorgabe für Altbestände. Die genauen Regeln stehen im [Datenvertrag](../../DATAFORMAT.md#datenformat-und-mindestversion).
+
+`BMP2026Eddi.exe --workshop` öffnet die Werkstatt. Die temporäre Installation übernimmt die Spielbinärdatei und SDL2 neben dem Editor, die gemeinsamen HD-Ressourcen, Texte und den aktuellen Entwurf. Die Paketprüfung verwendet `poc-check <id>`, der Testlauf `poc-run <id>`. Die Erweiterung `poc-check <id> --card <maske> "<titel>" wide` schreibt eine neue `editor-card.png` mit 1280 × 720 Pixeln. Für 960 × 720 den letzten Parameter weglassen. Die Masken 0, 1, 2, 4, 8, 16 und 28 stehen für Liga, Meister, nationalen Pokal, Champions League, Conference League, Europa League und die drei internationalen Pokale zusammen. Die Relegationsvorschau verwendet die Ligakarte mit eigener Beschriftung.
+
 ### 2.2 Format-2-Normalisierung & Erhalt unbekannter Einträge
 - Bestehende Format-1-Pakete können eingelesen und beim Speichern automatisch nach **Format 2** überführt werden:
-  - `manifest.json`: `"schema": "bmp-data"`, `"version": 2`
+  - `manifest.json`: `"format": "bmp-data"`, `"version": 2`
   - `competitions.json`: `"formatVersion": 2`
   - `clubs.json`: abgeleitetes Feld `"league"` wird entfernt; alte `"table_*"`-Felder werden nach `"previousTable"` migriert.
 - Unbekannte unterstützte Einträge im ZIP-Archiv (z. B. `presentation/*`, `Wappen.zip`, `Stadien.zip`, `managers/*`, Fotos) bleiben beim Speichern unverändert erhalten.
@@ -64,7 +70,7 @@ Vor dem Ersetzen einer `.bmpdata`-Datei führt der Editor aus:
 ### 2.4 Bearbeitbare JSON-Dateien im Paket
 | Datei | Inhalt |
 |---|---|
-| `manifest.json` | `schema`, `version`, `id`, `name`, `enabled`, `managerPortraits`, optionale Metadaten |
+| `manifest.json` | `format`, `version`, `dataFormatVersion`, `minBmpVersion`, `id`, `name`, `enabled`, `managerPortraits`, optionale Metadaten |
 | `clubs.json` | 64 nationale Vereine (Name, Stadt, Stadion, Kapazität, Farben, Finanzen, `previousTable`) |
 | `squads.json` | 64 Kader à 20 Spieler (Name, Position, `birth_date`, optional `age`, `market_value_eur`, optional `foot`) |
 | `foreign.json` | 136 internationale Vereine (Name, Verband, Stärke, Farben) |

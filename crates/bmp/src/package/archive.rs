@@ -13,6 +13,10 @@ pub fn read(path: &Path) -> Result<Files> {
     if zip.len() > 2048 {
         return Err("too many archive entries".into());
     }
+    if path.extension().is_some_and(|ext|ext=="bmpdata"){
+        let manifest=super::compat::header(&mut zip)?;
+        super::compat::check(&manifest)?;
+    }
     let mut remaining = 96usize << 20;
     for i in 0..zip.len() {
         let f = zip.by_index(i)?;

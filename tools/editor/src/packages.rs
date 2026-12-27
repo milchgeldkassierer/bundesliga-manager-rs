@@ -174,10 +174,15 @@ pub fn set_package_enabled(path: &Path, enable: bool) -> Result<()> {
 
 impl Package {
     pub fn open(path: &Path) -> Result<Self> {
-        let original_disk = fs::read(path).with_context(|| path.display().to_string())?;
+        Self::read_as(path,path)
+    }
+    pub fn read_as(source:&Path,path:&Path) -> Result<Self> {
+        let original_disk = fs::read(source).with_context(|| path.display().to_string())?;
         let mut zip = ZipArchive::new(Cursor::new(&original_disk))?;
         ensure!(zip.len() <= MAX_ENTRIES, "zu viele Archiveinträge (> 2048)");
 
+        let manifest=crate::compat::header(&mut zip).map_err(anyhow::Error::msg)?;
+        crate::compat::check(&manifest).map_err(anyhow::Error::msg)?;
         let mut entries = BTreeMap::new();
         let mut total = 0usize;
         for i in 0..zip.len() {
@@ -201,21 +206,12 @@ impl Package {
         }
         drop(zip);
 
-        let manifest_raw = entries.get("manifest.json").context("manifest.json fehlt")?;
-        let manifest: Value = serde_json::from_slice(manifest_raw).context("manifest.json ungültig")?;
         let id = manifest["id"].as_str().context("manifest.id fehlt")?;
         ensure!(
             valid_id(id) && path.file_stem().and_then(|s| s.to_str()).map(bmp_formats::preferences::package_id) == Some(id),
             "ungültige Paket-ID oder abweichender Dateiname: {id}"
         );
-        ensure!(
-            manifest["format"] == "bmp-data",
-            "unbekanntes Paketformat (erwartet bmp-data)"
-        );
-        let original_version = manifest["version"]
-            .as_u64()
-            .filter(|&v| v == 1 || v == 2)
-            .context("nicht unterstützte Formatversion (erwartet 1 oder 2)")?;
+        let original_version=manifest["version"].as_u64().context("manifest.version")?;
         ensure!(
             manifest.get("enabled").is_none_or(Value::is_boolean),
             "ungültiges enabled-Feld im Manifest"
@@ -263,6 +259,7 @@ impl Package {
 
     pub fn sync_manifest_entry(&mut self) -> Result<()> {
         let bytes = serde_json::to_vec_pretty(&self.manifest)?;
+        ensure!(bytes.len()<=65536,"manifest.json > 65536");
         self.entries.insert("manifest.json".to_owned(), bytes);
         Ok(())
     }
@@ -270,6 +267,7 @@ impl Package {
     /// Normalizes a Format 1 or Format 2 package into canonical `bmp-data` Format 2
     /// while preserving all unknown supported entries.
     pub fn prepare_format2(&mut self) -> Result<()> {
+        crate::compat::stamp(&mut self.manifest);
         self.manifest["format"] = json!("bmp-data");
         self.manifest["version"] = json!(2);
         if self.manifest.get("enabled").is_none() {
@@ -310,6 +308,7 @@ impl Package {
 
     /// Validates all required BMP 2.0 package JSON schemas & invariants.
     pub fn validate(&self) -> Result<()> {
+        crate::compat::check(&self.manifest).map_err(anyhow::Error::msg)?;
         let id = self.id();
         ensure!(valid_id(id), "Ungültige Paket-ID: {id}");
         ensure!(valid_name(self.name()), "Ungültiger Paketname");

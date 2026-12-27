@@ -121,3 +121,40 @@ Beim Überschreiben eines Pakets vergleicht der Editor den aktuellen Dateistand 
 | Sicherung zurückspielen | Spiel und Editor schließen, aktuelle Datei separat sichern, passende .bak als ursprünglichen Dateinamen kopieren und erneut prüfen. |
 
 Für Entwickler stehen [Build und Prüfschritte](../../docs/BUILD-2.0.md) sowie die [Schnittstellen](interface.md) bereit.
+
+## 12. Werkstatt
+
+Die Werkstatt verwendet das aktuell geöffnete Paket. Bei kleinen Fenstern in der linken Navigation nach unten scrollen. Die Statusleiste zeigt die Datenformatversion und die erforderliche BMP2026-Version. Die Containerrevision ist davon unabhängig. [Datenvertrag und Kompatibilität](../../DATAFORMAT.md#datenformat-und-mindestversion)
+
+### Änderungen zurücknehmen
+
+Die Schaltflächen unten und Strg+Z bzw. Strg+Y navigieren durch die letzten Änderungen am Paket. In einem Textfeld haben die lokalen Tastenkürzel Vorrang. Die Historie hält abhängig von der Paketgröße bis zu 20 Stände. Mit Speichern oder Paketwechsel beginnt eine neue Historie. Gemeinsame HD-Dateien, separat gespeicherte Szenen und Änderungen an Aktivierungsdateien liegen außerhalb dieser Historie.
+
+Unter **Sicherungen** stehen die zum Paket gehörenden .bmpdata.bak-Dateien, neueste zuerst. Datei auswählen, Pfad prüfen und als Entwurf übernehmen. Erst das reguläre Speichern ersetzt den bisherigen Stand. Dabei entsteht wieder eine Sicherung.
+
+### Vereinsprofil und Transfers
+
+Das Profil kombiniert Wappen, schematische Pixeltrikots, Stadion, Vorjahresplatz und Kader. Classic schaltet die Wappenvorschau um. Die Flutlichtansicht setzt ein passendes Stadionprofil voraus. Der angezeigte Stärkewert ist eine Schätzung aus bekannten Marktwerten. Fehlende Alters- oder Marktwertangaben gehen nicht in den jeweiligen Durchschnitt ein.
+
+Unter **Transfers** zwei Vereine auswählen und den Spieler in den anderen Kader ziehen. Alternativ einen Namen anklicken und im Zielkader „Hierher wechseln“ oder einen Tauschpartner mit ⇄ wählen. Bei 20 Spielern ist nur noch der Tausch möglich. Die Suche springt zum aktuellen Verein des Spielers. Mit „Vormerken“ legst du eine temporäre Transferliste an. Bis zur tatsächlichen Zuweisung behält der Spieler seinen Verein. So geht beim Speichern kein vereinsloser Spieler verloren. Anschließend die Reihenfolge der Spieler und die Torwartbesetzung kontrollieren.
+
+### Ligaplan
+
+Einen Verein auf eine andere Zeile ziehen, auch über Ligagrenzen hinweg. Die beiden Plätze tauschen den Verein samt Kader, Trikots, Wappen und Stadionzuordnung. Grün bezeichnet direkte Aufstiegsplätze, Gold die Relegation und Rot den direkten Abstieg. Die Reihenfolge im Pool ist keine Tabelle. Die Regeln selbst bearbeitest du weiter unter „Vereine & Ligen“. Für laufende Karrieren vorher eine Paketkopie anlegen.
+
+### Präsentation
+
+Die Farben und die seitliche Flaggenerweiterung liegen unter „Vereine & Ligen → Präsentation“. In der Werkstatt kannst du eine SVG-Flagge bis 512 KiB importieren und den Ligatitel vertikal verschieben. Wähle den jeweiligen Wettbewerb für den Pokalimport. Beim Meistermotiv wird der Ligapokal ersetzt. Verwende freigestellte PNG- oder WebP-Dateien im Hochformat bis 2048 Pixel Höhe. Der Editor speichert sie als einzelne WebP-Dateien in Präsentationsformat 2.
+
+Wähle Motiv, Sprache und 4:3 oder 16:9. „Vorschau rendern“ startet den echten HD-Kartenrenderer in einer temporären Kopie. Die Titel dienen als Vorschautexte. Nach einer Änderung neu rendern. Die Vorschau zeigt eine einzelne Tafel ohne Animation.
+
+### Prüfen
+
+„Hinweise suchen“ prüft den Entwurf auf Auffälligkeiten wie fehlende Torwarte, mögliche Dubletten anhand von Name und Geburtstag, ähnliche Trikotfarben, fehlende Übersetzungen und generische Stadien. Über einen Vereinshinweis gelangst du zum Profil. „Paketlader prüfen“ testet zusätzlich mit der mitgelieferten bmp2026.exe. „Testspiel“ startet eine separate HD-Installation mit dem Entwurf als einzigem Paket. Beim Beenden des Testspiels wird die temporäre Installation einschließlich Testspielständen entfernt. Für Tests und Vorschaubilder müssen bmp2026.exe und SDL2.dll neben dem Editor liegen.
+
+### CSV
+
+1. Tabelle auswählen und in eine neue Datei exportieren. Verfügbar sind Vereine, Kader, Trikots, internationale Vereine, Verbandswerte und Vorjahrestabellen.
+2. In einer Tabellenkalkulation als UTF-8 mit Semikolon öffnen. Spalten als Text importieren, damit führende Nullen in Farben und Datumswerte erhalten bleiben. Die Überschriften unverändert lassen.
+3. Bestehende Datensätze anhand der nullbasierten Schlüssel `slot` und/oder `index` bearbeiten. Ausgelassene Zeilen bleiben bestehen. Die CSV-Funktion erstellt oder löscht keine Spieler. Für Wechsel die Transferansicht verwenden.
+4. Dieselbe Tabelle auswählen, CSV importieren und die Zahl der Änderungen sowie die ersten 40 Feldänderungen prüfen. Übernehmen, mit dem Paketlader testen und erst dann speichern.
