@@ -129,7 +129,7 @@ In `squads.json` unterstützt jeder Spielereintrag neben `birth_date` (`YYYY-MM-
 ### 4.3 Stadioneditor (`Stadien.zip` Version 2)
 - Bearbeitet alle Vereinsstadien sowie die vier Finalstadien (`dfb`, `champions`, `europa`, `conference`).
 - Unterstützt modulare Tribünen (`stand`), benannte Architekturen, Farben, Rasenmuster (`turf`), Ebenen (`layers`) und geteilte Stadionprofile (mit Warnung und Ein-Klick-Duplizieren für vereinseigene Kopien).
-- Live-Spielszenenvorschau (`640 × 180` Pixel-HD) sowie Import/Austausch eigener Stadionbilder (`stands-0.webp` .. `stands-3.webp`).
+- Vereinsvorschau und Stadioneditor nutzen den Pixel-HD-Renderer des Spiels. Das Panorama zeigt die vollen 1280 × 448 Pixel ohne Spieler. Die zwölf Ausbauansichten übernehmen den Bildausschnitt aus `hd/facilities.rs` mit sechs Pixeln Beschnitt oben und unten je Teilbild und dem Seitenverhältnis 138 zu 81. Die Classic-Bilder liegen im Importarchiv unter `stadium/009.png` bis `stadium/020.png`. Import und Austausch eigener Stadionbilder (`stands-0.webp` .. `stands-3.webp`).
 
 ### 4.4 Szeneneditor (`assets/General/scenes.zip` & Classic-Szenen)
 

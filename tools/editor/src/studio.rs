@@ -659,7 +659,13 @@ impl Studio {
         let i = *club;
         let k = p.json("kits.json")?;
         let s = p.json("squads.json")?;
-        let key = format!("club{i}{}{}", self.classic, self.night);
+        let key = format!(
+            "club{i}{}{}-{}-{}",
+            self.classic,
+            self.night,
+            stadium_data(p).map_or(0, crc32fast::hash),
+            p.entries.get("kits.json").map_or(0, |v| crc32fast::hash(v))
+        );
         if !self.cache.contains_key(&key) {
             if self.cache.len() > 12 {
                 self.cache.clear()
@@ -673,11 +679,15 @@ impl Studio {
             self.cache.insert(key.clone(), texture(ui.ctx(), image));
             if let Some(a) = StadiumArchive::from_package(p)?
                 && let Some(map) = a.info.clubs.iter().find(|r| r.club_id as usize == i)
-                && let Some(v) = a.venues.get(&map.venue_id)
             {
+                use crate::hd::pixel2::{Competition, Venue};
+                let mut v = Venue::from_match(map.reference_capacity, 5, Competition::Liga);
+                v.club = Some(i as u8);
+                v.lights = Some(self.night);
+                v.fill = 85;
                 self.cache.insert(
                     format!("v{key}"),
-                    texture(ui.ctx(), render_stadium_preview(v, 0.84, self.night, 0, 5)),
+                    texture(ui.ctx(), render_stadium_preview(p, v)?),
                 );
             }
         }
@@ -704,7 +714,7 @@ impl Studio {
             });
         });
         if let Some(t) = self.cache.get(&format!("v{key}")) {
-            ui.image(t);
+            show_panorama(ui, t);
         } else {
             ui.label(l.t("Standardstadion|Generic stadium|Stadio generico"));
         }

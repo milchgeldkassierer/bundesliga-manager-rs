@@ -137,9 +137,11 @@ fn real_packages_roundtrip_copy_enable_disable_portraits_crests_and_poc_check() 
 
         if let Some(mut st) = StadiumArchive::from_package(&edit_pkg)? {
             st.validate()?;
-            if let Some((_, first_v)) = st.venues.iter().next() {
-                let preview = render_stadium_preview(first_v, 0.9, true, 0, 5);
-                assert_eq!(preview.dimensions(), (640, 180));
+            if let Some(first) = st.info.clubs.first() {
+                let mut v=crate::hd::pixel2::Venue::default();
+                v.club=Some(first.club_id as u8);
+                let preview = render_stadium_preview(&edit_pkg,v)?;
+                assert_eq!(preview.dimensions(), (1280, 448));
             }
             st.write_to_package(&mut edit_pkg)?;
         }

@@ -15,7 +15,13 @@ pub(super) struct Preview {
 }
 impl Preview {
     pub fn sync(&mut self, pkg: Option<&Package>) -> bool {
-        let keys = ["clubs.json", "foreign.json", "kits.json", "Stadien.zip"];
+        let keys = [
+            "clubs.json",
+            "foreign.json",
+            "kits.json",
+            pkg.and_then(|p| p.manifest["stadiums"].as_str())
+                .unwrap_or(""),
+        ];
         let sig = keys.map(|key| pkg?.entries.get(key).map(|v| crc32fast::hash(v)));
         if self.signature == Some(sig) {
             return false;
@@ -24,7 +30,7 @@ impl Preview {
         self.teams.clear();
         self.ground = None;
         self.pack = pkg
-            .and_then(|p| PreviewPack::read(p.entries.get("Stadien.zip")?))
+            .and_then(|p| PreviewPack::read(crate::stadium_editor::stadium_data(p)?))
             .unwrap_or_default();
         self.grounds = self
             .pack

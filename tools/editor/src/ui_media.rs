@@ -421,7 +421,10 @@ pub fn graphics_tab(
                 } else {
                     state.tile_idx = 0;
                 }
-                let rect = if state.tile_idx == 0 || total_tiles <= 1 {
+                let stadium=rel.rsplit('/').next().is_some_and(|s|s.starts_with("stands-")) && state.tile_idx>0;
+                let rect = if stadium{
+                    crate::stadium_editor::stand_rect(&img,state.tile_idx-1)?
+                }else if state.tile_idx == 0 || total_tiles <= 1 {
                     [0, 0, img.width(), img.height()]
                 } else {
                     let k = state.tile_idx as u32 - 1;
@@ -468,9 +471,13 @@ pub fn graphics_tab(
                             egui::ColorImage::from_rgba_unmultiplied([tile.width() as usize, tile.height() as usize], tile.as_raw()),
                             egui::TextureOptions::LINEAR,
                         );
-                        ui.add(egui::Image::new(&tex).max_size(vec2(420.0, 320.0)));
+                        if stadium{
+                            ui.add(egui::Image::new(&tex).maintain_aspect_ratio(false).fit_to_exact_size(vec2(414.,243.)));
+                        }else{
+                            ui.add(egui::Image::new(&tex).max_size(vec2(420.0,320.0)));
+                        }
                     });
-                    if let (Some(classic_zip), Some(classic_rel)) = (active_classic_archive(game_root), classic_counterpart(&rel)) {
+                    if let (Some(classic_zip), Some(classic_rel)) = (active_classic_archive(game_root), classic_counterpart(&rel,state.tile_idx)) {
                         if let Ok(entries) = fs::read(&classic_zip).and_then(|b| read_zip_entries(&b).map_err(std::io::Error::other)) {
                             if let Some(c_bytes) = entries.get(&classic_rel) {
                                 ui.separator();
@@ -543,8 +550,11 @@ fn atlas_grid(rel: &str) -> (u32, u32) {
     }
 }
 
-fn classic_counterpart(hd_rel: &str) -> Option<String> {
+fn classic_counterpart(hd_rel: &str,tile:usize) -> Option<String> {
     let f = hd_rel.rsplit('/').next().unwrap_or(hd_rel);
+    if let Some(tier)=f.strip_prefix("stands-").and_then(|n|n.strip_suffix(".webp")).and_then(|n|n.parse::<usize>().ok()){
+        return (tier<4 && (1..=3).contains(&tile)).then(||crate::stadium_editor::classic_stand(tier,tile-1))
+    }
     let pic = match f {
         "training.svg" => "pictures/1.png",
         "arrows.svg" => "pictures/2.png",
@@ -554,10 +564,6 @@ fn classic_counterpart(hd_rel: &str) -> Option<String> {
         "tactics.svg" => "pictures/6.png",
         "bank.svg" => "pictures/7.png",
         "referee.webp" => "pictures/8.png",
-        "stands-0.webp" => "pictures/9.png",
-        "stands-1.webp" => "pictures/12.png",
-        "stands-2.webp" => "pictures/15.png",
-        "stands-3.webp" => "pictures/18.png",
         "lamps.webp" => "pictures/40.png",
         "special-dates.webp" => "pictures/41.png",
         _ => return None,

@@ -3,7 +3,9 @@
 
 use anyhow::{Context, Result, ensure};
 use eframe::egui::{self, Color32, Ui, vec2};
-use image::{Rgba, RgbaImage};
+use image::RgbaImage;
+use crate::hd::pixel2::{clubs::PreviewPack,Competition,Renderer,Venue,Weather};
+use bmp_game::scene_kits;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::Path};
 
@@ -230,8 +232,9 @@ pub struct StadiumEditorState {
     pub selected_idx: usize,
     pub preview_occupancy: f32,
     pub preview_floodlight: bool,
-    pub preview_weather: usize, // 0 clear, 1 rain, 2 snow
+    pub preview_weather: usize, // Weather::ALL
     pub preview_pitch_quality: u8, // 1..=6
+    cache: Option<((u32,u32,Venue),egui::TextureHandle)>,
     pub img_tier: usize, // stands-0..3
     pub img_state: usize, // 0..2
 }
@@ -263,117 +266,37 @@ fn hex_edit(ui: &mut Ui, label: &str, hex: &mut String) -> bool {
     changed
 }
 
-/// Renders a live Pixel-HD-style stadium & turf preview (`640x180`) directly from a `VenueProfile`.
-pub fn render_stadium_preview(
-    prof: &VenueProfile,
-    occupancy: f32,
-    floodlight: bool,
-    weather: usize,
-    pitch_quality: u8,
-) -> RgbaImage {
-    let (w, h) = (640u32, 180u32);
-    let seat = parse_rgb(&prof.seat);
-    let accent = parse_rgb(&prof.accent);
-    let steel = parse_rgb(&prof.steel);
-    let eave = prof.stand.as_ref().map_or(38u32, |s| (s.eave as u32 / 2).clamp(12, 54));
-    let span = prof.stand.as_ref().map_or(32u32, |s| (s.span as u32 / 2).clamp(12, 80));
+pub fn stadium_data(pkg:&Package)->Option<&[u8]>{
+    pkg.entries.get(pkg.manifest["stadiums"].as_str()?).map(Vec::as_slice)
+}
 
-    let mut img = RgbaImage::from_fn(w, h, |x, y| {
-        // Sky / Horizon (y < 24)
-        if y < 24 {
-            let base = if floodlight { [12, 18, 38] } else { [96, 152, 214] };
-            let f = y as f32 / 24.0;
-            return Rgba([
-                (base[0] as f32 * (0.8 + 0.2 * f)) as u8,
-                (base[1] as f32 * (0.8 + 0.2 * f)) as u8,
-                (base[2] as f32 * (0.85 + 0.15 * f)) as u8,
-                255,
-            ]);
-        }
-        // Roof fascia (24..24+eave/2)
-        if y < 24 + eave / 2 {
-            let rib = if x % span < 3 { 24i16 } else { 0 };
-            return Rgba([
-                (steel[0] as i16 + rib).clamp(0, 255) as u8,
-                (steel[1] as i16 + rib).clamp(0, 255) as u8,
-                (steel[2] as i16 + rib).clamp(0, 255) as u8,
-                255,
-            ]);
-        }
-        // Seating bowl (24+eave/2 .. 108)
-        if y < 108 {
-            let row = (y - 24) % 4;
-            let stair = x % span < 4;
-            if stair {
-                return Rgba([58, 62, 68, 255]);
-            }
-            // Deterministic crowd fill based on occupancy
-            let hash = ((x.wrapping_mul(2654435761) ^ y.wrapping_mul(40503)) >> 24) as f32 / 255.0;
-            if row == 0 {
-                return Rgba([seat[0] / 2, seat[1] / 2, seat[2] / 2, 255]);
-            }
-            if hash < occupancy {
-                let c = if (x + y) % 5 == 0 { accent } else if (x * 3 + y) % 7 == 0 { [235, 235, 235] } else { seat };
-                return Rgba([c[0], c[1], c[2], 255]);
-            }
-            return Rgba([seat[0], seat[1], seat[2], 255]);
-        }
-        // Advertising boards / Front rail (108..118)
-        if y < 118 {
-            let seg = (x / 40) % 2;
-            let c = if seg == 0 { accent } else { steel };
-            return Rgba([c[0], c[1], c[2], 255]);
-        }
-        // Pitch turf with mowing pattern (prof.turf 0..3) & pitch quality (1..6)
-        let py = y - 118;
-        let stripe = match prof.turf {
-            0 => (x / 28) % 2 == 0,
-            1 => ((x / 28) + (py / 16)) % 2 == 0,
-            2 => (py / 14) % 2 == 0,
-            _ => ((x + py * 2) / 30) % 2 == 0,
-        };
-        let wear = (6u8.saturating_sub(pitch_quality.clamp(1, 6))) as i16 * 7;
-        let base_g = if stripe { 142i16 } else { 126i16 } - wear;
-        let base_r = if stripe { 44i16 } else { 38i16 } + wear;
-        let base_b = if weather == 2 { 150i16 } else { 42i16 };
-        let dim = if floodlight { -12 } else { 0 };
-        Rgba([
-            (base_r + dim).clamp(10, 230) as u8,
-            (base_g + dim).clamp(20, 230) as u8,
-            (base_b + dim).clamp(10, 235) as u8,
-            255,
-        ])
-    });
+pub fn render_stadium_preview(pkg:&Package,v:Venue)->Result<RgbaImage>{
+    let set=PreviewPack::read(stadium_data(pkg).context("Stadien.zip fehlt")?).context("Stadien.zip ungültig")?;
+    let home=v.club.unwrap_or(0) as usize;
+    let kits=pkg.entries.get("kits.json")
+        .and_then(|b|scene_kits::parse_kits(std::str::from_utf8(b).ok()?).ok())
+        .and_then(|rows|Some(scene_kits::pair_colours(rows.get(home)?.as_ref()?,rows.get(usize::from(home==0))?.as_ref()?)));
+    set.render(||{
+        ensure!(v.profile().is_some(),"Stadionprofil ungültig oder nicht zugeordnet");
+        let img=Renderer::at(kits,v).stadium_panorama();
+        RgbaImage::from_raw(img.width(),img.height(),img.take()).context("Pixel-HD")
+    })
+}
 
-    // Draw scaled custom layers (from 1280x142 into 640x71 at y_offset=24)
-    for l in &prof.layers {
-        let col = parse_rgb(&l.color);
-        let rgba = Rgba([col[0], col[1], col[2], 255]);
-        let x0 = (l.x / 2).min(w as u16 - 1);
-        let x1 = (l.x2 / 2).min(w as u16 - 1);
-        let y0 = (24 + l.y / 2).min(117) as u32;
-        let y1 = (24 + l.y2 / 2).min(117) as u32;
-        let (xa, xb) = (x0.min(x1) as u32, x0.max(x1) as u32);
-        let (ya, yb) = (y0.min(y1), y0.max(y1));
-        if l.kind == "rect" {
-            for yy in ya..=yb {
-                for xx in xa..=xb {
-                    img.put_pixel(xx, yy, rgba);
-                }
-            }
-        } else {
-            let steps = (xb - xa).max(yb - ya).max(1);
-            for s in 0..=steps {
-                let t = s as f32 / steps as f32;
-                let xx = (x0 as f32 + (x1 as f32 - x0 as f32) * t).round() as u32;
-                let yy = (y0 as f32 + (y1 as f32 - y0 as f32) * t).round() as u32;
-                if xx < w && yy < h {
-                    img.put_pixel(xx, yy, rgba);
-                }
-            }
-        }
-    }
-    img
+pub fn show_panorama(ui:&mut Ui,tex:&egui::TextureHandle){
+    let w=ui.available_width().min(tex.size_vec2().x);
+    ui.image((tex.id(),tex.size_vec2()*(w/tex.size_vec2().x)));
+}
+
+pub fn classic_stand(tier:usize,state:usize)->String{
+    format!("stadium/{:03}.png",9+tier*3+state)
+}
+
+pub fn stand_rect(atlas:&RgbaImage,state:usize)->Result<[u32;4]>{
+    let h=atlas.height()/3;
+    ensure!(state<3 && h>12,"Ungültiger Stadionatlas");
+    // Match hd/facilities.rs, excluding the six guard rows on either edge.
+    Ok([0,state as u32*h+6,atlas.width(),h-12])
 }
 
 impl StadiumEditorState {
@@ -403,6 +326,7 @@ impl StadiumEditorState {
         self.ensure_loaded(pkg)?;
         let mut status = None;
 
+        let old_mode=self.selected_mode;
         ui.horizontal(|ui| {
             ui.selectable_value(&mut self.selected_mode, 0, lang.t("Vereinsprofile|Club venues|Stadi club"));
             ui.selectable_value(&mut self.selected_mode, 1, lang.t("Finalstadien|Final venues|Stadi finali"));
@@ -447,6 +371,7 @@ impl StadiumEditorState {
         });
         ui.separator();
 
+        if self.selected_mode!=old_mode{self.selected_idx=0;}
         if self.selected_mode == 2 {
             return self.stadium_images_ui(ui, lang, game_root, dialogs, completed);
         }
@@ -480,7 +405,9 @@ impl StadiumEditorState {
             ui.separator();
 
             // Right detail + live preview
-            ui.vertical(|ui| {
+            egui::ScrollArea::vertical().id_salt("stadium_detail").show(ui, |ui| {
+                ui.vertical(|ui| {
+                ui.set_width(ui.available_width());
                 let venue_id = if self.selected_mode == 0 {
                     arch.info.clubs.get(self.selected_idx).map(|c| c.venue_id.clone())
                 } else {
@@ -490,7 +417,7 @@ impl StadiumEditorState {
                 if let Some(vid) = venue_id {
                     let shared = arch.is_venue_shared(&vid);
                     if shared {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.colored_label(
                                 Color32::from_rgb(180, 95, 0),
                                 lang.t("Geteiltes Profil – vor Einzeländerung duplizieren|Shared venue – duplicate before editing|Profilo condiviso – duplica prima di modificare"),
@@ -514,7 +441,7 @@ impl StadiumEditorState {
 
                     if self.selected_mode == 0 {
                         if let Some(c) = arch.info.clubs.get_mut(self.selected_idx) {
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 ui.label(lang.t("Referenzkapazität|Reference capacity|Capienza riferimento"));
                                 if ui.add(egui::DragValue::new(&mut c.reference_capacity).range(1000..=150000).speed(500)).changed() {
                                     modified = true;
@@ -530,7 +457,7 @@ impl StadiumEditorState {
                     }
 
                     if let Some(prof) = arch.venues.get_mut(&vid) {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label(lang.t("Name|Name|Nome"));
                             if ui.text_edit_singleline(&mut prof.name).changed() {
                                 modified = true;
@@ -559,7 +486,7 @@ impl StadiumEditorState {
                                 });
                         });
 
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if hex_edit(ui, lang.t("Sitze|Seats|Sedili"), &mut prof.seat) { modified = true; }
                             if hex_edit(ui, lang.t("Akzent|Accent|Accento"), &mut prof.accent) { modified = true; }
                             if hex_edit(ui, lang.t("Stahl|Steel|Acciaio"), &mut prof.steel) { modified = true; }
@@ -570,7 +497,7 @@ impl StadiumEditorState {
                         });
 
                         if let Some(stand) = &mut prof.stand {
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 ui.label(lang.t("Dach|Roof|Tetto"));
                                 egui::ComboBox::from_id_salt("st_roof").selected_text(&stand.roof).show_ui(ui, |ui| {
                                     for r in ROOFS { if ui.selectable_value(&mut stand.roof, r.into(), r).changed() { modified = true; } }
@@ -584,7 +511,7 @@ impl StadiumEditorState {
                                     for h in HORIZONS { if ui.selectable_value(&mut stand.horizon, h.into(), h).changed() { modified = true; } }
                                 });
                             });
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 ui.label("eave");
                                 if ui.add(egui::Slider::new(&mut stand.eave, 20..=94)).changed() { modified = true; }
                                 ui.label("span");
@@ -593,30 +520,47 @@ impl StadiumEditorState {
                             });
                         }
 
-                        // Live Pixel-HD Preview controls
                         ui.separator();
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.strong(lang.t("Spielszenenvorschau|Live scene preview|Anteprima scena"));
-                            ui.add(egui::Slider::new(&mut self.preview_occupancy, 0.05..=1.0).text(lang.t("Auslastung|Occupancy|Affluenza")));
+                            ui.add(egui::Slider::new(&mut self.preview_occupancy, 0.0..=1.0).text(lang.t("Auslastung|Occupancy|Affluenza")));
                             ui.checkbox(&mut self.preview_floodlight, lang.t("Flutlicht|Floodlight|Riflettori"));
-                            ui.add(egui::Slider::new(&mut self.preview_pitch_quality, 1..=6).text(lang.t("Rasen|Pitch|Campo")));
+                            ui.add(egui::Slider::new(&mut self.preview_pitch_quality, 1..=6).text(lang.t("Zustand|Condition|Stato")));
+                            let labels=[lang.t("Klar|Clear|Sereno"),lang.t("Bewölkt|Cloudy|Nuvoloso"),lang.t("Regen|Rain|Pioggia"),lang.t("Schnee|Snow|Neve"),lang.t("Nebel|Fog|Nebbia")];
+                            egui::ComboBox::from_id_salt("stad_weather").show_index(ui,&mut self.preview_weather,labels.len(),|i|labels[i]);
                         });
-
-                        let img = render_stadium_preview(
-                            prof,
-                            self.preview_occupancy,
-                            self.preview_floodlight,
-                            self.preview_weather,
-                            self.preview_pitch_quality,
-                        );
-                        let tex = ui.ctx().load_texture(
-                            "stadium_live_preview",
-                            egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw()),
-                            egui::TextureOptions::NEAREST,
-                        );
-                        ui.add(egui::Image::new(&tex).fit_to_exact_size(vec2(640.0, 180.0)));
+                        let mut v=if self.selected_mode==0{
+                            let c=&arch.info.clubs[self.selected_idx];
+                            let mut v=Venue::from_match(c.reference_capacity,self.preview_pitch_quality,Competition::Liga);
+                            v.club=Some(c.club_id as u8);
+                            v
+                        }else{
+                            let comp=match arch.info.finals[self.selected_idx].competition.as_str(){
+                                "dfb"=>Competition::Dfb,"champions"=>Competition::Champions,"europa"=>Competition::Europa,_=>Competition::Conference
+                            };
+                            let mut v=Venue::from_match(60000,self.preview_pitch_quality,comp);
+                            v.final_match=true;
+                            v
+                        };
+                        v.lights=Some(self.preview_floodlight);
+                        v.fill=(self.preview_occupancy*100.).round() as u8;
+                        v.weather=Weather::ALL[self.preview_weather];
+                        if modified{ui.ctx().request_repaint();}
+                        let key=(stadium_data(pkg).map_or(0,crc32fast::hash),pkg.entries.get("kits.json").map_or(0,|b|crc32fast::hash(b)),v);
+                        if self.cache.as_ref().is_none_or(|(k,_)|*k!=key){
+                            self.cache=None;
+                            match render_stadium_preview(pkg,v){
+                                Ok(img)=>{
+                                    let tex=ui.ctx().load_texture("stadium_live_preview",egui::ColorImage::from_rgba_unmultiplied([img.width() as usize,img.height() as usize],img.as_raw()),egui::TextureOptions::NEAREST);
+                                    self.cache=Some((key,tex));
+                                }
+                                Err(err)=>{ui.colored_label(Color32::LIGHT_RED,err.to_string());}
+                            }
+                        }
+                        if let Some((_,tex))=&self.cache{show_panorama(ui,tex);}
                     }
                 }
+                });
             });
         });
 
@@ -654,8 +598,7 @@ impl StadiumEditorState {
         let hd_path = game_root.join("assets/HD").join(&rel_hd);
         if hd_path.is_file() {
             let atlas = decode_image("webp", &fs::read(&hd_path)?)?;
-            let tile_h = atlas.height() / 3;
-            let rect = [0, self.img_state as u32 * tile_h, atlas.width(), tile_h];
+            let rect=stand_rect(&atlas,self.img_state)?;
             let tile = image::imageops::crop_imm(&atlas, rect[0], rect[1], rect[2], rect[3]).to_image();
 
             if let Some(dst) = take_dialog(completed, "stad_export_hd") {
@@ -669,8 +612,7 @@ impl StadiumEditorState {
                 status = Some(lang.t("HD-Stadionbild + Manifest aktualisiert|HD stadium image + manifest updated|Immagine stadio HD aggiornata").into());
             }
             if let Some(classic_zip) = active_classic_archive(game_root) {
-                let pic_num = 9 + self.img_tier * 3 + self.img_state;
-                let rel_classic = format!("pictures/{pic_num}.png");
+                let rel_classic=classic_stand(self.img_tier,self.img_state);
                 if let Some(src) = take_dialog(completed, "stad_replace_classic") {
                     let entries = read_zip_entries(&fs::read(&classic_zip)?)?;
                     if let Some(orig_png) = entries.get(&rel_classic) {
@@ -684,7 +626,7 @@ impl StadiumEditorState {
                 }
             }
 
-            ui.horizontal(|ui| -> Result<()> {
+            ui.horizontal_wrapped(|ui| -> Result<()> {
                 if ui.button(lang.t("HD-Ausschnitt exportieren (PNG)|Export HD tile (PNG)|Esporta HD (PNG)")).clicked() {
                     dialogs.save_file("stad_export_hd", format!("stands-{}-{}.png", self.img_tier, self.img_state), None);
                 }
@@ -704,10 +646,48 @@ impl StadiumEditorState {
                 egui::ColorImage::from_rgba_unmultiplied([tile.width() as usize, tile.height() as usize], tile.as_raw()),
                 egui::TextureOptions::LINEAR,
             );
-            ui.add(egui::Image::new(&tex).fit_to_exact_size(vec2(560.0, 260.0)));
+            let w=ui.available_width().min(690.).min(ui.available_height().max(180.)*138./81.);
+            ui.add(egui::Image::new(&tex).maintain_aspect_ratio(false).fit_to_exact_size(vec2(w,w*81./138.)));
         } else {
             ui.weak(format!("Nicht gefunden: {}", hd_path.display()));
         }
         Ok(status)
     }
+}
+
+#[cfg(test)]
+#[test]
+fn stadium_package_preview() -> Result<()> {
+    let path=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/packages/bundesliga-26-27.bmpdata");
+    let pkg=Package::open(&path)?;
+    let pack=PreviewPack::read(stadium_data(&pkg).unwrap()).unwrap();
+    let mut count=0;
+    for (id,_) in pack.names(){
+        let mut v=Venue::default();
+        if id<200{v.club=Some(id)}else{
+            v.final_match=true;
+            v.competition=Competition::ALL[usize::from(id-200)];
+        }
+        let img=render_stadium_preview(&pkg,v)?;
+        assert_eq!(img.dimensions(),(1280,448));
+        if let Some(dir)=std::env::var_os("BMP_STADIUM_QA"){
+            if [0,1,2,201,204].contains(&id){img.save(Path::new(&dir).join(format!("stad-{id}.png")))?}
+        }
+        count+=1;
+    }
+    let archive=StadiumArchive::from_package(&pkg)?.unwrap();
+    assert_eq!(count,archive.info.clubs.len()+archive.info.finals.len());
+    if let Some(root)=std::env::var_os("BMP_EDITOR_TEST_ROOT"){
+        for tier in 0..4{
+            let raw=fs::read(Path::new(&root).join(format!("assets/HD/stadium/stands-{tier}.webp")))?;
+            let img=decode_image("stands.webp",&raw)?;
+            for state in 0..3{
+                let [_,y,w,h]=stand_rect(&img,state)?;
+                assert_eq!(y,6+state as u32*img.height()/3);
+                assert_eq!(w,img.width());
+                assert_eq!(h+12,img.height()/3);
+            }
+        }
+    }
+    Ok(())
 }

@@ -27,3 +27,42 @@ impl Playback {
         img
     }
 }
+
+impl Renderer {
+    /// Uncropped pitch with the same draw order as a paused scene, without actors.
+    pub fn stadium_panorama(&self) -> sk::Pixmap {
+        let mut img = self.pitch.clone();
+        let mut canvas = Canvas::new(&mut img, (0, 0));
+        stadium::crowd(&mut canvas, &self.seats, &self.kits, 0., None, self.venue);
+        for front in [false, true] {
+            for right in [false, true] {
+                stadium::net(&mut canvas, right, front, None);
+            }
+        }
+        self.venue.particles(&mut canvas, 0., (-100, -100));
+        img
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn editor_stadium_matches_scene_camera() {
+    let mut venue = Venue::default();
+    venue.fill = 85;
+    let renderer = Renderer::at(None, venue);
+    let full = renderer.stadium_panorama();
+    for cam in [(0, 0), (276, 32), (552, 64)] {
+        let mut frame = renderer.background(cam, 0., None);
+        let mut canvas = Canvas::new(&mut frame, cam);
+        for right in [false, true] {
+            stadium::net(&mut canvas, right, true, None);
+        }
+        for (y, line) in frame.data().chunks_exact(728 * 4).enumerate() {
+            let i = ((y + cam.1 as usize) * 1280 + cam.0 as usize) * 4;
+            assert!(
+                line == &full.data()[i..i + line.len()],
+                "camera {cam:?} row {y}"
+            );
+        }
+    }
+}

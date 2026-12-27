@@ -82,7 +82,7 @@ Für die Präsentation gehören Flagge, Farben, Überschrift und Trophäen zusam
 
 1. Paket und Verein wählen. Prüfen, ob mehrere Vereine dasselbe Profil nutzen. Für eine individuelle Variante das geteilte Profil zunächst duplizieren.
 2. Architektur, Tribünen, Ebenen, Farben und Rasen einzeln anpassen. Bei eigenen Tribünenbildern die Varianten `stands-0.webp` bis `stands-3.webp` des bestehenden Profils als Maßstab nehmen.
-3. Die Live-Vorschau zeigt den schmalen Szenenausschnitt. Achte auf die Grenze zwischen Rängen, Banden und Spielfeld. Kontrolliere bei Nacht besonders Kontrast und Trikots.
+3. Die Live-Vorschau zeigt das komplette Spielfeld mit beiden Toren und der Tribüne des gewählten Profils. Prüfe Auslastung, Stadionzustand, Wetter und Flutlicht. Der Szeneneditor zeigt daraus den jeweiligen Kameraausschnitt mit Spielern. Achte auf die Grenze zwischen Rängen, Banden und Spielfeld. Kontrolliere bei Nacht besonders Kontrast und Trikots.
 4. Änderungen ins Paket übernehmen und speichern. Prüfe im Spiel ein Heimspiel mit aktivierten individuellen Stadien. Beim eigenen Verein greift die Profilansicht erst ab 54.000 fertiggestellten Plätzen.
 5. Die vier Finalprofile sind getrennte Ziele. Eine Änderung am Vereinsstadion ist im neutralen Finale möglicherweise nicht sichtbar. Fehlende Profile führen zur generischen Kulisse.
 
