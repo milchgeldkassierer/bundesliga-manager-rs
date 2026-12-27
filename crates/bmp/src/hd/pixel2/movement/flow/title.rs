@@ -36,6 +36,13 @@ impl Award {
                 _ => "TRIPLE GEWONNEN",
             };
         }
+        if let Some(profile) = crate::package::profile::active() {
+            match self.cup {
+                Liga => return profile.leagues[0].winner(lang),
+                Dfb => return profile.cup.winner(lang),
+                _ => {}
+            }
+        }
         if lang == "en" {
             return match self.cup {
                 Liga => "GERMAN CHAMPIONS",

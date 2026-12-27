@@ -355,7 +355,7 @@ fn toggle_hit(x: i16, y: i16, mx: i16, my: i16) -> Option<bool> {
 /// picture, the lit half on the side of the state.
 ///
 /// Origin: BMMAIN.EXE 362f:0004 (settings_draw_toggle)
-fn settings_draw_toggle(host: &mut Host, pic: crate::gfx::BitmapId, x: i16, y: i16, on: i16) {
+pub(super) fn settings_draw_toggle(host: &mut Host, pic: crate::gfx::BitmapId, x: i16, y: i16, on: i16) {
     let screen = host.screen();
     host.g
         .blit_bitmap(pic, on * 0x30 + 0x64, 0, screen, x, y, 0x18, 0x11);
@@ -514,6 +514,7 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
         }
         if host.button == LEFT_DOWN {
             hit = Ui::hit_test_buttons(&rects, 2, mx, my, None);
+            let before = (state.options, state.match_options, session.rt.switches);
             for i in 0..15 {
                 let (x, y) = (TOGGLE_X[i], TOGGLE_Y[i]);
                 if let Some(on) = toggle_hit(x, y, mx, my) {
@@ -539,6 +540,9 @@ pub fn screen_settings(host: &mut Host, session: &mut Session, state: &mut GameS
                 let x = mx.clamp(0xca, 0x110);
                 state.match_options = (x - 0xca) as u16;
                 settings_draw_speed_slider(host, x - 0xca);
+            }
+            if before != (state.options, state.match_options, session.rt.switches) {
+                crate::settings::store(state, session.rt.switches);
             }
         }
         if hit == 2 {
@@ -743,10 +747,8 @@ mod tests {
             mod_line,
             format!("V{} - ENDE: ", env!("CARGO_PKG_VERSION")).as_bytes()
         );
-        assert!(
-            mod_line.starts_with(b"V1."),
-            "the port's version, not the DOS game's"
-        );
+        // The port can share the DOS major and minor, but includes the patch level.
+        assert_ne!(mod_line, version_line(false));
     }
 
     /// The RNG state right before the header draws of each shipped save,

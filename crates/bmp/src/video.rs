@@ -113,6 +113,7 @@ pub struct Window {
     canvas: sdl2::render::Canvas<sdl2::video::Window>,
     creator: sdl2::render::TextureCreator<sdl2::video::WindowContext>,
     pub events: sdl2::EventPump,
+    pub(crate) scanlines: bool,
     mouse: sdl2::mouse::MouseUtil,
     sdl: sdl2::Sdl,
     /// The frame the window shows: its width, indexed pixels and DAC. A frame equal to it
@@ -150,6 +151,7 @@ impl Window {
             canvas,
             creator,
             events,
+            scanlines: false,
             mouse: sdl.mouse(),
             sdl,
             shown: None,
@@ -211,6 +213,51 @@ impl Window {
         Ok(())
     }
 
+    pub fn fullscreen(&mut self, on: bool) -> Result<(), String> {
+        use sdl2::video::FullscreenType::{Desktop, Off};
+        let window = self.canvas.window_mut();
+        let mode = if on { Desktop } else { Off };
+        if window.fullscreen_state() != mode {
+            window.set_fullscreen(mode)?;
+        }
+        self.invalidate();
+        Ok(())
+    }
+
+    pub fn fit_aspect(&mut self, wide: bool) {
+        let window = self.canvas.window_mut();
+        if window.is_maximized() || window.fullscreen_state() != sdl2::video::FullscreenType::Off {
+            return;
+        }
+        let (old, h) = window.size();
+        let (a, b) = if wide {
+            (crate::hd::wide::WIDE as u32, crate::hd::wide::HEIGHT as u32)
+        } else {
+            (4, 3)
+        };
+        let requested = (h * a + b / 2) / b;
+        let mut width = requested;
+        let (mut x, y) = window.position();
+        x += (old as i32 - width as i32) / 2;
+        if let Ok(bounds) = window
+            .display_index()
+            .and_then(|i| window.subsystem().display_usable_bounds(i))
+        {
+            width = width.min(bounds.width().saturating_sub(16).max(1));
+            x = x.clamp(bounds.x(), bounds.right() - width as i32);
+        }
+        let target_height = if width == requested {
+            h
+        } else {
+            (width * b / a).max(1)
+        };
+        let _ = window.set_size(width, target_height);
+        window.set_position(
+            sdl2::video::WindowPos::Positioned(x),
+            sdl2::video::WindowPos::Positioned(y),
+        );
+    }
+
     pub fn present_hd(
         &mut self,
         frame: &DisplayFrame,
@@ -218,8 +265,10 @@ impl Window {
     ) -> Result<(), String> {
         let (w, h) = self.canvas.output_size()?;
         let scale = crate::hd::scale(w, h);
+        let width = view.output_width(scale);
+        let wide = view.widescreen();
         let rgb = view.render(frame, scale);
-        self.present_rgb(WIDTH * scale, frame.height / 2 * scale, rgb)?;
+        self.present_format(width, frame.height / 2 * scale, rgb, wide)?;
         // The host's VRAM stamp handles unchanged frames, including cursor motion.
         self.shown = Some((0, Vec::new(), frame.dac));
         Ok(())
@@ -272,6 +321,16 @@ impl Window {
         height: usize,
         rgb: &[u8],
     ) -> Result<(), String> {
+        self.present_format(width, height, rgb, false)
+    }
+
+    pub(crate) fn present_format(
+        &mut self,
+        width: usize,
+        height: usize,
+        rgb: &[u8],
+        wide: bool,
+    ) -> Result<(), String> {
         sdl2::hint::set(
             "SDL_RENDER_SCALE_QUALITY",
             if width > DISPLAY_W {
@@ -290,13 +349,33 @@ impl Window {
             .map_err(|e| e.to_string())?;
         tex.update(None, rgb, width * 3)
             .map_err(|e| e.to_string())?;
-        // Every mode is displayed on a 4:3 monitor, so stretch to the full window. The
-        // logical size stays 320x240 for any texture: mouse events arrive in it.
+        // SDL reports mouse events in this same coordinate space.
+        let (w, h) = if wide {
+            (crate::hd::wide::WIDE as u32, crate::hd::wide::HEIGHT as u32)
+        } else {
+            (320, 240)
+        };
         self.canvas
-            .set_logical_size(320, 240)
+            .set_logical_size(w, h)
             .map_err(|e| e.to_string())?;
         self.canvas.clear();
         self.canvas.copy(&tex, None, None)?;
+        if self.scanlines {
+            // One soft dark stripe per original VGA row, also for HD and
+            // letterboxed fullscreen. Keep SDL's logical mouse space intact.
+            let rows = if height * 8 == width * 5 { 200 } else { 240 };
+            let mut mask = self
+                .creator
+                .create_texture_streaming(sdl2::pixels::PixelFormatEnum::RGBA32, 1, rows * 2)
+                .map_err(|e| e.to_string())?;
+            mask.set_blend_mode(sdl2::render::BlendMode::Blend);
+            mask.with_lock(None, |pixels, pitch| {
+                for (i, row) in pixels.chunks_exact_mut(pitch).enumerate() {
+                    row[..4].copy_from_slice(&[0, 0, 0, if i % 2 == 1 { 52 } else { 0 }]);
+                }
+            })?;
+            self.canvas.copy(&mask, None, None)?;
+        }
         self.canvas.present();
         #[cfg(test)]
         self.presented.push((width, height));
@@ -307,6 +386,35 @@ impl Window {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "run alone with SDL_VIDEODRIVER=dummy"]
+    fn graphics_modes_sdl() {
+        use sdl2::video::FullscreenType;
+        assert_eq!(std::env::var("SDL_VIDEODRIVER").unwrap(), "dummy");
+        let mut win = Window::open(2).unwrap();
+        for fullscreen in [false, true, false] {
+            win.fullscreen(fullscreen).unwrap();
+            assert_eq!(
+                win.canvas.window().fullscreen_state() != FullscreenType::Off,
+                fullscreen
+            );
+            for (w, h, wide) in [(640, 480, false), (960, 720, false), (1280, 720, true)] {
+                for lines in [true, false] {
+                    win.scanlines = lines;
+                    win.present_format(w, h, &vec![255; w * h * 3], wide)
+                        .unwrap();
+                    let rgb = win
+                        .canvas
+                        .read_pixels(None, sdl2::pixels::PixelFormatEnum::RGB24)
+                        .unwrap();
+                    let center = rgb.len() / 2;
+                    let slice = &rgb[center..center + rgb.len() / 4];
+                    assert_eq!(slice.iter().any(|&v| v > 160 && v < 250), lines);
+                }
+            }
+        }
+    }
 
     #[test]
     fn dac_conversion_matches_dosbox() {

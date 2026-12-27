@@ -1,5 +1,14 @@
 # Mod 2026 data
 
+## competitions.json
+
+[Bundesliga 26-27](competitions.json) uses three playable leagues. The package ID remains `mod2026`. The loader accepts the original expanded format 1 and the compact format 2.
+
+- Each `teamCount` is 18 or 20. This selects 34 or 38 rounds and the matching fixture calendar. Consecutive slots belong to each tier in order. The remaining clubs form the pool. All 64 national clubs play the cup.
+- Each `directRelegation` is 0–4. The same number rise from the next tier. Pool promotion follows reputation.
+- With `relegationPlayoff` enabled, the next club on each side of the cut plays a two-legged tie. The third tier has no play-off against the unranked pool.
+- The package builder omits redundant league labels from the packed club records. Keep slots aligned across all files and use a separate package ID for changes to existing career rules. See [DATAFORMAT.md](../../../DATAFORMAT.md).
+
 ## clubs.json
 
 The 64 German club slots for the 2026/27 season (PRD R1, R3), checked by
@@ -152,3 +161,8 @@ The first-team squads of the 64 club slots as of December 2026 (PRD R4), checked
   `SCHLOTTERBEC`). A wider name keeps the first part of a double name (`AMAIMOUNI`, `ROSSING`),
   else the last word (`BOSCH`, `KIALA`), else it is cut at the end like the original's
   (`SCHLOTTERBEC`, `KÖNIGSDÖRFF`).
+
+
+## Portables Paketformat
+
+Der POC verwendet zusätzlich die Felder `association`, `startYear`, `shortName`, `icon` und optional `victory` aus competitions.json. Das Werkzeug [build_dataset.py](../../../tools/build_dataset.py) verpackt die sechs JSON-Datentabellen mit der Präsentation und Vereinsgrafik und normalisiert die Vorjahrestabelle zu `previousTable`. Das bisherige Rohdatenformat bleibt für den alten Generator erhalten. Siehe [Datenvertrag und Prüfkommandos](../../../DATAFORMAT.md).

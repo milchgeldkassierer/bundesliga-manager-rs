@@ -136,6 +136,7 @@ fn rank_text(host: &Host, rank: i32, tier: u8) -> Vec<u8> {
     let mut buf = format_long_thousands(rank, host.number_format());
     // i18n: ctx=ordinal-place note="mark after the number of the place in the table (what follows directly, without a blank: 'Platz der ' and the league's name)"
     super::append_ordinal(&mut buf, rank as u8, text!("ordinal-place", b"."));
+    if !buf.ends_with(b" ") { buf.push(b' '); }
     buf.extend_from_slice(text!(PLACE_OF));
     let name = league_names()
         .get(usize::from(tier))
@@ -314,6 +315,8 @@ fn season_end_report(
 pub(super) fn game_end_screen(host: &mut Host, auto: bool) -> Run<()> {
     fill(host, 0, 0, 0x13f, 0xef, 0);
     host.set_font(3);
+    let screen = host.screen();
+    host.g.hd_region(screen, [0,0,1,1], |_,_|crate::hd::Cell::asset(crate::hd::END_SCREEN,0,0));
     centered(host, text!(THE_END), 8, 0x13f, 0x73, 1, 0xff);
     input_wait_click(host, auto)
 }

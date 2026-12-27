@@ -240,9 +240,23 @@ pub(super) const AREAS: [[u32; 4]; 5] = [
     [1370, 88, 316, 564],
     [1777, 62, 354, 591],
 ];
-pub(super) fn cup_art() -> Image {
-    let mut img = crate::assets::image("trophies.webp");
-    // Colour key the navy backing before downsampling, including handle openings.
+pub(super) fn areas() -> [[u32; 4]; 5] {
+    let mut a = AREAS;
+    if let Some(style) = crate::package::style() {
+        a[0] = style.trophies.league;
+        a[1] = style.trophies.cup;
+    }
+    a
+}
+pub(super) fn trophy(i: usize) -> Image {
+    if crate::package::individual_trophies() {
+        return crate::package::trophy(i);
+    }
+    let [x,y,w,h] = areas()[i];
+    static ATLAS: bmp_game::mod2026::PerPackage<Image> = bmp_game::mod2026::PerPackage::new();
+    let mut img = ATLAS.get_or_init(|| crate::assets::image("trophies.webp"))
+        .clone_rect(sk::IntRect::from_xywh(x as i32,y as i32,w,h).unwrap()).unwrap();
+    // Only the legacy atlas has a navy backing.
     for p in img.data_mut().as_chunks_mut::<4>().0 {
         let blue = p[2] as i32 - p[0] as i32;
         let key = ((blue - 17) * 255 / 29).clamp(0, 255) as u8;
@@ -256,11 +270,12 @@ pub(super) fn cup_art() -> Image {
 }
 
 fn trophies(sheets: &mut [Option<Image>], s: u32) {
-    let cups = &cup_art();
     let mut trophies = Image::new(21 * s, 113 * s).unwrap();
 
-    for (i, area) in AREAS.into_iter().enumerate() {
-        let w = [21, 14, 16, 12, 13][i];
+    for i in 0..5 {
+        let cups = &trophy(i);
+        let area = [0,0,cups.width(),cups.height()];
+        let w = ((21 * area[2] + area[3] / 2) / area[3]).clamp(1,21);
         paint(
             &mut trophies,
             cups,
@@ -306,22 +321,7 @@ fn dates(sheets: &mut [Option<Image>], s: u32) {
 }
 
 fn scoreboard(sheets: &mut [Option<Image>], s: u32) {
-    // Preserve the dot matrix including its original score digits below row 113.
-    // The DOS blit reads two extra columns on the right, so pad without stretching.
-    let board = crate::assets::image("bild_38.webp");
-    let mut img = Image::new(155 * s, 129 * s).unwrap();
-    img.fill(sk::Color::BLACK);
-    img.draw_pixmap(
-        0,
-        0,
-        board.as_ref(),
-        &sk::PixmapPaint {
-            quality: sk::FilterQuality::Nearest,
-            ..Default::default()
-        },
-        sk::Transform::from_scale(s as f32, s as f32),
-        None,
-    );
+    let mut img = super::scoreboard::render(s);
     label_tr(
         &mut img,
         both!(text_str!("Zuschauer")),
@@ -424,6 +424,31 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
                         [x * s, 102 * s, w * s, 40 * s],
                     );
                 }
+                for (german, rect, rgb) in [
+                    ("TOR!", [129., 111., 29., 12.], 0xbbf6ff),
+                    ("Foul!", [85., 103., 36., 13.], 0xff6952),
+                ] {
+                    let shown = bmp_i18n::tr_str("match.image", german);
+                    if shown == german {
+                        continue;
+                    }
+                    let [x, y, w, h] = rect;
+                    let mut paint = sk::Paint::default();
+                    paint.set_color_rgba8(4, 23, 42, 255);
+                    img.fill_rect(
+                        sk::Rect::from_xywh(x, y, w, h).unwrap(),
+                        &paint,
+                        sk::Transform::from_scale(s as f32, s as f32),
+                        None,
+                    );
+                    label(
+                        &mut img,
+                        shown,
+                        [x + w / 2., y + h / 2., w - 2., h - 2.],
+                        rgb,
+                        s,
+                    );
+                }
                 let clock = &crate::assets::image("stadium-clock.webp");
                 paint(
                     &mut img,
@@ -433,10 +458,11 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
                 );
             }
             39 => {
-                label_tr(
+                let masthead = both!(text_str!("Sportnachrichten"));
+                label(
                     &mut img,
-                    both!(text_str!("Sportnachrichten")),
-                    [144., 10., 144., 15.],
+                    masthead.1,
+                    [144., 10., width_tr(masthead, 144.).min(144.), 15.],
                     0x172334,
                     s,
                 );

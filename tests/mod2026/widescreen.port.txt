@@ -1,0 +1,49 @@
+# Use BMP_HD_SHOTS=3 with Classic imported. Logical clicks stay unchanged.
+key space
+wait 500
+click 160 120
+wait 4000
+shot default
+key f8
+wait 150
+shot selection
+key tab
+wait 150
+key f8
+wait 100
+shot classic
+key tab
+wait 100
+shot again
+click 40 220
+wait 200
+type adi
+key enter
+wait 200
+click 40 120
+wait 300
+shot r01-manager
+rclick 160 120
+wait 500
+shot r02-options
+rclick 160 120
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 2000
+click 187 166
+wait 4000
+shot r03-office
+
+click 25 130
+wait 500
+shot submenu
+click 84 130
+wait 500
+shot team
+key f8
+wait 100
+shot normal

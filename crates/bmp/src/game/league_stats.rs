@@ -200,11 +200,16 @@ fn draw(host: &mut Host, state: &GameState, league: usize, page: Page) {
         Page::Assists => draw_assists(host, state, league),
         Page::Cards => draw_cards(host, state, league),
     }
-    fill(host, 0, 0xc0, 0x109, 0xef, 0);
+    // Restore the office texture behind the footer buttons in both renderers.
+    host.g.vga_restore_rect_from_page(320, 240, 0, 192, 266, 48, 3);
     // i18n: asked PAGE_BUTTONS, LEAGUE_BUTTONS
     let labels = PAGE_BUTTONS.iter().chain(&LEAGUE_BUTTONS);
     for (i, (label, (x, y))) in labels.zip(button_positions()).enumerate() {
-        let label = text!(*label);
+        let label = if i >= PAGES.len() {
+            crate::package::profile::short_league(i - PAGES.len(), text!(*label))
+        } else {
+            text!(*label)
+        };
         let selected = i == p || i == PAGES.len() + league;
         let color = if selected { SELECTED } else { TEXT };
         // Drawn one by one: the widget's own list is not used.

@@ -2260,8 +2260,10 @@ fn play_slot_matches<U: SeasonUi + ?Sized>(
         }
     }
     if wf & 0x70 == 0x10 {
-        ui.title(state, Title::Relegation)?;
-        cups::matchday_relegation_match(state, rt, rng, &mut SeasonHooks(ui));
+        if layout().relegation_playoff[0] {
+            ui.title(state, Title::Relegation)?;
+            cups::matchday_relegation_match(state, rt, rng, &mut SeasonHooks(ui));
+        }
         // MOD2026: the 2. Bundesliga's play-off right after the Bundesliga's.
         if layout().relegation_playoff[1] {
             ui.title(state, Title::Relegation)?;
@@ -6918,6 +6920,31 @@ mod tests {
             assert!(rich.0 / rich.1 <= 12, "the rich clubs' places: {rich:?}");
             assert!(poor.0 / poor.1 >= 25, "the poor clubs' places: {poor:?}");
         });
+    }
+
+    #[test]
+    fn package_leagues_two_seasons() {
+        use crate::league_layout::{LeagueLayout,with_layout};
+        for bits in 0..32 {
+            let sizes=[0,1,2].map(|i|if bits & (1<<i)==0 {18}else{20});
+            let enabled=[bits&8!=0,bits&16!=0,false];
+            let spec=Box::leak(Box::new(LeagueLayout::package(sizes,[3,1,2],enabled)));
+            with_layout(spec,||{
+                let mut ui=Headless::new(&GameState::zeroed());
+                ui.more_seasons=1;
+                let (s,end)=play_mod_game(&mut ui);
+                assert_eq!(end,Err(Done));
+                assert_eq!(ui.final_rows.len(),2,"{bits}");
+                assert_eq!(ui.titles.iter().filter(|t|**t==Title::Relegation).count(),4*enabled.iter().filter(|b|**b).count(),"{bits}");
+                for rows in &ui.final_rows {
+                    assert_eq!(rows.each_ref().map(Vec::len),sizes.map(usize::from));
+                }
+                assert_eq!(crate::league_layout::saved_layout(&s.league_teams),Some(&*spec));
+                for (i,size) in sizes.into_iter().enumerate(){
+                    assert_eq!(spec.week_competitions.iter().filter(|w|**w&(1<<i)!=0).count(),usize::from(2*(size-1)));
+                }
+            });
+        }
     }
 
     #[test]

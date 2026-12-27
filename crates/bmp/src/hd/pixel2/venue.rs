@@ -37,6 +37,7 @@ impl Competition {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Venue {
     pub club: Option<u8>,
+    pub generic_stands: bool,
     pub size: usize,
     pub condition: usize,
     pub(super) grass: Option<grass::Grass>,
@@ -56,6 +57,7 @@ impl Default for Venue {
     fn default() -> Self {
         Self {
             club: None,
+            generic_stands: false,
             size: 2,
             condition: 2,
             grass: None,

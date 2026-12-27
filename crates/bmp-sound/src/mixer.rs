@@ -80,9 +80,10 @@ impl Mixer {
         }
         if let Some(v) = &mut self.voices {
             v.mix(out, self.rate);
-            if let Some(s) = &mut self.stadium {
-                s.mix(out,self.rate,v.current);
-            }
+        }
+        // The standalone HD package has stadium effects without a DOS voice bank.
+        if let Some(s) = &mut self.stadium {
+            s.mix(out, self.rate, self.voices.as_ref().map_or(0, |v| v.current));
         }
     }
 

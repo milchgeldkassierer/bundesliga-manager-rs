@@ -196,6 +196,17 @@ fn centered(host: &mut Host, text: &[u8], x0: i16, x1: i16, y: i16, color: u8, s
     ui_draw_text_centered_shadow(&mut host.g, &mut host.rp, text, x0, x1, y, color, shadow);
 }
 
+// Full-width event captions share the strip x=10..310. Measure the complete
+// line including names and diagnoses, keeping the original baseline and font.
+fn event_caption(host: &mut Host, text: &[u8], y: i16, color: u8, shadow: u8) {
+    let font = host.rp.font;
+    if bmp_i18n::translated() && host.g.rastport_text_width(&host.rp, text) > 298 {
+        host.set_font(2);
+    }
+    centered(host, text, 0, 0x13f, y, color, shadow);
+    host.rp.font = font;
+}
+
 fn frame(host: &mut Host, x0: i16, y0: i16, x1: i16, y1: i16, color: u8) {
     ui_draw_frame(&mut host.g, &mut host.rp, x0, y0, x1, y1, color);
 }
@@ -247,7 +258,52 @@ pub fn match_screen_clear_background(host: &mut Host) {
     host.set_font(3);
 }
 
-/// A match-day title in the centre of the flag, shown for 50 ticks.
+// Keep the VGA palette intact. Quantize the package artwork for Classic,
+// including the frame that is revealed when Tab is pressed during a card.
+fn package_background(host: &mut Host, mask: u8, title: &[u8], y: i16) {
+    let Some(style) = crate::package::style() else { return };
+    if style.flag_svg.is_none() || !matches!(mask, 0 | 1 | 2) { return; }
+    let flag = if mask == 2 { None } else { crate::package::flag(320, 240) };
+    let palette = host.g.palette;
+    let mut colors = std::collections::HashMap::new();
+    let mut nearest = |rgb: [u8; 3]| *colors.entry(rgb).or_insert_with(|| {
+        (0..256).min_by_key(|&i| (0..3).map(|j| {
+            (i32::from(palette[i + j*256])*4 - i32::from(rgb[j])).pow(2)
+        }).sum::<i32>()).unwrap() as u8
+    });
+    let screen = host.screen();
+    for y in 1..239 {
+        for x in 1..319 {
+            let rgb = if let Some(img) = &flag {
+                let p = img.pixels()[320*y+x];
+                [p.red(), p.green(), p.blue()]
+            } else {
+                let d = (x as i32 - 160).pow(2) + (y as i32 - 120).pow(2);
+                let glow = (33000-d).max(0);
+                std::array::from_fn(|j| ((style.cup_background[j] as i32 * (33000-glow)
+                    + style.cup_glow[j] as i32 * glow)/33000) as u8)
+            };
+            host.g.put_pixel(x as i16, y as i16, screen, nearest(rgb));
+        }
+    }
+    if title.is_empty() { return; }
+    let half = (host.g.rastport_text_width(&host.rp, title)/2 + 6).min(158);
+    fill(host, 160-half, y-11, 160+half, y+13, 0);
+}
+
+fn draw_match_title(host: &mut Host, title: &[u8], card: Option<(u8,&[u8])>) {
+    let y = match card {
+        Some((0, _)) => crate::package::league_title_y(),
+        _ => 120,
+    };
+    let small = host.g.rastport_text_width(&host.rp, title) > 300;
+    if small { host.set_font(1); }
+    if let Some((mask, _)) = card { package_background(host, mask, title, y); }
+    centered(host, title, 0, 0x13f, y + if small { 4 } else { 8 }, 0x1d, 0);
+    if small { host.set_font(3); }
+}
+
+/// A match-day title on the flag, shown for 50 ticks.
 ///
 /// Origin: BMMAIN.EXE 1310:01f2 (matchday_show_title)
 pub fn matchday_show_title(
@@ -257,7 +313,7 @@ pub fn matchday_show_title(
     card: Option<(u8, &[u8])>,
 ) -> Run<()> {
     match_screen_clear_background(host);
-    centered(host, title, 0, 0x13f, 0x80, 0x1d, 0);
+    draw_match_title(host,title,card);
     if let Some((trophies, caption)) = card {
         crate::hd::match_card::show(host, trophies, caption, None);
     }
@@ -1352,7 +1408,7 @@ pub fn ticker_event_start(
             buf.extend_from_slice(b" !");
             for _ in 0..4 {
                 host.delay_ticks(6)?;
-                centered(host, &buf, 0, 0x13f, yb + 0x75, 0x0b, 0);
+                event_caption(host, &buf, yb + 0x75, 0x0b, 0);
                 host.delay_ticks(6)?;
                 fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x79, 0);
             }
@@ -1439,11 +1495,11 @@ pub fn ticker_event_end(
                 fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x7a, 0);
                 if goal || sc != NOBODY {
                     let y = yb + 0x70 + 5 * i16::from(assist == NOBODY);
-                    centered(host, &buf, 0, 0x13f, y, 1, 0);
+                    event_caption(host, &buf, y, 1, 0);
                     if assist != NOBODY && name_assistant {
                         let mut b = text!(ASSIST).to_vec();
                         b.extend(player_name(state, am, usize::from(assist)));
-                        centered(host, &b, 0, 0x13f, yb + 0x7a, 1, 0);
+                        event_caption(host, &b, yb + 0x7a, 1, 0);
                     }
                 }
             }
@@ -1464,7 +1520,7 @@ pub fn ticker_event_end(
             }
             blit(host, live.sprites, 0x2a, 0x66, tor_x, yb + 0x3d, 0x28, 0x28);
             fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x79, 0);
-            centered(host, &buf, 0, 0x13f, yb + 0x75, 0x12, 0x10);
+            event_caption(host, &buf, yb + 0x75, 0x12, 0x10);
             delay(host, auto, 0x82 - speed)?;
         }
         EVENT_YELLOW_CARD => {
@@ -1479,7 +1535,7 @@ pub fn ticker_event_end(
             buf.extend(format_long_thousands(i32::from(cards), fmt));
             buf.push(b')');
             fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x79, 0);
-            centered(host, &buf, 0, 0x13f, yb + 0x75, 0x17, 0);
+            event_caption(host, &buf, yb + 0x75, 0x17, 0);
             delay(host, auto, 0x82 - speed)?;
         }
         EVENT_INJURY if ui.live.pending_injury.take().is_some() => {
@@ -1645,7 +1701,7 @@ pub fn opponent_event(
     blit(host, live.sprites, sprite_x, 0x66, x, yb + 0x3d, 0x28, 0x28);
     host.set_font(1);
     fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x79, 0);
-    centered(host, &text, 0, 0x13f, yb + 0x75, color, shadow);
+    event_caption(host, &text, yb + 0x75, color, shadow);
     delay(host, auto, 0x82 - speed)?;
     host.set_font(2);
     if k < 4 {
@@ -1685,7 +1741,7 @@ fn draw_injury(ui: &mut ScreenSeason<'_>, state: &GameState, e: &TickerEvent) ->
     blit(host, live.sprites, 0x53, 0x66, tor_x, yb + 0x3d, 0x28, 0x28);
     host.set_font(1);
     fill(host, 0x0a, yb + 0x6c, 0x136, yb + 0x79, 0);
-    centered(host, &buf, 0, 0x13f, yb + 0x75, 0x12, 0x10);
+    event_caption(host, &buf, yb + 0x75, 0x12, 0x10);
     Ok(())
 }
 
@@ -1774,6 +1830,9 @@ const WINS_THE_M: &[u8] = b"gewinnt den";
 /// competition `comp` (see [`screen_title_winner`]).
 fn title_winner_texts(comp: u8) -> (&'static [u8], &'static [u8]) {
     match comp {
+        0 if crate::package::profile::active().is_some() => {
+            (super::tables::league_names()[0], text!(WINS_THE_F))
+        }
         0 => (text!(CHAMPIONSHIP), text!(WINS_THE_F)),
         // MOD2026: the leagues that replace the European cups are feminine: "gewinnt die".
         2..=4 if is_mod2026() => (text!(cup_names()[usize::from(comp - 1)]), text!(WINS_THE_F)),
@@ -1799,6 +1858,7 @@ pub fn screen_title_winner(
 ) -> Run<()> {
     host.screen_fade(0)?;
     match_screen_clear_background(host);
+    if comp <= 1 { package_background(host, 1 << comp, &[], 120); }
     let team = state.managers[usize::from(m) & 3].team;
     let name = state.clubs[usize::from(team)].name().to_vec();
     centered(host, &name, 0, 0x13f, 0x21, 0x1d, 0);
@@ -1824,6 +1884,32 @@ pub fn screen_title_winner(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore]
+    fn package_cards_classic() {
+        let root = std::path::PathBuf::from(std::env::var_os("BMP_CARD_ROOT").unwrap());
+        let id = std::env::var("BMP_CARD_ID").unwrap();
+        let dir = std::path::PathBuf::from(std::env::var_os("BMP_CARD_EXPORT").unwrap());
+        crate::package::command(&root, "poc-check", std::slice::from_ref(&id)).unwrap();
+        let mut h = Host::with_script(&root, Vec::new(), &dir, false).unwrap();
+        h.enable_display_layer();
+        h.load_palette_slots().unwrap();
+        h.g.palette_load_slot(0, 256);
+        h.g.video_screen_on();
+        let mut frame = crate::display::DisplayFrame::new();
+        for (mask, lang, text) in [
+            (0, "", b"LIGASPIEL".as_slice()),
+            (0, "-en", b"LEAGUE MATCH"),
+            (0, "-it", b"PARTITA DI CAMPIONATO"),
+            (2, "", crate::package::profile::cup(b"CUP")),
+        ] {
+            match_screen_clear_background(&mut h);
+            draw_match_title(&mut h, text, Some((mask,text)));
+            assert!(h.g.to_display(&mut frame));
+            crate::video::write_rgb_png(&dir.join(format!("{id}-{mask}{lang}-classic.png")), 640, frame.height as u32, &frame.to_rgb24()).unwrap();
+        }
+    }
 
     #[test]
     fn winner_panels_hd() {

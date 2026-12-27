@@ -932,6 +932,8 @@ def cmd_extract(args) -> int:
     for domain, name, what, extra in (("game", "de.pot", "", ""), ("newspaper", "de.newspaper.pot", ": the match report sentences", NEWSPAPER_HEAD)):
         pos = [template_entry(fonts, e) for e in entries if e.domain == domain]
         text = po_text((TEMPLATE_HEAD.format(what=what) + extra).split("\n"), "de", pos)
+        if domain == "game":
+            text = text.rstrip() + "\n\n" + (OUT / "portable.pot").read_text(encoding="utf-8")
         path = OUT / name
         if args.check:
             if not path.exists() or path.read_text(encoding="utf-8") != text:

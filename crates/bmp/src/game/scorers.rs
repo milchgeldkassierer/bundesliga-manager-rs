@@ -173,7 +173,12 @@ pub fn screen_player_info(
     text_at(host, &buf, 0x5c, 0x51, 1);
     // i18n: asked COMPETITIONS
     for (k, &c) in COMPETITIONS.iter().enumerate() {
-        centered(host, text!(c), COLX[k], COLX[k] + 0x3a, 0x5c, 1, 0);
+        let label = if k == 1 {
+            crate::package::profile::short_cup(text!(c))
+        } else {
+            text!(c)
+        };
+        centered(host, label, COLX[k], COLX[k] + 0x3a, 0x5c, 1, 0);
     }
     host.number_pad = 2;
     text_at(host, text!(b"TORE:"), 0x5c, 0x64, 1);

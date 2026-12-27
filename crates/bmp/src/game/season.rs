@@ -166,7 +166,7 @@ impl SeasonUi for ScreenSeason<'_> {
         self.check()?;
         let text: &[u8] = match title {
             Title::League => text!(b"Ligaspiel"),
-            Title::DfbCup => text!(b"DFB-Pokal"),
+            Title::DfbCup => crate::package::profile::cup(text!(b"DFB-Pokal")),
             Title::EuropeanCup => text!(b"Europapokal"),
             Title::Relegation => text!(b"Relegationsspiel"),
             Title::Rescheduled => text!(b"Nachholspiele"),

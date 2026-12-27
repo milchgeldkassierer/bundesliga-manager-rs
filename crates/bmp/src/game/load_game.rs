@@ -333,7 +333,7 @@ pub fn file_selector(
                 (first / PAGE + 1) as i32,
                 host.number_format(),
             ));
-            ui_draw_text_at(&mut host.g, &mut host.rp, &text, 0xd2, 0xb4, 2);
+            ui_draw_text_at(&mut host.g, &mut host.rp, &text, 0xd2, 0xb4, 1);
             let (mut x, mut y) = (0xai16, 0x29i16);
             let advance = |x: &mut i16, y: &mut i16| {
                 *y += 7;
@@ -761,6 +761,7 @@ pub fn screen_load_game(
         }
     };
     // The save sets `DS:060c` ("Blenden") with the other options.
+    crate::settings::load(&mut state,&mut session.rt.switches);
     host.sync_options(&state);
     let screen_crest = pics.crest_cache;
     for m in 0..usize::from(state.manager_count).min(4) {

@@ -6,7 +6,7 @@ const INK: Col = [15, 25, 46];
 const LIGHT: Col = [211, 227, 234];
 impl Venue {
     pub fn arena(self) -> Option<&'static str> {
-        if !self.final_match {
+        if !self.final_match || self.generic_stands {
             return None;
         }
         Some(match self.competition {

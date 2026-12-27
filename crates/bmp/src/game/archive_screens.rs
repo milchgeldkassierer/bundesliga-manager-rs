@@ -111,7 +111,8 @@ fn frame(host: &mut Host, title: &[u8]) {
 /// The text buttons below the panel: `(label, selected)` by button number, none for an
 /// empty label.
 fn buttons(host: &mut Host, labels: &[(&[u8], bool)]) {
-    fill(host, 0, 0xb0, 0x109, 0xef, 0);
+    // Restore the office texture below the two-pixel panel shadow.
+    host.g.vga_restore_rect_from_page(320, 240, 0, 178, 266, 62, 3);
     for (i, (label, selected)) in labels.iter().enumerate() {
         if label.is_empty() {
             continue;
@@ -291,7 +292,7 @@ fn overview_draw(host: &mut Host, archive: &Archive, page: usize, pages: usize) 
     let heads: [&[u8]; 4] = [
         text!(b"SAISON"),
         text!(b"MEISTER"),
-        text!(b"DFB-POKAL"),
+        crate::package::profile::short_cup(text!(b"DFB-POKAL")),
         text!(cups[1]),
     ];
     for (x, head) in OVERVIEW_COLS.iter().zip(heads) {
@@ -570,7 +571,12 @@ fn season_draw(
                 Button::League(l) => league_page && l == league,
                 Button::Turn(_) | Button::Other(_) => false,
             };
-            (text!(label), selected)
+            let label = match button {
+                Button::League(i) => crate::package::profile::short_league(i, text!(label)),
+                Button::Show(Page::Dfb) => crate::package::profile::short_cup(text!(label)),
+                _ => text!(label),
+            };
+            (label, selected)
         })
         .collect();
     buttons(host, &labels);
@@ -608,8 +614,8 @@ fn draw_table(host: &mut Host, archive: &Archive, season: &Season, league: usize
         let y = row_y(i);
         let color = if season.managed(r.club) { HUMAN } else { TEXT };
         place(host, fmt, i + 1, y, color);
-        let name = club_text(host, archive, r.club, TABLE_COLS[0] - 0x16);
-        text_at(host, &name, 0x12, y, color);
+        let name = club_text(host, archive, r.club, TABLE_COLS[0] - 0x1a);
+        text_at(host, &name, 0x16, y, color);
         let values = [r.played, r.won, r.drawn, r.lost];
         for (x, v) in TABLE_COLS.iter().zip(values) {
             text_at(host, &num(fmt, i32::from(v)), *x, y, color);
@@ -658,8 +664,8 @@ fn draw_crowd(host: &mut Host, archive: &Archive, season: &Season, league: usize
         let y = row_y(i);
         let color = if season.managed(r.club) { HUMAN } else { TEXT };
         place(host, fmt, i + 1, y, color);
-        let name = club_text(host, archive, r.club, CROWD_COLS[0] - 0x16);
-        text_at(host, &name, 0x12, y, color);
+        let name = club_text(host, archive, r.club, CROWD_COLS[0] - 0x1a);
+        text_at(host, &name, 0x16, y, color);
         let values = [
             u32::from(r.matches),
             r.average(),
@@ -711,8 +717,8 @@ fn draw_players(
         let y = row_y(i);
         let color = if season.managed(r.club) { HUMAN } else { TEXT };
         place(host, fmt, rank, y, color);
-        let name = career_text(host, archive.career(r.career), PLAYER_COLS[0] - 0x16);
-        text_at(host, &name, 0x12, y, color);
+        let name = career_text(host, archive.career(r.career), PLAYER_COLS[0] - 0x1a);
+        text_at(host, &name, 0x16, y, color);
         let width = PLAYER_COLS[1] - PLAYER_COLS[0] - 4;
         let club = club_text(host, archive, r.club, width);
         text_at(host, &club, PLAYER_COLS[0], y, color);
@@ -901,8 +907,8 @@ fn draw_euro_table(host: &mut Host, archive: &Archive, season: &Season, cup: usi
         fill(host, 2, y - 5, 3, y, ZONE_COLORS[zone]);
         let color = if season.managed(r.club) { HUMAN } else { TEXT };
         place(host, fmt, n + 1, y, color);
-        let name = club_text(host, archive, r.club, EURO_COLS[0] - 0x16);
-        text_at(host, &name, 0x12, y, color);
+        let name = club_text(host, archive, r.club, EURO_COLS[0] - 0x1a);
+        text_at(host, &name, 0x16, y, color);
         let values = [r.played, r.won, r.drawn, r.lost];
         for (x, v) in EURO_COLS.iter().zip(values) {
             text_at(host, &num(fmt, i32::from(v)), *x, y, color);

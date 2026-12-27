@@ -3,7 +3,7 @@
 
 use super::texts::Pool;
 use crate::cups::{NO_QUALIFIER, euro_cup_qualifiers_build};
-use crate::league_layout::{PLAYOFF_LOWER_POSITION, layout};
+use crate::league_layout::layout;
 use crate::runtime::Runtime;
 use crate::state::{GameState, RESCHEDULED_DAY, RESCHEDULED_ROUND, RESCHEDULED_TIER};
 
@@ -162,7 +162,7 @@ pub(crate) fn of_club(state: &GameState, club: u8, history: &[u8; 38]) -> Option
         return Some(Outcome::Promoted);
     }
     if layout.plays_relegation_playoff(tier, place) {
-        return Some(if place == PLAYOFF_LOWER_POSITION {
+        return Some(if tier > 0 && place == layout.playoff_positions(tier - 1).1 {
             Outcome::PlayoffUp
         } else {
             Outcome::PlayoffDown

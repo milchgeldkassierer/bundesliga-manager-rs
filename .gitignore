@@ -31,7 +31,16 @@ credentials.json
 /progress/
 
 # Local HD installation, test data and developer exports
-/data/
+/data/*
+!/data/packages/
+/data/packages/*
+!/data/packages/bundesliga-26-27.bmpdata
+!/data/packages/england-2026.bmpdata
+!/data/packages/frankreich-2026.bmpdata
+!/data/packages/italien-2026.bmpdata
+!/data/packages/spanien-2026.bmpdata
+settings.ini
+BMP2026Eddi.ini
 /Testdaten/
 /Vergleich/
 /Debug/

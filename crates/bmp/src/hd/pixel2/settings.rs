@@ -2,6 +2,7 @@ use super::{Venue, Weather, clubs::AiCondition};
 
 #[derive(Clone, Copy)]
 pub(crate) struct Settings {
+    pub individual: bool,
     pub build: u8,
     pub ai: AiCondition,
     pub weather: Option<Weather>,
@@ -21,6 +22,7 @@ impl Settings {
     }
     pub fn parse(text: &str) -> Self {
         let mut s = Self {
+            individual: true,
             build: 8,
             ai: AiCondition::ByTier,
             weather: None,
@@ -79,7 +81,10 @@ impl Settings {
         if self.build < 8 {
             v.grass = None;
         }
-        if self.build < 7 && (self.build < 6 || !matches!(v.club, Some(0 | 1 | 10 | 20 | 24 | 65)))
+        v.generic_stands = !self.individual;
+        if !self.individual
+            || (self.build < 7
+                && (self.build < 6 || !matches!(v.club, Some(0 | 1 | 10 | 20 | 24 | 65))))
         {
             v.club = None
         }
@@ -101,6 +106,26 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn generic_stand_preserves_attendance() {
+        let mut settings = Settings::parse("");
+        let original = Venue {
+            club: Some(10),
+            fill: 45,
+            ..Default::default()
+        };
+        assert_eq!(settings.apply(original).club, Some(10));
+        settings.individual = false;
+        let result = settings.apply(original);
+        assert!(result.club.is_none());
+        assert_eq!(result.fill, 45);
+        let final_game = settings.apply(Venue {
+            final_match: true,
+            competition: super::super::Competition::Champions,
+            ..Default::default()
+        });
+        assert!(final_game.final_match && final_game.arena().is_none());
+    }
     #[test]
     fn stages() {
         for i in 1..=8 {

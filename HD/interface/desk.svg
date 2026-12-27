@@ -106,10 +106,11 @@
   <rect x="7.1" y="3.1" width="225.8" height="61.8" fill="url(#stone)" stroke="url(#rim)" stroke-width=".7"/>
   <rect x="8.5" y="4.5" width="223" height="59" stroke="#242c4b" stroke-width=".58" fill="none"/>
   <rect x="9.15" y="5.15" width="221.7" height="57.7" stroke="#c1cceb" stroke-width=".5" stroke-opacity=".72" fill="none"/>
-  <use xlink:href="#mount" transform="translate(16 18) scale(.975 1)"/>
-  <use xlink:href="#mount" transform="translate(187 19) scale(.95)"/>
+  <use xlink:href="#mount" transform="translate(15.43 14) scale(.975 1)"/>
+  <use xlink:href="#mount" transform="translate(186.65 15) scale(.95)"/>
+  <g transform="translate(0 -1)">
   <!-- Preserve the entire 120 by 21 plot from the standings renderer. -->
-  <rect x="59.05" y="21.95" width="123.9" height="25.1" fill="#202945" stroke="#b3bfde" stroke-width=".48"/>
+  <rect x="59.25" y="21.95" width="123.5" height="25.1" fill="#202945" stroke="#b3bfde" stroke-width=".48"/>
   <path d="M59.3 22.2H182.7L181 24H61V45L59.3 46.8Z" fill="#0c122e"/>
   <path d="M59.3 46.8L61 45H181V24L182.7 22.2V46.8Z" fill="#8290b0"/>
   <rect x="61" y="24" width="120" height="21" fill="#101d4c"/>
@@ -120,6 +121,7 @@
   <use xlink:href="#screw" x="67.25" y="54.82"/>
   <use xlink:href="#screw" x="172.75" y="54.82"/>
 
+  </g>
   <!-- Tear-off calendar with a stiff back, layered pages and a lifted corner. -->
   <rect x="241" y="5" width="72" height="63.6" rx="2.25" fill="#040813" opacity=".52"/>
   <rect x="240" y="4.3" width="71.5" height="63" rx="1.7" fill="#302439" stroke="#120e18" stroke-width=".55"/>

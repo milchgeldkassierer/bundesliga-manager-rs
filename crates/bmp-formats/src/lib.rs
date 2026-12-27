@@ -51,3 +51,5 @@ pub fn save_files() -> Vec<PathBuf> {
     v.sort();
     v
 }
+
+pub mod preferences;

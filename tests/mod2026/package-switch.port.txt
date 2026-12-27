@@ -1,0 +1,43 @@
+# poc-run mod2026 with two archives, mod2026 and italien-2026.
+# Set BMP_HD_SHOTS=3 to compare both layers after Classic import.
+key space
+wait 500
+click 160 120
+wait 4000
+shot buttons
+move 37 95
+wait 200
+shot hover-de
+press 37 95
+wait 300
+shot down-held
+release
+wait 200
+move 160 110
+wait 200
+shot transient-it
+wait 2000
+shot club-it
+press 283 95
+wait 300
+shot up-held
+release
+wait 300
+shot back-de
+click 40 220
+wait 200
+type adi
+key enter
+wait 200
+click 37 95
+wait 300
+click 40 120
+wait 300
+move 160 110
+wait 300
+shot assigned-it
+click 283 95
+wait 300
+move 160 110
+wait 2000
+shot blocked-it

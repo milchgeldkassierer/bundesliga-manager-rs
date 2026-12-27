@@ -505,6 +505,15 @@ pub fn squad_insert_player(
     rec.player_id = pid;
     rec.exhaustion = rng.random_range(0x50, 0x78) as u8;
     player_init_random_attrs(rng, &mut rec);
+    if crate::league_layout::is_mod2026() {
+        let p = &state.players[pid as usize];
+        if (p.team as usize) < crate::state::GERMAN_CLUBS {
+            let identity = state.clubs[p.team as usize].crest & 0x7f;
+            if let Some(foot) = crate::mod2026::fixed_foot_for_player(identity, p.name()) {
+                rec.traits = (rec.traits & !0x30) | (foot << 4);
+            }
+        }
+    }
     rec.contract_years = contract;
     rec.loan = loan;
     rec.skills = state.players[pid as usize].skills;

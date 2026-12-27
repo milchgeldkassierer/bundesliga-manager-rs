@@ -51,6 +51,7 @@ pub const RIGHT_DOWN: u16 = 3;
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptStep {
     Tab,
+    Aspect,
     Motion,
     SceneStyle,
     /// Let `ms` virtual milliseconds pass.
@@ -132,6 +133,7 @@ pub fn parse_script(text: &str) -> Result<Vec<ScriptStep>, String> {
             "release" => ScriptStep::Release { right: false },
             "type" => ScriptStep::Keys(bmp_formats::font::encode_cp437(rest)),
             "key" if rest == "tab" => ScriptStep::Tab,
+            "key" if rest == "f8" => ScriptStep::Aspect,
             "key" if rest == "m" => ScriptStep::Motion,
             "key" if rest == "n" => ScriptStep::SceneStyle,
             "key" => ScriptStep::Keys(vec![match rest {
@@ -246,10 +248,14 @@ impl Host {
         let mut g = Gfx::new();
         // `font_load_all() == 0` is `fatal_error_exit(3)`; without fonts there is nothing to draw
         // the message with, so the port only reports it.
-        let fonts = FontSet::load(data).map_err(|e| {
-            let kind = crate::game::fatal::error_text(crate::game::fatal::FONT_ERROR);
-            format!("{}: {e}", String::from_utf8_lossy(kind))
-        })?;
+        let fonts = if crate::package::active() {
+            crate::package::fonts()?
+        } else {
+            FontSet::load(data).map_err(|e| {
+                let kind = crate::game::fatal::error_text(crate::game::fatal::FONT_ERROR);
+                format!("{}: {e}", String::from_utf8_lossy(kind))
+            })?
+        };
         g.set_fonts(&fonts);
         let mod2026 = bmp_game::mod2026::is_active(data);
         if mod2026 {
@@ -295,7 +301,26 @@ impl Host {
         if display_layer_on(host.mod2026, window, lowres) || host.hd.capture.is_some() {
             host.enable_display_layer_with(hires_fonts);
         }
+        if window {
+            host.hd.load_graphics();
+            host.refresh_graphics(host.hd.widescreen());
+        }
         Ok(host)
+    }
+
+    pub(crate) fn refresh_graphics(&mut self, resize:bool) {
+        if let Backend::Window{win,..}=&mut self.backend {
+            win.scanlines=self.hd.scanlines;
+            if let Err(e)=win.fullscreen(self.hd.fullscreen){
+                eprintln!("Fullscreen: {e}");
+                self.hd.fullscreen=!self.hd.fullscreen;
+            }
+            if resize {win.fit_aspect(self.hd.widescreen());}
+            win.invalidate();
+        }
+        if let Some(card)=&self.card && let Some(s)=card.mixer().stadium.as_mut(){
+            s.modern=self.hd.modern;
+        }
     }
 
     /// Languages: the language of the texts has changed while the program runs (the choice
@@ -430,6 +455,8 @@ impl Host {
                         // Uncovered, resized, restored: the window needs its frame again.
                         Event::Window { .. } => win.invalidate(),
                         Event::MouseMotion { x, y, .. } => {
+                            let (x,y,gap) = self.hd.mouse(x,y);
+                            if gap {win.invalidate();}
                             let y = self.g.mouse_window_y(y.max(0) as i16);
                             self.g
                                 .mouse_event_handler(1, (x.max(0) * 2) as u16, y as u16)
@@ -441,6 +468,8 @@ impl Host {
                             mouse_btn, x, y, ..
                         } => {
                             let down = matches!(ev, Event::MouseButtonDown { .. });
+                            let (x,y,gap) = self.hd.mouse(x,y);
+                            if down && gap && mouse_btn == MouseButton::Left {continue;}
                             let mask = match (mouse_btn, down) {
                                 (MouseButton::Left, true) => 2,
                                 (MouseButton::Left, false) => 4,
@@ -457,8 +486,9 @@ impl Host {
                             repeat,
                             ..
                         } if self.hd.scene_visible() => {
-                            if !repeat {
+                            if !repeat && !crate::package::hd_only() {
                                 self.hd.classic_scene = !self.hd.classic_scene;
+                                self.hd.save_graphics();
                                 win.invalidate();
                             }
                         }
@@ -471,18 +501,29 @@ impl Host {
                         } if self.hd.playback.is_some() => {
                             if !repeat {
                                 self.hd.smooth = !self.hd.smooth;
+                                self.hd.save_graphics();
                                 win.invalidate();
                             }
                         }
                         Event::TextInput { ref text, .. }
                             if self.hd.playback.is_some() && text.eq_ignore_ascii_case("m") => {}
+                        Event::KeyDown {keycode:Some(Keycode::F8),repeat,..} => {
+                            if !repeat && self.hd.modern && self.intro.is_none() {
+                                self.hd.toggle_aspect();
+                                self.hd.save_graphics();
+                                win.fit_aspect(self.hd.widescreen());
+                                win.invalidate();
+                            }
+                        }
                         Event::KeyDown {
                             keycode: Some(Keycode::Tab),
                             repeat,
                             ..
                         } => {
                             if !repeat {
+                                let was_wide=self.hd.widescreen();
                                 self.hd.toggle();
+                                if was_wide!=self.hd.widescreen() {win.fit_aspect(self.hd.widescreen());}
                                 if let Some(card) = &self.card
                                     && let Some(s) = card.mixer().stadium.as_mut()
                                 {
@@ -526,7 +567,7 @@ impl Host {
                     if let Some(intro) = &mut self.intro {
                         // The picture is written into `self.vga` directly.
                         *composed = None;
-                        if self.hd.modern {
+                        if self.hd.modern || crate::package::active() {
                             win.present_intro(&self.vga, intro).map_err(|_| Quit)?;
                         } else {
                             win.present(&self.vga).map_err(|_| Quit)?;
@@ -534,12 +575,12 @@ impl Host {
                     } else {
                         let stamp = self.g.frame_stamp();
                         let same = composed.as_deref() == Some(&stamp);
-                        let motion = self.hd.modern
-                            && !self.hd.classic_scene
+                        let motion = !self.hd.classic_scene
                             && self.hd.update_scene(elapsed * TICKS_PER_SECOND);
                         if motion || !same || win.needs_frame() {
                             if self.g.to_display(display_frame) {
                                 if self.hd.shows(display_frame) {
+                                    self.hd.prepare_windows(display_frame, &self.g, &self.ui);
                                     win.present_hd(display_frame, &mut self.hd)
                                         .map_err(|_| Quit)?;
                                 } else {
@@ -630,11 +671,12 @@ impl Host {
                         .mouse_event_handler(if right { 0x10 } else { 4 }, 0, 0)
                 }
                 ScriptStep::Tab => self.hd.toggle(),
+                ScriptStep::Aspect => self.hd.toggle_aspect(),
                 ScriptStep::Motion if self.hd.playback.is_some() => {
                     self.hd.smooth = !self.hd.smooth
                 }
                 ScriptStep::Motion => self.keys.push_back(b'm'),
-                ScriptStep::SceneStyle if self.hd.scene_visible() => {
+                ScriptStep::SceneStyle if self.hd.scene_visible() && !crate::package::hd_only() => {
                     self.hd.classic_scene = !self.hd.classic_scene;
                 }
                 ScriptStep::SceneStyle => self.keys.push_back(b'n'),
@@ -659,6 +701,7 @@ impl Host {
                             if self.g.to_display(&mut frame) {
                                 self.hd
                                     .update_scene(*now_ms as f64 / 1000.0 * TICKS_PER_SECOND);
+                                self.hd.prepare_windows(&frame, &self.g, &self.ui);
                                 self.hd.save(&frame, shots, &name).map_err(|_| Quit)?;
                             }
                         }
@@ -751,7 +794,8 @@ impl Host {
         let Ok(font) = ttf_parser::Face::parse(crate::assets::bytes("Tektur.ttf"), 0) else {
             return Ok(());
         };
-        let mut rgb = vec![0u8; 728 * 546 * 3];
+        let wide = self.hd.widescreen();
+        let mut frame = crate::hd::celebration::Frame::new(wide);
         let mut last = Instant::now();
         let mut sounded = false;
         if let Some(card) = &self.card
@@ -784,13 +828,9 @@ impl Host {
                     }
                 }
                 let image = show.frame(&font, name);
-                for (p, c) in rgb[81 * 728 * 3..]
-                    .chunks_exact_mut(3)
-                    .zip(image.data().chunks_exact(4))
-                {
-                    p.copy_from_slice(&c[..3]);
-                }
-                win.present_rgb(728, 546, &rgb).map_err(|_| Quit)?;
+                frame.update(&image);
+                win.present_format(frame.width, frame.height, &frame.rgb, wide)
+                    .map_err(|_| Quit)?;
                 std::thread::sleep(Duration::from_millis(16).saturating_sub(last.elapsed()));
                 show.tick(last.elapsed().as_secs_f32());
                 last = Instant::now();
@@ -836,6 +876,9 @@ impl Host {
         let Some(card) = &self.card else {
             return Ok(false);
         };
+        if crate::package::active() {
+            return Ok(false);
+        }
         let path = self.data.join("SOUND").join("BM2TITLE.CMF");
         let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let cmf = bmp_formats::cmf::Cmf::parse(&bytes).map_err(|e| e.to_string())?;
@@ -873,6 +916,10 @@ impl Host {
         let Some(card) = &self.card else {
             return Ok(());
         };
+        if let Some(dir) = crate::package::sound() {
+            card.mixer().stadium = bmp_sound::stadium::Stadium::load(&dir, self.hd.modern);
+            return Ok(());
+        }
         let path = self.data.join("SOUND").join("DIGI.VOC");
         let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let voices = bmp_sound::voice::Voices::from_digi(&bytes).map_err(|e| e.to_string())?;
@@ -902,9 +949,9 @@ impl Host {
             let mut mixer = card.mixer();
             if let Some(v) = mixer.voices.as_mut() {
                 v.play(n);
-                if let Some(s) = mixer.stadium.as_mut() {
-                    s.event(n);
-                }
+            }
+            if let Some(s) = mixer.stadium.as_mut() {
+                s.event(n);
             }
         }
     }
@@ -1088,7 +1135,11 @@ impl Host {
     ///
     /// Origin: BMMAIN.EXE 18bc:0004 (startup_init_screen_mouse_palette)
     pub fn load_palette_slots(&mut self) -> Result<(), String> {
-        let pals = pal::PalFile::load(&self.data).map_err(|e| e.to_string())?;
+        let pals = if crate::package::active() {
+            crate::package::palette()?
+        } else {
+            pal::PalFile::load(&self.data).map_err(|e| e.to_string())?
+        };
         for i in 0..3 {
             let bytes = pals.vram_palette(i).to_dac_bytes();
             for (k, &b) in bytes.iter().enumerate() {
@@ -1126,12 +1177,15 @@ impl Host {
     /// Origin: BMMAIN.EXE 176b:0356 (vga_load_picture, from-file path)
     pub fn load_picture(&mut self, n: u16) -> Result<BitmapId, String> {
         self.number_pad = 1;
-        let img = self
-            .read_pic(&format!("{n}.VGA"))
-            .and_then(|b| vga::parse(&b).map_err(|e| format!("PIC\\{n}.VGA: {e}")))
-            .inspect_err(|e| {
-                self.fatal_error(crate::game::fatal::DISK_ERROR, e);
-            })?;
+        let img = if crate::package::active() {
+            crate::package::picture(n)
+        } else {
+            self.read_pic(&format!("{n}.VGA"))
+                .and_then(|b| vga::parse(&b).map_err(|e| format!("PIC\\{n}.VGA: {e}")))
+        }
+        .inspect_err(|e| {
+            self.fatal_error(crate::game::fatal::DISK_ERROR, e);
+        })?;
         if self.mod2026
             && let Some(id) = self.packed_crest(n, &img)
         {
@@ -1167,6 +1221,9 @@ impl Host {
     /// MOD2026: whether the data directory has `PIC\<n>.VGA`. For pictures only newer mod
     /// data holds: [`Host::load_picture`] ends the game on a missing file.
     pub fn has_picture(&self, n: u16) -> bool {
+        if crate::package::active() {
+            return crate::package::picture(n).is_ok();
+        }
         self.data.join("PIC").join(format!("{n}.VGA")).is_file()
     }
 
@@ -1221,12 +1278,16 @@ impl Host {
     /// Origin: BMMAIN.EXE 176b:0356 (vga_load_picture, 30000 = full screen)
     pub fn load_screen_picture(&mut self, n: u16) -> Result<(), String> {
         self.number_pad = 1;
-        let img = self
-            .read_pic(&format!("{n}.CP"))
-            .and_then(|b| cp::decode(&b).map_err(|e| format!("PIC\\{n}.CP: {e}")))
-            .inspect_err(|e| {
-                self.fatal_error(crate::game::fatal::DISK_ERROR, e);
-            })?;
+        let pixels = if crate::package::active() {
+            crate::package::screen(n)
+        } else {
+            self.read_pic(&format!("{n}.CP"))
+                .and_then(|b| cp::decode(&b).map_err(|e| format!("PIC\\{n}.CP: {e}")))
+                .inspect_err(|e| {
+                    self.fatal_error(crate::game::fatal::DISK_ERROR, e);
+                })?
+                .pixels
+        };
         let base = if self.g.draw_page != 0 {
             crate::gfx::PAGE_SIZE as usize
         } else {
@@ -1238,7 +1299,7 @@ impl Host {
             47 => Some(crate::hd::TITLE_SCREEN),
             _ => None,
         };
-        for (i, &px) in img.pixels.iter().enumerate() {
+        for (i, &px) in pixels.iter().enumerate() {
             let (x, y) = (i % 320, i / 320);
             let off = (base + y * 80 + x / 4) as u16;
             self.g.vram_write(x & 3, off, px);
@@ -1520,6 +1581,19 @@ mod tests {
             }
             host.hd.close_scene();
             assert!(!host.hd.scene_visible());
+            // Use SDL keyboard events, including repeat and Classic suppression.
+            for (key,wide) in [(Keycode::F8,true),(Keycode::Tab,false),(Keycode::F8,false),
+                               (Keycode::Tab,true),(Keycode::F8,false)] {
+                for repeat in [false,true] {
+                    events.push_event(Event::KeyDown {
+                        timestamp:0, window_id:0, keycode:Some(key), scancode:None,
+                        keymod:sdl2::keyboard::Mod::NOMOD, repeat,
+                    }).unwrap();
+                }
+                let size=present(&mut host);
+                assert_eq!(host.hd.widescreen(),wide);
+                if wide {assert_eq!(size,(1280,720));}
+            }
             for (w, h, scale) in [(1920, 1080, 5), (2560, 1440, 6), (3840, 2160, 9)] {
                 let Backend::Window { win, .. } = &mut host.backend else {
                     unreachable!()

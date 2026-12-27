@@ -11,7 +11,8 @@
 
 <rect x="0" y="0" width="50" height="31" rx="2.2" fill="url(#steel)" stroke="#0c1935" stroke-width="0.5"/>
 <rect x="1.6" y="1.6" width="46.8" height="27.8" rx="1.25" fill="url(#blue)" stroke="#d7e8ff" stroke-width="0.32"/>
-<path d="M5 23L45 13V27H5Z" fill="url(#youth)" stroke="#dbe7fd" stroke-width=".48"/>
+<defs><linearGradient id="effort" href="#youth" x1="1" x2="0"/></defs>
+<path d="M5 23L45 13V27H5Z" fill="url(#effort)" stroke="#dbe7fd" stroke-width=".48"/>
 <rect x="0.4" y="54.4" width="49.2" height="40.2" rx="1" fill="url(#navy)" stroke="#98b0d7" stroke-width="0.5"/>
 <defs><linearGradient id="youth"><stop stop-color="#930c25"/><stop offset=".26" stop-color="#ef4826"/><stop offset=".51" stop-color="#ffe14c"/><stop offset=".76" stop-color="#96cd44"/><stop offset="1" stop-color="#12a65f"/></linearGradient></defs>
 <path d="M5 76L45 65V80H5Z" fill="url(#youth)" stroke="#dbe7fd" stroke-width=".48"/>

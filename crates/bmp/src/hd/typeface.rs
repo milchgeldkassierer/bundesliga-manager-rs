@@ -31,6 +31,9 @@ pub(crate) const SLOTS: usize = 112;
 /// The slot of a letter that has no slot in the game's fonts: one of another language's
 /// letters by its byte code, else the euro sign.
 pub(crate) fn extra_slot(code: u8) -> usize {
+    if code == b'\'' {
+        return (code - b' ') as usize;
+    }
     ACCENT_CODES
         .iter()
         .position(|c| c.1 == code)
@@ -213,7 +216,7 @@ pub(super) fn shares(text: &str, size: usize) -> usize {
     text.chars().map(|c| share(size * SLOTS + slot_of(c))).sum()
 }
 
-pub(super) fn path(i: usize) -> Option<&'static sk::Path> {
+pub(crate) fn path(i: usize) -> Option<&'static sk::Path> {
     letters()[i].path.as_ref()
 }
 
@@ -241,8 +244,31 @@ pub(super) fn labels(image: &mut sk::Pixmap, id: usize, s: usize) {
         33 => &[
             // The ends of the speed slider (langsam, schnell): single letters, which the
             // language files do not hold.
-            (("L", "L"), 6., 1., white),
-            (("S", "S"), 95., 1., white),
+            (
+                (
+                    "L",
+                    match bmp_i18n::language() {
+                        "en" => "S",
+                        _ => "L",
+                    },
+                ),
+                6.,
+                1.,
+                white,
+            ),
+            (
+                (
+                    "S",
+                    match bmp_i18n::language() {
+                        "en" => "F",
+                        "it" => "V",
+                        _ => "S",
+                    },
+                ),
+                95.,
+                1.,
+                white,
+            ),
             (both!(text_str!("AN")), 112., 1., grey),
             (both!(text_str!("AUS")), 136., 1., grey),
             (both!(text_str!("AN")), 160., 1., gold),
@@ -251,6 +277,39 @@ pub(super) fn labels(image: &mut sk::Pixmap, id: usize, s: usize) {
         37 => &[(both!(text_str!("EINSATZ")), 25., 1.1, white)],
         _ => return,
     };
+    draw_labels(image, labels, s);
+}
+
+// Reuse the two faces from options.svg before AN/AUS is painted on them.
+pub(super) fn switches(options: &sk::Pixmap, s: usize) -> sk::Pixmap {
+    let w = 24 * s;
+    let h = 17 * s;
+    let mut image = sk::Pixmap::new((w * super::SWITCH_TEXT.len()) as u32, (3 * h) as u32).unwrap();
+    let stride = image.width() as usize;
+    for (state, (source, ink)) in [
+        (100, [184, 199, 228]),
+        (148, [17, 33, 65]),
+        (100, [96, 113, 145]),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let face = options
+            .clone_rect(sk::IntRect::from_xywh((source * s) as i32, 0, w as u32, h as u32).unwrap())
+            .unwrap();
+        for (i, label) in super::SWITCH_TEXT.into_iter().enumerate() {
+            let mut tile = face.clone();
+            draw_labels(&mut tile, &[((label, label), 12., 1., ink)], s);
+            for (y, row) in tile.pixels().chunks_exact(w).enumerate() {
+                let start = (state * h + y) * stride + i * w;
+                image.pixels_mut()[start..start + w].copy_from_slice(row);
+            }
+        }
+    }
+    image
+}
+
+fn draw_labels(image: &mut sk::Pixmap, labels: &[(Label, f32, f32, [u8; 3])], s: usize) {
     for &((german, text), center, size, [r, g, b]) in labels {
         let mut paint = sk::Paint::default();
         paint.set_color_rgba8(r, g, b, 255);
@@ -286,6 +345,7 @@ fn raster_dimensions() {
     assert_eq!(character(3), '±');
     assert_eq!(character(32), '–');
     assert_eq!(character(2 * SLOTS + 96), 'À');
+    assert_eq!(character(extra_slot(b'\'')), '\'');
     assert_eq!(extra_slot(0x85), 96);
     assert_eq!(extra_slot(bmp_formats::font::EURO), 95);
     for scale in [3, 5, 6, 9, 12] {

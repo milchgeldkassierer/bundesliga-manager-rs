@@ -19,6 +19,7 @@
 //! the original's. A report draws them with its own random generator, so the
 //! game's random numbers stay those of the original's newspaper.
 
+mod localized;
 mod outcome;
 mod texts;
 
@@ -446,10 +447,14 @@ fn capitals(text: &str) -> Vec<u8> {
 
 /// Puts the values into a text; `None` when it names something unknown.
 fn fill(text: &str, values: &[&Values]) -> Option<Vec<u8>> {
+    fill_with(text, values, capitals)
+}
+
+fn fill_with(text: &str, values: &[&Values], encode: impl Fn(&str) -> Vec<u8>) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     let mut rest = text;
     while let Some(open) = rest.find('{') {
-        out.extend(capitals(&rest[..open]));
+        out.extend(encode(&rest[..open]));
         let close = open + rest[open..].find('}')?;
         let name = &rest[open + 1..close];
         let value = values
@@ -459,7 +464,7 @@ fn fill(text: &str, values: &[&Values]) -> Option<Vec<u8>> {
         out.extend_from_slice(&value.1);
         rest = &rest[close + 1..];
     }
-    out.extend(capitals(rest));
+    out.extend(encode(rest));
     Some(out)
 }
 
@@ -542,6 +547,7 @@ fn order_at(minute: u8) -> u16 {
 
 /// Writes one report.
 struct Writer<'a, 'b> {
+    translation: Option<&'static bmp_i18n::Catalog>,
     facts: &'b Facts<'a>,
     rng: &'b mut Rng,
     used: &'b mut UsedTexts,
@@ -569,7 +575,11 @@ impl Writer<'_, '_> {
         if fitting.is_empty() {
             return None;
         }
-        fill(self.used.draw(self.rng, pool, &fitting), &values)
+        let choice = self.used.draw(self.rng, pool, &fitting);
+        if let Some(c) = self.translation {
+            return localized::sentence(c, pool, extra, &self.values);
+        }
+        fill(choice, &values)
     }
 
     fn add(&mut self, order: u16, weight: i16, pool: Pool, extra: &Values) {
@@ -584,6 +594,18 @@ impl Writer<'_, '_> {
     /// One or more goals of a side from `minute` on.
     fn add_goal(&mut self, minute: u8, own: bool, pool: Pool, extra: &Values) {
         let text = self.draw(pool, extra, own);
+        if let Some(c) = self.translation
+            && text.is_some()
+            && !matches!(pool, Pool::OwnRun | Pool::OppRun)
+            && extra.iter().any(|(k, _)| *k == "s")
+            && let Some(text) = localized::detail(c, true, extra)
+        {
+            self.sentences.push(Sentence {
+                order: order_at(minute) + 1,
+                weight: 38,
+                text,
+            });
+        }
         self.sentences.extend(text.map(|text| Sentence {
             order: order_at(minute),
             weight: 90,
@@ -809,6 +831,15 @@ impl Writer<'_, '_> {
         let f = self.facts;
         let none = Vec::new();
         let (diff, dominance) = (f.diff(), f.dominance);
+        if let Some(c) = self.translation
+            && let Some(text) = localized::detail(c, false, &self.values)
+        {
+            self.sentences.push(Sentence {
+                order: 999,
+                weight: 36,
+                text,
+            });
+        }
         let verdict = match (diff, dominance) {
             (1.., 1..) => Some(Pool::WinDeserved),
             (1, 0) => Some(Pool::WinEven),
@@ -1019,10 +1050,16 @@ impl Writer<'_, '_> {
                 .collect();
             if !fitting.is_empty() {
                 let text = self.used.draw(self.rng, pool, &fitting);
+                if let Some(c) = self.translation {
+                    return localized::headline(c, pool, f, fits);
+                }
                 return lines(pool, text).expect("a fitting headline");
             }
         }
         // Only with club names wider than the page.
+        if let Some(c) = self.translation {
+            return localized::headline(c, season.unwrap_or(base), f, fits);
+        }
         [self.facts.own.clone(), self.facts.opponent.clone()]
     }
 }
@@ -1088,41 +1125,46 @@ pub fn write(
         dominance,
         &mut own_rng,
     );
-    let mut w = Writer {
-        facts: &facts,
-        rng: &mut own_rng,
-        used: &mut used,
-        values: facts.values(),
-        sentences: Vec::new(),
-    };
-    let headline = w.headline(headline_fits);
-    w.opening();
-    w.goals();
-    w.misses();
-    w.losses();
-    w.aftermath();
-    let mut candidates = w.sentences;
-    candidates.sort_by_key(|s| -s.weight);
-    let mut chosen: Vec<Sentence> = Vec::new();
-    let body = |chosen: &[Sentence]| -> Vec<u8> {
-        let texts: Vec<&[u8]> = chosen.iter().map(|s| &s.text[..]).collect();
-        texts.join(&b' ')
-    };
-    for sentence in candidates {
-        let at = chosen.partition_point(|s| s.order <= sentence.order);
-        chosen.insert(at, sentence);
-        if !body_fits(&body(&chosen)) {
-            chosen.remove(at);
+    let translation = bmp_i18n::catalog().filter(|c| matches!(c.code(), "en" | "it"));
+    let original = bmp_i18n::with_language(None, || {
+        let mut w = Writer {
+            translation,
+            facts: &facts,
+            rng: &mut own_rng,
+            used: &mut used,
+            values: facts.values(),
+            sentences: Vec::new(),
+        };
+        let headline = w.headline(headline_fits);
+        w.opening();
+        w.goals();
+        w.misses();
+        w.losses();
+        w.aftermath();
+        let mut candidates = w.sentences;
+        candidates.sort_by_key(|s| -s.weight);
+        let mut chosen: Vec<Sentence> = Vec::new();
+        let body = |chosen: &[Sentence]| -> Vec<u8> {
+            let texts: Vec<&[u8]> = chosen.iter().map(|s| &s.text[..]).collect();
+            texts.join(&b' ')
+        };
+        for sentence in candidates {
+            let at = chosen.partition_point(|s| s.order <= sentence.order);
+            chosen.insert(at, sentence);
+            if !body_fits(&body(&chosen)) {
+                chosen.remove(at);
+            }
         }
-    }
-    let body = body(&chosen);
-    let outcome = facts.outcome;
+        let body = body(&chosen);
+        let outcome = facts.outcome;
+        Report {
+            headline,
+            body,
+            outcome,
+        }
+    });
     rt.report_texts = used;
-    Report {
-        headline,
-        body,
-        outcome,
-    }
+    original
 }
 
 /// The computer clubs of the managers' matches in league tier `tier` and the goals of their
@@ -1398,6 +1440,41 @@ mod tests {
                     "{body}"
                 );
                 assert!(!body.contains("ZUSCHAUER"), "{body}");
+            }
+        });
+    }
+
+    #[test]
+    fn translations_preserve_editorial_history_and_page_limits() {
+        with_layout(&MOD2026, || {
+            for (lang, po) in [
+                ("en", include_str!("../../../translations/en.po")),
+                ("it", include_str!("../../../translations/it.po")),
+            ] {
+                let cat = Box::leak(Box::new(bmp_i18n::Catalog::from_po(lang, &[po]).unwrap()));
+                let mut rng = Rng::new(29);
+                for k in 0..300u16 {
+                    let (s, mut rt, dominance) = random_match(&mut rng, k % 2 == 0);
+                    let mut before = rt.report_texts.clone();
+                    report(&s, &mut rt, k, dominance);
+                    std::mem::swap(&mut rt.report_texts, &mut before);
+                    let r = bmp_i18n::with_language(Some(cat), || {
+                        write(
+                            &s,
+                            &mut rt,
+                            &Rng::new(k),
+                            0,
+                            NumberFormat::default(),
+                            dominance,
+                            &|l| l.len() <= 46,
+                            &|b| b.len() <= 700,
+                        )
+                    });
+                    assert_eq!(before, rt.report_texts);
+                    assert!(r.headline.iter().all(|l| !l.is_empty() && l.len() <= 46));
+                    assert!(!r.body.is_empty() && r.body.len() <= 700);
+                    assert!(!r.body.iter().any(|b| matches!(*b, b'{' | b'}' | 127)));
+                }
             }
         });
     }

@@ -44,6 +44,9 @@ fn present(host: &mut Host, intro: &anim::Intro) {
 ///
 /// Origin: BMINTRO.EXE 0000:0000 (entry)
 pub fn run(host: &mut Host) -> Result<Run<()>, String> {
+    if crate::package::active() {
+        return Ok(independent(host));
+    }
     let path = host.data.join("BMINTRO.EXE");
     let exe = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let ds = anim::data_segment(&exe).map_err(|e| e.to_string())?;
@@ -73,4 +76,48 @@ pub fn run(host: &mut Host) -> Result<Run<()>, String> {
     vga.dac = [[0; 3]; 256];
     host.intro = None;
     Ok(result)
+}
+
+// The portable HD edition drives the three SVG masks with its own colour ramp.
+// No original program, palette, timing table or music is required.
+fn independent(host: &mut Host) -> Run<()> {
+    let vga = host.vga_mut();
+    vga.set_mode(Mode::Mode13h);
+    vga.pixels.fill(0);
+    vga.dac = [[0; 3]; 256];
+    vga.dac[1] = [62, 62, 63];
+    vga.dac[2] = [60, 60, 63];
+    for i in 0..132 {
+        vga.dac[20 + i] = [63, (4 + i * 54 / 131) as u8, (3 + i * 13 / 131) as u8];
+    }
+    host.intro = Some(hd::Screen::default());
+    let result = (|| {
+        for tick in 0usize..220 {
+            wait_vretrace(host)?;
+            if host.key_hit() {
+                break;
+            }
+            host.intro.as_mut().unwrap().shifts = (tick * 2).min(253);
+            let vga = host.vga_mut();
+            if tick < 48 && tick % 2 == 0 {
+                // Reveal an eight-pixel band of the frame every other tick.
+                let y = (tick / 2) * 8;
+                for line in 0..8 {
+                    let at = (y + line) * 320 + 64;
+                    vga.pixels[at..at + 192].fill(2);
+                    if (18..150).contains(&(y + line)) {
+                        vga.pixels[at + 18..at + 174].fill(0);
+                    }
+                }
+            }
+            for row in 0..(tick.saturating_sub(30) * 2).min(132) {
+                let at = (18 + row) * 320 + 82;
+                vga.pixels[at..at + 156].fill((row + 20) as u8);
+            }
+        }
+        Ok(())
+    })();
+    host.intro = None;
+    host.vga_mut().dac = [[0; 3]; 256];
+    result
 }

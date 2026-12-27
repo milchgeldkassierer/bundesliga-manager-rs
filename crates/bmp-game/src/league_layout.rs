@@ -38,12 +38,46 @@ pub struct LeagueLayout {
     pub week_competitions: [u8; 95],
 }
 
-/// The table index of a tier's play-off place: the 16th.
+/// Default indices retained for existing callers using the original profile.
 pub const PLAYOFF_UPPER_POSITION: usize = 15;
 /// The table index of the club that plays the tier above's play-off place: the 3rd.
 pub const PLAYOFF_LOWER_POSITION: usize = 2;
 
 impl LeagueLayout {
+    /// Select the existing 18- or 20-club schedule independently for each tier.
+    /// The cup and international dates never move.
+    pub(crate) fn package(teams: [u8; 3], down: [u8; 3], playoffs: [bool; 3]) -> Self {
+        let mut weeks = MOD2026.week_competitions;
+        for mask in &mut weeks {
+            if *mask == 0x10 && !playoffs[0] && !playoffs[1] {
+                *mask = 0;
+            } else if *mask & 7 != 0 {
+                let template = *mask;
+                *mask &= !7;
+                for (tier, count) in teams.iter().enumerate() {
+                    let source = if *count == 18 { 1 } else { 4 };
+                    if template & source != 0 {
+                        *mask |= 1 << tier;
+                    }
+                }
+            }
+        }
+        Self {
+            first_team: [0, teams[0], teams[0] + teams[1]],
+            team_count: teams,
+            round_count: teams.map(|n| 2 * (n - 1)),
+            relegated_directly: down,
+            relegation_playoff: playoffs,
+            week_competitions: weeks,
+            ..MOD2026
+        }
+    }
+
+    pub fn playoff_positions(&self, tier: usize) -> (usize, usize) {
+        let direct = usize::from(self.relegated_directly[tier]);
+        (usize::from(self.team_count[tier]) - direct - 1, direct)
+    }
+
     /// The club ids of league tier `tier` (the original also keeps them as a first/last table
     /// at DS:2272).
     pub fn team_ids(&self, tier: usize) -> Range<u8> {
@@ -73,10 +107,10 @@ impl LeagueLayout {
     /// MOD2026: whether the club at table index `position` of league tier `tier` plays a
     /// relegation play-off (the original has only the Bundesliga's).
     pub fn plays_relegation_playoff(&self, tier: usize, position: usize) -> bool {
-        (tier < 3 && self.relegation_playoff[tier] && position == PLAYOFF_UPPER_POSITION)
+        (tier < 3 && self.relegation_playoff[tier] && position == self.playoff_positions(tier).0)
             || ((1..3).contains(&tier)
                 && self.relegation_playoff[tier - 1]
-                && position == PLAYOFF_LOWER_POSITION)
+                && position == self.playoff_positions(tier - 1).1)
     }
 
     /// DS:2278: the number of clubs that play in a league tier.
@@ -229,15 +263,15 @@ pub fn set_layout(layout: &'static LeagueLayout) {
 
 /// MOD2026: whether the selected league structure is the mod's.
 pub fn is_mod2026() -> bool {
-    *layout() == MOD2026
+    layout().points_per_win == MOD2026.points_per_win
 }
 
 /// MOD2026: the known league structure that the saved tier rows (save block 32) were played
 /// under: each tier's row holds exactly that structure's club ids of the tier, in table order.
-/// The save format has no layout marker; the rows tell the layouts apart because their tier 2
-/// ids differ. A save that fits no known structure gives `None`.
+/// Prefer the active package when slot counts coincide. Its save directory
+/// records the rules that cannot be inferred from the rows alone.
 pub fn saved_layout(league_teams: &[[u8; 20]; 3]) -> Option<&'static LeagueLayout> {
-    [&ORIGINAL, &MOD2026].into_iter().find(|l| {
+    [layout(), &ORIGINAL, &MOD2026].into_iter().find(|l| {
         league_teams.iter().enumerate().all(|(t, row)| {
             let mut ids = row[..usize::from(l.team_count[t])].to_vec();
             ids.sort_unstable();

@@ -47,10 +47,10 @@
   <path d="M133.9 8L135.4 5.7H174.6L176.1 8ZM133.9 46H176.1L174.6 48.3H135.4Z" fill="#2a2640"/>
   <path d="M134.5 8L135.8 6.1H174.2L175.5 8ZM134.5 46H175.5L174.2 47.9H135.8Z" fill="url(#gold)"/>
   <path d="M136 6.5H174M136 46.5H174" stroke="#fff4cc" stroke-width=".38"/>
-  <rect x="77" y="48.25" width="156.5" height="14.15" fill="#161b36"/>
-  <path d="M77 62.4H233.5V48.25L232.1 49.5V61.2H78.4Z" fill="#b9c3e3"/>
-  <rect x="78.3" y="49" width="153.9" height="12.2" fill="url(#plaque)"/>
-  <path d="M78.3 61.2V49H232.2" stroke="#d7ddf1" stroke-width=".46" fill="none"/>
+  <rect x="77" y="49" width="156" height="12" fill="#161b36"/>
+  <path d="M77 61H233V49L232 50V60H78Z" fill="#b9c3e3"/>
+  <rect x="78" y="50" width="154" height="10" fill="url(#plaque)"/>
+  <path d="M78 60V50H232" stroke="#d7ddf1" stroke-width=".46" fill="none"/>
   <use xlink:href="#arrow" x="5" y="10"/>
   <use xlink:href="#arrow" transform="translate(305 10) scale(-1 1)"/>
   <use xlink:href="#down" x="13" y="65"/>

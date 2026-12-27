@@ -14,6 +14,8 @@ mod host;
 mod intro;
 mod lang;
 mod moddata;
+mod package;
+mod settings;
 mod scene_tool;
 mod teamed;
 mod video;
@@ -26,6 +28,7 @@ use game::edition::Edition;
 use video::{Mode, Vga, Window};
 
 const USAGE: &str = "usage: bmp [--data <dir>] [--lang <code>] [--lang-choice] [--version]
+       bmp --import-classic <path> [--clubs | --clubs-only] [--classic-scenes]
        bmp [--data <dir>] show-pic <name> [--palette <0..2>] [--screenshot <out.png>]
        bmp [--data <dir>] show-scene <file> --out <out.png> [--every <n>] [--mirror]
                               [--kits <home>,<away>]
@@ -464,6 +467,9 @@ fn play_sound(args: &Args) -> Result<(), String> {
 fn run_portable() -> Result<(), String> {
     let exe = std::env::current_exe()
         .map_err(|error| format!("Der Spielordner konnte nicht ermittelt werden. {error}"))?;
+    if let Some(root) = exe.parent().filter(|r| r.join("data/packages").is_dir()) {
+        return package::start(root, None, vec![]);
+    }
     let data = exe
         .parent()
         .ok_or("Der Spielordner konnte nicht ermittelt werden.")?
@@ -487,7 +493,30 @@ fn run() -> Result<ExitCode, String> {
     if std::env::args_os().nth(1).is_none() {
         return run_portable().map(|()| ExitCode::SUCCESS);
     }
+    // A shell import never opens the language picker or the game window.
+    if matches!(std::env::args_os().nth(1).as_deref().and_then(|v| v.to_str()),
+        Some("--import-classic" | "--import")) {
+        let root = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("");
+        let args = std::env::args().skip(2).collect::<Vec<_>>();
+        package::command(&root, "poc-import", &args)?;
+        return Ok(ExitCode::SUCCESS);
+    }
     let args = parse_args()?;
+    if let Some(cmd @ ("poc-run" | "poc-import" | "poc-scenes" | "poc-check" | "poc-assets")) =
+        args.rest.first().map(String::as_str)
+    {
+        let root = std::env::current_exe()
+            .map_err(|e| e.to_string())?
+            .with_file_name("");
+        lang::select(args.lang.as_deref())?;
+        if cmd == "poc-assets" && args.rest.len() == 1 {
+            std::fs::create_dir_all(root.join("saves")).map_err(|e| e.to_string())?;
+            settings::init(&root);
+            lang::recall(root.join("saves/Sprache.ini"));
+        }
+        package::command(&root, cmd, &args.rest[1..])?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if args.rest.iter().any(|a| a == "--version") {
         println!("bmp {}", env!("CARGO_PKG_VERSION"));
         return Ok(ExitCode::SUCCESS);
@@ -519,12 +548,14 @@ fn main() -> ExitCode {
         Err(e) => {
             eprintln!("{e}");
             #[cfg(all(windows, feature = "windows-portable"))]
-            let _ = sdl2::messagebox::show_simple_message_box(
-                sdl2::messagebox::MessageBoxFlag::ERROR,
-                "Bundesliga Manager Professional – Mod 2026",
-                &e,
-                None,
-            );
+            if std::env::args_os().nth(1).is_none() {
+                let _ = sdl2::messagebox::show_simple_message_box(
+                    sdl2::messagebox::MessageBoxFlag::ERROR,
+                    "Bundesliga Manager Professional – Mod 2026",
+                    &e,
+                    None,
+                );
+            }
             ExitCode::from(2)
         }
     }

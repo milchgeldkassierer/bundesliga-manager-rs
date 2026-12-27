@@ -3,6 +3,8 @@
 //!
 //! Not part of the original program: everything here is mod-only (`docs/mod2026/CHANGES.md`).
 
+pub mod competitions;
+
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -72,33 +74,164 @@ struct SquadFacts {
     ages: [[u8; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
     /// The name field of MANA.DAT; empty where the squad has no player.
     names: [[[u8; PLAYER_NAME_LEN]; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+    /// Optional fixed foot (1 = L, 2 = R, 3 = L+R); 0 = random draw as in the original.
+    feet: [[u8; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+}
+
+// A package is selected once, before the first career or any facts cache.
+struct Dataset {
+    layout: crate::league_layout::LeagueLayout,
+    clubs: Vec<Value>,
+    squads: Vec<Value>,
+    extras: Option<Extras>,
+}
+pub(crate) struct Extras {
+    pub kits: Vec<Option<crate::scene_kits::ClubKits>>,
+    pub europe: crate::euro_coeff::Data,
+}
+// A career borrows immutable data for the lifetime of the process. The start
+// menu can revisit a dataset without leaking or replacing those references.
+use std::sync::atomic::{AtomicUsize, Ordering};
+static SELECTED: AtomicUsize = AtomicUsize::new(0);
+static COUNT: OnceLock<usize> = OnceLock::new();
+
+pub fn select_package(index: usize, count: usize) {
+    assert!(index < count);
+    assert_eq!(*COUNT.get_or_init(|| count), count);
+    SELECTED.store(index, Ordering::Release);
+}
+
+pub fn package_index() -> usize {
+    SELECTED.load(Ordering::Acquire)
+}
+
+pub struct PerPackage<T> {
+    first: OnceLock<T>,
+    others: OnceLock<Vec<OnceLock<T>>>,
+}
+impl<T> PerPackage<T> {
+    pub const fn new() -> Self {
+        Self { first: OnceLock::new(), others: OnceLock::new() }
+    }
+}
+impl<T> std::ops::Deref for PerPackage<T> {
+    type Target = OnceLock<T>;
+    fn deref(&self) -> &Self::Target {
+        match package_index() {
+            0 => &self.first,
+            i => &self.others.get_or_init(|| {
+                (1..*COUNT.get().unwrap()).map(|_| OnceLock::new()).collect()
+            })[i - 1],
+        }
+    }
+}
+static PACKAGE: PerPackage<Dataset> = PerPackage::new();
+pub(crate) fn extras() -> Option<&'static Extras> {
+    PACKAGE.get()?.extras.as_ref()
+}
+
+pub fn package_layout() -> &'static crate::league_layout::LeagueLayout {
+    PACKAGE.get().map_or(&crate::league_layout::MOD2026, |d| &d.layout)
+}
+
+pub fn activate_dataset(
+    profile: &str,
+    clubs: &str,
+    squads: &str,
+    foreign: &str,
+    supplemental: Option<(&str, &str, &str)>,
+) -> Result<ManaDat, String> {
+    let clubs = dataset(clubs, "clubs.json")?;
+    let squads = dataset(squads, "squads.json")?;
+    let layout = competitions::parse(profile, &clubs)?;
+    let mut mana =
+        ManaDat::parse(&vec![0; bmp_formats::mana::FILE_SIZE]).map_err(|e| e.to_string())?;
+    write_dataset(&mut mana, &clubs, &squads, foreign, &layout)?;
+    let extras = if let Some((kits, coefficients, association)) = supplemental {
+        for (i, squad) in squads.iter().enumerate() {
+            if squad["slot"] != i || clubs[i]["crest"] != 80 + i {
+                return Err(format!("invalid squad slot or crest at index {i}"));
+            }
+        }
+        let teams: Vec<Value> = serde_json::from_str(foreign).map_err(|e| e.to_string())?;
+        for (i, team) in teams.iter().enumerate() {
+            let slot = i + GERMAN_CLUB_COUNT;
+            let cup = crate::cups::MOD_EURO_FIELDS
+                .iter()
+                .position(|&(a, b)| (a..=b).contains(&(slot as u8)))
+                .ok_or("missing competition field")?;
+            if team["slot"] != slot
+                || team["competition"] != ["CL", "UCOL", "EL"][cup]
+                || mana.clubs[slot].name_bytes().len() >= 20
+            {
+                return Err(format!(
+                    "foreign.json: invalid slot, competition or name length at slot {slot}"
+                ));
+            }
+        }
+        Some(Extras {
+            kits: crate::scene_kits::parse_kits(kits)?,
+            europe: crate::euro_coeff::parse_data(coefficients, foreign, association)?,
+        })
+    } else {
+        None
+    };
+    PACKAGE
+        .set(Dataset {
+            layout,
+            clubs,
+            squads,
+            extras,
+        })
+        .map_err(|_| "package already active")?;
+    Ok(mana)
+}
+
+fn parse_foot(value: &Value) -> u8 {
+    match value.as_str().map(str::trim).unwrap_or("") {
+        "L" | "l" => 1,
+        "R" | "r" => 2,
+        "L+R" | "l+r" | "B" | "b" => 3,
+        _ => 0,
+    }
 }
 
 fn squad_facts() -> &'static SquadFacts {
-    static FACTS: OnceLock<SquadFacts> = OnceLock::new();
+    static FACTS: PerPackage<SquadFacts> = PerPackage::new();
     FACTS.get_or_init(|| {
         let mut facts = SquadFacts {
             values: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
             ages: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
             names: [[[0; PLAYER_NAME_LEN]; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
+            feet: [[0; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
         };
         // The embedded file is checked by the generator's tests; a slot it does not fill
         // stays without a value and an age.
-        let squads = dataset(SQUADS_JSON, "squads.json").unwrap_or_default();
+        let squads = PACKAGE
+            .get()
+            .map(|p| p.squads.clone())
+            .unwrap_or_else(|| dataset(SQUADS_JSON, "squads.json").unwrap_or_default());
         for (club, squad) in squads.iter().enumerate().take(GERMAN_CLUB_COUNT) {
             let players = squad["players"].as_array().map_or(&[][..], Vec::as_slice);
             for (slot, player) in players.iter().enumerate().take(PLAYERS_PER_CLUB) {
                 facts.values[club][slot] = player["market_value_eur"]
                     .as_u64()
                     .map_or(0, |v| v.min(u64::from(u32::MAX)) as u32);
-                facts.ages[club][slot] = player["birth_date"]
-                    .as_str()
-                    .and_then(|date| age_on(date, AGE_DATE))
+                facts.ages[club][slot] = player["age"]
+                    .as_u64()
+                    .and_then(|v| u8::try_from(v).ok())
+                    .filter(|&a| (15..=55).contains(&a))
+                    .or_else(|| {
+                        player["birth_date"]
+                            .as_str()
+                            .and_then(|date| age_on(date, AGE_DATE))
+                    })
                     .unwrap_or(0);
                 facts.names[club][slot] = player["name"]
                     .as_str()
                     .and_then(|name| field(name).ok())
                     .unwrap_or([0; PLAYER_NAME_LEN]);
+                facts.feet[club][slot] = parse_foot(&player["foot"]);
             }
         }
         facts
@@ -150,12 +283,15 @@ pub fn market_skill(identity: u8, slot: usize) -> Option<u8> {
 /// `docs/mod2026/data/clubs.json`); `None` where the mod's clubs have no such club or
 /// stadium.
 pub fn stadium_capacity(identity: u8) -> Option<u32> {
-    static CAPACITIES: OnceLock<[u32; GERMAN_CLUB_COUNT]> = OnceLock::new();
+    static CAPACITIES: PerPackage<[u32; GERMAN_CLUB_COUNT]> = PerPackage::new();
     let capacities = CAPACITIES.get_or_init(|| {
         let mut capacities = [0; GERMAN_CLUB_COUNT];
         // The embedded file is checked by the generator's tests; a club it does not hold
         // stays without a stadium.
-        let clubs = dataset(CLUBS_JSON, "clubs.json").unwrap_or_default();
+        let clubs = PACKAGE
+            .get()
+            .map(|p| p.clubs.clone())
+            .unwrap_or_else(|| dataset(CLUBS_JSON, "clubs.json").unwrap_or_default());
         for (capacity, club) in capacities.iter_mut().zip(&clubs) {
             *capacity = club["stadium"]["capacity"]
                 .as_u64()
@@ -181,6 +317,23 @@ pub fn squad_name(identity: u8, slot: usize) -> Option<&'static [u8]> {
     let name = squad_facts().names.get(usize::from(identity))?.get(slot)?;
     let name = bmp_formats::mana::c_str(name);
     (!name.is_empty()).then_some(name)
+}
+
+/// Optional fixed foot (`1 = L`, `2 = R`, `3 = L+R`) for the player with `player_name`
+/// in club `identity`; `None` when the dataset leaves the foot random.
+pub fn fixed_foot_for_player(identity: u8, player_name: &[u8]) -> Option<u8> {
+    let club = usize::from(identity);
+    let names = squad_facts().names.get(club)?;
+    let feet = squad_facts().feet.get(club)?;
+    for (slot, name) in names.iter().enumerate() {
+        if bmp_formats::mana::c_str(name) == player_name {
+            let foot = feet[slot];
+            if (1..=3).contains(&foot) {
+                return Some(foot);
+            }
+        }
+    }
+    None
 }
 
 /// The crest pictures `docs/mod2026/crests/<n>.png` as (picture number, PNG bytes), sorted by
@@ -258,7 +411,7 @@ pub fn portrait_colours() -> Result<[[u8; 3]; PORTRAIT_COLOUR_COUNT], String> {
 /// `PIC/1.PAL` of `source` with the crest colours in entries 64..127 and the portrait
 /// colours in the entries after them, in all three palettes, or `None` when `source` has no
 /// palette file.
-fn mod_palette(source: &Path) -> Result<Option<Vec<u8>>, String> {
+pub fn mod_palette(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let path = source.join(pal::PAL_FILE_PATH);
     if !path.is_file() {
         return Ok(None);
@@ -431,7 +584,7 @@ fn ends_with_mod_portraits(sheet: &VgaImage, own: &VgaImage) -> bool {
 /// [`PORTRAIT_SHEET`] behind its own, or `None` when `source` has no portrait sheet. Refuses
 /// a sheet that is not [`ORIGINAL_PORTRAITS`] portraits of the mod's height: the game would
 /// count its faces wrongly.
-fn mod_portraits(source: &Path) -> Result<Option<Vec<u8>>, String> {
+pub fn mod_portraits(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let path = source.join(vga::file_name(PORTRAIT_PICTURE));
     if !path.is_file() {
         return Ok(None);
@@ -1034,7 +1187,7 @@ fn mod_buttons(sheet: &mut VgaImage, roles: [u8; 5]) -> Result<(), String> {
 
 /// [`ICON_SHEET`] of `source` with [`third_tier_captions`], [`cup_captions`] and
 /// [`mod_buttons`] applied, as file bytes; `None` when `source` has none.
-fn mod_icon_sheet(source: &Path) -> Result<Option<Vec<u8>>, String> {
+pub fn mod_icon_sheet(source: &Path) -> Result<Option<Vec<u8>>, String> {
     let path = source.join(vga::file_name(ICON_SHEET));
     let bytes = match fs::read(&path) {
         Ok(bytes) => bytes,
@@ -1064,12 +1217,23 @@ fn mod_mana(source: &Path) -> Result<Vec<u8>, String> {
 /// clubs of `foreign.json` (PRD R16), all three strength values alike.
 pub(crate) fn write_mod_clubs(mana: &mut ManaDat) -> Result<(), String> {
     let clubs = dataset(CLUBS_JSON, "clubs.json")?;
+    competitions::validate(competitions::BUNDLED, &clubs)?;
     let squads = dataset(SQUADS_JSON, "squads.json")?;
-    for (slot, (club, squad)) in clubs.iter().zip(&squads).enumerate() {
+    write_dataset(mana, &clubs, &squads, FOREIGN_JSON, &crate::league_layout::MOD2026)
+}
+
+fn write_dataset(
+    mana: &mut ManaDat,
+    clubs: &[Value],
+    squads: &[Value],
+    foreign_json: &str,
+    layout: &crate::league_layout::LeagueLayout,
+) -> Result<(), String> {
+    for (slot, (club, squad)) in clubs.iter().zip(squads).enumerate() {
         write_club(mana, slot, club, squad).map_err(|e| format!("dataset slot {slot}: {e}"))?;
     }
     let foreign =
-        match serde_json::from_str(FOREIGN_JSON).map_err(|e| format!("foreign.json: {e}"))? {
+        match serde_json::from_str(foreign_json).map_err(|e| format!("foreign.json: {e}"))? {
             Value::Array(slots) if slots.len() == CLUB_COUNT - GERMAN_CLUB_COUNT => slots,
             _ => return Err("foreign.json: not an array of the foreign slots".into()),
         };
@@ -1083,7 +1247,12 @@ pub(crate) fn write_mod_clubs(mana: &mut ManaDat) -> Result<(), String> {
     }
     // Fixed seed: the MSC start state (srand(1)) the team editor starts with, so two builds
     // write the same bytes.
-    strength::recompute_strengths_grouped(mana, &mut Rng::default(), &strength::MOD2026);
+    let groups = std::array::from_fn::<_, 4, _>(|i| strength::Group {
+        end: if i == 3 { GERMAN_CLUB_COUNT } else { usize::from(layout.last_team(i))+1 },
+        size: if i == 3 { 20 } else { layout.team_count[i] as i8 },
+        ..strength::MOD2026.0[i]
+    });
+    strength::recompute_strengths_grouped(mana, &mut Rng::default(), &strength::Grouping(&groups));
     Ok(())
 }
 
@@ -1105,24 +1274,32 @@ fn write_club(mana: &mut ManaDat, slot: usize, club: &Value, squad: &Value) -> R
             players.len()
         ));
     }
-    let table = &club["table_2025_26"];
-    let [wins, draws, losses] = [
-        int(table, "wins")?,
-        int(table, "draws")?,
-        int(table, "losses")?,
-    ];
     mana.crest[slot] = byte(int(club, "crest")?, "crest")?;
-    // Block 3 stays a 2-point pair: the strength recomputation reads it with the original rule.
-    let per_win = i64::from(crate::league_layout::ORIGINAL.points_per_win);
-    mana.points[slot] = [
-        byte(per_win * wins + draws, "plus points")?,
-        byte(per_win * losses + draws, "minus points")?,
-    ];
-    mana.goals[slot] = [
-        byte(int(table, "goals_for")?, "goals_for")?,
-        byte(int(table, "goals_against")?, "goals_against")?,
-    ];
-    mana.rank[slot] = byte(int(table, "rank")?, "rank")?;
+    if club.get("previousPoints").is_some() {
+        mana.points[slot] =
+            serde_json::from_value(club["previousPoints"].clone()).map_err(|e| e.to_string())?;
+        mana.goals[slot] =
+            serde_json::from_value(club["previousGoals"].clone()).map_err(|e| e.to_string())?;
+        mana.rank[slot] = byte(int(club, "previousRank")?, "previousRank")?;
+    } else {
+        let table = club.get("previousTable").unwrap_or(&club["table_2025_26"]);
+        let [wins, draws, losses] = [
+            int(table, "wins")?,
+            int(table, "draws")?,
+            int(table, "losses")?,
+        ];
+        // Block 3 stays a 2-point pair: the strength recomputation reads it with the original rule.
+        let per_win = i64::from(crate::league_layout::ORIGINAL.points_per_win);
+        mana.points[slot] = [
+            byte(per_win * wins + draws, "plus points")?,
+            byte(per_win * losses + draws, "minus points")?,
+        ];
+        mana.goals[slot] = [
+            byte(int(table, "goals_for")?, "goals_for")?,
+            byte(int(table, "goals_against")?, "goals_against")?,
+        ];
+        mana.rank[slot] = byte(int(table, "rank")?, "rank")?;
+    }
     let record = &mut mana.clubs[slot];
     record.name = field(text(club, "name")?)?;
     for (k, player) in record.players.iter_mut().enumerate() {
@@ -2287,5 +2464,19 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn parse_foot_and_fixed_age_work() {
+        assert_eq!(parse_foot(&serde_json::json!("L")), 1);
+        assert_eq!(parse_foot(&serde_json::json!("l")), 1);
+        assert_eq!(parse_foot(&serde_json::json!("R")), 2);
+        assert_eq!(parse_foot(&serde_json::json!("r")), 2);
+        assert_eq!(parse_foot(&serde_json::json!("L+R")), 3);
+        assert_eq!(parse_foot(&serde_json::json!("l+r")), 3);
+        assert_eq!(parse_foot(&serde_json::json!("B")), 3);
+        assert_eq!(parse_foot(&serde_json::json!("")), 0);
+        assert_eq!(parse_foot(&serde_json::json!(null)), 0);
+        assert_eq!(parse_foot(&serde_json::json!("random")), 0);
     }
 }

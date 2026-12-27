@@ -99,6 +99,71 @@ fn ball_at(m: &Motion, n: usize, t: f32, contacts: &[Option<&'static str>]) -> B
     a
 }
 
+#[cfg(test)]
+#[test]
+fn generated_carries_roll_forward_between_touches() {
+    use super::motion::parse_ball;
+    use bmp_game::scene_gen::{self, Kind::*};
+    let mut reversals = 0;
+    let mut cycles = 0;
+    for seed in 0..32 {
+        for kind in scene_gen::KINDS {
+            for goal in [true, false] {
+                for mirror in [true, false] {
+                    let mut clip = Clip::new(scene_gen::scene(kind, goal, seed), mirror);
+                    let source: Vec<_> = clip.scene.frames.iter().map(parse_ball).collect();
+                    let m = Motion::new(&clip, goal);
+                    let dir = if mirror { -1 } else { 1 };
+                    let mut changed = 0;
+                    let contacts = vec![None; source.len()];
+                    for (n, original) in source.iter().enumerate() {
+                        let b = m.frames[n].ball;
+                        assert_eq!(b.p.1, original.p.1);
+                        assert_eq!(b.ground.1, original.ground.1);
+                        if n % 3 == 0 || matches!(kind, Corner | FreeKick) || n + 1 == source.len()
+                        {
+                            assert_eq!(b.p, original.p);
+                        }
+                        if b.p != original.p {
+                            assert_eq!(b.p.0, b.ground.0);
+                            changed += 1;
+                        }
+                    }
+                    if matches!(kind, Corner | FreeKick) {
+                        continue;
+                    }
+                    assert!(changed > 0, "{kind:?} {seed} {goal} {mirror}");
+                    for i in (0..source.len() - 3).step_by(3) {
+                        if m.frames[i + 2].ball.p == source[i + 2].p {
+                            break;
+                        }
+                        cycles += 1;
+                        if (source[i + 3].p.0 - source[i + 2].p.0) * dir < 0 {
+                            reversals += 1
+                        }
+                        let mut prev = m.frames[i].ball;
+                        for k in 0..3 {
+                            for j in 1..=8 {
+                                let b = ball_at(&m, i + k, j as f32 / 8., &contacts);
+                                assert!((b.p.0 - prev.p.0) * dir >= 0);
+                                assert!((b.spin - prev.spin) * dir as f32 >= -0.0001);
+                                prev = b;
+                            }
+                        }
+                    }
+                    clip.scene.author = b"Other\0".to_vec();
+                    let unmodified = Motion::new(&clip, goal);
+                    for (f, b) in unmodified.frames.iter().zip(source) {
+                        assert_eq!((f.ball.p, f.ball.ground), (b.p, b.ground));
+                    }
+                }
+            }
+        }
+    }
+    eprintln!("{cycles} carry cycles, {reversals} original reversals");
+    assert!(reversals > 0);
+}
+
 #[derive(Clone, Copy)]
 struct Key {
     slot: usize,

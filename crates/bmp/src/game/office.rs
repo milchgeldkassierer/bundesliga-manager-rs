@@ -118,6 +118,12 @@ fn sub_count(si: i16, mod2026: bool) -> i16 {
     SUB_COUNT[si as usize] + if mod2026 { own } else { 0 }
 }
 
+// This slot is separate from the five contiguous original disk actions.
+// Column three, row one is directly to the right of the mixer.
+fn graphics_slot(menu:i16,slot:i16,mod2026:bool)->bool {
+    mod2026 && menu==5 && slot==7
+}
+
 /// MOD2026: the button code of entry `cnt` of main icon `si`'s submenu when it is one of the
 /// mod's own entries. Their buttons are in an eighth row of the icon sheet; `rows` is the
 /// number of rows the loaded sheet has. Mod data built before that row existed shows the
@@ -219,7 +225,7 @@ pub fn office_banner(
         buf
     } else if state.event_state[0] == m.values_132[0] && wk == 8 {
         cup_day = true;
-        text!(CUP).to_vec()
+        crate::package::profile::cup(text!(CUP)).to_vec()
     } else if (0..2).any(|t| {
         // MOD2026: every play-off of the layout (the original's is the Bundesliga's).
         layout().relegation_playoff[t] && relegation_playoff_pairing(state, t).contains(&m.team)
@@ -478,6 +484,21 @@ fn matchday_info_panel(host: &mut Host, auto: bool) -> Run<()> {
     host.screen_fade(0)
 }
 
+// Desk origin is (0,41). Both views use the same logical hit rectangles.
+#[derive(Debug, PartialEq, Eq)]
+enum DeskLink {
+    Fixtures,
+    Table,
+}
+
+fn desk_link(x: i16, y: i16) -> Option<DeskLink> {
+    match (x, y) {
+        (67..=172, 48..=62) => Some(DeskLink::Fixtures),
+        (61..=180, 65..=85) => Some(DeskLink::Table),
+        _ => None,
+    }
+}
+
 /// Handles a click that hit no icon: end of turn (calendar sheet or auto play),
 /// header bar (match-day info), desk (mail). Returns 1 at the end of the turn, 2
 /// when the office has to be redrawn, else 0. The pointer in the top left corner
@@ -512,6 +533,29 @@ fn office_handle_free_click(
         host.auto_play = true;
         state.match_options = 0x47;
         return Ok(0);
+    }
+    if host.mod2026 && !auto {
+        let tier = state
+            .managers
+            .get(state.current_manager as usize)
+            .map_or(usize::MAX, |m| m.league as usize);
+        if tier < layout().team_count.len()
+            && let Some(link) = desk_link(mx, my + i16::from(host.hd.modern))
+        {
+            host.input_wait_release()?;
+            office_show_cached_background(host)?;
+            host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
+            if link == DeskLink::Table {
+                screen_league_table(host, session, state, tier, 1)?;
+            } else {
+                screen_fixtures(host, session, state, tier, 0, 0, true)?;
+            }
+            host.screen_fade(0)?;
+            host.g.palette_load_slot(0, 0x100);
+            host.ui.redraw_buttons(&mut host.g, &mut host.rp, 0x7f, 0);
+            calendar_compute_date(state, 0);
+            return Ok(2);
+        }
     }
     if my < 0x2c {
         host.screen_fade(0)?;
@@ -727,6 +771,9 @@ pub fn office_menu_dispatcher(
                         .ui
                         .draw_button(&mut host.g, &mut host.rp, x, y, 0, code, false, 8)
                         .1;
+                    if graphics_slot(si, col * 3 + row + 1, host.mod2026) {
+                        super::graphics::icon(host, x + 9, y + 9);
+                    }
                     rects[(col * 3 + row) as usize] = r;
                     if cnt != 0x63 && sub_icon_disabled(state, cur, si, cnt + 1) {
                         host.ui
@@ -750,7 +797,8 @@ pub fn office_menu_dispatcher(
                 let si = Ui::hit_test_buttons(&rects, 15, mx, my, Some(ev as i16));
                 let valid = si != 0
                     && si - sel != 9
-                    && !(sub_count(sel, host.mod2026) < si && si < 10)
+                    && (si >= 10 || si <= sub_count(sel, host.mod2026)
+                        || graphics_slot(sel, si, host.mod2026))
                     && si != 15
                     && !sub_icon_disabled(state, cur, sel, si);
                 if !valid {
@@ -861,6 +909,7 @@ pub fn office_menu_dispatcher(
                     (5, 3) if !HIGHSCORES_DISABLED => {
                         highscore_screen(host, session, state, HighscoreMode::Preview)?;
                     }
+                    (5, 7) if host.mod2026 => super::graphics::screen(host,session)?,
                     (5, 4) => screen_settings(host, session, state)?,
                     // office_free_bitmaps(2) / office_load_bitmaps(2) around the call only
                     // free memory.
@@ -916,6 +965,9 @@ mod tests {
         const { assert!(ARCHIVE_CELL / 6 == 7) };
         assert_eq!(sub_count(4, false), 4);
         assert_eq!(sub_count(4, true), 5);
+        assert!(graphics_slot(5, 7, true));
+        assert!(!graphics_slot(5, 6, true));
+        assert!(!graphics_slot(5, 7, false));
         for si in [2, 3, 5] {
             assert_eq!(sub_count(si, true), sub_count(si, false));
         }
@@ -1183,6 +1235,19 @@ mod tests {
             xs,
             [71, 80, 89, 98, 107, 116, 125, 134, 143, 152, 161, 170, 177]
         );
+    }
+
+    #[test]
+    fn desk_links_leave_the_frame_and_mail_free() {
+        for (x, y) in [(67, 48), (172, 62), (116, 53)] {
+            assert_eq!(desk_link(x, y), Some(DeskLink::Fixtures));
+        }
+        for (x, y) in [(61, 65), (180, 85), (107, 71)] {
+            assert_eq!(desk_link(x, y), Some(DeskLink::Table));
+        }
+        for (x, y) in [(116, 63), (116, 64), (100, 86), (181, 71), (60, 71)] {
+            assert_eq!(desk_link(x, y), None);
+        }
     }
 
     #[test]

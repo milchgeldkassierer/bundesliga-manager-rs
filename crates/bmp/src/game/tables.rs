@@ -32,6 +32,9 @@ const MOD2026_LEAGUE_NAMES: [&[u8]; 3] = [b"Bundesliga", b"Zweite Liga", b"3. Li
 
 /// The league names (`UI[42..44]`) of the running game.
 pub(crate) fn league_names() -> [&'static [u8]; 3] {
+    if let Some(p) = crate::package::profile::active() {
+        return p.leagues.each_ref().map(|l| l.name.as_slice());
+    }
     // MOD2026: a mod game names its third tier the 3. Liga.
     let names = if is_mod2026() {
         MOD2026_LEAGUE_NAMES
@@ -597,8 +600,10 @@ pub fn screen_league_table(
                 fill(host, 9, 0x23, 0x13, 7 * EURO_PLACES + 0x22, 0xc);
             }
             let rel = i16::from(layout().relegation_places(league));
-            fill(host, 9, 7 * (teams - rel + 4), 0x13, 7 * teams + 0x1b, 0x11);
-            if league != 0 {
+            if rel > 0 {
+                fill(host, 9, 7 * (teams - rel + 4), 0x13, 7 * teams + 0x1b, 0x11);
+            }
+            if layout().promotion_places(league) > 0 {
                 fill(
                     host,
                     9,
@@ -617,7 +622,9 @@ pub fn screen_league_table(
                 cat(&mut pos, b".");
                 text_at(host, &pos, 9, y, 0x1d);
                 let name = club_name(state, t);
-                text_at(host, &name, 0x15, y, color);
+                // One space after the rank, limited by the fixed form column.
+                let name_x = (0x67 - 4 * name.len() as i16).clamp(0x15, 0x19);
+                text_at(host, &name, name_x, y, color);
                 let mut fmt = host.number_format();
                 let row = league_table_row_text(state, t, cols, &mut fmt);
                 host.number_pad = fmt.pad_width;
@@ -731,7 +738,12 @@ pub fn screen_fixtures(
                 cat(&mut head, text!(FIXTURES_MINUTE));
             }
             host.set_font(1);
+            // The final minute, ordinal and league name can exceed the strip together.
+            if bmp_i18n::translated() && host.g.rastport_text_width(&host.rp, &head) > 304 {
+                host.set_font(2);
+            }
             centered(host, &head, 7, 0x139, 0xb, 1, 7);
+            host.set_font(1);
             if by_round {
                 fixtures_build_round_pairings(state, league, round as u8);
             }

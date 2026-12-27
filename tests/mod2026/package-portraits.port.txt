@@ -1,0 +1,149 @@
+# Bundesliga 26-27, slots 5 to 30. Return to the first face and switch packages.
+key space
+wait 500
+click 160 120
+wait 4000
+shot initial
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face5
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face6
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face7
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face8
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face9
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face10
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face11
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face12
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face13
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face14
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face15
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face16
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face17
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face18
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face19
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face20
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face21
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face22
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face23
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face24
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face25
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face26
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face27
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face28
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face29
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot face30
+click 53 187
+wait 150
+move 160 120
+wait 80
+shot wrapped
+click 53 187
+wait 150
+click 37 95
+wait 300
+shot other-package
+click 283 95
+wait 300
+shot back

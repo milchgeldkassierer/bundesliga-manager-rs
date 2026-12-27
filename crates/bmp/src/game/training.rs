@@ -388,7 +388,7 @@ fn training_draw_cost_bar(host: &mut Host, bmp: BitmapId, n: i16) {
         use crate::hd::{Cell, layout, letters};
         let chars = t
             .iter()
-            .map(|&c| (96 + u16::from(c - 32), 6))
+            .map(|&c| (crate::hd::SLOTS + u16::from(c - 32), 6))
             .collect::<Vec<_>>();
         let columns = layout(&chars);
         let width = columns.len();

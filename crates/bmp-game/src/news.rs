@@ -1097,7 +1097,7 @@ pub fn newspaper_generate(
     let pos = usize::from(HEADLINE_OFFSETS[usize::from(headline_index)]);
     let mut first = Vec::new();
     let mut second = Vec::new();
-    // Languages: the report is German prose in every language (`docs/i18n/PLAN.md`, 3.7),
+    // The legacy page is generated in German before the localised mod report replaces it,
     // and it draws random numbers until its page is full. It is written as the German
     // game writes it, numbers included, so that a language never changes what is drawn.
     bmp_i18n::with_language(None, || {
@@ -1151,23 +1151,20 @@ fn mod_match_report(
         flow.lines
     };
     let sidebar_y = paper.sidebar.first().map_or(0xbb, |l| l.y);
-    // Languages: German prose in every language, written as the German game writes it.
-    let report = bmp_i18n::with_language(None, || {
-        crate::match_report::write(
-            state,
-            rt,
-            rng,
-            m,
-            env.fmt,
-            dominance,
-            &|line| (env.headline_width)(line) <= SIDEBAR_WIDTH,
-            &|text| {
-                lines(text)
-                    .last()
-                    .is_none_or(|l| l.y < sidebar_y - LINE_HEIGHT - 1)
-            },
-        )
-    });
+    let report = crate::match_report::write(
+        state,
+        rt,
+        rng,
+        m,
+        env.fmt,
+        dominance,
+        &|line| (env.headline_width)(line) <= SIDEBAR_WIDTH,
+        &|text| {
+            lines(text)
+                .last()
+                .is_none_or(|l| l.y < sidebar_y - LINE_HEIGHT - 1)
+        },
+    );
     paper.body = lines(&report.body);
     paper.headline = report.headline;
     report.outcome
@@ -2215,6 +2212,38 @@ mod tests {
         );
         assert_eq!(rng, Rng::new(5));
         assert_eq!(rt, before);
+    }
+
+    #[test]
+    fn report_language_preserves_match_facts_and_random_stream() {
+        let run = || {
+            let (s, mut rt) = home_win();
+            rt.mod2026 = true;
+            let mut rng = Rng::new(5);
+            let paper = newspaper_generate(&s, &mut rt, &mut rng, 0, 0, &env(&narrow)).unwrap();
+            (paper, rng, rt.report_texts)
+        };
+        let (original, random, history) = run();
+        for (lang, po, result) in [
+            ("en", include_str!("../../../translations/en.po"), "VICTORY"),
+            (
+                "it",
+                include_str!("../../../translations/it.po"),
+                "VITTORIA",
+            ),
+        ] {
+            let catalog = bmp_i18n::Catalog::from_po(lang, &[po]).unwrap();
+            let (paper, rng, used) =
+                bmp_i18n::with_language(Some(Box::leak(Box::new(catalog))), run);
+            assert_eq!(rng, random);
+            assert_eq!(history, used);
+            assert_eq!(paper.photo, original.photo);
+            assert_eq!(paper.teams, original.teams);
+            assert_ne!(paper.headline, original.headline, "{result}");
+            assert!(paper.headline.iter().all(|l| !l.is_empty()));
+            assert!(!paper.body.is_empty());
+            assert!(paper.body.iter().all(|l| !l.text.contains(&b'{')));
+        }
     }
 
     #[test]

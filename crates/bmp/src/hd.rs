@@ -3,9 +3,13 @@ pub(crate) mod charts;
 pub(crate) mod crests;
 mod facilities;
 pub(crate) mod match_card;
-mod office_art;
+pub(crate) mod office_art;
 pub(crate) mod pixel2;
-mod typeface;
+mod scoreboard;
+pub(crate) mod celebration;
+mod medics;
+pub(crate) mod wide;
+pub(crate) mod typeface;
 use crate::{
     display::{DISPLAY_W, DisplayFrame},
     video::{Vga, WIDTH, write_rgb_png},
@@ -27,12 +31,22 @@ pub fn scale(width: u32, height: u32) -> usize {
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 struct Ink {
+    tone: TextTone,
     id: u16,
     phase: u16,
     step: u16,
     next: u8,
     y: u8,
     colour: u8,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub(crate) enum TextTone {
+    #[default]
+    Palette,
+    Midfield,
+    Forward,
+    Offer,
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -45,11 +59,21 @@ pub struct Cell {
     height: u8,
     ink: Ink,
     shadow: Ink,
-    cursor: u8,
+    pub(crate) cursor: u8,
     under_cursor: [u8; 4],
 }
 
 impl Cell {
+    pub(crate) fn set_text_tone(&mut self, tone: TextTone) {
+        self.ink.tone = tone;
+    }
+    pub(crate) fn offer_bar() -> Self {
+        Self {
+            sheet: 1,
+            background: 8,
+            ..Default::default()
+        }
+    }
     pub fn press_photo(number: u16, x: i16, y: i16, w: i16, h: i16) -> Self {
         Self {
             width: w as u16,
@@ -264,9 +288,19 @@ const WINNER_BASE: u8 = 57;
 const KRON: u8 = WINNER_BASE + 5;
 const CURSOR: usize = KRON as usize + 1;
 pub(crate) const TITLE_SCREEN: u8 = (CURSOR + 1) as u8;
-const SHEET_COUNT: usize = TITLE_SCREEN as usize + 1;
+pub(crate) const GRAPHICS_ICON:u8=TITLE_SCREEN+1;
+pub(crate) const GRAPHICS_SWITCHES: u8 = GRAPHICS_ICON + 1;
+pub(crate) const SWITCH_TEXT: [&str; 7] = ["BMP","HD","4:3","16:9","DE","EN","IT"];
+const SHEET_COUNT: usize = GRAPHICS_SWITCHES as usize + 1;
 const MOD_PHOTO: u8 = 230;
 const MATCH_SCENE: u8 = 231;
+pub(crate) const END_SCREEN: u8 = 244;
+
+pub(crate) fn stretcher_cell(x:i16,y:i16,phase:i16)->Cell {
+    let mut cell=Cell::asset(MATCH_SCENE,(220-bmp_formats::tore::VIEW_SCREEN_X+x) as usize,(89-5+y) as usize);
+    cell.width=phase as u16+1;
+    cell
+}
 
 pub(crate) fn scene_region(g: &mut crate::gfx::Gfx, screen: crate::gfx::BitmapId, y: i16) {
     use bmp_formats::tore::{VIEW_HEIGHT, VIEW_SCREEN_X, VIEW_WIDTH};
@@ -305,12 +339,17 @@ pub fn sprite(n: u16, width: u16, height: u16) -> Vec<Cell> {
         50..=54 => WINNER_BASE + (n - 50) as u8,
         _ => n as u8,
     };
+    let portrait_limit = if n == 0 && crate::package::active() {
+        1229
+    } else {
+        office_art::ORIGINAL_WIDTH
+    };
     let mut cells = Vec::with_capacity(width as usize * height as usize);
     for y in 0..height as usize {
         for x in 0..width as usize {
             let keep = match n {
                 // The Mod 2026 sheet appends more portraits after the four originals.
-                0 => x >= office_art::ORIGINAL_WIDTH || x % 41 == 40 || y >= 40,
+                0 => x >= portrait_limit || x % 41 == 40 || y >= 40,
                 // Sheet 8 also contains the original pitch and stretcher animation.
                 8 => {
                     !((102..142).contains(&y) && (1..163).contains(&x)
@@ -530,6 +569,7 @@ pub fn letters(cols: &[Column], fg: u8, bg: u8, bits: &[u8], heading_shadow: boo
                     next: col.next,
                     y: (i / cols.len()) as u8,
                     colour: fg,
+                    tone: TextTone::Palette,
                 }
             } else {
                 Ink::default()
@@ -589,6 +629,9 @@ fn columns_follow_the_letters() {
 
 struct Atlas {
     crests: crests::Cache,
+    wings: Option<sk::Pixmap>,
+    icon_package: usize,
+    portrait_mask: u32,
     photo: Option<press::Photo>,
     scale: usize,
     sheets: Vec<Option<sk::Pixmap>>,
@@ -687,6 +730,7 @@ impl Atlas {
             (35, crate::assets::svg("manager.svg")),
             (37, crate::assets::svg("quit.svg")),
             (CURSOR, crate::assets::svg("cursor.svg")),
+            (GRAPHICS_ICON as usize, include_str!("hd/graphics.svg")),
         ] {
             let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).expect("embedded SVG");
             let size = tree.size().to_int_size();
@@ -709,6 +753,9 @@ impl Atlas {
             }
             if matches!(id, 23 | 24 | 25 | 34 | 35) {
                 office_art::stone_frame(&mut image, id, scale);
+            }
+            if id == 33 {
+                sheets[GRAPHICS_SWITCHES as usize] = Some(typeface::switches(&image, scale));
             }
             typeface::labels(&mut image, id, scale);
             if id == 37 {
@@ -752,6 +799,9 @@ impl Atlas {
         Self {
             scale,
             crests: Default::default(),
+            wings: None,
+            icon_package: bmp_game::mod2026::package_index(),
+            portrait_mask: 0b1111,
             photo: None,
             sheets,
             masks,
@@ -822,6 +872,7 @@ pub fn settings_file(data: &Path) -> PathBuf {
 
 /// The view `file` remembers (`true` = HD); `None` before the first choice.
 pub fn remembered(file: &Path) -> Option<bool> {
+    if let Some(i)=crate::settings::current(){return i.get("Grafik","ansicht").map(|v|v!="Classic");}
     let text = std::fs::read_to_string(file).ok()?;
     Some(text.trim() == "Modern")
 }
@@ -829,8 +880,16 @@ pub fn remembered(file: &Path) -> Option<bool> {
 /// Remembers the view in `file`.
 pub fn remember(file: &Path, modern: bool) {
     let name = if modern { "Modern" } else { "Classic" };
+    if crate::settings::change(|i|i.set("Grafik","ansicht",name)){return;}
     if let Err(e) = std::fs::write(file, name) {
         eprintln!("{}: {e}", file.display());
+    }
+}
+
+fn scanline_preview(rgb:&mut [u8],w:usize,s:usize) {
+    for (y,row) in rgb.chunks_exact_mut(w*3).enumerate() {
+        let coverage=((y%s+1)*2).saturating_sub(s).min(2);
+        for c in row {*c=(usize::from(*c)*(255-26*coverage)/255) as u8;}
     }
 }
 
@@ -840,9 +899,12 @@ pub struct View {
     pub(crate) options: pixel2::Settings,
     pub(crate) playback: Option<pixel2::Playback>,
     pub(crate) smooth: bool,
+    pub(crate) fullscreen:bool,
+    pub(crate) scanlines:bool,
     pub(crate) classic_scene: bool,
     scene_image: Option<sk::Pixmap>,
     card: Option<match_card::Card>,
+    wide: wide::Wide,
     pub modern: bool,
     pub capture: Option<usize>,
     settings: Option<PathBuf>,
@@ -859,6 +921,18 @@ impl View {
         self.last = None;
     }
 
+    // Crest cells refer to the same slot numbers in every package. Invalidate
+    // the frame comparison, but retain shared artwork, glyphs and portraits.
+    pub(crate) fn package_changed(&mut self) {
+        self.last = None;
+        if let Some(atlas) = &mut self.atlas {
+            atlas.portrait_mask = 0b1111;
+            for id in [36, 57, 58, 59, 60, 61] {
+                atlas.sheets[id] = None;
+            }
+        }
+    }
+
     pub fn new(data: &Path, enabled: bool) -> Self {
         let capture = std::env::var("BMP_HD_SHOTS")
             .ok()
@@ -866,19 +940,23 @@ impl View {
             .map(|v| v.clamp(3, 12));
         let settings = enabled.then(|| settings_file(data));
         let available = (capture.is_some() || enabled) && crate::assets::available(enabled);
-        let modern = capture.is_some()
+        let modern = crate::package::hd_only()
+            || (crate::package::active() && settings.as_deref().and_then(remembered).is_none())
+            || capture.is_some()
             || settings
                 .as_deref()
                 .is_some_and(|path| remembered(path) == Some(true));
         Self {
             available,
             venue: Default::default(),
-            options: pixel2::Settings::read(data),
+            options: crate::settings::current().map(|i|pixel2::Settings::parse(&i.section("Pixel-HD"))).unwrap_or_else(||pixel2::Settings::read(data)),
             playback: None,
             smooth: true,
+            fullscreen:false,scanlines:false,
             classic_scene: false,
             scene_image: None,
             card: None,
+            wide: Default::default(),
             modern: modern && available,
             capture,
             settings,
@@ -893,7 +971,7 @@ impl View {
     }
 
     pub(crate) fn scene_visible(&self) -> bool {
-        self.modern && self.scene_image.is_some()
+        self.available && self.scene_image.is_some()
     }
 
     pub(crate) fn close_scene(&mut self) {
@@ -910,34 +988,94 @@ impl View {
         false
     }
 
-    /// Whether `frame` is shown in HD: in the HD view every frame, in the original look only
-    /// the title screen the game starts with.
+    /// Whether `frame` is shown in HD: in the HD view every frame, in Classic the title and optional HD scene layer.
     pub fn shows(&self, frame: &DisplayFrame) -> bool {
         self.modern
             || (self.available
                 && frame.art[..WIDTH * frame.height / 2]
                     .iter()
-                    .any(|cell| cell.sheet == TITLE_SCREEN))
+                    .any(|cell| cell.sheet == TITLE_SCREEN ||
+                        (!self.classic_scene && self.scene_image.is_some() && cell.sheet == MATCH_SCENE)))
     }
 
     /// Switches between the original look and HD and remembers the choice.
     pub fn toggle(&mut self) {
-        if !self.available {
+        if !self.available || crate::package::hd_only() {
             return;
         }
         self.modern = !self.modern;
+        self.wide.reset_pointer();
+        self.last = None;
         if let Some(path) = &self.settings {
             remember(path, self.modern);
         }
     }
 
+    pub(crate) fn load_graphics(&mut self){
+        let Some(path)=&self.settings else{return};
+        let s=crate::settings::current().map(|i|i.section("Grafik")).unwrap_or_else(||std::fs::read_to_string(path.with_file_name("Grafik.ini")).unwrap_or_default());
+        for line in s.lines() {
+            match line {
+                "ratio=16:9"=>self.wide.enabled=true,
+                "zwischenbilder=0"=>self.smooth=false,
+                "vollbild=1"=>self.fullscreen=true,
+                "scanlines=1"=>self.scanlines=true,
+                "stadion=0"=>self.options.individual=false,
+                "szenen=BMP" if !crate::package::hd_only()=>self.classic_scene=true,
+                _=>{}
+            }
+        }
+    }
+
+    pub(crate) fn save_graphics(&self){
+        let Some(path)=&self.settings else{return};
+        let content=format!("vollbild={}\nscanlines={}\nstadion={}\nszenen={}\n",
+            self.fullscreen as u8,self.scanlines as u8,self.options.individual as u8,
+            if self.classic_scene {"BMP"} else {"HD"});
+        if crate::settings::change(|i|{
+            for (k,v) in content.lines().filter_map(|l|l.split_once('=')){i.set("Grafik",k,v);}
+            i.set("Grafik","ratio",if self.wide.enabled{"16:9"}else{"4:3"});
+            i.set("Grafik","zwischenbilder",if self.smooth{"1"}else{"0"});
+        }){return;}
+        if let Err(e)=std::fs::write(path.with_file_name("Grafik.ini"),content){eprintln!("Grafik.ini: {e}");}
+    }
+
+    pub(crate) fn carousel_edges(&mut self, codes:[u8;2]) {
+        self.wide.neighbours=codes;
+    }
+
+    pub fn widescreen(&self) -> bool {
+        self.modern && self.wide.enabled
+    }
+
+    pub fn toggle_aspect(&mut self) {
+        if self.modern && self.available {
+            self.wide.enabled = !self.wide.enabled;
+            self.wide.reset_pointer();
+            self.last = None;
+        }
+    }
+
+    pub fn mouse(&mut self,x:i32,y:i32) -> (i32,i32,bool) {
+        if self.widescreen() { self.wide.mouse(x,y) } else { (x,y,false) }
+    }
+
+    pub fn output_width(&self,s:usize) -> usize {
+        if self.widescreen() { (wide::WIDE*s+1)/3 } else { WIDTH*s }
+    }
+
     pub fn save(&mut self, frame: &DisplayFrame, dir: &Path, name: &str) -> std::io::Result<()> {
         let s = self.capture.unwrap();
         let dest = dir.join(format!("{name}-hd.png"));
-        let w = WIDTH * s;
+        let w = self.output_width(s);
         let h = frame.height * s / 2;
         if self.shows(frame) {
-            return write_rgb_png(&dest, w as u32, h as u32, self.render(frame, s));
+            let lines=self.scanlines;
+            let image=self.render(frame,s);
+            if !lines {return write_rgb_png(&dest,w as u32,h as u32,image);}
+            let mut rgb=image.to_vec();
+            scanline_preview(&mut rgb,w,s);
+            return write_rgb_png(&dest,w as u32,h as u32,&rgb);
         }
         let mut rgb = Vec::with_capacity(w * h * 3);
         let colours = frame.dac.map(|c| c.map(Vga::dac_to_rgb8));
@@ -947,14 +1085,41 @@ impl View {
                 rgb.extend_from_slice(&colours[pixel as usize]);
             }
         }
+        if self.scanlines {scanline_preview(&mut rgb,w,s);}
         write_rgb_png(&dest, w as u32, h as u32, &rgb)
     }
 
+    pub(crate) fn notice(&mut self, saved: Option<crate::gfx::BitmapId>) {
+        self.wide.notice = saved;
+    }
+
+    pub(crate) fn prepare_windows(&mut self, frame: &DisplayFrame, g: &crate::gfx::Gfx, ui: &crate::gfx::Ui) {
+        if self.widescreen() {
+            self.wide.prepare(frame, g, ui);
+        }
+    }
+
     pub fn render(&mut self, frame: &DisplayFrame, s: usize) -> &[u8] {
+        let wide = self.widescreen();
+        if wide && self.wide.backdrop.is_some() {
+            self.flat(frame, s);
+            self.wide.capture(&self.rgb, s);
+        }
+        let backdrop = self.wide.backdrop.take();
+        let base = backdrop.as_deref().filter(|_|wide).unwrap_or(frame);
+        let light = self.flat(base, s);
+        if wide {
+            return self.wide.compose(&self.rgb,base,s,self.atlas.as_mut().unwrap(),light,self.card.as_mut());
+        }
+        &self.rgb
+    }
+
+    fn flat(&mut self, frame: &DisplayFrame, s: usize) -> u32 {
         if self.atlas.as_ref().is_none_or(|a| a.scale != s) {
             self.atlas = Some(Atlas::new(s));
             self.last = None;
         }
+        let card_width = self.output_width(s) as u32;
         let atlas = self.atlas.as_mut().unwrap();
         // A sheet is rasterized once per scale, on first use. Some cells have
         // a second layer (e.g. floodlights) installed with the base image.
@@ -962,12 +1127,29 @@ impl View {
             .card
             .as_mut()
             .filter(|_| frame.art[0].sheet == match_card::SHEET)
-            .map(|card| card.image(s as u32));
+            .map(|card| card.image(s as u32, card_width));
         let mut needed = [false; SHEET_COUNT];
         for cell in &frame.art[..WIDTH * frame.height / 2] {
+            if cell.sheet == office_art::PORTRAITS {
+                let slot = u32::from(cell.x) / 41;
+                if slot < 30 && atlas.portrait_mask & (1 << slot) == 0 {
+                    if let Some(img) = crate::package::portrait(slot + 1) {
+                        let sheet = atlas.sheets[office_art::PORTRAITS as usize].as_mut().unwrap();
+                        office_art::put_face(sheet, s as u32, slot, &img);
+                    }
+                    atlas.portrait_mask |= 1 << slot;
+                }
+            }
             if let Some(flag) = needed.get_mut(cell.sheet as usize) {
                 *flag = true;
             }
+        }
+        // The office icons have localized competition names. Defer rebuilding
+        // them until the office is actually shown after selecting a club.
+        let package = bmp_game::mod2026::package_index();
+        if (needed[3] || needed[5]) && atlas.icon_package != package {
+            atlas.sheets[3] = Some(office_art::icons(s));
+            atlas.icon_package = package;
         }
         for (id, used) in needed.into_iter().enumerate() {
             if used && atlas.sheets[id].is_none() {
@@ -982,23 +1164,53 @@ impl View {
         }
         let colours = frame.dac.map(|c| c.map(Vga::dac_to_rgb8));
         let light = colours[..32].iter().flatten().copied().max().unwrap_or(0) as u32;
+        let scene_only = !self.modern && !self.classic_scene && self.scene_image.is_some()
+            && frame.art[..WIDTH*frame.height/2].iter().any(|c|c.sheet==MATCH_SCENE);
+        let desk = !scene_only && wide::office(frame);
         let previous = self
             .last
             .as_ref()
-            .filter(|old| old.height == frame.height && old.dac == frame.dac);
+            .filter(|old| old.height == frame.height && old.dac == frame.dac && wide::office(old) == desk);
         let stride = WIDTH * s * 3;
         self.rgb.resize(stride * frame.height / 2 * s, 0);
         for i in 0..WIDTH * frame.height / 2 {
-            let cell = frame.art[i];
             let (x, y) = (i % WIDTH, i / WIDTH);
-            let offset = y * 2 * DISPLAY_W + x * 2;
+            // Center the desk furniture around row 75. Keep the cursor in screen space.
+            let sy = match (desk, x, y) {
+                (true, 12..=57 | 183..=228, 50..=98) => y + 4,
+                (true, 59..=182, 47..=101) => y + 1,
+                (true, 59..=182, 102) => 47,
+                _ => y,
+            };
+            let source = sy * WIDTH + x;
+            let mut cell = frame.art[source];
+            // Static trim is already centered in desk.svg. Only the dynamic
+            // layers (including text drawn over stone) need repositioning.
+            if desk && cell.sheet == 23 && sy != y {
+                cell.y = (y - 41) as _;
+            }
+            cell.cursor = frame.art[i].cursor;
+            let offset = sy * 2 * DISPLAY_W + x * 2;
             if let Some(old) = previous
                 && cell.sheet != MATCH_SCENE
-                && old.art[i] == cell
+                && old.art[source] == frame.art[source]
+                && old.art[i].cursor == cell.cursor
                 && old.pixels[offset..offset + 2] == frame.pixels[offset..offset + 2]
                 && old.pixels[offset + DISPLAY_W..offset + DISPLAY_W + 2]
                     == frame.pixels[offset + DISPLAY_W..offset + DISPLAY_W + 2]
             {
+                continue;
+            }
+            if scene_only && (cell.sheet != MATCH_SCENE || cell.cursor != 0) {
+                // Sample the original 2x framebuffer for the entire surrounding UI.
+                for dy in 0..s {
+                    let start=(y*s+dy)*stride+x*s*3;
+                    for dx in 0..s {
+                        let j=start+dx*3;
+                        let index=frame.pixels[offset+dy*2/s*DISPLAY_W+dx*2/s];
+                        self.rgb[j..j+3].copy_from_slice(&colours[index as usize]);
+                    }
+                }
                 continue;
             }
             if cell.sheet == TITLE_SCREEN {
@@ -1076,7 +1288,12 @@ impl View {
                 layer(ink).map(|(mask, colour, ink)| {
                     let colour = match selected {
                         true => tint([13, 23, 45]),
-                        false => calm(colour, light, false),
+                        false => match ink.tone {
+                            TextTone::Palette => calm(colour, light, false),
+                            TextTone::Midfield => tint([196, 184, 145]),
+                            TextTone::Forward => tint([255, 203, 110]),
+                            TextTone::Offer => tint([255, 255, 255]),
+                        },
                     };
                     (mask, colour, ink)
                 })
@@ -1140,7 +1357,10 @@ impl View {
                         let sx = cell.x as usize * 4 + (dx * 4 + 2) / s;
                         let sy = cell.y as usize * 4 + (dy * 4 + 2) / s;
                         let p = img.pixels()[sy * img.width() as usize + sx];
-                        tint([p.red(), p.green(), p.blue()])
+                        let pitch=[p.red(),p.green(),p.blue()];
+                        tint(if !(1..=4).contains(&cell.width) {pitch} else {
+                            medics::pixel(sx as i32-151*4,sy as i32-84*4,cell.width as u8-1).unwrap_or(pitch)
+                        })
                     } else if charts::is_chart(cell) {
                         tint(charts::pixel(cell, dx, dy, s))
                     } else if cell.sheet == 4 {
@@ -1210,7 +1430,7 @@ impl View {
                                     / 255) as u8;
                         }
                     }
-                    if cell.cursor != 0 {
+                    if cell.cursor != 0 && !(self.modern && self.wide.enabled) {
                         let k = (cell.cursor - 1) as usize;
                         let cursor = atlas.sheets[CURSOR].as_ref().unwrap();
                         let j = (k / 11 * s + dy) * 11 * s + k % 11 * s + dx;
@@ -1229,6 +1449,6 @@ impl View {
         } else {
             self.last = Some(frame.clone());
         }
-        &self.rgb
+        light
     }
 }

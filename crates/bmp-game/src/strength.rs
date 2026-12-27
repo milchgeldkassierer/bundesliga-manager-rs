@@ -19,9 +19,9 @@ pub struct Group {
 }
 
 /// The league groups of the strength recomputation, in slot order.
-pub struct Grouping(pub &'static [Group]);
+pub struct Grouping<'a>(pub &'a [Group]);
 
-impl Grouping {
+impl Grouping<'_> {
     /// Group of German club `i`.
     pub fn group(&self, i: usize) -> usize {
         self.0
@@ -87,7 +87,7 @@ pub const MOD2026: Grouping = Grouping(&[
 ]);
 
 /// The grouping for the data in use: [`MOD2026`] on Mod 2026 data, else [`ORIGINAL`].
-pub fn grouping(mod2026: bool) -> &'static Grouping {
+pub fn grouping(mod2026: bool) -> &'static Grouping<'static> {
     // MOD2026: mod data keeps the generator's grouping when the team editor saves.
     if mod2026 { &MOD2026 } else { &ORIGINAL }
 }

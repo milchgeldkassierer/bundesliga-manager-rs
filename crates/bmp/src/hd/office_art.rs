@@ -4,7 +4,7 @@ use bmp_i18n::text_str;
 
 // 4 and 5 are reserved for dynamic panels and disabled buttons in Cell.
 pub(super) const TITLE: u8 = 6;
-pub(super) const PORTRAITS: u8 = 7;
+pub(crate) const PORTRAITS: u8 = 7;
 pub(super) const ORIGINAL_WIDTH: usize = 41 * 4 - 1;
 
 const FACES: [&str; 4] = [
@@ -16,21 +16,54 @@ const FACES: [&str; 4] = [
 
 pub(super) fn portraits(scale: usize) -> sk::Pixmap {
     let s = scale as u32;
-    let mut sheet = sk::Pixmap::new(ORIGINAL_WIDTH as u32 * s, 40 * s).unwrap();
-    for (i, face) in FACES.iter().enumerate() {
-        let portrait = &crate::assets::image(face);
-        paint(
-            &mut sheet,
-            portrait,
-            [0, 0, portrait.width(), portrait.height()],
-            [i as u32 * 41 * s, 0, 40 * s, 40 * s],
-        );
+    let width = if crate::package::active() {
+        1229
+    } else {
+        ORIGINAL_WIDTH as u32
+    };
+    // Second row for the square new-game slots. The office retains its original crop.
+    let rows = if crate::package::active() { 78 } else { 40 };
+    let mut sheet = sk::Pixmap::new(width * s, rows * s).unwrap();
+    // The slot blit starts at column 1 and transfers 39 x 40 cells.
+    // Keep an opaque inner lip on all four sides, even at fractional window scales.
+    sheet.fill(sk::Color::from_rgba8(5, 9, 31, 255));
+    for (i,name) in FACES.iter().enumerate() {
+        put_face(&mut sheet,s,i as u32,&crate::assets::image(name));
     }
     sheet
 }
 
+pub(super) fn put_face(sheet: &mut sk::Pixmap, s: u32, i: u32, portrait: &sk::Pixmap) {
+    let inset = s.div_ceil(3);
+    let rows = sheet.height()/s;
+    if rows > 40 {
+        paint(
+            sheet,
+            portrait,
+            [0, 0, portrait.width(), portrait.height()],
+            [i * 41 * s, 40 * s, 38 * s, 38 * s],
+        );
+    }
+    let side = 39 * s - 2 * inset;
+    let mut tile = sk::Pixmap::new(side, side).unwrap();
+    paint(
+        &mut tile,
+        portrait,
+        [0, 0, portrait.width(), portrait.height()],
+        [0, 0, side, side],
+    );
+    sheet.draw_pixmap(
+        ((i * 41 + 1) * s + inset) as i32,
+        ((40 * s - side) / 2) as i32,
+        tile.as_ref(),
+        &Default::default(),
+        sk::Transform::identity(),
+        None,
+    );
+}
+
 // Use the source rectangle only, so the filter never samples adjacent symbols.
-pub(super) fn paint(
+pub(crate) fn paint(
     target: &mut sk::Pixmap,
     source: &sk::Pixmap,
     [sx, sy, sw, sh]: [u32; 4],
@@ -81,6 +114,31 @@ pub(super) fn paint(
         ),
         None,
     );
+}
+
+// Extend the pitch behind the unchanged wordmark. Reuse strips of clean turf
+// below the gold lettering and both horizontal stone edges of the source.
+pub(super) fn wings(scale:usize)->sk::Pixmap {
+    let source=crate::assets::image("title.webp");
+    let width=source.width() as usize;
+    let mut extra=sk::Pixmap::new(726,293).unwrap();
+    for (i,p) in extra.pixels_mut().iter_mut().enumerate() {
+        let (x,y)=(i%726,206+i/726);
+        let (u,v)=if (228..474).contains(&y) {
+            let band=(y-228)/41;
+            let row=(y-228)%41;
+            let v=428+if band%2==0 {row} else {40-row};
+            let u=80+(band*197+x)%1080;
+            (u,v)
+        } else {
+            (100+x,y)
+        };
+        *p=source.pixels()[v*width+u];
+    }
+    let mut out=sk::Pixmap::new(((super::wide::WIDE-320*3)*scale+1) as u32/3,41*scale as u32).unwrap();
+    let dst=[0,0,out.width(),out.height()];
+    paint(&mut out,&extra,[0,0,726,293],dst);
+    out
 }
 
 pub(super) fn title(scale: usize) -> sk::Pixmap {
@@ -143,21 +201,21 @@ pub(super) fn stone_frame(frame: &mut sk::Pixmap, id: usize, scale: usize) {
             23 => {
                 !(5..235).contains(&u)
                     || !(1..67).contains(&v)
-                    || (16..55).contains(&u) && (18..58).contains(&v)
-                    || (187..225).contains(&u) && (19..57).contains(&v)
-                    || (67..173).contains(&u) && (7..22).contains(&v)
-                    || (61..179).contains(&u) && (48..62).contains(&v)
-                    || (61..181).contains(&u) && (24..45).contains(&v)
+                    || (16..55).contains(&u) && (14..54).contains(&v)
+                    || (187..225).contains(&u) && (15..53).contains(&v)
+                    || (67..173).contains(&u) && (6..21).contains(&v)
+                    || (61..179).contains(&u) && (47..61).contains(&v)
+                    || (61..181).contains(&u) && (23..44).contains(&v)
             }
             34 => {
                 v >= 65
                     || ((5..11).contains(&u) || (299..305).contains(&u)) && (10..44).contains(&v)
                     || (12..299).contains(&u) && (6..48).contains(&v)
-                    || (77..234).contains(&u) && (48..62).contains(&v)
+                    || (77..233).contains(&u) && (49..61).contains(&v)
             }
             35 => {
                 (10..48).contains(&u) && (9..47).contains(&v)
-                    || (9..48).contains(&u) && (65..105).contains(&v)
+                    || (10..48).contains(&u) && (65..103).contains(&v)
                     || (7..51).contains(&u) && (115..129).contains(&v)
             }
             _ => (8..42).contains(&u) && (8..33).contains(&v),
@@ -174,7 +232,7 @@ pub(super) fn stone_frame(frame: &mut sk::Pixmap, id: usize, scale: usize) {
 }
 
 // Labels belong to their original cells. Render them separately at output size.
-const LABELS: [&str; 46] = [
+pub(crate) const LABELS: [&str; 46] = [
     "",
     "",
     "",
@@ -261,7 +319,7 @@ pub(super) fn icons(scale: usize) -> sk::Pixmap {
     atlas.fill(sk::Color::from_rgba8(0, 0, 81, 255));
     // i18n: asked LABELS
     for (idx, &label) in LABELS.iter().enumerate() {
-        let label = text_str!(label);
+        let label = crate::package::profile::icon(idx).unwrap_or_else(|| text_str!(label));
         let motif = match idx {
             12..=14 => 14,
             15..=17 | 27..=30 => 15,
@@ -470,5 +528,26 @@ fn office_assets() {
                 .unwrap();
         }
         get(25).save_png(path.join("Rahmen-aktiv.png")).unwrap();
+    }
+}
+
+#[test]
+fn faces_have_a_clean_lower_edge() {
+    for s in [3usize, 5, 9] {
+        let atlas = portraits(s);
+        let edge = sk::PremultipliedColorU8::from_rgba(5, 9, 31, 255).unwrap();
+        for n in 0..4 {
+            let x = (n * 41 + 1) * s;
+            let row = (40 * s - 1) * atlas.width() as usize;
+            assert!(
+                atlas.pixels()[row + x..row + x + 39 * s]
+                    .iter()
+                    .all(|p| *p == edge)
+            );
+            assert_ne!(
+                atlas.pixels()[20 * s * atlas.width() as usize + x + 19 * s],
+                edge
+            );
+        }
     }
 }

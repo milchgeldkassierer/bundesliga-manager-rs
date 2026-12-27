@@ -107,7 +107,9 @@ const MOD2026_TROPHIES: [&[u8]; 5] = [
 fn trophies() -> [&'static [u8]; 5] {
     // MOD2026: a mod game names the European cups' trophies by the cups' real names.
     if is_mod2026() {
-        MOD2026_TROPHIES
+        let mut labels = MOD2026_TROPHIES;
+        labels[1] = crate::package::profile::short_cup(labels[1]);
+        labels
     } else {
         TROPHIES
     }
@@ -152,6 +154,9 @@ const MOD2026_LEAGUE_PHASE: &[u8] = b"Ligaphase ";
 /// MOD2026: the mod's names for stages 1 and 2.
 pub(crate) fn dfb_stage(i: usize) -> &'static [u8] {
     match i {
+        7 if crate::package::profile::active().is_some() => {
+            crate::package::profile::short_cup(DFB_STAGES[7])
+        }
         1 | 2 if is_mod2026() => text!(MOD2026_DFB_STAGES[i - 1]),
         _ => text!(DFB_STAGES.get(i).copied().unwrap_or(b"")),
     }
@@ -182,7 +187,9 @@ pub(crate) fn cup_names() -> [&'static [u8]; 4] {
         CUP_NAMES
     };
     // i18n: asked CUP_NAMES, MOD2026_CUP_NAMES
-    names.map(|name| text!(name))
+    let mut labels = names.map(|name| text!(name));
+    labels[0] = crate::package::profile::cup(labels[0]);
+    labels
 }
 
 /// `UI[120..131)`: the stage texts followed by the competition names, as
@@ -930,7 +937,10 @@ pub fn screen_manager_history(
     host.set_font(1);
     text_at(
         host,
-        text!(HISTORY_HEADER),
+        crate::package::profile::caption(
+            crate::package::profile::CupText::History,
+            text!(HISTORY_HEADER),
+        ),
         10 - 3 * i16::from(GAME_OPTION_B == 3),
         0x11,
         0xb,

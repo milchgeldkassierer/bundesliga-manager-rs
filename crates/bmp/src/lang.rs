@@ -49,11 +49,17 @@ fn file(code: &str) -> Option<PathBuf> {
     let beside = std::env::current_exe()
         .ok()
         .and_then(|exe| Some(exe.parent()?.join("translations")));
-    [Some(PathBuf::from("translations")), beside]
-        .into_iter()
-        .flatten()
-        .map(|dir| dir.join(&name))
-        .find(|path| path.is_file())
+    [
+        std::env::current_exe()
+            .ok()
+            .map(|p| p.with_file_name("data/texts")),
+        Some(PathBuf::from("translations")),
+        beside,
+    ]
+    .into_iter()
+    .flatten()
+    .map(|dir| dir.join(&name))
+    .find(|path| path.is_file())
 }
 
 /// The catalogue of language `code`: from its file when there is one, else the embedded
@@ -71,7 +77,12 @@ pub fn load(code: &str) -> Result<Option<Catalog>, String> {
     if let Some(path) = file(code) {
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        return Catalog::from_po(code, &[&text])
+        // Merge overrides over the built-in catalogue so older files keep new entries.
+        let base = EMBEDDED
+            .iter()
+            .find(|(lang, _)| *lang == code)
+            .map_or("", |(_, po)| *po);
+        return Catalog::from_po(code, &[base, &text])
             .map(Some)
             .map_err(|e| format!("{}: {e}", path.display()));
     }
@@ -119,6 +130,7 @@ pub fn settings_file(data: &Path) -> PathBuf {
 
 /// The language code `file` remembers; `None` before the first choice.
 fn remembered(file: &Path) -> Option<String> {
+    if let Some(i)=crate::settings::current(){return i.get("Start","sprache").map(str::to_owned);}
     let text = std::fs::read_to_string(file).ok()?;
     let code = text.trim();
     (!code.is_empty()).then(|| code.to_string())
@@ -154,6 +166,7 @@ pub fn recall(file: PathBuf) {
 /// The player's choice on the first screen: selects `code` and remembers it.
 pub fn choose(code: &str) -> Result<(), String> {
     switch(code)?;
+    if crate::settings::change(|i|i.set("Start","sprache",code)){return Ok(());}
     if let Some(file) = SETTINGS.lock().unwrap().as_ref()
         && let Err(e) = std::fs::write(file, code)
     {

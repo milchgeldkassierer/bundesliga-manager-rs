@@ -12353,3 +12353,873 @@ msgstr ""
 msgctxt "bmp_game::stats"
 msgid "Rückenprobleme"
 msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} überrollte {b} mit {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} siegte gegen {b} klar mit {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} schlug {b} knapp mit {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} drehte das Spiel gegen {b} und siegte {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} und {b} blieben torlos."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} erkämpfte gegen {b} ein {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} gab die Führung gegen {b} noch her. Endstand {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} unterlag {b} knapp mit {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Trotz Führung verlor {a} gegen {b} mit {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} verlor gegen {b} mit {e}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} kassierte gegen {b} eine {e}-Pleite."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} war als Spitzenreiter angetreten."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} stand vor Anpfiff im Tabellenkeller."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Lange blieb es torlos."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} traf früh zum {r} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} eröffnete den Torreigen ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} glich zum {r} aus ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} rettete das {r} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} traf zur Führung ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} entschied das Spiel ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} erhöhte auf {r} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} legte das {r} nach ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} verkürzte auf {r} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} gelang nur das Ehrentor zum {r} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} legte sofort nach ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} antwortete umgehend ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} schnürte einen Doppelpack ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} traf erneut ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Joker {sc} stach ({min}., {r})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{side} traf mehrfach zum {r} ({times})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} vergab eine Chance ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} verpasste die Führung ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} vergab eine gute Gelegenheit ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} hätte erhöhen können ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} ließ eine Chance aus ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Torlos ging es in die Kabinen."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Zur Pause stand es {hz}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} führte zur Pause mit {hf}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} führte zur Pause mit {hf}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Rot für {who} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Gelb-Rot für {who} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Platzverweis für {b} ({min}.)."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Verletzung bei {a} ({min}., {who})."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Der Schiedsrichter musste oft Gelb zeigen."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} blieb ohne Karte."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Der Sieg war verdient."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Ein Spiel auf Augenhöhe."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} hatte das Glück auf seiner Seite."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} war die bessere Mannschaft."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Das Spiel hätte auch anders ausgehen können."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} fehlte das Glück im Abschluss."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} ließ zwei Punkte liegen."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Das Remis ging in Ordnung."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Ein glücklicher Punkt für {a}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{x} ragte heraus."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{x} erwischte einen schwachen Tag."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} lobte die Mannschaft."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} atmete auf."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} konnte mit dem Punkt leben."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} ärgerte sich über den Ausgleich."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} forderte eine Reaktion."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} fand deutliche Worte."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{n} Zuschauer sahen einen Heimsieg."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{n} Zuschauer sahen ein Remis."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Enttäuschung bei den {n} Zuschauern."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Das Stadion war ausverkauft."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Gästefans feierten."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Gäste nahmen einen Punkt mit."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Gäste fuhren ohne Punkte heim."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steht an der Spitze."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steht jetzt auf Rang {p}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} belegt Platz {p}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steckt auf Platz {p} im Tabellenkeller."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KANTERSIEG"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SIEG"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KNAPPER SIEG"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPIEL GEDREHT"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPÄTER SIEG"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "MIT GLÜCK"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "TORJÄGER"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KEINE TORE"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "REMIS"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "PUNKT GERETTET"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SIEG AUS DER HAND"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KNAPP VERLOREN"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "NIEDERLAGE"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "DEBAKEL"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SIEG VERSPIELT"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPÄTES AUS"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "PECH GEHABT"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "ROT UND AUS"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "TROTZ ROT"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "TORFEST"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "ERSTER BESIEGT"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "BLAMAGE"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "AUSVERKAUFT"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPITZENREITER"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} ist Meister!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steigt als Meister auf."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steigt auf!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt in der Champions League."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt in der Europa League."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt in der Conference League."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt um den Aufstieg."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt um den Klassenerhalt."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steigt ab."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} bleibt in der Liga."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} widmete den Titel dem Team."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} feierte mit den Spielern."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} freut sich auf Europa."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} blickt schon auf die Relegation."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} war am Boden zerstört."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} war die Erleichterung anzusehen."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Fans feierten den Titel."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Fans jubelten nach Abpfiff."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Fans müssen weiter zittern."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Tränen auf den Rängen."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "MEISTER!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "MEISTER UND AUFSTIEG!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "AUFSTIEG!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KÖNIGSKLASSE"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "EUROPA LEAGUE"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "CONFERENCE"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "AUFSTIEGSSPIEL"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "RELEGATION"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "ABSTIEG"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "GERETTET!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Vorlage von {v}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Chancen {ch}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic verwalten"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Archive"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Nur HD"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Aktiv"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic, falls vorhanden"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Szenendaten"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Bilder"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Szenen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Prüfung fehlgeschlagen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "altes Format"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Aktivieren"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Prüfen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Konvertieren"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Nur HD verwenden"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Import aus deiner BMP-Installation"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Grafiken und Szenen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Nur Vereinsdaten"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Beides importieren"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "HD prüfen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Schließen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Änderungen gelten ab dem nächsten Spielstart. Alte Archive und Spielstände bleiben erhalten. Mit Tab wechselst du im Spiel die Darstellung."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Noch kein Classic-Archiv vorhanden."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "BMP-Originalinstallation auswählen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Datenpakete"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Verwaltung"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Dateiauswahl fehlgeschlagen"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Zusätzlich Vereine, Spieler und Wappen als eigenes Datenpaket übernehmen?\n\nDie Ligastruktur folgt dem Basispaket. Spielstände werden nicht importiert."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Auch die importierten Spielszenen verwenden? Mit Nein bleiben die HD-Szenendaten aktiv."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Vereinsdaten sind in der Paketauswahl verfügbar."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic ist aktiv. Mit Tab kannst du die Ansicht wechseln."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Verwaltung konnte nicht geöffnet werden"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Unbekannte Auswahl"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "HD-Dateien erfolgreich geprüft."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Das Archiv wurde erfolgreich geprüft."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Grafiken aus einer eigenen BMP-Installation importieren?\n\nMit Nein startet das Spiel in HD. Über Classic verwalten kannst du später importieren."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Der HD-Start bleibt verfügbar."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic konnte nicht geladen werden."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic deaktivieren und in HD starten? Das Archiv bleibt erhalten."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Mit {name} ({id}) spielen?\n\nNein wechselt zu {next}."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Kein gültiges Datenpaket gefunden."
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Keine Classic-Szenen im aktiven Archiv"
+msgstr ""
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "HD-Prüfsummen stimmen nicht überein"
+msgstr ""
+
+#. max: free | running text
+msgctxt "match.image"
+msgid "TOR!"
+msgstr ""
+
+#. max: free | running text
+msgctxt "match.image"
+msgid "Foul!"
+msgstr ""
+
+#. max: 24 px | about 5 characters | font micro4 | measured: age suffix in transfer hover line
+msgctxt "bmp::game::transfer_screen"
+msgid " J."
+msgstr ""

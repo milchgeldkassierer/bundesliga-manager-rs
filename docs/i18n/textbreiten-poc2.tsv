@@ -1,0 +1,331 @@
+﻿Sprache	ID	Bereich	Hinweis	Deutsch	Vorher	Nachher	Text	Hinweis bleibt	Prüfgrund
+en	84b87f7e	archive_screens	Breite	MEISTER	CHAMPIONS	CHAMPIONS	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+en	a776a29a	archive_screens	Breite	Viertelfinale	Quarter-final	Quarter-final	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+en	cd74bb24	archive_screens	Breite	Zuschauer	Attendance	Attendance	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+en	9dd97298	archive_screens	Breite	Torjäger	Top scorers	Top scorers	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+en	123e3e2f	archive_screens	Breite	S	W	W	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+en	75e1adee	archive_screens	Breite	VON	FROM	FROM	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+en	fd5ca513	contract	Breite	VERTRAG: 	CONTRACT: 	CONTRACT: 	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+en	9308442d	contract	Breite	 MONAT	 MONTH| MONTHS	 MONTH| MONTHS	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+en	7390e4a5	contract	Breite	 JAHR	 YEAR| YEARS	 YEAR| YEARS	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+en	a6d40b79	contract	Breite	unter Vertrag	under contract	under contract	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+en	d515b162	contract	Breite	STADION 	STADIUM 	STADIUM 	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+en	7b48d34b	credits	Spalten	Dauer  Zinssatz	Current Inter.	Term   Rate	geändert	ja	Laufzeit und Zins als getrennte Überschriften
+en	a29d350a	credits	Breite	 Mon.	 mths.	 mo.	geändert	nein	Zinsangabe im separaten Kreditfeld
+en	a6f635de	credits	Breite	Zinsen/Monat:	Interest/month:	Int. per mo.:	geändert	nein	108 Pixel breites Feld im Kreditfenster
+en	e039e896	cup_screens	Breite	.	th 	th 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	5a5ca867	cup_screens	Breite	.	th 	th 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	f7be4762	cup_screens	Breite	Spieltag 	Matchday 	Matchday 	beibehalten	ja	Zusammengesetzter Spieltags- oder Rundentitel
+en	cef0ffe6	disk	Breite	 NIE.	 NEVER.	 NEVER.	beibehalten	ja	Einstellungen und kurze Dialogtexte
+en	7b16529e	finance_screens	Breite	Saisonbilanz 	Season accounts 	Season totals 	geändert	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	9d0a8dd5	finance_screens	Breite	Monatsabschluss 	Monthly accounts 	Month totals 	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	8359c31f	finance_screens	Breite	Saison 	Season 	Season 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	9986f798	finance_screens	Breite	AUSGABEN	EXPENSES	EXPENSES	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	925dce9a	finance_screens	Breite	VORJAHR	LAST YEAR	LAST YEAR	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	78ddd592	finance_screens	Breite	VORSAISON 	LAST SEASON 	LAST SEASON 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	2d205639	finance_screens	Breite	BETRAG	AMOUNT	AMOUNT	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	0777fb68	finance_screens	Breite	BANK	THE BANK	BANK	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	348f93b7	finance_screens	Breite	SPENDEN	DONATIONS	DONATIONS	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	70c495f9	finance_screens	Breite	ZINSEN	INTEREST	INTEREST	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	7389c935	finance_screens	Breite	STADIONBETRIEB	STADIUM UPKEEP	GROUND UPKEEP	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	5da6bbce	finance_screens	Breite	STADIONAUSBAU	STADIUM WORKS	STADIUM WORKS	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	14467a8a	finance_screens	Breite	WERBUNG	ADS-COSTS	ADVERTS	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	0412e8a9	finance_screens	Breite	ZINSEN UND ABGABEN	INTEREST AND CHARGES	INTEREST & FEES	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	0a0cfc2e	finance_screens	Breite	STEHPLÄTZE	STANDING PLACES	TERRACES	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	248cc769	finance_screens	Breite	TORJÄGERPRÄMIE	TOP SCORER BONUS	TOP SCORER BONUS	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	59789d66	finance_screens	Breite	ZINSEN DER MITSPIELER	INTEREST FROM MANAGERS	INTEREST FROM MANAGERS	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	ac00a2f9	finance_screens	Breite	REISEKOSTEN	TRAVEL COSTS	TRAVEL COSTS	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	aa469174	finance_screens	Breite	STADIONAUSBAU: 	STADIUM WORKS: 	UPGRADE: 	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	e27ec0b5	finance_screens	Breite	KAUF 	BOUGHT 	BOUGHT 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	42966061	finance_screens	Breite	LEIHE 	LOAN OF 	LOAN OF 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	6fa4cfbf	finance_screens	Breite	KREDITZINSEN 	LOAN INTEREST: 	LOAN INT. 	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	ce81d93b	finance_screens	Breite	WEIHNACHTSGELD	CHRISTMAS BONUS	CHRISTMAS BONUS	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+en	89721f85	league_stats	Breite	S	W	W	beibehalten	ja	Einzelne Statistikspalten oder Rekordzeile mit 100 Pixeln vor dem Wert
+en	722c1f3f	league_stats	Breite	.	th	th	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+en	0e35e132	league_stats	Breite	 TORE)	 GOALS)	 GOALS)	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+en	b7ae90c8	league_stats	Breite	SPIELE	MATCHES	MATCHES	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+en	ec0a05d2	live_match	Breite	.	th 	th 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	c3f1cd45	live_match	Spalten	!    Elfmeterschiessen    !	!    Penalty shoot-out    !	!    Penalty shoot-out    !	beibehalten	ja	Zentrierter Ausruf ohne Datenspalten
+en	c2e7dc9d	negotiation	Breite	 JAHRE ALT, 	 YEARS OLD, 	 YEARS OLD, 	beibehalten	ja	Teil einer Spielerbeschreibung
+en	6a9a482e	negotiation	Breite	 LIGASPIELE	 LEAGUE APPS	 LEAGUE APPS	beibehalten	ja	Teil einer Spielerbeschreibung
+en	de92f3ff	office	Breite	 Spieltag	 MATCHDAY	 MATCHDAY	beibehalten	ja	Büro und Kalender mit zentrierter Anzeige
+en	a88a72f6	office	Breite	Europapokal	European cup	European cup	beibehalten	ja	Büro und Kalender mit zentrierter Anzeige
+en	cd8a726c	office	Breite	Spielfrei	No Match	No Match	beibehalten	ja	Büro und Kalender mit zentrierter Anzeige
+en	479c0418	office	Breite	.	th	th	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	f02f5084	office	Breite	.	th	th	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	d299434b	office	Breite	Torszenen	Goal scenes	Goal scenes	beibehalten	ja	Büro und Kalender mit zentrierter Anzeige
+en	d33e5d8c	scorers	Breite	Liga	League	League	beibehalten	ja	Spielerdetails und Torschützenliste
+en	a9a4555b	scorers	Breite	 JAHR	 YEAR| YEARS	 YEAR| YEARS	beibehalten	ja	Spielerdetails und Torschützenliste
+en	35d42e15	scorers	Breite	 JAHRE ALT, 	 YEARS OLD, 	 YEARS OLD, 	beibehalten	ja	Spielerdetails und Torschützenliste
+en	45f2d7ea	scorers	Breite	NOCH 	NEXT 	NEXT 	beibehalten	ja	Spielerdetails und Torschützenliste
+en	aeb96356	scorers	Breite	TORE:	GOALS:	GOALS:	beibehalten	ja	Spielerdetails und Torschützenliste
+en	3470c0e4	season_end	Breite	Platz der 	place in the 	place in the 	beibehalten	ja	Platzangabe in der Saisonmeldung
+en	9763e375	season_end	Breite	.	th 	th 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	91616338	season_events	Breite	.	th	th	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	0ca20e12	squad_screen	Breite	     WERT	     VALUE	     VALUE	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	d0563a16	squad_screen	Breite	GESP.	SUSP.	SUSP.	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	0869c791	squad_screen	Breite	RESERVE	SUBSTIT.	BENCH	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	067d9912	squad_screen	Breite	LIGA	LEAGUE	LEAGUE	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	62f795ce	squad_screen	Breite	ANZAHL DER LIGASPIELE	NUMBER OF LEAGUE GAMES	LEAGUE GAMES	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	591597a5	squad_screen	Breite	ANZAHL DER SPIELE IM DFB-POKAL	NUMBER OF GAMES IN THE DFB CUP	DFB CUP GAMES	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	09d9f725	squad_screen	Breite	ANZAHL DER SPIELE IM EUROPAPOKAL	NUMBER OF GAMES IN THE EUROPEAN CUP	EUROPEAN CUP GAMES	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	a9534917	squad_screen	Breite	ANZAHL DER TORE IM DFB-POKAL	NUMBER OF GOALS IN THE DFB CUP	DFB CUP GOALS	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	5afd5e1d	squad_screen	Breite	ANZAHL DER TORE IM EUROPAPOKAL	NUMBER OF GOALS IN THE EUROPEAN CUP	EUROPEAN CUP GOALS	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	a5fe164e	squad_screen	Breite	TORE GESAMT (LIGA U. POKAL)	TOTAL GOALS (LEAGUE AND CUP)	TOTAL GOALS (LEAGUE + CUP)	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	5966d871	squad_screen	Breite	TORWART	GOALKEEPER	GOALKEEPER	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	2f43678a	squad_screen	Breite	GESPERRT.	SUSPENDED.	SUSPENDED.	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	305eb1ff	squad_screen	Breite	FALLEND.	FALLING.	FALLING.	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	3593a9ee	squad_screen	Breite	NOCH 	NEXT 	NEXT 	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	97e40a93	squad_screen	Breite	 SPIELE 	 MATCHES 	 GAMES 	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	23d92247	squad_screen	Breite	 JAHR	 YEAR| YEARS	 YR.| YRS.	geändert	nein	25 Pixel für Laufzeit einschließlich Zahl
+en	85bd1aa7	squad_screen	Breite	 JAHRE)	 YEARS)	 YEARS)	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	e0c6b5e2	squad_screen	Breite	HÄNGT HALT SO RUM...	JUST HANGING AROUND...	JUST IDLING...	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	f8591dd4	squad_screen	Breite	TRANSFERMARKT	TRANSFER MARKET	TRANSFERS	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	12143459	squad_screen	Breite	STÄRKE:	STRENGTH:	STRENGTH:	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	76807cb9	squad_screen	Breite	 JAHRE	 YEARS	 YEARS	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+en	e6ea6845	squad_screen	Breite	Maximal 	At most 	Max. 	geändert	nein	Kaderliste oder separate Hinweiszeile
+en	529268c9	stadium	Breite	MITTEL	MEDIUM	MEDIUM	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+en	f79551c8	stadium	Breite	 PRO 1000	 PER 1,000	 / 1,000	geändert	nein	Ausbauanzeige oder zentrierte Statuszeile
+en	f42d1a3f	stadium	Breite	MOMENTAN	AT THE MOMENT	NOW	geändert	nein	Ausbauanzeige oder zentrierte Statuszeile
+en	c47e9bb1	stadium	Breite	NACH AUSBAU	AFTER IMPROVEMENTS	AFTER EXP.	geändert	nein	Ausbauanzeige oder zentrierte Statuszeile
+en	3c9e04f4	start_menu	Breite	Endlosspiel	Continuous game	Endless game	geändert	nein	Startoption im Menü
+en	59390e6b	stats_screens	Breite	UNEN.	DRAWN	DRAWN	beibehalten	ja	Historie mit Ligabezeichnung und Pokal
+en	3fb59572	stats_screens	Breite	Sais. Pl.   Liga       DfB-Pokal       Europapokal	Yr. Pos.   League  DFB Cup          European Cup	Yr. Pos.   League  DFB Cup          Europe	geändert	nein	Pokalname im Profil wird zusätzlich separat eingesetzt
+en	3fb59572	stats_screens	Spalten	Sais. Pl.   Liga       DfB-Pokal       Europapokal	Yr. Pos.   League  DFB Cup          European Cup	Yr. Pos.   League  DFB Cup          Europe	geändert	ja	Pokalname im Profil wird zusätzlich separat eingesetzt
+en	5f565085	stats_screens	Breite	SIEGER	WINNERS	WINNERS	beibehalten	ja	Historie mit Ligabezeichnung und Pokal
+en	f79b903b	stats_screens	Breite	SIEGER 	WINNERS 	WINNERS 	beibehalten	ja	Historie mit Ligabezeichnung und Pokal
+en	e6b70016	stats_screens	Breite	Viertelfinale 	Quarter-final 	Quarter-final 	beibehalten	ja	Historie mit Ligabezeichnung und Pokal
+en	78e348bb	stats_screens	Breite	2.Runde 	Round 2 	Round 2 	beibehalten	ja	Historie mit Ligabezeichnung und Pokal
+en	13dc5be6	tables	Breite	Zweite Liga	2. Bundesliga	2. Bundesliga	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	ccf8a059	tables	Spalten	PL.     VEREIN                           BILANZ         SP       S-U-N      PUNKTE     TORE      TORDIFF.	POS    CLUB                                RESULTS      PL       W-D-L       POINTS     GOALS   DIFF.	PL.     CLUB                                RESULTS      P.        W-D-L       PTS.           GOALS   DIFF.	geändert	ja	Spaltenabstände im Tabellenkopf
+en	215c7a71	tables	Breite	SPIELE  	MATCHES  	GAMES  	geändert	nein	Paarungen mit Liga, Runde und Minute im 307-Pixel-Feld
+en	8ba5bf94	tables	Breite	NACHHOLSPIELE  	REARRANGED MATCHES  	RESCHEDULED  	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	b3e47843	tables	Breite	PLATZ, STÄRKE 	PLACE, STRENGTH 	POS., STR. 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	d5ef0f1a	tables	Breite	PL.     VEREIN               KONDITION   TECHNIK    FORM	POS    CLUB                    FITNESS       SKILL        FORM	PL.     CLUB                    FITNESS       SKILL        FORM	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	d5ef0f1a	tables	Spalten	PL.     VEREIN               KONDITION   TECHNIK    FORM	POS    CLUB                    FITNESS       SKILL        FORM	PL.     CLUB                    FITNESS       SKILL        FORM	geändert	nein	Spaltenabstände im Tabellenkopf
+en	b3316204	tables	Breite	STÄRKEN 	STRENGTHS 	RATINGS 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	be0fca4e	tables	Breite	, STÄRKE: 	, STRENGTH: 	, STR.: 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	95928da0	tables	Breite	HEIMBILANZ:	HOME RECORD:	HOME RECORD:	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	37c64fdd	tables	Breite	 SPIELE IN FOLGE 	 MATCHES IN A ROW 	 GAMES IN A ROW 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	82cdcfac	tables	Breite	.	th	th	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	ca51e936	tables	Breite	.	th 	th 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	3ef07a7c	tables	Breite	.	th 	th 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	d8601c0f	tables	Breite	PLATZ (STÄRKE)	POS. (STRENGTH)	POS. (STR.)	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+en	e186a260	transfer_screen	Breite	Gesamtstärke: 	Overall strength: 	Strength: 	geändert	nein	150 Pixel im Angebotsfeld einschließlich Zahl
+en	6c4191fa	transfer_screen	Breite	VON 	FROM 	FROM 	beibehalten	ja	Angebotsfeld oder Herkunft mit eigener Breitenprüfung
+en	7e47d01c	facilities	Breite	Zuschauer	Spectators	Spectators	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+en	102349b9	facilities	Breite	Fu~ball	Football	Football	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+en	ddcf6a85	facilities	Breite	SPONSOREN	SPONSORSHIP	SPONSORS	geändert	nein	HD-Beschriftung wird an den Grafikbereich angepasst
+en	6dcfc454	save	Breite	Daten	Overwrite	Overwrite	beibehalten	ja	Mehrzeilige Rückfrage im Editor
+en	835cdb38	finance	Breite	Viel Glück.	Good luck.	Good luck.	beibehalten	ja	Einzelne Zeile im Saisondialog
+en	76876791	finance	Breite	Winterpause.	winter break.	winter break.	beibehalten	ja	Einzelne Zeile im Saisondialog
+en	f070aec9	mod2026	Breite	ARCHIV	ARCHIVE	ARCHIVE	beibehalten	ja	Symboltext im Menü
+en	225de4f4	mod_mail	Breite	. Spiel	th match	th match	beibehalten	ja	Meilenstein mit variabler Zahl
+en	8945860a	mod_mail	Breite	. Tor	th goal	th goal	beibehalten	ja	Meilenstein mit variabler Zahl
+en	aacb121a	mod_mail	Breite	. Vorlage	th assist	th assist	beibehalten	ja	Meilenstein mit variabler Zahl
+en	0d45f6f6	templates	Breite	TORE: 	GOALS: 	GOALS: 	beibehalten	ja	Zeitung mit separatem Wert
+en	d8d8ab51	templates	Spalten	ROTE KARTEN  : 	RED CARDS     : 	RED CARDS     : 	beibehalten	ja	Doppelpunkt vor dem Wert in der Zeitung
+en	8b4d6227	news	Breite	.	th	th	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+en	43254c25	season	Breite	Randalierer im Stadion	Hooligans in the stadium	Hooligans in the stadium	beibehalten	ja	Ereignismeldung mit variablem Betrag oder Spieler
+en	2b58cc9b	season	Breite	 an.	 in all.	 in all.	beibehalten	ja	Ereignismeldung mit variablem Betrag oder Spieler
+en	5b55c83a	stats	Breite	Syndesmoseriß	Syndesmosis tear	Syndesmosis tear	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+en	ce5b968c	stats	Breite	Mittelfußbruch	Broken metatarsal	Broken metatarsal	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+en	3ed97657	stats	Breite	Jochbeinbruch	Broken cheekbone	Broken cheekbone	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	34ae1f0e	archive_screens	Breite	NOCH KEINE EINTRÄGE	ANCORA NESSUNA VOCE	NESSUNA VOCE	geändert	nein	Archiv mit eigenen Spalten für Titel und Werte
+it	330e6d6b	archive_screens	Breite	LEIHE	PREST.	PREST.	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	14c1c9df	archive_screens	Breite	SAISON	STAGIONE	STAGIONE	beibehalten	ja	42 Pixel bis zur zweiten Spalte
+it	84b87f7e	archive_screens	Breite	MEISTER	CAMPIONE	CAMPIONE	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	cd74bb24	archive_screens	Breite	Zuschauer	Spettatori	Spettatori	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	9dd97298	archive_screens	Breite	Torjäger	Marcatori	Marcatori	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	00e53ca9	archive_screens	Breite	Tabelle	Classifica	Classifica	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	123e3e2f	archive_screens	Breite	S	V	V	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	c35aad72	archive_screens	Breite	PL. SPIELER	POS. GIOCATORE	P.     GIOCATORE	geändert	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	4379e9d7	archive_screens	Breite	SPIELER	GIOCATORE	GIOCATORE	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	be425deb	archive_screens	Breite	ABLÖSE (TSD.)	COSTO (MIGL.)	COSTO (MILA)	geändert	nein	Archiv mit eigenen Spalten für Titel und Werte
+it	af6e9a44	archive_screens	Breite	GAST	OSPITI	OSPITI	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	059d1dd4	archive_screens	Breite	HINSP.	ANDATA	ANDATA	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	bbb6a64f	archive_screens	Breite	ERGEBNIS	RISULTATO	RISULTATO	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	d6904e57	archive_screens	Breite	KARTEN	CARTELLINI	CARTELLINI	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	1b2b08bc	archive_screens	Breite	Karten	Cartellini	Cartellini	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	981ac344	archive_screens	Breite	GELB	AMM.	AMM.	beibehalten	ja	Archiv mit eigenen Spalten für Titel und Werte
+it	7390e4a5	contract	Breite	 JAHR	 ANNO| ANNI	 ANNO| ANNI	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+it	2de08ec2	contract	Breite	KüNDBAR	ANNULLABILE	ANNULLABILE	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+it	1654e8d0	contract	Breite	MARKENWERT: 	VAL. MARCHIO: 	VAL. MARCHIO: 	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+it	ea8361fa	contract	Breite	  FANS 	  TIFOSI 	  TIFOSI 	beibehalten	ja	Vertragstext mit Laufzeit im 97-Pixel-Feld
+it	db1c7f7a	credits	Breite	ZINSEN PRO MONAT: 	INTERESSE MENSILE: 	INTERESSE MENSILE: 	beibehalten	ja	Zinsangabe im separaten Kreditfeld
+it	7b48d34b	credits	Spalten	Dauer  Zinssatz	Durata  Tasso	Mesi:    Tasso	geändert	nein	Laufzeit und Zins als getrennte Überschriften
+it	c7250102	credits	Breite	ZINSEN HIER: 	INTERESSI QUI: 	INTERESSI QUI: 	beibehalten	ja	Zinsangabe im separaten Kreditfeld
+it	a6f635de	credits	Breite	Zinsen/Monat:	Interesse/Mese:	Int./mese:	geändert	nein	108 Pixel breites Feld im Kreditfenster
+it	7d24811e	credits	Breite	maximal 1 Mio.	massimo 1 mln	max 1 mln	geändert	nein	Zinsangabe im separaten Kreditfeld
+it	e039e896	cup_screens	Breite	.	ª 	ª 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	5a5ca867	cup_screens	Breite	.	º 	º 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	f7be4762	cup_screens	Breite	Spieltag 	Giornata 	Giornata 	beibehalten	ja	Zusammengesetzter Spieltags- oder Rundentitel
+it	159637ec	cup_screens	Breite	Tabelle 	Classifica 	Classifica 	beibehalten	ja	Zusammengesetzter Spieltags- oder Rundentitel
+it	fbacd03a	disk	Breite	Vorgang abgebrochen.	Operazione interrotta.	Operazione annullata.	geändert	nein	Einstellungen und kurze Dialogtexte
+it	cef0ffe6	disk	Breite	 NIE.	 MAI.	 MAI.	beibehalten	ja	Einstellungen und kurze Dialogtexte
+it	6e9add2a	fatal	Breite	MEMORY-Error	Errore MEMORIA	Errore RAM	geändert	nein	Einzelmeldung ohne Nachbarspalte
+it	a0a06947	fatal	Breite	BildLade-Error	Errore IMMAGINE	Errore grafico	geändert	nein	Einzelmeldung ohne Nachbarspalte
+it	f7897158	finance_screens	Breite	Kontoauszug 	Estratto conto 	Estratto conto 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	8359c31f	finance_screens	Breite	Saison 	Stagione 	Stagione 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	925dce9a	finance_screens	Breite	VORJAHR	ANNO PREC.	ANNO PREC.	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	d7ba4e60	finance_screens	Breite	SAISON	STAGIONE	STAGIONE	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	78ddd592	finance_screens	Breite	VORSAISON 	STAGIONE PREC. 	STAGIONE PREC. 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	eed2dc62	finance_screens	Breite	Verlauf	Andamento	Andamento	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	026e2d4c	finance_screens	Breite	JASONDJFMAMJ	LASONDGFMAMG	LASONDGFMAMG	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	824e9625	finance_screens	Breite	BUCHUNG	MOVIMENTO	VOCE	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	2d205639	finance_screens	Breite	BETRAG	IMPORTO	IMPORTO	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	11cfb819	finance_screens	Breite	ALLE	TUTTE	TUTTE	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	0777fb68	finance_screens	Breite	BANK	BANCA	BANCA	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	348f93b7	finance_screens	Breite	SPENDEN	DONAZIONI	DONAZIONI	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	70c495f9	finance_screens	Breite	ZINSEN	INTERESSI	INT.	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	7389c935	finance_screens	Breite	STADIONBETRIEB	GESTIONE STADIO	GESTIONE STADIO	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	14467a8a	finance_screens	Breite	WERBUNG	PUBBLICITÀ	PUBBL.	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	80c71a70	finance_screens	Breite	TRAINING	ALLENAMENTO	ALLEN.	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	1740bd12	finance_screens	Breite	KREDIT	CREDITO	CREDITO	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	3ff76459	finance_screens	Breite	SITZPLÄTZE	POSTI A SEDERE	A SEDERE	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	0a0cfc2e	finance_screens	Breite	STEHPLÄTZE	POSTI IN PIEDI	IN PIEDI	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	afd273a1	finance_screens	Breite	DFB-POKAL BEI 	DFB-POKAL FUORI: 	DFB-POKAL FUORI: 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	9770ca50	finance_screens	Breite	EUROPAPOKAL 	COPPA EUROPA 	COPPA EUROPA 	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	beee3b43	finance_screens	Breite	TRIKOTSPONSOR	SPONSOR MAGLIA	SPONSOR MAGLIA	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	9689c833	finance_screens	Breite	 BANDE)	 VENDUTO)	 SPAZIO)	geändert	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	2531bbe4	finance_screens	Breite	 BANDEN)	 VENDUTI)	 SPAZI)	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	4b56dab1	finance_screens	Breite	FERNSEHGELDER	TRASMISSIONI TV	DIRITTI TV	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	c1f53e32	finance_screens	Breite	SPONSOR-ZUSCHUSS	CONTRIBUTO SPONSOR	CONTRIBUTO SPONSOR	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	c4f13283	finance_screens	Breite	ABLÖSE 	CARTELLINO 	INDENNIZZO 	geändert	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	b0326ce1	finance_screens	Breite	SAISONPRÄMIE	PREMIO STAGIONE	BONUS ANNUO	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	248cc769	finance_screens	Breite	TORJÄGERPRÄMIE	PREMIO CAPOCANNONIERE	PREMIO BOMBER	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	201182a2	finance_screens	Breite	FINALPRÄMIE 	PREMIO FINALE 	BONUS FINALE 	geändert	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	589da4cf	finance_screens	Breite	GUTHABENZINSEN	INTERESSI ATTIVI	INTERESSI ATTIVI	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	59789d66	finance_screens	Breite	ZINSEN DER MITSPIELER	INTERESSI DAI MANAGER	INTERESSI DAI MANAGER	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	b95dfe32	finance_screens	Breite	 SPIELER)	 GIOCATORI)	 GIOCATORI)	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	e27ec0b5	finance_screens	Breite	KAUF 	ACQUISTO 	ACQ. 	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	42966061	finance_screens	Breite	LEIHE 	PRESTITO 	PREST. 	geändert	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	6fa4cfbf	finance_screens	Breite	KREDITZINSEN 	INTERESSI CREDITO 	INT. PRESTITO 	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	ee612c58	finance_screens	Breite	ÜBERZIEHUNGSZINSEN	INTERESSI DI SCOPERTO	INT. SULLO SCOPERTO	geändert	nein	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	79c80acb	finance_screens	Breite	AUSGLEICH	CONGUAGLIO	CONGUAGLIO	beibehalten	ja	Buchungszeilen mit eigener Breitenbegrenzung oder separatem Zahlenfeld
+it	8049e6b0	league_stats	Breite	KARTEN	CARTELLINI	CARTELLINI	beibehalten	ja	Einzelne Statistikspalten oder Rekordzeile mit 100 Pixeln vor dem Wert
+it	91c9564d	league_stats	Breite	PL. SPIELER	POS. GIOCATORE	P.     GIOCATORE	geändert	ja	Einzelne Statistikspalten oder Rekordzeile mit 100 Pixeln vor dem Wert
+it	645412a7	league_stats	Breite	GELB	AMM.	AMM.	beibehalten	ja	Einzelne Statistikspalten oder Rekordzeile mit 100 Pixeln vor dem Wert
+it	e63c6b84	league_stats	Breite	ROT	ESP.	ESP.	beibehalten	ja	Einzelne Statistikspalten oder Rekordzeile mit 100 Pixeln vor dem Wert
+it	89721f85	league_stats	Breite	S	V	V	beibehalten	ja	Einzelne Statistikspalten oder Rekordzeile mit 100 Pixeln vor dem Wert
+it	722c1f3f	league_stats	Breite	.	ª	ª	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	b7ae90c8	league_stats	Breite	SPIELE	PARTITE	PARTITE	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	f15fae36	league_stats	Breite	HEIMSIEGE	VITTORIE IN CASA	VITTORIE IN CASA	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	49717e86	league_stats	Breite	AUSWÄRTSSIEGE	VITTORIE IN TRASFERTA	VITTORIE IN TRASFERTA	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	4eca8e44	league_stats	Breite	ZU-NULL-SPIELE	A RETE INVIOLATA	A RETE INVIOLATA	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	cfc0e0f6	league_stats	Breite	HöCHSTER HEIMSIEG	VITTORIA MAX IN CASA	VITTORIA MAX IN CASA	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	ff117346	league_stats	Breite	BESTER ANGRIFF	MIGLIOR ATTACCO	MIGLIOR ATTACCO	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	7df0296f	league_stats	Breite	BESTE ABWEHR	MIGLIOR DIFESA	MIGLIOR DIFESA	beibehalten	ja	100 Pixel zwischen Beschriftung und Ergebnis
+it	af7bb73c	live_match	Breite	Chance fÜr 	Occasione per 	Occasione per 	beibehalten	ja	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	166c8436	live_match	Breite	Torschütze: 	Gol segnato da 	Gol di 	geändert	nein	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	d9bd3b62	live_match	Breite	Chance vergeben: 	Occasione mancata da 	Spreca la chance 	geändert	nein	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	138e93d7	live_match	Breite	Rote Karte: 	Espulsione per 	Rosso per 	geändert	nein	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	048ab05b	live_match	Breite	Gelbe Karte: 	Ammonizione per 	Giallo per 	geändert	nein	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	951f95ac	live_match	Breite	Verletzt: 	Infortunio per 	Stop per 	geändert	nein	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	7ae6ba5a	live_match	Breite	Der Erbauer der	L'autore di questa	L'autore di questa	beibehalten	ja	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	dff3c21a	live_match	Breite	Ein Spieler	Un giocatore	Un giocatore	beibehalten	ja	Ereigniszeile mit kleinerer Schrift bei Überlänge
+it	ec0a05d2	live_match	Breite	.	º 	º 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	c3f1cd45	live_match	Spalten	!    Elfmeterschiessen    !	!    Calci di rigore    !	!    Calci di rigore    !	beibehalten	ja	Zentrierter Ausruf ohne Datenspalten
+it	de92f3ff	office	Breite	 Spieltag	 Giornata	 Giornata	beibehalten	ja	Büro und Kalender mit zentrierter Anzeige
+it	479c0418	office	Breite	.	ª	ª	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	bb838c0c	scorers	Breite	EUROPACUP	COPPE EUROPEE	EUROPA	geändert	nein	Spielerdetails und Torschützenliste
+it	f4621966	scorers	Breite	LINKS	SINISTRA	SIN.	geändert	nein	Spielerdetails und Torschützenliste
+it	d33e5d8c	scorers	Breite	Liga	della lega	della lega	beibehalten	ja	Spielerdetails und Torschützenliste
+it	12fb60c1	scorers	Breite	Spieler	dei manager	dei manager	beibehalten	ja	Gesamttitel zentriert zwischen x=35 und x=285
+it	a9a4555b	scorers	Breite	 JAHR	 ANNO| ANNI	 ANNO| ANNI	beibehalten	ja	Spielerdetails und Torschützenliste
+it	011a1d73	scorers	Breite	 SPIELE 	 PARTITE 	 GARE 	geändert	nein	Spielerdetails und Torschützenliste
+it	8404d5fd	scorers	Breite	SPIELE:	PRESENZE:	GARE:	geändert	nein	Spielerdetails und Torschützenliste
+it	5e002d38	scorers	Breite	TENDENZ	TENDENZA	TENDENZA	beibehalten	ja	Spielerdetails und Torschützenliste
+it	2a751f9b	scorers	Spalten	TORE       TORE/SPIEL	GOL      GOL/PART.	GOL        GOL/GARA	geändert	ja	Spaltenabstände im Tabellenkopf
+it	9763e375	season_end	Breite	.	º 	º 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	2744832e	season_events	Breite	 Strafe	 di multa	 di multa	beibehalten	ja	Teil einer Ereignismeldung
+it	d0563a16	squad_screen	Breite	GESP.	SQUAL.	SOSP.	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	96d73c79	squad_screen	Breite	IM TEAM	TITOLARE	TITOLARE	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	0869c791	squad_screen	Breite	RESERVE	PANCHINA	RISERVA	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	1c3f4537	squad_screen	Breite	SPIELER	MANAGER	MANAGER	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	04bb2c90	squad_screen	Breite	SPIELE GESAMT (LIGA U. POKAL)	TOTALE PARTITE (CAMPIONATO + COPPE)	GARE TOTALI (LEGA + COPPE)	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	88df84c0	squad_screen	Breite	KONDITION,TECHNIK,FORM 	CONDIZIONE, TECNICA, FORMA 	FISICO, TECNICA, FORMA 	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	a5fe164e	squad_screen	Breite	TORE GESAMT (LIGA U. POKAL)	TOTALE GOL (CAMPIONATO + COPPE)	GOL TOTALI (LEGA + COPPE)	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	7a07a2de	squad_screen	Breite	TENDENZ DES SPIELERS: 	TENDENZA DEL GIOCATORE: 	TENDENZA: 	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	5966d871	squad_screen	Breite	TORWART	PORTIERE	PORTIERE	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	a07a46f8	squad_screen	Breite	ANGREIFER	ATTACCANTE	ATTACCANTE	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	0ac21359	squad_screen	Breite	VERLETZT 	INFORTUNATO 	INFORT. 	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	2f43678a	squad_screen	Breite	GESPERRT.	SQUALIFICATO.	SQUALIFICATO.	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	9bbd05d3	squad_screen	Breite	STEIGEND.	IN CRESCITA.	IN CRESCITA.	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	97e40a93	squad_screen	Breite	 SPIELE 	 PARTITE 	 GARE 	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	23d92247	squad_screen	Breite	 JAHR	 ANNO| ANNI	 ANNO| ANNI	beibehalten	ja	25 Pixel für Laufzeit einschließlich Zahl
+it	3ef044fb	squad_screen	Breite	 (AUSGEL.)	 (PRESTATO)	 (PRESTATO)	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	e0c6b5e2	squad_screen	Breite	HÄNGT HALT SO RUM...	BIGHELLONA IN GIRO...	BIGHELLONA IN GIRO...	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	aa269a01	squad_screen	Breite	IHRE MANNSCHAFT	LA VOSTRA SQUADRA	LA VOSTRA SQUADRA	beibehalten	ja	Kaderliste oder separate Hinweiszeile
+it	e6ea6845	squad_screen	Breite	Maximal 	Massimo 	Max. 	geändert	nein	Kaderliste oder separate Hinweiszeile
+it	85f4ba39	stadium	Breite	UNGENUEGEND	INSUFFICIENTE	INSUFFICIENTE	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	4b1264a3	stadium	Breite	/Woche.	/settimana.	/sett.	geändert	nein	Ausbauanzeige oder zentrierte Statuszeile
+it	1724828e	stadium	Breite	MAX. GRößE: 	SOMMA MASSIMA: 	SOMMA MASSIMA: 	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	6db5fc9f	stadium	Breite	IHR KONTOSTAND:	IL VOSTRO SALDO:	IL VOSTRO SALDO:	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	c47e9bb1	stadium	Breite	NACH AUSBAU	DOPO I LAVORI	DOPO I LAVORI	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	b1522142	stadium	Breite	Kredit zu 	Prestito dalla banca al 	Prestito al 	geändert	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	30bd0ed8	stadium	Breite	% aufnehmen.	% d'interesse.	% di interesse.	geändert	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	0dc523a8	stadium	Breite	Kredit von 	Negozia con 	Negozia con 	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	ca2a0bca	stadium	Breite	 aufnehmen.	 un prestito	 un prestito	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	8e76590d	stadium	Breite	Baufirma aufzutreiben.	non risponde al telefono	non risponde al telefono	beibehalten	ja	Ausbauanzeige oder zentrierte Statuszeile
+it	78e348bb	stats_screens	Breite	2.Runde 	2º turno 	2º turno 	beibehalten	ja	Historie mit Ligabezeichnung und Pokal
+it	13dc5be6	tables	Breite	Zweite Liga	2. Bundesliga	2. Bundesliga	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	ccf8a059	tables	Spalten	PL.     VEREIN                           BILANZ         SP       S-U-N      PUNKTE     TORE      TORDIFF.	POS.  SQUADRA                         BILANCIO     PG       V-N-P      PUNTI       GOL      DIFF.	P.       SQUADRA                        BILANCIO      PG      V-N-P      PUNTI        GOL        DIFF.	geändert	ja	Spaltenabstände im Tabellenkopf
+it	aeaf92cb	tables	Breite	Tabelle 	Classifica 	Classifica 	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	d5ef0f1a	tables	Spalten	PL.     VEREIN               KONDITION   TECHNIK    FORM	POS.  SQUADRA             CONDIZIONE  TECNICA  FORMA	P.       SQUADRA            CONDIZIONE  TECNICA  FORMA	geändert	ja	Spaltenabstände im Tabellenkopf
+it	95928da0	tables	Breite	HEIMBILANZ:	PARTITE IN CASA:	GARE IN CASA:	geändert	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	abe71361	tables	Breite	 SIEGE, 	 VINTE, 	 VINTE, 	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	caedcb32	tables	Breite	 UNENT., 	 PAREGGI, 	 PAREGGI, 	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	01b6acbe	tables	Breite	 NIED.	 PERSE	 PERSE	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	2622b3fe	tables	Breite	AUSWÄRTSBILANZ:	PARTITE IN TRASFERTA:	GARE FUORI CASA:	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	e8f0f1f5	tables	Breite	TORE PRO SPIEL 	GOL PER PARTITA 	GOL PER GARA 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	37c64fdd	tables	Breite	 SPIELE IN FOLGE 	 PARTITE CONSECUTIVE 	 GARE DI FILA 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	667ed4a2	tables	Breite	PUNKTE IN DER EWIGEN TABELLE: 	PUNTI NELLA CLASSIFICA PERPETUA: 	PUNTI IN CLASSIFICA STORICA: 	geändert	nein	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	1899ebe5	tables	Breite	AUSWÄRTS 	IN TRASFERTA 	IN TRASFERTA 	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	d82ef98c	tables	Breite	OHNE GEGENTOR	A PORTA INVIOLATA	A PORTA INVIOLATA	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	c62cf111	tables	Breite	OHNE TORERFOLG	A DIGIUNO DI GOL	A DIGIUNO DI GOL	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	2fe6beb9	tables	Breite	ERZIELTE H-TORE	(C) PIÙ GOL SEGNATI	(C) PIÙ GOL SEGNATI	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	5db8b59a	tables	Breite	ERZIELTE A-TORE	(F) PIÙ GOL SEGNATI	(F) PIÙ GOL SEGNATI	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	82cdcfac	tables	Breite	.	ª	ª	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	ca51e936	tables	Breite	.	ª 	ª 	beibehalten	ja	Sprachabhängige Ordnungszahl im zusammengesetzten Text
+it	07d2d670	tables	Breite	Hin	Andata	Andata	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	f2ad7768	tables	Breite	Rück	Ritorno	Ritorno	beibehalten	ja	Tabelle und Paarungen mit variablen Namen und Spielminuten
+it	5000d48a	training	Breite	EFPRV	RAQDV	RAQDV	beibehalten	ja	Einzelne Positionskürzel
+it	970fa235	transfer_screen	Breite	Ihr Angebot:	La vostra offerta:	Offerta:	geändert	nein	150 Pixel im Angebotsfeld einschließlich Zahl
+it	7e47d01c	facilities	Breite	Zuschauer	Spettatori	Spettatori	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+it	63f21534	facilities	Breite	Verletzt	Infortunati	Infortunati	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+it	017a6dc1	facilities	Breite	Spieler	Giocatori	Giocatori	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+it	8824179d	facilities	Breite	Chancen	Occasioni	Occasioni	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+it	d4bcb02a	facilities	Breite	Trikotwerbung	Sponsor maglia	Sponsor maglia	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+it	43befe10	facilities	Breite	Bandenwerbung	Pannelli Pubblicitari	Cartelloni	geändert	nein	HD-Beschriftung wird an den Grafikbereich angepasst
+it	cc8ce83d	facilities	Breite	TV-]bertragung	Trasmissioni Tele.	Diritti TV	geändert	nein	HD-Beschriftung wird an den Grafikbereich angepasst
+it	8c5afcd4	facilities	Breite	Werbeausgaben	Spese pubblicitarie	Spese pubbl.	geändert	nein	HD-Beschriftung wird an den Grafikbereich angepasst
+it	64d71429	facilities	Breite	Summe	Totale	Totale	beibehalten	ja	HD-Beschriftung wird an den Grafikbereich angepasst
+it	6dcfc454	save	Breite	Daten	Salvare i dati	Salvare i dati	beibehalten	ja	Mehrzeilige Rückfrage im Editor
+it	a51b5d45	finance	Breite	Anzeigetafel	il megaschermo	il megaschermo	beibehalten	ja	Einzelne Zeile im Saisondialog
+it	a3b1b232	finance	Breite	Ihre Mannschaft	La vostra squadra	La vostra squadra	beibehalten	ja	Einzelne Zeile im Saisondialog
+it	300e285e	finance	Breite	bestreitet das	disputa la partita	disputa la partita	beibehalten	ja	Einzelne Zeile im Saisondialog
+it	6f9b170e	finance	Breite	AUFZUSTEIGEN.	SALIRE DI CATEGORIA.	SALIRE DI SERIE.	geändert	ja	Einzelne Zeile im Saisondialog
+it	f2cd30ca	finance	Breite	die MEISTERSCHAFT	la vittoria del TITOLO	la vittoria del TITOLO	beibehalten	ja	Einzelne Zeile im Saisondialog
+it	7d947d1c	finance	Breite	den UEFA-CUP-PLATZ	l'entrata in Coppa UEFA	il posto in Coppa UEFA	geändert	ja	Einzelne Zeile im Saisondialog
+it	8cfae573	finance	Breite	den AUFSTIEG	la PROMOZIONE di categoria	la PROMOZIONE	geändert	ja	Einzelne Zeile im Saisondialog
+it	dcccefe6	finance	Breite	den KLASSENERHALT	la permanenza in categoria	la salvezza	geändert	nein	Einzelne Zeile im Saisondialog
+it	f070aec9	mod2026	Breite	ARCHIV	ARCHIVIO	ARCHIVIO	beibehalten	ja	Symboltext im Menü
+it	225de4f4	mod_mail	Breite	. Spiel	ª partita	ª gara	geändert	ja	Meilenstein mit variabler Zahl
+it	2f79193e	templates	Breite	KEINE	NESSUNA	NESSUNA	beibehalten	ja	Zeitung mit separatem Wert
+it	d8d8ab51	templates	Spalten	ROTE KARTEN  : 	ESPULSIONI: 	ESPULSIONI: 	beibehalten	ja	Doppelpunkt vor dem Wert in der Zeitung
+it	43254c25	season	Breite	Randalierer im Stadion	Tafferugli sugli spalti.	Tafferugli sugli spalti.	beibehalten	ja	Ereignismeldung mit variablem Betrag oder Spieler
+it	2b58cc9b	season	Breite	 an.	 in tutto.	 in tutto.	beibehalten	ja	Ereignismeldung mit variablem Betrag oder Spieler
+it	722d1a78	season	Breite	schlechter beurteilt.	è peggiorato di un punto.	è peggiorato di un punto.	beibehalten	ja	Ereignismeldung mit variablem Betrag oder Spieler
+it	3138629f	season	Breite	Verletzung im Training:	Infortunio in allenamento:	Stop in allenamento:	geändert	nein	Ereignismeldung mit variablem Betrag oder Spieler
+it	1fde9fd6	season	Breite	Ihr Abstieg erschÜttert Millionen Fans.	La vostra retrocessione ha deluso i tifosi	La vostra retrocessione ha deluso i tifosi	beibehalten	ja	Ereignismeldung mit variablem Betrag oder Spieler
+it	6baabb3d	stats	Breite	Prellung d. Knöchels	Contusione della caviglia	Contusione della caviglia	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	50bd807d	stats	Breite	Adduktorenzerrung	Stiramento adduttori	Stiramento adduttori	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	dd099274	stats	Breite	Wadenzerrung	Stiramento al polpaccio	Stiramento al polpaccio	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	5b55c83a	stats	Breite	Syndesmoseriß	Lesione alla sindesmosi	Lesione alla sindesmosi	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	1fc099fe	stats	Breite	Achillessehnenriß	Rottura dell'achilleo	Rottura dell'achilleo	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	ce5b968c	stats	Breite	Mittelfußbruch	Frattura del metatarso	Frattura del metatarso	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	3ed97657	stats	Breite	Jochbeinbruch	Frattura dello zigomo	Frattura dello zigomo	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	b35b277b	stats	Breite	Rippenprellung	Contusione costale	Contusione costale	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	9f035d8b	stats	Breite	Knöchelbruch	Frattura del malleolo	Frattura del malleolo	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung
+it	fb7fc7fa	stats	Breite	Zehenbruch	Frattura dell'alluce	Frattura dell'alluce	beibehalten	ja	Diagnose bleibt vollständig, kompakte Schrift bei langer Live-Meldung

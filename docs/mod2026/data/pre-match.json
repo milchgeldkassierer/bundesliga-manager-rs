@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "stripes": [
+    [
+      14,
+      17,
+      25
+    ],
+    [
+      151,
+      16,
+      30
+    ],
+    [
+      228,
+      156,
+      15
+    ]
+  ],
+  "leagueAccent": [
+    255,
+    207,
+    97
+  ],
+  "cupBackground": [
+    1,
+    29,
+    25
+  ],
+  "cupGlow": [
+    7,
+    124,
+    80
+  ],
+  "cupAccent": [
+    255,
+    215,
+    126
+  ],
+  "flagSvg": "presentation/flag.svg",
+  "flagExtendEdges": true,
+  "leagueTitleOffsetY": 0,
+  "leagueBackground": [
+    16,
+    19,
+    30
+  ],
+  "leagueGlow": [
+    160,
+    126,
+    78
+  ]
+}

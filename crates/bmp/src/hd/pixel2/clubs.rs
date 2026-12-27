@@ -93,11 +93,25 @@ struct Entry {
 }
 type Pack = HashMap<u8, Entry>;
 fn load(path: &std::path::Path) -> Option<Pack> {
-    let f = std::fs::File::open(path).ok()?;
-    if f.metadata().ok()?.len() > 16 * 1024 * 1024 {
+    let raw = if crate::package::active() {
+        crate::package::asset("Stadien.zip")?.to_vec()
+    } else {
+        if path.metadata().ok()?.len() > 16 * 1024 * 1024 {
+            return None;
+        }
+        std::fs::read(path).ok()?
+    };
+    decode(&raw)
+}
+
+pub(crate) fn validate(raw: &[u8]) -> bool {
+    decode(raw).is_some()
+}
+fn decode(raw: &[u8]) -> Option<Pack> {
+    if raw.len() > 16 * 1024 * 1024 {
         return None;
     }
-    let mut zip = zip::ZipArchive::new(f).ok()?;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(raw)).ok()?;
     let mut names = HashSet::new();
     for n in 0..zip.len() {
         if !names.insert(zip.by_index_raw(n).ok()?.name().to_owned()) {

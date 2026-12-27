@@ -330,6 +330,10 @@ pub struct FontSet {
 }
 
 impl FontSet {
+    pub fn from_fonts(fonts: [Font; 3]) -> Self {
+        Self { fonts: fonts.into() }
+    }
+
     /// Loads the fonts from `<data_dir>/BMMAIN.EXE`.
     pub fn load(data_dir: &Path) -> Result<FontSet, FontError> {
         let exe = std::fs::read(data_dir.join("BMMAIN.EXE"))?;

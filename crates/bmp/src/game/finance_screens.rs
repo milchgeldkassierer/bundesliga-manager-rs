@@ -303,8 +303,20 @@ fn entry_text(state: &GameState, fmt: NumberFormat, e: &Entry) -> Vec<u8> {
     match e.text {
         Text::Unexplained => text!(b"SONSTIGE BUCHUNG").to_vec(),
         Text::GateLeague => with(text!(b"HEIMSPIEL "), [club(), seen()].concat()),
-        Text::GateCup => with(text!(b"DFB-POKAL "), [club(), seen()].concat()),
-        Text::GateCupAway => with(text!(b"DFB-POKAL BEI "), [club(), seen()].concat()),
+        Text::GateCup => with(
+            crate::package::profile::caption(
+                crate::package::profile::CupText::Home,
+                text!(b"DFB-POKAL "),
+            ),
+            [club(), seen()].concat(),
+        ),
+        Text::GateCupAway => with(
+            crate::package::profile::caption(
+                crate::package::profile::CupText::Away,
+                text!(b"DFB-POKAL BEI "),
+            ),
+            [club(), seen()].concat(),
+        ),
         Text::GateEurope => with(text!(b"EUROPAPOKAL "), [club(), seen()].concat()),
         Text::GateFinal => with(text!(b"ENDSPIEL "), club()),
         Text::ShirtSponsor => text!(b"TRIKOTSPONSOR").to_vec(),

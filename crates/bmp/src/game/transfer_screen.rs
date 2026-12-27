@@ -490,7 +490,7 @@ pub fn screen_transfer_market(
     host.ui.draw_button(g, rp, 0xa1, 0x83, 0x9b, 0x31, false, 8);
     let btns = [r1, r2];
     host.set_font(1);
-    text_at(host, text!(b"Kontostand:"), 0xa5, 0xa4, 0xb);
+    text_at(host, text!(b"Kontostand:"), 0xa5, 0xa3, 0xb);
     ui_draw_line(&mut host.g, &mut host.rp, 0xa3, 0xa6, 0x13a, 0xa6, 0xb);
     let mut lh = ListHover::new(rules.suspended_allowed);
     let mut own_cnt: i8 = 0;
@@ -581,6 +581,7 @@ pub fn screen_transfer_market(
                     let pid = state.squads[MARKET][(r - 1) as usize].player_id as usize;
                     let pl = &state.players[pid];
                     let mut s = text!(b"VON ").to_vec();
+                    let name_start = s.len();
                     if pl.owner_manager == MARKET as u8 {
                         s.extend_from_slice(state.clubs[pl.team as usize].name());
                     } else {
@@ -588,10 +589,25 @@ pub fn screen_transfer_market(
                             state.managers[pl.owner_manager as usize].name(),
                         ));
                     }
+                    let name_end = s.len();
                     s.extend_from_slice(b", ");
                     s.extend(num(host, i32::from(pl.age)));
-                    s.extend_from_slice(b" J.");
+                    s.extend_from_slice(text!(b" J."));
                     player_append_foot_text_of(&mut s, state, MARKET, (r - 1) as usize);
+                    // Preserve the age and preferred foot in the 154-pixel hover strip.
+                    if bmp_i18n::translated() && host.g.rastport_text_width(&host.rp, &s) > 152 {
+                        let width = 152
+                            - host.g.rastport_text_width(&host.rp, &s[..name_start])
+                            - host.g.rastport_text_width(&host.rp, &s[name_end..])
+                            - host.g.rastport_text_width(&host.rp, b".");
+                        let mut name =
+                            super::league_stats::fit(host, &s[name_start..name_end], width);
+                        while name.last() == Some(&b' ') {
+                            name.pop();
+                        }
+                        name.push(b'.');
+                        s.splice(name_start..name_end, name);
+                    }
                     fill(host, 2, 0xb7, 0x9b, 0xbf, 8);
                     ui_draw_text_centered_shadow(
                         &mut host.g,

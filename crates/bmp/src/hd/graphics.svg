@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="23" viewBox="0 0 32 23">
+<defs>
+<linearGradient id="frame" x2=".28" y2="1"><stop stop-color="#f6f7ee"/><stop offset=".46" stop-color="#98aac6"/><stop offset="1" stop-color="#364366"/></linearGradient>
+<linearGradient id="glass" x2=".1" y2="1"><stop stop-color="#284d94"/><stop offset="1" stop-color="#08122c"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".5" stop-color="#ffbf3e"/><stop offset="1" stop-color="#a44c0b"/></linearGradient>
+</defs>
+<rect width="32" height="23" fill="#000043"/>
+<path fill="url(#frame)" stroke="#101628" stroke-width=".6" d="M12 17H20L21 20H25V22H7V20H11Z"/>
+<rect x=".6" y=".7" width="30.8" height="17.8" rx="2.1" fill="url(#frame)" stroke="#101221" stroke-width=".65"/>
+<rect x="2.4" y="2.4" width="27.2" height="13.8" rx="1.5" fill="url(#glass)" stroke="#070a15" stroke-width=".8"/>
+<path stroke="#152640" stroke-width="1.4" d="M5 6H27M5 9.4H27M5 13H27"/>
+<path stroke="#a9cbea" stroke-width=".55" d="M5 6H27M5 9.4H27M5 13H27"/>
+<g stroke="#40280b" stroke-width=".45" fill="url(#gold)">
+<rect x="8" y="4.3" width="4" height="3.2" rx=".7"/><rect x="20" y="7.8" width="4" height="3.2" rx=".7"/><rect x="13" y="11.4" width="4" height="3.2" rx=".7"/></g>
+<path fill="#fff" opacity=".14" d="M3 4Q3 3 4 3H23L3 11Z"/>
+<circle cx="27.5" cy="17.3" r=".65" fill="#6fff66"/>
+</svg>

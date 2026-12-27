@@ -249,6 +249,7 @@ pub struct Gfx {
     display: Option<Display>,
     // Shadow pass of a bevelled heading. Only Classic uses this extra copy.
     heading_shadow: bool,
+    text_tone: crate::hd::TextTone,
     pub(crate) art: Vec<crate::hd::Cell>,
     /// CRTC start address (page shown).
     pub crtc_start: u16,
@@ -483,6 +484,7 @@ impl Gfx {
             ],
             display: None,
             heading_shadow: false,
+            text_tone: Default::default(),
             art: Vec::new(),
             vram_writes: 0,
             crtc_start: 0,
@@ -687,6 +689,24 @@ impl Gfx {
 
     fn page_add(&self) -> u16 {
         if self.draw_page != 0 { PAGE_SIZE } else { 0 }
+    }
+
+    /// Read the UI's saved pixels without restoring or modifying VGA memory.
+    pub(crate) fn dialog_backdrop(
+        &self, id: BitmapId, [x, y, w, h]: [usize; 4], top: usize, frame: &mut DisplayFrame,
+    ) {
+        let bitmap = self.bitmap(id);
+        for dy in 0..h {
+            for dx in 0..w {
+                let i = (dy + top) * bitmap.width as usize + dx;
+                let dst = (y + dy) * 320 + x + dx;
+                let cursor = frame.art[dst].cursor;
+                frame.art[dst] = bitmap.art.get(i).copied().unwrap_or_default();
+                frame.art[dst].cursor = cursor;
+                let block = self.mem_block(id, i).unwrap_or_else(|| [self.mem_get(id, i); 4]);
+                frame.set_block(x + dx, y + dy, block);
+            }
+        }
     }
 
     fn mem_get(&self, id: BitmapId, idx: usize) -> u8 {
@@ -1829,6 +1849,15 @@ impl Gfx {
         self.line_impl(x0, y0, x1, y1, |g, x, y| g.xor_pixel(x, y, bm));
     }
 
+    pub(crate) fn with_text_tone(
+        &mut self,
+        tone: crate::hd::TextTone,
+        draw: impl FnOnce(&mut Self),
+    ) {
+        let old = std::mem::replace(&mut self.text_tone, tone);
+        draw(self);
+        self.text_tone = old;
+    }
     pub(crate) fn hd_panel(
         &mut self,
         bm: BitmapId,
@@ -2110,8 +2139,13 @@ impl Gfx {
                 });
                 if !columns.is_empty() {
                     let (span, rest) = columns.split_at(width as usize);
-                    self.bitmap_mut(tmp).art =
-                        crate::hd::letters(span, fg, bgc, &bits, self.heading_shadow);
+                    let mut cells = crate::hd::letters(span, fg, bgc, &bits, self.heading_shadow);
+                    if self.text_tone != crate::hd::TextTone::Palette {
+                        for cell in &mut cells {
+                            cell.set_text_tone(self.text_tone);
+                        }
+                    }
+                    self.bitmap_mut(tmp).art = cells;
                     columns = rest;
                 }
                 if let Some(blocks) = hires {

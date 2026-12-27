@@ -7,8 +7,7 @@ by whoever sent you the file.
 **State of the files.** `translations/it.po` (Italian) and `translations/en.po` (English) are
 **machine drafts**: written by a language model, measured against the limits, read by no native
 speaker. Every draft entry is marked `fuzzy` ("Needs work" in Poedit). Your review is what
-turns a draft into a translation. The newspaper reports of Mod 2026 are not in the language
-files yet and stay German (see the end).
+turns a draft into a translation. The portable build includes the match reports and picture captions described below.
 
 ## What to edit
 
@@ -243,7 +242,7 @@ Entries with a `# source:` line carry the wording of an edition or of TM2027
 
 What still reads wrong in both languages and cannot be fixed in the file is listed in
 `docs/i18n/PLAN.md`, section 5: sentences joined in the German order, one-letter marks that
-stay German, the newspaper's reports.
+stay German in the legacy game.
 
 ## Sending the file back
 
@@ -252,16 +251,12 @@ Entries you have read and found right: without `fuzzy`. Entries you are unsure a
 `fuzzy` and add a line starting with `# ` (hash and blank) above the entry with your question;
 such lines are translator comments and are kept.
 
-## Not in the language files yet
+## Portable 2.0
 
-* **The newspaper of Mod 2026** (934 sentences and headlines, `translations/de.newspaper.pot`):
-  its sentences are filled with German words in German cases, so translating them one by one
-  does not give good text. Each language will get sentences of its own
-  (`docs/i18n/PLAN.md`, 3.7). Do not translate that file.
-* **Words inside pictures** of the original (the captions of the icons, "OK"/"NEIN" buttons,
-  the newspaper's masthead ...): they are part of the original's picture files. The captions
-  Mod 2026 paints below its own icons in the original look are made when its data is built
-  and stay German too; the HD view writes its captions itself and translates them.
+* The German writer keeps its original wording. English and Italian use the same situations and story priorities. Edit the entries in context `mod2026.report` in the PO files. Keep every placeholder. The source keys are listed in `portable.pot`, which is included when generating `de.pot`. The German archive `de.newspaper.pot` documents the individual German alternatives.
+* The portable build repaints imported menu and match captions in memory. Look for `match.image`, `bmp::hd::facilities` and `bmp::hd::office_art`. Keep brand names and club names intact. The UI for importing local data uses `bmp.package`.
+* The language buttons in Classic verwalten.cmd write `saves/Sprache.ini`. Restart the game to apply changes. External PO files in data/texts override the built-in entries.
+
 * **Texts kept from before.** Messages in the inbox are stored as written: a saved game keeps
   the language its messages were written in.
 

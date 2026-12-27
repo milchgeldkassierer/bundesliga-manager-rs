@@ -89,7 +89,34 @@ const KEEPER_COLOURS: [Rgb; 7] = [
 
 /// The kits of the clubs in the order of `clubs.json` and `foreign.json`: a German club's
 /// row is its identity ([`club_identity`]), a foreign club's its slot.
+pub(crate) fn parse_kits(json: &str) -> Result<Vec<Option<ClubKits>>, String> {
+    let rows: Vec<Value> = serde_json::from_str(json).map_err(|e| format!("kits.json: {e}"))?;
+    if rows.len() != bmp_formats::mana::CLUB_COUNT {
+        return Err("kits.json: expected 200 rows".into());
+    }
+    rows.iter()
+        .enumerate()
+        .map(|(i, row)| {
+            if row["slot"] != i
+                || ["home", "away"].iter().any(|side| {
+                    row[*side]
+                        .get("second")
+                        .is_some_and(|v| colour(v).is_none())
+                })
+            {
+                return Err(format!("kits.json[{i}]: invalid slot or second colour"));
+            }
+            club_kits_of(row).map(Some).ok_or_else(|| {
+                format!("kits.json[{i}]: expected six hex digits per shirt/shorts colour")
+            })
+        })
+        .collect()
+}
+
 fn all_kits() -> &'static [Option<ClubKits>] {
+    if let Some(data) = crate::mod2026::extras() {
+        return &data.kits;
+    }
     static KITS: OnceLock<Vec<Option<ClubKits>>> = OnceLock::new();
     KITS.get_or_init(|| {
         // The embedded file is checked by `tests/mod2026_kits.rs`; a row it does not hold

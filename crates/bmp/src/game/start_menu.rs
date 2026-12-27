@@ -1,5 +1,5 @@
 //! Start menu: club carousel, four manager slots with portraits and names, then the
-//! new-game options dialog. Spec: `docs/re/logic/flow.md` §4.
+//! new-game options dialog. Spec: `docs/re/logic/flow.md` Â§4.
 
 use std::borrow::Cow;
 
@@ -48,7 +48,7 @@ pub enum Outcome {
 struct Screen<'a> {
     host: &'a mut Host,
     pics: &'a Pictures,
-    clubs: &'a [Club],
+    clubs: Vec<Club>,
     managers: [ManagerChoice; 4],
     /// `DS:07ab`.
     count: u8,
@@ -147,7 +147,27 @@ impl Screen<'_> {
         Ok(())
     }
 
-    /// §4.2, label 18bc:22ca.
+    // The logical DOS blit spans 39 x 40. Rebuild the bevel under its extra
+    // column and last two rows, then fill the same square as the crest above.
+    fn hd_face(&mut self, pos: i16) {
+        if !crate::package::active() {
+            return;
+        }
+        let face = self.managers[pos as usize].slot;
+        if !(1..=30).contains(&face) {
+            return;
+        }
+        let x = pos * 80 + 22;
+        hd_crop(self.host, 35, [9, 65], [x - 1, 170, 39, 40]);
+        hd_crop(
+            self.host,
+            crate::hd::office_art::PORTRAITS,
+            [41 * (i16::from(face) - 1), 40],
+            [x, 170, 38, 38],
+        );
+    }
+
+    /// Â§4.2, label 18bc:22ca.
     fn full_redraw(&mut self, n0: u8, session: &mut Session) -> Run<()> {
         office_show_cached_background(self.host)?;
         let screen = self.host.screen();
@@ -180,6 +200,7 @@ impl Screen<'_> {
                 0x27,
                 0x28,
             );
+            self.hd_face(i);
             if i + 1 > i16::from(n0) {
                 self.managers[i as usize].team = NO_TEAM;
             } else {
@@ -206,19 +227,61 @@ impl Screen<'_> {
             }
         }
         self.blit(screen, 0x11, 0x30, self.strip, 0, 0, 0x11f, 0x26);
+        self.refresh_strip()?;
+        self.label(3);
+        self.host.screen_fade(1)
+    }
+
+    fn ready(&self) -> bool {
+        self.count != 0 && self.managers[..self.count as usize].iter().all(|m| m.team != NO_TEAM)
+    }
+
+    fn label(&mut self, center: i16) {
+        self.host.set_font(1);
+        Gfx::rastport_set_draw_mode(&mut self.host.rp, 0);
+        self.fill(85, 89, 235, 99, 5);
+        hd_crop(self.host, 34, [80, 49], [85, 89, 151, 11]);
+        let mut name = self.clubs[center as usize].name().to_vec();
+        if self.host.g.rastport_text_width(&self.host.rp, &name) > 148 {
+            name.push(b'.');
+            while name.len() > 1 && self.host.g.rastport_text_width(&self.host.rp, &name) > 148 {
+                name.remove(name.len()-2);
+            }
+        }
+        self.centered(&name, 85, 235, 98, 0, 0xff);
+    }
+
+    fn continue_button(&mut self, visible: bool) {
+        let screen = self.host.screen();
+        self.blit(self.frame, 249, 49, screen, 254, 89, 57, 12);
+        if visible {
+            let text = match bmp_i18n::language() {
+                "en" => "NEXT",
+                "it" => "AVANTI",
+                _ => "WEITER",
+            };
+            super::widgets::TextButtons::default().register(self.host, 254, 89, text.as_bytes(), 0x13);
+            self.host.set_font(1);
+        }
+    }
+
+    fn carousel_edges(&mut self, first:usize) {
+        let edges=[(first+CAROUSEL_CLUBS-1)%CAROUSEL_CLUBS,(first+7)%CAROUSEL_CLUBS];
+        self.host.hd.carousel_edges(edges.map(|i| self.clubs[i].crest & 0x7f));
+    }
+
+    fn refresh_strip(&mut self) -> Run<()> {
+        self.carousel_edges(0);
+        let screen = self.host.screen();
         for i in 0..7usize {
             let code = self.clubs[i].crest & 0x7f;
             self.draw_club_crest(code, self.strip, i as i16 * 0x29 + 1, 0)?;
         }
         self.blit(self.strip, 0, 0, screen, 0x11, 0x30, 0x11f, 0x26);
-        self.host.set_font(1);
-        Gfx::rastport_set_draw_mode(&mut self.host.rp, 0);
-        let clubs = self.clubs;
-        self.centered(clubs[3].name(), 0x55, 0xeb, 0x62, 0, 0xff);
-        self.host.screen_fade(1)
+        Ok(())
     }
 
-    /// §4.4: scroll while the left button is held.
+    /// Â§4.4: scroll while the left button is held.
     fn scroll(&mut self, dir: i8, pos: &mut i16, center: &mut i16) -> Run<()> {
         let screen = self.host.screen();
         let (sx, dx) = if dir < 0 { (0x0d, 0x0a) } else { (0x13, 0x131) };
@@ -245,6 +308,7 @@ impl Screen<'_> {
                     *pos = 0;
                 }
             }
+            self.carousel_edges(*pos as usize);
             *center = *pos + 3;
             if *center > 0x3f {
                 *center -= 0x40;
@@ -287,8 +351,8 @@ impl Screen<'_> {
             self.blit(self.strip, 0, 0, screen, 0x11, 0x30, 0x11f, 0x26);
             self.fill(0x55, 0x59, 0xeb, 0x63, 5);
             hd_crop(self.host, 34, [80, 49], [85, 89, 151, 11]);
-            let clubs = self.clubs;
-            self.centered(clubs[*center as usize].name(), 0x55, 0xeb, 0x62, 0, 0xff);
+            let name = self.clubs[*center as usize].name().to_vec();
+            self.centered(&name, 0x55, 0xeb, 0x62, 0, 0xff);
             self.host.input_poll_mouse()?;
             self.host.wait_5_ticks()?;
             if self.host.button == LEFT_UP {
@@ -359,6 +423,11 @@ impl Screen<'_> {
             .map(|k| self.managers[k].slot)
             .collect();
         let face = next_face(self.managers[mi].slot, step, self.faces, &used);
+        self.set_face(m,face)
+    }
+
+    fn set_face(&mut self, m: u8, face: u8) -> Run<()> {
+        let mi = usize::from(m);
         let sheet = self
             .host
             .picture(bmp_game::mod2026::PORTRAIT_PICTURE.into())?;
@@ -386,10 +455,11 @@ impl Screen<'_> {
         );
         self.host.g.free(sheet);
         self.managers[mi].slot = face;
+        self.hd_face(i16::from(m));
         Ok(())
     }
 
-    /// §4.5: clicks on the manager slots `n0..4`.
+    /// Â§4.5: clicks on the manager slots `n0..4`.
     fn slot_clicks(
         &mut self,
         n0: u8,
@@ -425,6 +495,8 @@ impl Screen<'_> {
                     let (a, b) = (self.managers[other as usize].slot, self.managers[mi].slot);
                     self.managers[other as usize].slot = b;
                     self.managers[mi].slot = a;
+                    self.hd_face(other);
+                    self.hd_face(i16::from(m));
                     *pending_swap = 0;
                 } else {
                     *pending_swap = i16::from(m) + 1;
@@ -632,7 +704,7 @@ fn page_label(shown: &'static str) -> Cow<'static, [u8]> {
     }
 }
 
-/// §4.7: level and game-mode dialog of a new game. Returns `(level, flags)`.
+/// Â§4.7: level and game-mode dialog of a new game. Returns `(level, flags)`.
 fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
     let dlg = host.load_picture(0x21)?;
     // DS:2252/2254 == DS:224e/2250 (both 1 in the shipped data): four mode rows.
@@ -741,40 +813,55 @@ fn options_dialog(host: &mut Host) -> Result<Run<(u8, u8)>, String> {
 pub fn start_menu_new_or_load(
     host: &mut Host,
     pics: &Pictures,
-    clubs: &[Club],
+    clubs: Vec<Club>,
     session: &mut Session,
+    reload: &mut dyn FnMut(&mut Session) -> Vec<Club>,
 ) -> Result<Run<Outcome>, String> {
-    let empty = std::array::from_fn(|m| ManagerChoice {
-        name: Vec::new(),
-        team: NO_TEAM,
-        slot: m as u8 + 1,
-    });
-    let (outcome, s) = match run_menu(host, pics, clubs, session, true, empty, 0)? {
-        Ok(v) => v,
-        Err(q) => return Ok(Err(q)),
-    };
-    s.free(host);
-    let outcome = match outcome {
-        MenuEnd::Loaded(state) => Outcome::LoadGame(state),
-        MenuEnd::Finished {
-            managers,
-            count,
-            pos,
-        } => {
-            host.set_font(1);
-            let (level, mode_flags) = match options_dialog(host)? {
-                Ok(v) => v,
+    let mut clubs = clubs;
+    loop {
+        if crate::package::active() {
+            match super::home::show(host, pics, session, &mut clubs, reload) {
+                Ok(Some(game)) => return Ok(Ok(Outcome::LoadGame(game))),
+                Ok(None) => {}
                 Err(q) => return Ok(Err(q)),
-            };
-            Outcome::NewGame(MenuChoices {
+            }
+        }
+        let empty = std::array::from_fn(|m| ManagerChoice {
+            name: Vec::new(),
+            team: NO_TEAM,
+            slot: m as u8 + 1,
+        });
+        let (outcome, s) = match run_menu(host, pics, clubs, session, true, empty, 0)? {
+            Ok(v) => v,
+            Err(q) => return Ok(Err(q)),
+        };
+        s.free(host);
+        let outcome = match outcome {
+            MenuEnd::Back(current) => {
+                clubs = current;
+                continue;
+            }
+            MenuEnd::Loaded(state) => Outcome::LoadGame(state),
+            MenuEnd::Finished {
                 managers,
                 count,
-                carousel_pos: pos,
-                options: GameOptions { level, mode_flags },
-            })
-        }
-    };
-    Ok(Ok(outcome))
+                pos,
+            } => {
+                host.set_font(1);
+                let (level, mode_flags) = match options_dialog(host)? {
+                    Ok(v) => v,
+                    Err(q) => return Ok(Err(q)),
+                };
+                Outcome::NewGame(MenuChoices {
+                    managers,
+                    count,
+                    carousel_pos: pos,
+                    options: GameOptions { level, mode_flags },
+                })
+            }
+        };
+        return Ok(Ok(outcome));
+    }
 }
 
 /// The start menu opened from the office (`allow_load = 0`) with the managers of the running
@@ -798,7 +885,7 @@ pub fn start_menu_add_managers(
         }
     });
     let clubs = &state.clubs[..CAROUSEL_CLUBS];
-    let (outcome, s) = match run_menu(host, pics, clubs, session, false, current, n0)? {
+    let (outcome, s) = match run_menu(host, pics, clubs.to_vec(), session, false, current, n0)? {
         Ok(v) => v,
         Err(q) => return Ok(Err(q)),
     };
@@ -808,9 +895,9 @@ pub fn start_menu_add_managers(
             managers, count, ..
         } => managers[usize::from(n0)..usize::from(count.max(n0))].to_vec(),
         // `allow_load = 0`: the header bar does not load.
-        MenuEnd::Loaded(_) => unreachable!("the office start menu cannot load a game"),
+        MenuEnd::Back(_) | MenuEnd::Loaded(_) => unreachable!("the office start menu cannot load a game"),
     };
-    // §4.7b starts with screen_fade(0).
+    // Â§4.7b starts with screen_fade(0).
     host.set_font(1);
     if let Err(q) = host.screen_fade(0) {
         return Ok(Err(q));
@@ -823,8 +910,9 @@ const CAROUSEL_CLUBS: usize = 0x40;
 
 /// How [`run_menu`] ended.
 enum MenuEnd {
+    Back(Vec<Club>),
     Loaded(Box<GameState>),
-    /// Right click with every active slot holding a club (§4.6). The chosen crests are
+    /// Confirmed with every active slot holding a club (Â§4.6). The chosen crests are
     /// already cached.
     Finished {
         managers: [ManagerChoice; 4],
@@ -850,19 +938,20 @@ impl MenuPictures {
     }
 }
 
-/// §4.1..4.6 up to the options dialog / adding the managers: slots `0..n0` hold the
+/// Â§4.1..4.6 up to the options dialog / adding the managers: slots `0..n0` hold the
 /// existing managers (`managers`, `DS:07ab = n0`) and cannot be edited.
 #[allow(clippy::type_complexity)]
 fn run_menu(
     host: &mut Host,
     pics: &Pictures,
-    clubs: &[Club],
+    clubs: Vec<Club>,
     session: &mut Session,
     allow_load: bool,
     managers: [ManagerChoice; 4],
     n0: u8,
 ) -> Result<Run<(MenuEnd, MenuPictures)>, String> {
     host.set_font(2);
+    let from_home = allow_load && crate::package::active();
     let hdr = host.load_picture(4)?;
     let strip = host.blank_bitmap(0x135, 0x26, 0);
     let frame = host.load_picture(0x22)?;
@@ -874,7 +963,11 @@ fn run_menu(
         slot_frame,
     };
     // MOD2026: the mod's sheet holds more than the original's four portraits.
-    let sheet_faces = bmp_game::mod2026::portrait_count(host.g.bitmap(pics.portraits).width as u16);
+    let sheet_faces = if crate::package::active() {
+        crate::package::portrait_count()
+    } else {
+        bmp_game::mod2026::portrait_count(host.g.bitmap(pics.portraits).width as u16)
+    };
     let faces = if host.mod2026 && sheet_faces > 4 {
         sheet_faces
     } else {
@@ -894,25 +987,39 @@ fn run_menu(
     };
     // `[bp-4]` and `[bp-0xa]`: the carousel position and the club under the centre crest.
     let (mut pos, mut center) = (0i16, 3i16);
+    let mut back = false;
     let mut result = || -> Run<Option<Box<GameState>>> {
         s.host.screen_fade(0)?;
         s.host.g.palette_load_slot(0, 0x100);
         s.full_redraw(n0, session)?;
         let mut pending_swap = 0i16;
+        let mut visible = false;
         loop {
             let ev = s.host.input_poll_mouse()?;
-            if ev == RIGHT_DOWN
-                && s.count != 0
-                && s.managers[..s.count as usize]
-                    .iter()
-                    .all(|m| m.team != NO_TEAM)
-            {
+            let (mx,my) = s.host.mouse_xy();
+            if from_home {
+                let key = s.host.read_key_nowait();
+                if ev == RIGHT_DOWN {
+                    s.host.input_wait_release()?;
+                    // Face selection modifies the shared portrait sheet in place.
+                    let original = s.host.picture(0)?;
+                    s.blit(original, 0, 0, s.pics.portraits, 0, 0, 164, 40);
+                    s.host.g.free(original);
+                    back = true;
+                    return Ok(None);
+                }
+                if visible && (key == 13 || (ev == LEFT_DOWN
+                    && (254..311).contains(&mx) && (89..101).contains(&my)))
+                {
+                    s.host.input_wait_release()?;
+                    return Ok(None);
+                }
+            } else if ev == RIGHT_DOWN && s.ready() {
                 return Ok(None);
             }
             if ev != LEFT_DOWN {
                 continue;
             }
-            let (mx, my) = s.host.mouse_xy();
             if my < 0x24 && allow_load {
                 office_show_cached_background(s.host)?;
                 // FAR:304a is 0 in the start menu: the dialogs address the first slot.
@@ -922,9 +1029,11 @@ fn run_menu(
                     return Ok(Some(state));
                 }
                 s.full_redraw(n0, session)?;
+                (pos,center) = (0,3);
+                if visible { s.continue_button(true); }
                 continue;
             }
-            if my > 0x2e && my < 0x69 {
+            if my > 0x2e && my < 0x69 && (!from_home || my < 88) {
                 s.host.set_font(1);
                 if mx > 5 && mx < 0xa0 {
                     s.scroll(-1, &mut pos, &mut center)?;
@@ -933,6 +1042,10 @@ fn run_menu(
                 }
             }
             s.slot_clicks(n0, mx, my, center, &mut pending_swap)?;
+            if from_home && visible != s.ready() {
+                visible = s.ready();
+                s.continue_button(visible);
+            }
         }
     };
     let result = result();
@@ -942,8 +1055,9 @@ fn run_menu(
             return Ok(Err(q));
         }
         Ok(Some(state)) => MenuEnd::Loaded(state),
+        Ok(None) if back => MenuEnd::Back(s.clubs),
         Ok(None) => {
-            // §4.6: cache the chosen crests of the new managers.
+            // Â§4.6: cache the chosen crests of the new managers.
             let screen = s.host.screen();
             for i in n0..s.count {
                 let i = i16::from(i);

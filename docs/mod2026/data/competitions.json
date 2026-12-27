@@ -1,0 +1,30 @@
+{
+  "formatVersion": 2,
+  "ruleset": "mod2026",
+  "country": "DE",
+  "association": "GER",
+  "startYear": 2026,
+  "points": { "win": 3, "draw": 1, "loss": 0 },
+  "leagues": [
+    {
+      "id": "bundesliga", "name": "Bundesliga", "shortName": "BUNDESLIGA", "icon": "BUNDESL.",
+      "victory": {"de":"DEUTSCHER MEISTER","en":"GERMAN CHAMPIONS","it":"CAMPIONI DI GERMANIA"},
+      "tier": 1, "teamCount": 18,
+      "directRelegation": 2, "relegationPlayoff": true
+    },
+    {
+      "id": "2-bundesliga", "name": "2. Bundesliga", "shortName": "2. LIGA", "icon": "2.LIGA",
+      "tier": 2, "teamCount": 18,
+      "directRelegation": 2, "relegationPlayoff": true
+    },
+    {
+      "id": "3-liga", "name": "3. Liga", "shortName": "3. LIGA", "icon": "3.LIGA",
+      "tier": 3, "teamCount": 20,
+      "directRelegation": 4, "relegationPlayoff": false
+    }
+  ],
+  "pool": { "id": "regionalliga", "name": "Regionalliga" },
+  "nationalCup": { "name": "DFB-Pokal", "shortName": "DFB-POKAL", "icon": "DFB\nPOKAL",
+    "victory": {"de":"DFB-POKALSIEGER","en":"DFB-POKAL WINNERS","it":"COPPA DI GERMANIA"},
+    "teamCount": 64, "includePool": true }
+}

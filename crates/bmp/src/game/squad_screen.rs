@@ -99,13 +99,19 @@ pub(super) fn ui_string(k: i16) -> &'static [u8] {
         21 => text!(b"ART DES SPIELERS: "),
         22 => text!(b"NAME: "),
         23 => text!(b"ANZAHL DER LIGASPIELE"),
-        24 => text!(b"ANZAHL DER SPIELE IM DFB-POKAL"),
+        24 => crate::package::profile::caption(
+            crate::package::profile::CupText::Games,
+            text!(b"ANZAHL DER SPIELE IM DFB-POKAL"),
+        ),
         25 => text!(b"ANZAHL DER SPIELE IM EUROPAPOKAL"),
         26 => text!(b"SPIELE GESAMT (LIGA U. POKAL)"),
         27 => text!(b"KONDITION,TECHNIK,FORM "),
         28 => text!(b"DURCHSCHNTTS-ST[RKE"),
         29 => text!(b"ANZAHL DER TORE IN DER LIGA"),
-        30 => text!(b"ANZAHL DER TORE IM DFB-POKAL"),
+        30 => crate::package::profile::caption(
+            crate::package::profile::CupText::Goals,
+            text!(b"ANZAHL DER TORE IM DFB-POKAL"),
+        ),
         31 => text!(b"ANZAHL DER TORE IM EUROPAPOKAL"),
         32 => text!(b"TORE GESAMT (LIGA U. POKAL)"),
         33 => text!(b"ANZAHL DER GELBEN UND ROTEN KARTEN"),
@@ -245,7 +251,15 @@ fn fill(host: &mut Host, x0: i16, y0: i16, x1: i16, y1: i16, color: u8) {
 }
 
 fn text_at(host: &mut Host, text: &[u8], x: i16, y: i16, color: u8) {
-    ui_draw_text_at(&mut host.g, &mut host.rp, text, x, y, i16::from(color));
+    use crate::hd::TextTone;
+    let tone = match color {
+        0x19 => TextTone::Midfield,
+        0x18 => TextTone::Forward,
+        _ => TextTone::Palette,
+    };
+    host.g.with_text_tone(tone, |g| {
+        ui_draw_text_at(g, &mut host.rp, text, x, y, i16::from(color))
+    });
 }
 
 /// An XOR fill (`rastport_set_draw_mode` 2, fill, mode 0).
@@ -269,14 +283,15 @@ pub(super) fn player_append_foot_text_of(buf: &mut Vec<u8>, state: &GameState, g
     let foot = state.players[state.squads[g][i].player_id as usize].attr_20;
     buf.extend_from_slice(b" (");
     let left = foot < 5;
+    let italian = bmp_i18n::language() == "it";
     if left {
-        buf.push(b'L');
+        buf.push(if italian { b'S' } else { b'L' });
     }
     if foot > 1 {
         if left {
             buf.push(b'+');
         }
-        buf.push(b'R');
+        buf.push(if italian { b'D' } else { b'R' });
     }
     buf.push(b')');
 }
@@ -486,14 +501,20 @@ pub(super) fn squad_list_draw(
                 }
             }
             if let Some(t) = text {
-                // MOD2026 (PRD R55): the name of an own player with an offer stands dark
-                // on a bar of the highlight colour, which shows in both looks.
+                // Keep the Classic gold strip. HD shows the name in white on blue.
                 if host.mod2026 && col == 2 && offered {
                     let width = host.g.rastport_text_width(&host.rp, &t);
                     fill(host, x - 1, y - 4, x + width - 1, y, 0xb);
-                    c = 8;
+                    host.g
+                        .hd_region(host.rp.bitmap, [x - 1, y - 4, width + 1, 5], |_, _| {
+                            crate::hd::Cell::offer_bar()
+                        });
+                    host.g.with_text_tone(crate::hd::TextTone::Offer, |g| {
+                        ui_draw_text_at(g, &mut host.rp, &t, x, y, 8)
+                    });
+                } else {
+                    text_at(host, &t, x, y, c);
                 }
-                text_at(host, &t, x, y, c);
             }
             x += COLUMN_WIDTH[col];
         }

@@ -79,8 +79,19 @@ fn bonus_line(fmt: NumberFormat, prefix: &[u8], amount: i32, suffix: &[u8]) -> V
 pub fn christmas_bonus_lines(fmt: NumberFormat, bonus: i32, mod2026: bool) -> [Vec<u8>; 2] {
     // MOD2026: the mod's bonuses are in euros.
     let unit = currency(mod2026);
-    let mut l1 = bonus_line(fmt, text!(b"BUNDESLIGA: "), bonus, unit);
-    l1.extend(bonus_line(fmt, text!(b", 2.LIGA: "), bonus >> 1, unit));
+    let (first, second) = if let Some(p) = crate::package::profile::active() {
+        (
+            [p.leagues[0].short.as_slice(), b": "].concat(),
+            [b", ".as_slice(), &p.leagues[1].short, b": "].concat(),
+        )
+    } else {
+        (
+            text!(b"BUNDESLIGA: ").to_vec(),
+            text!(b", 2.LIGA: ").to_vec(),
+        )
+    };
+    let mut l1 = bonus_line(fmt, &first, bonus, unit);
+    l1.extend(bonus_line(fmt, &second, bonus >> 1, unit));
     l1.push(b',');
     // MOD2026: a mod game names its third tier the 3. Liga.
     let third = if mod2026 {
@@ -184,8 +195,8 @@ pub fn special_date_screen(
         }
     }
     if !timed_out && birthday {
-        centered(host, text!(b"Das war keine Minute !"), 0xe4, 0x0b);
-        centered(host, text!(b"Sch{men Sie Sich !"), 0xee, 0x0b);
+        centered(host, text!(b"Das war keine Minute !"), 0xda, 0x0b);
+        centered(host, text!(b"Sch{men Sie Sich !"), 0xe4, 0x0b);
         host.delay_ticks(150)?;
     }
     Ok(())

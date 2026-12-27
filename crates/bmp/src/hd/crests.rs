@@ -15,7 +15,25 @@ struct Crest {
 }
 
 fn load(path: &std::path::Path) -> Option<Vec<Option<Crest>>> {
-    let mut zip = zip::ZipArchive::new(std::fs::File::open(path).ok()?).ok()?;
+    let raw = if crate::package::active() {
+        crate::package::asset("Wappen.zip")?.to_vec()
+    } else {
+        std::fs::read(path).ok()?
+    };
+    decode(&raw)
+}
+
+fn decode(raw: &[u8]) -> Option<Vec<Option<Crest>>> {
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(raw)).ok()?;
+    if zip.len() > 512 {
+        return None;
+    }
+    let mut names = std::collections::HashSet::new();
+    for i in 0..zip.len() {
+        if !names.insert(zip.by_index_raw(i).ok()?.name().to_owned()) {
+            return None;
+        }
+    }
     let mut read = |name: &str| {
         let file = zip.by_name(name).ok()?;
         let mut bytes = vec![];
@@ -49,8 +67,21 @@ fn load(path: &std::path::Path) -> Option<Vec<Option<Crest>>> {
     Some(slots)
 }
 
+pub(crate) fn validate(raw: &[u8], render: bool) -> Result<(), String> {
+    let entries = decode(raw).ok_or("invalid Wappen.zip")?;
+    for (id, entry) in entries.iter().enumerate() {
+        let crest = entry
+            .as_ref()
+            .ok_or_else(|| format!("Wappen.zip: missing slot {id}"))?;
+        if render && crest.render(2).is_none() {
+            return Err(format!("Wappen.zip: cannot render slot {id}"));
+        }
+    }
+    Ok(())
+}
+
 fn crest(slot: usize) -> Option<&'static Crest> {
-    static PACK: OnceLock<Option<Vec<Option<Crest>>>> = OnceLock::new();
+    static PACK: bmp_game::mod2026::PerPackage<Option<Vec<Option<Crest>>>> = bmp_game::mod2026::PerPackage::new();
     PACK.get_or_init(|| {
         #[cfg(test)]
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../HD");
@@ -136,15 +167,37 @@ impl Crest {
     }
 }
 
-pub(crate) fn layers(n: u16, low: &VgaImage) -> Option<(Vec<Cell>, Vec<Block>)> {
+// Both DOS-size and doubled display pixels come from the selected package.
+pub(crate) fn logical(n: u16) -> Option<VgaImage> {
+    let slot = slot_for(n)?;
+    let asset = crest(slot)?;
+    let mut low = VgaImage {
+        width: 38,
+        height: 38,
+        pixels: vec![29; SIDE * SIDE],
+    };
+    let blocks = asset.classic.get_or_init(|| asset.classic(&low)).as_ref()?;
+    for (p, block) in low.pixels.iter_mut().zip(blocks) {
+        *p = block[0];
+    }
+    Some(low)
+}
+
+fn slot_for(n: u16) -> Option<usize> {
     let slot = match n {
         80..=143 => n - 80,
         300..=435 => n - 300 + 64,
         _ => return None,
     } as usize;
+    Some(slot)
+}
+pub(crate) fn layers(n: u16, low: &VgaImage) -> Option<(Vec<Cell>, Vec<Block>)> {
+    let slot = slot_for(n)?;
     let asset = crest(slot)?;
     // Preserve edited pictures and legacy data, even if the picture number matches.
-    mod2026::hires_crest(n, low)?;
+    if crate::package::profile::active().is_none() {
+        mod2026::hires_crest(n, low)?;
+    }
     let blocks = asset.classic.get_or_init(|| asset.classic(low)).clone()?;
     let art = (0..SIDE * SIDE)
         .map(|i| Cell {
@@ -157,13 +210,14 @@ pub(crate) fn layers(n: u16, low: &VgaImage) -> Option<(Vec<Cell>, Vec<Block>)> 
 
 // One scale per atlas. Discard old entries in batches to bound 4K memory use.
 #[derive(Default)]
-pub(super) struct Cache(std::collections::HashMap<usize, sk::Pixmap>);
+pub(super) struct Cache(std::collections::HashMap<(usize, usize), sk::Pixmap>);
 impl Cache {
     pub(super) fn get(&mut self, slot: usize, scale: usize) -> Option<&sk::Pixmap> {
-        if self.0.len() >= 32 && !self.0.contains_key(&slot) {
+        let key = (mod2026::package_index(), slot);
+        if self.0.len() >= 32 && !self.0.contains_key(&key) {
             self.0.clear();
         }
-        Some(match self.0.entry(slot) {
+        Some(match self.0.entry(key) {
             std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
             std::collections::hash_map::Entry::Vacant(e) => e.insert(crest(slot)?.render(scale)?),
         })

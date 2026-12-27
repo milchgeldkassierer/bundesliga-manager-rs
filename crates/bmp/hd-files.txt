@@ -45,7 +45,6 @@ managers/Manager-1.webp
 managers/Manager-2.webp
 managers/Manager-3.webp
 managers/Manager-4.webp
-match/bild_38.webp
 match/match.svg
 match/referee.webp
 match/stadium-clock.webp

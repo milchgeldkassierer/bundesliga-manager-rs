@@ -118,7 +118,7 @@ pub fn match_screen_restore_pictures(
 ///
 /// Origin: BMMAIN.EXE 24a4:0419 (tore_read_anzahl)
 fn tore_read_anzahl(host: &Host) -> Option<Anzahl> {
-    let bytes = std::fs::read(host.data.join(TORE_DIR).join(ANZAHL)).ok()?;
+    let bytes = crate::package::scene(&host.data.join(TORE_DIR), ANZAHL).ok()?;
     tore::parse_anzahl(&bytes).ok()
 }
 
@@ -171,7 +171,7 @@ pub fn tore_scene_play(
             break None;
         }
         attempts += 1;
-        let Ok(bytes) = std::fs::read(host.data.join(TORE_DIR).join(name.as_str())) else {
+        let Ok(bytes) = crate::package::scene(&host.data.join(TORE_DIR), name.as_str()) else {
             if attempts >= MAX_ATTEMPTS {
                 break None;
             }
@@ -515,6 +515,10 @@ pub fn stretcher_animation(host: &mut Host, sprites: Option<BitmapId>, ybase: i1
                     0x0a,
                     0x0a,
                 );
+                if host.mod2026 && host.hd.available {
+                    host.g.hd_region(screen, [220,ybase+89,10,10],
+                        |x,y| crate::hd::stretcher_cell(x,y,f));
+                }
             }
             host.delay_ticks(13)?;
         }

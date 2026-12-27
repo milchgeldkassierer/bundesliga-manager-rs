@@ -44,7 +44,7 @@
 
 use crate::euro_league;
 use crate::league_layout::{MOD_DFB_FIRST_ROUND_WEEK, MOD_EURO_FREE_WEEK};
-use crate::league_layout::{PLAYOFF_LOWER_POSITION, PLAYOFF_UPPER_POSITION, is_mod2026, layout};
+use crate::league_layout::{is_mod2026, layout};
 use crate::ledger::Text;
 use crate::matchsim::{CUP_ROW_CELLS, MatchHooks, cup_row, match_penalty_shootout, matchday_play};
 use crate::rng::Rng;
@@ -1236,8 +1236,8 @@ pub fn matchday_second_relegation_match<H: MatchHooks + ?Sized>(
 /// tier below.
 pub fn relegation_playoff_pairing(state: &GameState, tier: usize) -> [u8; 2] {
     [
-        state.league_teams[tier][PLAYOFF_UPPER_POSITION],
-        state.league_teams[tier + 1][PLAYOFF_LOWER_POSITION],
+        state.league_teams[tier][layout().playoff_positions(tier).0],
+        state.league_teams[tier + 1][layout().playoff_positions(tier).1],
     ]
 }
 
@@ -1430,7 +1430,7 @@ pub fn season_promotion_relegation(state: &mut GameState, rt: &Runtime, rng: &mu
 /// Whether the club at league tier `tier`'s play-off place won its play-off.
 fn playoff_upper_club_won(state: &GameState, tier: usize) -> bool {
     match tier {
-        0 => state.relegation_result == 0,
+        0 => layout().relegation_playoff[0] && state.relegation_result == 0,
         // MOD2026: the second play-off ([`matchday_second_relegation_match`]).
         1 => layout().relegation_playoff[1] && state.ds_05b8[SECOND_PLAYOFF_RESULT] == 0,
         _ => false,
@@ -2884,6 +2884,47 @@ mod tests {
         (0..3)
             .find(|&t| layout().team_ids(t).contains(&slot))
             .unwrap_or(3)
+    }
+
+    #[test]
+    fn package_moves_only_the_configured_places() {
+        use crate::league_layout::{LeagueLayout, with_layout};
+        for direct in 0..=4 {
+            for playoff in [false, true] {
+                let spec = Box::leak(Box::new(LeagueLayout::package(
+                    [20, 18, 20], [direct; 3], [playoff, playoff, false],
+                )));
+                with_layout(spec, || {
+                    for lower_wins in [false, true] {
+                        let mut state = reversed_mod_state();
+                        state.relegation_result = u8::from(lower_wins);
+                        state.ds_05b8[SECOND_PLAYOFF_RESULT] = u8::from(lower_wins);
+                        let before = state.league_teams;
+                        let n = usize::from(direct);
+                        for t in 0..2 {
+                            let last = usize::from(spec.team_count[t]) - 1 - n;
+                            assert_eq!(relegation_playoff_pairing(&state, t),
+                                [before[t][last], before[t + 1][n]]);
+                        }
+                        season_promotion_relegation(&mut state, &Runtime::default(), &mut Rng::new(7));
+                        let moves = n + usize::from(playoff && lower_wins);
+                        for t in 0..3 {
+                            let row = &before[t][..usize::from(spec.team_count[t])];
+                            for (place, id) in row.iter().enumerate() {
+                                let expected = if t > 0 && place < moves {
+                                    t - 1
+                                } else if place >= row.len() - if t == 2 { n } else { moves } {
+                                    t + 1
+                                } else {
+                                    t
+                                };
+                                assert_eq!(tier_of(slot_of(&state, *id)), expected);
+                            }
+                        }
+                    }
+                });
+            }
+        }
     }
 
     #[test]

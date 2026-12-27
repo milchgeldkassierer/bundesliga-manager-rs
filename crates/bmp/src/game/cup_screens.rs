@@ -964,7 +964,7 @@ fn table_page_draw(
         let mut pos = num(fmt, place as i32 + 1);
         cat(&mut pos, b".");
         text_at(host, &pos, 9, y, 0x1d);
-        text_at(host, &club_name(state, r.club), 0x15, y, color);
+        text_at(host, &club_name(state, r.club), 0x19, y, color);
         let values = [r.played, r.wins, r.draws, r.losses].map(i32::from);
         for (v, (_, x)) in values.into_iter().zip(TABLE_COLUMNS) {
             text_at(host, &num(fmt, v), x, y, color);
@@ -1042,7 +1042,7 @@ fn ranking_page_draw(
         let mut pos = num(host.number_format(), rank as i32 + 1);
         cat(&mut pos, b".");
         text_at(host, &pos, 9, y, 0x1d);
-        text_at(host, euro_coeff::country_name(r.country), 0x15, y, color);
+        text_at(host, euro_coeff::country_name(r.country), 0x19, y, color);
         for (k, &v) in r.seasons.iter().enumerate() {
             let text = coefficient_text(u16::from(v), 1);
             centered(host, &text, season_x(k), season_x(k + 1), y, color, 0);
@@ -1128,7 +1128,10 @@ impl DrawBoard {
         let line2 = if cup != 0 {
             text!(ASK_LINE2_EURO)
         } else {
-            text!(ASK_LINE2_DFB)
+            crate::package::profile::caption(
+                crate::package::profile::CupText::Draw,
+                text!(ASK_LINE2_DFB),
+            )
         };
         let yes = !auto_play
             && dialog_two_choice(

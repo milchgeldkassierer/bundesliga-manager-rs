@@ -84,7 +84,7 @@ const DRAW_FLOOR: i16 = 29;
 /// strength 55, the strength of the clubs that just stay out when the strongest play.
 const DRAW_POWER: u32 = 6;
 
-struct Data {
+pub(crate) struct Data {
     /// The countries' names in the game's text encoding, by country index.
     names: Vec<Vec<u8>>,
     /// The real coefficients of the five seasons before the mod's first one, in eighths.
@@ -93,46 +93,82 @@ struct Data {
     club_country: [u8; FOREIGN_CLUBS],
 }
 
-fn data() -> &'static Data {
-    static DATA: OnceLock<Data> = OnceLock::new();
-    DATA.get_or_init(|| {
-        let rows = |json: &str, what: &str| match serde_json::from_str(json) {
-            Ok(Value::Array(rows)) => rows,
-            _ => panic!("{what}: not an array"),
-        };
-        let countries = rows(COEFFICIENTS_JSON, "coefficients.json");
-        assert_eq!(countries.len(), COUNTRIES, "coefficients.json");
-        let text = |v: &Value, key: &str| v[key].as_str().unwrap_or_default().to_string();
-        let codes: Vec<String> = countries.iter().map(|c| text(c, "code")).collect();
-        let names = countries
-            .iter()
-            .map(|c| encode_cp437(&text(c, "name")))
-            .collect();
-        let initial = countries
-            .iter()
-            .map(|c| {
-                std::array::from_fn(|i| {
-                    let points = c["seasons"][i].as_f64().unwrap_or(0.0);
-                    (points * f64::from(COEFFICIENT_UNIT)).round().min(255.0) as u8
-                })
+pub(crate) fn parse_data(
+    coefficients: &str,
+    foreign: &str,
+    domestic: &str,
+) -> Result<Data, String> {
+    let countries: Vec<Value> =
+        serde_json::from_str(coefficients).map_err(|e| format!("coefficients.json: {e}"))?;
+    let foreign: Vec<Value> =
+        serde_json::from_str(foreign).map_err(|e| format!("foreign.json: {e}"))?;
+    if countries.len() != COUNTRIES
+        || countries[0]["code"] != domestic
+        || foreign.len() != FOREIGN_CLUBS
+    {
+        return Err("coefficients.json: expected 40 countries with the domestic association first and 136 foreign teams".into());
+    }
+    let mut seen = std::collections::HashSet::new();
+    for (i, c) in countries.iter().enumerate() {
+        let code = c["code"].as_str().unwrap_or_default();
+        let name = c["name"].as_str().unwrap_or_default();
+        if code.len() != 3
+            || !code.bytes().all(|b| b.is_ascii_uppercase())
+            || !seen.insert(code)
+            || name.trim().is_empty()
+            || name.chars().count() > 20
+            || name.chars().any(char::is_control)
+            || !c["seasons"].as_array().is_some_and(|s| {
+                s.len() == SEASONS
+                    && s.iter()
+                        .all(|v| v.as_f64().is_some_and(|n| (0.0..=31.875).contains(&n)))
             })
-            .collect();
-        let foreign = rows(FOREIGN_JSON, "foreign.json");
-        assert_eq!(foreign.len(), FOREIGN_CLUBS, "foreign.json");
-        let mut club_country = [NO_COUNTRY; FOREIGN_CLUBS];
-        for (cell, club) in club_country.iter_mut().zip(&foreign) {
-            let code = text(club, "country");
-            let at = codes.iter().position(|c| *c == code);
-            *cell = at.unwrap_or_else(|| panic!("foreign.json: country {code}")) as u8;
+        {
+            return Err(format!(
+                "coefficients.json[{i}]: invalid code, name or five-season record"
+            ));
         }
-        Data {
-            names,
-            initial,
-            club_country,
-        }
+    }
+    let text = |v: &Value, key: &str| v[key].as_str().unwrap_or_default().to_string();
+    let codes: Vec<String> = countries.iter().map(|c| text(c, "code")).collect();
+    let names = countries
+        .iter()
+        .map(|c| encode_cp437(&text(c, "name")))
+        .collect();
+    let initial = countries
+        .iter()
+        .map(|c| {
+            std::array::from_fn(|i| {
+                let points = c["seasons"][i].as_f64().unwrap_or(0.0);
+                (points * f64::from(COEFFICIENT_UNIT)).round().min(255.0) as u8
+            })
+        })
+        .collect();
+    let mut club_country = [NO_COUNTRY; FOREIGN_CLUBS];
+    for (cell, club) in club_country.iter_mut().zip(&foreign) {
+        let code = text(club, "country");
+        let at = codes.iter().position(|c| *c == code);
+        *cell = at
+            .filter(|&i| i != 0)
+            .ok_or_else(|| format!("foreign.json: unknown or domestic country {code}"))?
+            as u8;
+    }
+    Ok(Data {
+        names,
+        initial,
+        club_country,
     })
 }
 
+fn data() -> &'static Data {
+    if let Some(data) = crate::mod2026::extras() {
+        return &data.europe;
+    }
+    static DATA: OnceLock<Data> = OnceLock::new();
+    DATA.get_or_init(|| {
+        parse_data(COEFFICIENTS_JSON, FOREIGN_JSON, "GER").expect("bundled ranking")
+    })
+}
 /// The country index of `club`: [`GERMANY`] for a German club, 0xff for no club.
 pub fn country_of(club: u8) -> u8 {
     match usize::from(club) {

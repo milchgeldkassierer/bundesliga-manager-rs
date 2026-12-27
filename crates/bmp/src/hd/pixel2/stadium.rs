@@ -544,7 +544,7 @@ pub(super) fn european_boards(d: &mut Canvas, cup: Competition) {
     };
     let white = [247, 248, 255];
     let title = if cup == Competition::Dfb {
-        "DFB-POKAL".to_string()
+        bmp_formats::font::decode_cp437(crate::package::profile::short_cup(b"DFB-POKAL"))
     } else {
         cup.title().to_ascii_uppercase()
     };

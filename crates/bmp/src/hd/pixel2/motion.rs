@@ -90,7 +90,7 @@ pub fn delta(a: Pt, b: Pt) -> Pt {
 fn length(a: Pt) -> f32 {
     (a.0 as f32).hypot(a.1 as f32)
 }
-fn parse_ball(f: &Frame) -> Ball {
+pub(super) fn parse_ball(f: &Frame) -> Ball {
     let Some(b) = f.objects.iter().find(|o| matches!(o.sprite, 142..=144)) else {
         return Ball::default();
     };
@@ -106,6 +106,56 @@ fn parse_ball(f: &Frame) -> Ball {
 fn shift(b: Ball, a: Ball) -> Option<Pt> {
     let d = delta(b.p, a.p);
     (b.valid && a.valid && length(d) < 192.).then_some(d)
+}
+
+// The Mod generator advances the carrier by about two cells per frame but
+// resets the lead from six to three on each third frame. Interpolating that
+// literally makes both the ball and its spin reverse. Only retime the two
+// interior positions of an identifiable opening carry, before deriving spin,
+// contact poses and sound cues. Never edit the TORE frames themselves.
+fn dribble(scene: &Scene, balls: &mut [Ball]) {
+    if scene.author_text() != b"MOD 2026" {
+        return;
+    }
+    for i in (0..balls.len().saturating_sub(3)).step_by(3) {
+        let run = &mut balls[i..=i + 3];
+        let start = run[0].p.0;
+        let advance = run[3].p.0 - start;
+        let dir = advance.signum();
+        if !(12..=44).contains(&advance.abs())
+            || !(8..=20).contains(&((run[1].p.0 - start) * dir))
+            || !(8..=20).contains(&((run[2].p.0 - run[1].p.0) * dir))
+            || !(-8..=4).contains(&((run[3].p.0 - run[2].p.0) * dir))
+        {
+            break;
+        }
+        // Check the 3, 4.5, 6, 3 offset pattern in original sprite cells.
+        // Rounding can put the middle lead on either side of 4.5. A kick
+        // may start on the last frame at distance four.
+        let leads = [3..=3, 4..=5, 6..=6, 3..=4];
+        let carried = run.iter().enumerate().all(|(j, b)| {
+            b.valid
+                && b.p.0 == b.ground.0
+                && (4..=8).contains(&(b.ground.1 - b.p.1))
+                && scene.frames[i + j].objects.iter().any(|o| {
+                    if o.sprite >= 118 {
+                        return false;
+                    }
+                    let (x, y) = pos(o);
+                    b.p.1 == y + 34 && leads[j].contains(&((b.p.0 - x - 26) * dir / 4))
+                })
+        });
+        if !carried {
+            break;
+        }
+        // Small push, then a gradual catch-up. The actual contact points
+        // stay fixed in both directions, including at replay speed.
+        for (j, percent) in [(1, 40), (2, 73)] {
+            let x = start + dir * ((advance.abs() * percent + 50) / 100);
+            run[j].p.0 = x;
+            run[j].ground.0 = x;
+        }
+    }
 }
 fn role(c: &Clip, n: usize, k: usize) -> usize {
     let team = (c.scene.frames[n].objects[k].sprite / 59) as usize;
@@ -195,12 +245,14 @@ fn track(c: &Clip, i: usize, prev: Option<&Moment>) -> [Option<usize>; 27] {
 impl Motion {
     pub fn new(c: &Clip, is_goal: bool) -> Self {
         let frames = &c.scene.frames;
+        let mut balls: Vec<_> = frames.iter().map(parse_ball).collect();
+        dribble(&c.scene, &mut balls);
         let mut moments: Vec<Moment> = Vec::with_capacity(frames.len());
         let mut appearance = 0;
         for (i, f) in frames.iter().enumerate() {
             let mut u = Moment {
                 cam: (f.camera_x as i32 * 4, f.camera_y as i32 * 4),
-                ball: parse_ball(f),
+                ball: balls[i],
                 ..Default::default()
             };
             if let Some(last) = moments.last() {

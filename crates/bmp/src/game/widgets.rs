@@ -172,7 +172,10 @@ pub fn ui_dialog_box(host: &mut Host, line1: &[u8], line2: &[u8]) -> Run<bool> {
     ui_draw_frame(g, rp, x + 2, y + 2, w + x - 0xb, h + y - 2, 0x13);
     ui_draw_text_centered_shadow(g, rp, line1, 0xb9, 0x12f, 0x1a, 0x1d, 0);
     ui_draw_text_centered_shadow(g, rp, line2, 0xb9, 0x12f, 0x27, 0x1d, 0);
-    host.delay_ticks((2 - i32::from(quick)) * 0x1e)?;
+    host.hd.notice(Some(saved));
+    let wait = host.delay_ticks((2 - i32::from(quick)) * 0x1e);
+    host.hd.notice(None);
+    wait?;
     host.set_font(2);
     let (mut x, mut y, mut w, mut h) = if quick { full } else { start };
     loop {

@@ -9,7 +9,7 @@ use std::{
     sync::OnceLock,
 };
 
-const INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/hd-index"));
+pub(crate) const INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/hd-index"));
 type Pack = HashMap<&'static str, Vec<u8>>;
 static PACK: OnceLock<Result<Pack, String>> = OnceLock::new();
 
@@ -20,6 +20,10 @@ fn load(root: &Path) -> Result<Pack, String> {
         let checksum = u32::from_str_radix(fields.next().unwrap(), 16).unwrap();
         let size: u64 = fields.next().unwrap().parse().unwrap();
         let path = fields.next().unwrap();
+        // A v2 package has no atlas. Never pin the first package's trophies in the shared cache.
+        if path == "interface/trophies.webp" && crate::package::active() {
+            continue;
+        }
         let file = root.join(path);
         if fs::metadata(&file).map(|m| m.len()).ok() != Some(size) {
             return Err(format!("HD/{path} fehlt oder hat die falsche Größe."));
@@ -39,6 +43,10 @@ fn load(root: &Path) -> Result<Pack, String> {
 /// The `HD` folder of the program `exe`: the one beside it, or for a program built in the
 /// source tree (`target/...`) the tree's own.
 pub(crate) fn folder(exe: &Path) -> Option<PathBuf> {
+    let installed = exe.with_file_name("assets").join("HD");
+    if installed.is_dir() {
+        return Some(installed);
+    }
     let beside = exe.with_file_name("HD");
     if beside.exists() {
         return Some(beside);
@@ -91,6 +99,9 @@ pub fn available(window: bool) -> bool {
 }
 
 pub fn bytes(name: &str) -> &'static [u8] {
+    if name == "trophies.webp" && let Some(data) = crate::package::asset("presentation/trophies.webp") {
+        return data;
+    }
     &pack().as_ref().expect("verified HD pack")[name]
 }
 
@@ -99,8 +110,12 @@ pub fn svg(name: &str) -> &'static str {
 }
 
 pub fn image(name: &str) -> Pixmap {
+    decode_image(bytes(name))
+}
+
+pub fn decode_image(raw: &[u8]) -> Pixmap {
     let mut decoder =
-        image_webp::WebPDecoder::new(Cursor::new(bytes(name))).expect("verified WebP");
+        image_webp::WebPDecoder::new(Cursor::new(raw)).expect("verified WebP");
     let (w, h) = decoder.dimensions();
     let mut image = Pixmap::new(w, h).unwrap();
     if decoder.has_alpha() {
@@ -194,6 +209,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(count, 35);
+        // PIC 38 now has its own vector renderer and reference checksum.
+        assert_eq!(count, 34);
     }
 }

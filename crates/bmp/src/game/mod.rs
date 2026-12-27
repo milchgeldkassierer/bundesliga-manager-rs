@@ -6,6 +6,8 @@ pub mod contract;
 pub mod credits;
 pub mod cup_screens;
 pub mod disk;
+mod graphics;
+mod home;
 pub mod edition;
 pub mod fatal;
 pub mod finance_screens;
@@ -33,7 +35,7 @@ pub mod widgets;
 
 use bmp_formats::mana::ManaDat;
 use bmp_formats::vga;
-use bmp_game::league_layout::{MOD2026, ORIGINAL, set_layout};
+use bmp_game::league_layout::{ORIGINAL, set_layout};
 use bmp_game::newgame::{self, CupDraws};
 use bmp_game::rng::Rng;
 use bmp_game::runtime::Runtime;
@@ -130,6 +132,9 @@ pub fn time_now() -> i32 {
 
 /// The MANA.DAT of the game data.
 fn load_mana(host: &Host) -> Result<ManaDat, String> {
+    if let Some(mana) = crate::package::mana() {
+        return Ok(mana);
+    }
     let path = host.data.join("MANA.DAT");
     let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     ManaDat::parse(&bytes).map_err(|e| e.to_string())
@@ -272,7 +277,11 @@ fn run_main(
     state_slot: &mut Option<GameState>,
 ) -> Result<Run<Exit>, String> {
     // MOD2026: the league structure of the mod data, selected before any game state exists.
-    set_layout(if host.mod2026 { &MOD2026 } else { &ORIGINAL });
+    set_layout(if host.mod2026 {
+        bmp_game::mod2026::package_layout()
+    } else {
+        &ORIGINAL
+    });
     host.load_palette_slots()?;
     let _ = host.screen_fade(0);
     // Sound Blaster present and sound not disabled: start the title tune.
@@ -295,7 +304,7 @@ fn run_main(
         }
     }
     host.voice_init()?;
-    let mana = load_mana(host)?;
+    let mut mana = load_mana(host)?;
     let session = session_slot.insert(Session::new(Rng::default()));
     // The European draws before the start menu show no screen.
     let world = state_slot.insert(newgame::startup(
@@ -321,8 +330,16 @@ fn run_main(
     let outcome = match start_menu::start_menu_new_or_load(
         host,
         &pics,
-        &world.clubs[..GERMAN_CLUBS],
+        world.clubs[..GERMAN_CLUBS].to_vec(),
         session,
+        &mut |session| {
+            set_layout(bmp_game::mod2026::package_layout());
+            mana = crate::package::mana().expect("activated package");
+            *session = Session::new(Rng::default());
+            *world = newgame::startup(&mana, &mut session.rt, &mut session.rng, time,
+                &mut CupDraws(|_: u8| false));
+            world.clubs[..GERMAN_CLUBS].to_vec()
+        },
     )? {
         Ok(o) => o,
         Err(q) => return Ok(Err(q)),
@@ -357,6 +374,7 @@ fn run_main(
         }
     };
     let state = world;
+    crate::settings::load(state,&mut session.rt.switches);
     host.sync_options(state);
     let bitmaps = office::OfficeBitmaps::load(host, if resume { 1 } else { 2 })?;
     // TODO(#7): tore_scene_open 24a4:0419 opens TORE\ANZAHL for the goal scenes.

@@ -86,7 +86,7 @@ msgstr "MERCATO FERMO"
 #, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "NOCH KEINE EINTRÄGE"
-msgstr "ANCORA NESSUNA VOCE"
+msgstr "NESSUNA VOCE"
 
 #. id: 847f6071 · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: const ALL_TIME_BUTTON
@@ -642,7 +642,7 @@ msgstr "STADIO"
 #, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "PL. SPIELER"
-msgstr "POS. GIOCATORE"
+msgstr "P.     GIOCATORE"
 
 #. id: 6839fe3c · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_players, fn all_time_draw; left-aligned text
@@ -711,7 +711,7 @@ msgstr "A"
 #, fuzzy
 msgctxt "bmp::game::archive_screens"
 msgid "ABLÖSE (TSD.)"
-msgstr "COSTO (MIGL.)"
+msgstr "COSTO (MILA)"
 
 #. id: 2e2b37ed · Mod 2026 · Archive of the seasons (Mod 2026)
 #. use: fn draw_round
@@ -1211,7 +1211,7 @@ msgstr "INTERESSE MENSILE: "
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Dauer  Zinssatz"
-msgstr "Durata  Tasso"
+msgstr "Mesi:    Tasso"
 
 # source: The Manager (IT, 1992), screenshot it-ed-crediti.jpg, read
 #. id: a29d350a · original game · Bank (loans, credits)
@@ -1275,7 +1275,7 @@ msgstr "Totale debiti:"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "Zinsen/Monat:"
-msgstr "Interesse/Mese:"
+msgstr "Int./mese:"
 
 # source: TM2027 (TheRuler76)
 #. id: 002d3a27 · original game · Bank (loans, credits)
@@ -1333,7 +1333,7 @@ msgstr "massimo 4 mln"
 #, fuzzy
 msgctxt "bmp::game::credits"
 msgid "maximal 1 Mio."
-msgstr "massimo 1 mln"
+msgstr "max 1 mln"
 
 #. id: b389fd79 · original game · Bank (loans, credits)
 #. use: fn usury_fine_line
@@ -2011,7 +2011,7 @@ msgstr "accesso al disco"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Vorgang abgebrochen."
-msgstr "Operazione interrotta."
+msgstr "Operazione annullata."
 
 #. id: 337cbf0d · original game · Disk menu (save, settings)
 #. use: const QUIT_QUESTION
@@ -2203,7 +2203,7 @@ msgstr "Giornale"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "Blenden"
-msgstr "Dissolvenze"
+msgstr "Effetti"
 
 #. id: c8f8fc56 · original game · Disk menu (save, settings)
 #. use: const LEAGUE_COLUMNS
@@ -2214,7 +2214,7 @@ msgstr "Dissolvenze"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "1.Liga"
-msgstr "1.Liga"
+msgstr "Div. 1"
 
 #. id: 5ed7d595 · original game · Disk menu (save, settings)
 #. use: const LEAGUE_COLUMNS
@@ -2225,7 +2225,7 @@ msgstr "1.Liga"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "2.Liga"
-msgstr "2.Liga"
+msgstr "Div. 2"
 
 #. id: 1f6e228c · original game · Disk menu (save, settings)
 #. use: const LEAGUE_COLUMNS
@@ -2236,7 +2236,7 @@ msgstr "2.Liga"
 #, fuzzy
 msgctxt "bmp::game::disk"
 msgid "3.Liga"
-msgstr "3.Liga"
+msgstr "Div. 3"
 
 #. id: 75fe8010 · original game · Disk menu (save, settings)
 #. use: const SPEED; centred between x=182 and x=300
@@ -2722,7 +2722,7 @@ msgstr "Errore FONT"
 #, fuzzy
 msgctxt "bmp::game::fatal"
 msgid "MEMORY-Error"
-msgstr "Errore MEMORIA"
+msgstr "Errore RAM"
 
 #. id: a0a06947 · original game · Error screen
 #. use: const ERROR_TEXTS
@@ -2733,7 +2733,7 @@ msgstr "Errore MEMORIA"
 #, fuzzy
 msgctxt "bmp::game::fatal"
 msgid "BildLade-Error"
-msgstr "Errore IMMAGINE"
+msgstr "Errore grafico"
 
 # source: TM2027 (TheRuler76)
 #. id: 598d3df5 · original game · Error screen
@@ -3049,7 +3049,7 @@ msgstr "DATA"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "BUCHUNG"
-msgstr "MOVIMENTO"
+msgstr "VOCE"
 
 #. id: 2d205639 · Mod 2026 · bmp::game::finance_screens
 #. use: const AMOUNT; (through `right_text`)
@@ -3253,7 +3253,7 @@ msgstr "PREMI"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ZINSEN"
-msgstr "INTERESSI"
+msgstr "INT."
 
 #. id: 4fbab3de · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name, fn kind_short
@@ -3324,7 +3324,7 @@ msgstr "ALLENAMENTO E CAMPO DI ALLEN."
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "WERBUNG"
-msgstr "PUBBLICITÀ"
+msgstr "PUBBL."
 
 #. id: 32046c07 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_name
@@ -3436,7 +3436,7 @@ msgstr "LAVORI"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TRAINING"
-msgstr "ALLENAMENTO"
+msgstr "ALLEN."
 
 #. id: 1740bd12 · Mod 2026 · bmp::game::finance_screens
 #. use: fn kind_short
@@ -3470,7 +3470,7 @@ msgstr "TASSA"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SITZPLÄTZE"
-msgstr "POSTI A SEDERE"
+msgstr "A SEDERE"
 
 #. id: 0a0cfc2e · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
@@ -3482,7 +3482,7 @@ msgstr "POSTI A SEDERE"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "STEHPLÄTZE"
-msgstr "POSTI IN PIEDI"
+msgstr "IN PIEDI"
 
 #. id: 1ce3fc8a · Mod 2026 · bmp::game::finance_screens
 #. use: const BUILDINGS
@@ -3760,7 +3760,7 @@ msgstr "SPONSOR MAGLIA"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " BANDE)"
-msgstr " VENDUTO)"
+msgstr " SPAZIO)"
 
 #. id: 2531bbe4 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3771,7 +3771,7 @@ msgstr " VENDUTO)"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid " BANDEN)"
-msgstr " VENDUTI)"
+msgstr " SPAZI)"
 
 #. id: 5b58d72c · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3782,7 +3782,7 @@ msgstr " VENDUTI)"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "BANDENWERBUNG ("
-msgstr "PANNELLI PUBBL. ("
+msgstr "CARTELLONI ("
 
 #. id: 4b56dab1 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3793,7 +3793,7 @@ msgstr "PANNELLI PUBBL. ("
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "FERNSEHGELDER"
-msgstr "TRASMISSIONI TV"
+msgstr "DIRITTI TV"
 
 #. id: c1f53e32 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3839,7 +3839,7 @@ msgstr "VENDITA "
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ABLÖSE "
-msgstr "CARTELLINO "
+msgstr "INDENNIZZO "
 
 #. id: b0326ce1 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3851,7 +3851,7 @@ msgstr "CARTELLINO "
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "SAISONPRÄMIE"
-msgstr "PREMIO STAGIONE"
+msgstr "BONUS ANNUO"
 
 #. id: 248cc769 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3863,7 +3863,7 @@ msgstr "PREMIO STAGIONE"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "TORJÄGERPRÄMIE"
-msgstr "PREMIO CAPOCANNONIERE"
+msgstr "PREMIO BOMBER"
 
 #. id: 201182a2 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3875,7 +3875,7 @@ msgstr "PREMIO CAPOCANNONIERE"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "FINALPRÄMIE "
-msgstr "PREMIO FINALE "
+msgstr "BONUS FINALE "
 
 #. id: 589da4cf · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -3975,7 +3975,7 @@ msgstr " (CAMPO DI ALLEN.)"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KAUF "
-msgstr "ACQUISTO "
+msgstr "ACQ. "
 
 #. id: 42966061 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3986,7 +3986,7 @@ msgstr "ACQUISTO "
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "LEIHE "
-msgstr "PRESTITO "
+msgstr "PREST. "
 
 #. id: 6fa4cfbf · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text; part of a line: keep the blanks at its start and end
@@ -3997,7 +3997,7 @@ msgstr "PRESTITO "
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "KREDITZINSEN "
-msgstr "INTERESSI CREDITO "
+msgstr "INT. PRESTITO "
 
 #. id: 69e09c75 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -4020,7 +4020,7 @@ msgstr "INTERESSI CREDITI (CONTO MENSILE)"
 #, fuzzy
 msgctxt "bmp::game::finance_screens"
 msgid "ÜBERZIEHUNGSZINSEN"
-msgstr "INTERESSI DI SCOPERTO"
+msgstr "INT. SULLO SCOPERTO"
 
 #. id: ba90b067 · Mod 2026 · bmp::game::finance_screens
 #. use: fn entry_text
@@ -4510,7 +4510,7 @@ msgstr "STADIO"
 #, fuzzy
 msgctxt "bmp::game::league_stats"
 msgid "PL. SPIELER"
-msgstr "POS. GIOCATORE"
+msgstr "P.     GIOCATORE"
 
 #. id: c0436676 · Mod 2026 · League statistics (Mod 2026)
 #. use: fn draw_players; left-aligned text
@@ -4905,7 +4905,7 @@ msgstr "Occasione per "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Torschütze: "
-msgstr "Gol segnato da "
+msgstr "Gol di "
 
 # source: TM2027 (TheRuler76)
 #. id: d9bd3b62 · original game · Match day (live match, ticker)
@@ -4916,7 +4916,7 @@ msgstr "Gol segnato da "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Chance vergeben: "
-msgstr "Occasione mancata da "
+msgstr "Spreca la chance "
 
 # source: TM2027 (TheRuler76)
 #. id: 878d5965 · original game · Match day (live match, ticker)
@@ -4950,7 +4950,7 @@ msgstr "su passaggio di "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Rote Karte: "
-msgstr "Espulsione per "
+msgstr "Rosso per "
 
 # source: TM2027 (TheRuler76), adapted
 #. id: 239648f4 · original game · Match day (live match, ticker)
@@ -4972,7 +4972,7 @@ msgstr "Doppio giallo per "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Gelbe Karte: "
-msgstr "Ammonizione per "
+msgstr "Giallo per "
 
 # source: TM2027 (TheRuler76), adapted
 #. id: 951f95ac · original game · Match day (live match, ticker)
@@ -4983,7 +4983,7 @@ msgstr "Ammonizione per "
 #, fuzzy
 msgctxt "bmp::game::live_match"
 msgid "Verletzt: "
-msgstr "Infortunio per "
+msgstr "Stop per "
 
 # source: TM2027 (TheRuler76)
 #. id: 7ae6ba5a · original game · Match day (live match, ticker)
@@ -6318,7 +6318,7 @@ msgstr "DFB-POKAL"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "EUROPACUP"
-msgstr "COPPE EUROPEE"
+msgstr "EUROPA"
 
 # source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
 #. id: 5ed544f8 · original game · Scorers and player statistics
@@ -6484,7 +6484,7 @@ msgstr "(SFINITO!)"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "LINKS"
-msgstr "SINISTRA"
+msgstr "SIN."
 
 #. id: c3042070 · original game · Scorers and player statistics
 #. use: const SIDE_TEXT
@@ -6653,7 +6653,7 @@ msgstr "PER "
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid " SPIELE "
-msgstr " PARTITE "
+msgstr " GARE "
 
 # source: TM2027 (TheRuler76), adapted
 #. id: aeb96356 · original game · Scorers and player statistics
@@ -6677,7 +6677,7 @@ msgstr "GOL:"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "SPIELE:"
-msgstr "PRESENZE:"
+msgstr "GARE:"
 
 # source: The Manager (IT, 1992), screenshot it-ed-milan-squadra.jpg, read-blurry
 #. id: 388e7ba2 · original game · Scorers and player statistics
@@ -6748,7 +6748,7 @@ msgstr "POS. MARCATORE          CLUB"
 #, fuzzy
 msgctxt "bmp::game::scorers"
 msgid "TORE       TORE/SPIEL"
-msgstr "GOL      GOL/PART."
+msgstr "GOL        GOL/GARA"
 
 # source: TM2027 (TheRuler76)
 #. id: f5b8f297 · original game · Scorers and player statistics
@@ -7718,7 +7718,7 @@ msgstr "ATT"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "GESP."
-msgstr "SQUAL."
+msgstr "SOSP."
 
 # source: TM2027 (TheRuler76)
 #. id: 272507be · original game · Squad, line-up and tactics
@@ -7729,7 +7729,7 @@ msgstr "SQUAL."
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "VERL."
-msgstr "ROTTO"
+msgstr "INF."
 
 # source: TM2027 (TheRuler76)
 #. id: 96d73c79 · original game · Squad, line-up and tactics
@@ -7751,7 +7751,7 @@ msgstr "TITOLARE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "RESERVE"
-msgstr "PANCHINA"
+msgstr "RISERVA"
 
 #. id: 067d9912 · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -7846,7 +7846,7 @@ msgstr "PARTITE NELLE COPPE EUROPEE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "SPIELE GESAMT (LIGA U. POKAL)"
-msgstr "TOTALE PARTITE (CAMPIONATO + COPPE)"
+msgstr "GARE TOTALI (LEGA + COPPE)"
 
 # source: TM2027 (TheRuler76)
 #. id: 88df84c0 · original game · Squad, line-up and tactics
@@ -7857,7 +7857,7 @@ msgstr "TOTALE PARTITE (CAMPIONATO + COPPE)"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "KONDITION,TECHNIK,FORM "
-msgstr "CONDIZIONE, TECNICA, FORMA "
+msgstr "FISICO, TECNICA, FORMA "
 
 # source: TM2027 (TheRuler76)
 #. id: 699f52a3 · original game · Squad, line-up and tactics
@@ -7912,7 +7912,7 @@ msgstr "GOL NELLE COPPE EUROPEE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "TORE GESAMT (LIGA U. POKAL)"
-msgstr "TOTALE GOL (CAMPIONATO + COPPE)"
+msgstr "GOL TOTALI (LEGA + COPPE)"
 
 # source: TM2027 (TheRuler76)
 #. id: a757e51c · original game · Squad, line-up and tactics
@@ -7944,7 +7944,7 @@ msgstr "STATO ATTUALE DEL GIOCATORE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "TENDENZ DES SPIELERS: "
-msgstr "TENDENZA DEL GIOCATORE: "
+msgstr "TENDENZA: "
 
 # source: TM2027 (TheRuler76)
 #. id: ef137b55 · original game · Squad, line-up and tactics
@@ -8016,7 +8016,7 @@ msgstr "ATTACCANTE"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "VERLETZT "
-msgstr "INFORTUNATO "
+msgstr "INFORT. "
 
 #. id: 2f43678a · original game · Squad, line-up and tactics
 #. use: fn ui_string
@@ -8076,7 +8076,7 @@ msgstr "PER "
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid " SPIELE "
-msgstr " PARTITE "
+msgstr " GARE "
 
 #. id: 23d92247 · original game · Squad, line-up and tactics
 #. use: fn ui_string; part of a line: keep the blanks at its start and end
@@ -8299,7 +8299,7 @@ msgstr "calciatori!"
 #, fuzzy
 msgctxt "bmp::game::squad_screen"
 msgid "Maximal "
-msgstr "Massimo "
+msgstr "Max. "
 
 # source: TM2027 (TheRuler76)
 #. id: c628ea0d · original game · Squad, line-up and tactics
@@ -8694,7 +8694,7 @@ msgstr " A LIVELLO"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "/Woche."
-msgstr "/settimana."
+msgstr "/sett."
 
 # source: The Manager (IT, 1992), screenshot it-ed-stadio.jpg, read-blurry
 #. id: 1724828e · original game · Stadium (stands, prices, building)
@@ -8919,7 +8919,7 @@ msgstr "Vitto"
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "Kredit zu "
-msgstr "Prestito dalla banca al "
+msgstr "Prestito al "
 
 # source: TM2027 (TheRuler76)
 #. id: 30bd0ed8 · original game · Stadium (stands, prices, building)
@@ -8931,7 +8931,7 @@ msgstr "Prestito dalla banca al "
 #, fuzzy
 msgctxt "bmp::game::stadium"
 msgid "% aufnehmen."
-msgstr "% d'interesse."
+msgstr "% di interesse."
 
 # source: TM2027 (TheRuler76)
 #. id: 0dc523a8 · original game · Stadium (stands, prices, building)
@@ -10030,7 +10030,7 @@ msgstr "TRASFERTA"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN                           BILANZ         SP       S-U-N      PUNKTE     TORE      TORDIFF."
-msgstr "POS.  SQUADRA                         BILANCIO     PG       V-N-P      PUNTI       GOL      DIFF."
+msgstr "P.       SQUADRA                        BILANCIO      PG      V-N-P      PUNTI        GOL        DIFF."
 
 #. id: aeaf92cb · original game · League tables, fixtures, strengths, opponent info
 #. use: const TABLE_TITLE; start of a centred between x=0 and x=268; start of a centred between x=5 and x=313; part of a line: keep the blanks at its start and end
@@ -10094,7 +10094,7 @@ msgstr "RECUPERI  "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "MINUTE"
-msgstr "MINUTO"
+msgstr "MIN."
 
 # source: TM2027 (TheRuler76)
 #. id: b3e47843 · original game · League tables, fixtures, strengths, opponent info
@@ -10117,7 +10117,7 @@ msgstr "POSTO, FORZA "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PL.     VEREIN               KONDITION   TECHNIK    FORM"
-msgstr "POS.  SQUADRA             CONDIZIONE  TECNICA  FORMA"
+msgstr "P.       SQUADRA            CONDIZIONE  TECNICA  FORMA"
 
 #. id: 7218f121 · original game · League tables, fixtures, strengths, opponent info
 #. use: const STRENGTH_PARTS; text button (57x12)
@@ -10268,7 +10268,7 @@ msgstr ", FORZA: "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "HEIMBILANZ:"
-msgstr "PARTITE IN CASA:"
+msgstr "GARE IN CASA:"
 
 # source: TM2027 (TheRuler76)
 #. id: abe71361 · original game · League tables, fixtures, strengths, opponent info
@@ -10312,7 +10312,7 @@ msgstr " PERSE"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "AUSWÄRTSBILANZ:"
-msgstr "PARTITE IN TRASFERTA:"
+msgstr "GARE FUORI CASA:"
 
 # source: The Manager (IT, 1992), screenshot it-ed-programma-partite.jpg, read-blurry
 #. id: fb875b48 · original game · League tables, fixtures, strengths, opponent info
@@ -10334,7 +10334,7 @@ msgstr "ULTIME PARTITE:"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "TORE PRO SPIEL "
-msgstr "GOL PER PARTITA "
+msgstr "GOL PER GARA "
 
 #. id: aa85722a · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_SERIES; start of a left-aligned text; part of a line: keep the blanks at its start and end
@@ -10355,7 +10355,7 @@ msgstr "SERIE "
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid " SPIELE IN FOLGE "
-msgstr " PARTITE CONSECUTIVE "
+msgstr " GARE DI FILA "
 
 # source: TM2027 (TheRuler76)
 #. id: a83aa3f8 · original game · League tables, fixtures, strengths, opponent info
@@ -10398,7 +10398,7 @@ msgstr " NESSUNO"
 #, fuzzy
 msgctxt "bmp::game::tables"
 msgid "PUNKTE IN DER EWIGEN TABELLE: "
-msgstr "PUNTI NELLA CLASSIFICA PERPETUA: "
+msgstr "PUNTI IN CLASSIFICA STORICA: "
 
 #. id: ac1bd2ad · original game · League tables, fixtures, strengths, opponent info
 #. use: const INFO_ETERNAL_NONE
@@ -11325,7 +11325,7 @@ msgstr "già rifiutata"
 #, fuzzy
 msgctxt "bmp::game::transfer_screen"
 msgid "Ihr Angebot:"
-msgstr "La vostra offerta:"
+msgstr "Offerta:"
 
 # source: TM2027 (TheRuler76)
 #. id: f898751a · original game · Transfer market
@@ -11729,7 +11729,7 @@ msgstr "SPONSOR"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "EINNAHMEN"
-msgstr "ENTRATA"
+msgstr "ENTRATE"
 
 # source: The Manager (IT, 1992), screenshot it-ed-sponsor.jpg, read
 #. id: 302f1bf5 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
@@ -11761,7 +11761,7 @@ msgstr "Sponsor maglia"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Bandenwerbung"
-msgstr "Pannelli Pubblicitari"
+msgstr "Cartelloni"
 
 # source: The Manager (IT, 1992), screenshot it-ed-sponsor.jpg, read-blurry, spelling corrected
 #. id: cc8ce83d · Mod 2026 · HD view: labels painted into menu sheets and the stadium
@@ -11772,7 +11772,7 @@ msgstr "Pannelli Pubblicitari"
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "TV-]bertragung"
-msgstr "Trasmissioni Tele."
+msgstr "Diritti TV"
 
 # source: The Manager (IT, 1992), screenshot it-ed-sponsor.jpg, read-blurry
 #. id: 8c5afcd4 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
@@ -11783,7 +11783,7 @@ msgstr "Trasmissioni Tele."
 #, fuzzy
 msgctxt "bmp::hd::facilities"
 msgid "Werbeausgaben"
-msgstr "Spese pubblicitarie"
+msgstr "Spese pubbl."
 
 # source: The Manager (IT, 1992), screenshot it-ed-sponsor.jpg, read
 #. id: 64d71429 · Mod 2026 · HD view: labels painted into menu sheets and the stadium
@@ -11984,7 +11984,7 @@ msgstr "OFF"
 #, fuzzy
 msgctxt "bmp::hd::typeface"
 msgid "EINSATZ"
-msgstr "FORZA"
+msgstr "IMPEGNO"
 
 #. id: c32c211f · Mod 2026 · HD view
 #. use: fn new; label painted into HD artwork
@@ -12657,7 +12657,7 @@ msgstr "arrivare in Coppa UEFA."
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "AUFZUSTEIGEN."
-msgstr "SALIRE DI CATEGORIA."
+msgstr "SALIRE DI SERIE."
 
 # source: TM2027 (TheRuler76), adapted
 #. id: f5d78b9a · Mod 2026 · Finance texts
@@ -12693,7 +12693,7 @@ msgstr "la vittoria del TITOLO"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den UEFA-CUP-PLATZ"
-msgstr "l'entrata in Coppa UEFA"
+msgstr "il posto in Coppa UEFA"
 
 # source: TM2027 (TheRuler76), adapted
 #. id: 8cfae573 · Mod 2026 · Finance texts
@@ -12705,7 +12705,7 @@ msgstr "l'entrata in Coppa UEFA"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den AUFSTIEG"
-msgstr "la PROMOZIONE di categoria"
+msgstr "la PROMOZIONE"
 
 # source: TM2027 (TheRuler76), adapted
 #. id: dcccefe6 · Mod 2026 · Finance texts
@@ -12717,7 +12717,7 @@ msgstr "la PROMOZIONE di categoria"
 #, fuzzy
 msgctxt "bmp_game::finance"
 msgid "den KLASSENERHALT"
-msgstr "la permanenza in categoria"
+msgstr "la salvezza"
 
 # source: TM2027 (TheRuler76), adapted
 #. id: 577930c9 · Mod 2026 · Finance texts
@@ -12927,7 +12927,7 @@ msgstr "gioca la "
 #, fuzzy
 msgctxt "bmp_game::mod_mail"
 msgid ". Spiel"
-msgstr "ª partita"
+msgstr "ª gara"
 
 #. id: d50ae7d0 · Mod 2026 · Mails (Mod 2026)
 #. use: fn milestone_lines; part of a line: keep the blanks at its start and end
@@ -13390,7 +13390,7 @@ msgstr "è peggiorato di un punto."
 #, fuzzy
 msgctxt "bmp_game::season"
 msgid "Verletzung im Training:"
-msgstr "Infortunio in allenamento:"
+msgstr "Stop in allenamento:"
 
 #. id: 53f86393 · original game · Season messages
 #. use: const PROMOTED_TO_SECOND
@@ -14134,3 +14134,873 @@ msgstr "Mal di schiena"
 #~ msgctxt "bmp_game::finance"
 #~ msgid "Die Errichtung der neuen"
 #~ msgstr "I lavori per"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} überrollte {b} mit {e}."
+msgstr "{a} travolge {b} per {e}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} siegte gegen {b} klar mit {e}."
+msgstr "Vittoria netta per {a}, {e} contro {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} schlug {b} knapp mit {e}."
+msgstr "{a} supera di misura {b} per {e}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} drehte das Spiel gegen {b} und siegte {e}."
+msgstr "{a} rimonta e batte {b} per {e}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} und {b} blieben torlos."
+msgstr "Finisce 0-0 tra {a} e {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} erkämpfte gegen {b} ein {e}."
+msgstr "{a} rimonta e pareggia {e} contro {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} gab die Führung gegen {b} noch her. Endstand {e}."
+msgstr "{a} si fa raggiungere da {b}. Finisce {e}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} unterlag {b} knapp mit {e}."
+msgstr "{a} cede di misura a {b} per {e}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Trotz Führung verlor {a} gegen {b} mit {e}."
+msgstr "{a} passa in vantaggio ma perde {e} contro {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} verlor gegen {b} mit {e}."
+msgstr "{a} perde {e} contro {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} kassierte gegen {b} eine {e}-Pleite."
+msgstr "Brutta sconfitta per {a}, {e} contro {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} war als Spitzenreiter angetreten."
+msgstr "{b} era in testa alla classifica."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} stand vor Anpfiff im Tabellenkeller."
+msgstr "{b} era tra le ultime due."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Lange blieb es torlos."
+msgstr "Il risultato resta a lungo sullo 0-0."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} traf früh zum {r} ({min}.)."
+msgstr "{sc} sblocca subito il risultato, {r} al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} eröffnete den Torreigen ({min}., {r})."
+msgstr "{sc} apre le marcature al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} glich zum {r} aus ({min}.)."
+msgstr "{sc} pareggia al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} rettete das {r} ({min}.)."
+msgstr "{sc} agguanta il {r} nel finale al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} traf zur Führung ({min}., {r})."
+msgstr "{sc} firma il vantaggio al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} entschied das Spiel ({min}., {r})."
+msgstr "{sc} decide la gara al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} erhöhte auf {r} ({min}.)."
+msgstr "{sc} allunga al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} legte das {r} nach ({min}.)."
+msgstr "{sc} arrotonda il punteggio al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} verkürzte auf {r} ({min}.)."
+msgstr "{sc} accorcia le distanze al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} gelang nur das Ehrentor zum {r} ({min}.)."
+msgstr "{sc} segna il gol della bandiera al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} legte sofort nach ({min}., {r})."
+msgstr "{sc} colpisce ancora al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} antwortete umgehend ({min}., {r})."
+msgstr "{sc} risponde subito al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} schnürte einen Doppelpack ({min}., {r})."
+msgstr "Doppietta di {sc} al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{sc} traf erneut ({min}., {r})."
+msgstr "Ancora un gol di {sc} al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Joker {sc} stach ({min}., {r})."
+msgstr "Il subentrato {sc} segna al {min}', {r}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{side} traf mehrfach zum {r} ({times})."
+msgstr "Raffica di gol per {side}, {r} ({times})."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} vergab eine Chance ({min}.)."
+msgstr "{who} spreca una buona occasione al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} verpasste die Führung ({min}.)."
+msgstr "{who} sfiora il vantaggio al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} vergab eine gute Gelegenheit ({min}.)."
+msgstr "{who} manca il bersaglio al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{who} hätte erhöhen können ({min}.)."
+msgstr "{who} sfiora un altro gol al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} ließ eine Chance aus ({min}.)."
+msgstr "{b} spreca una chance al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Torlos ging es in die Kabinen."
+msgstr "Si va al riposo sullo 0-0."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Zur Pause stand es {hz}."
+msgstr "Pari al riposo, {hz}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} führte zur Pause mit {hf}."
+msgstr "{a} chiude il primo tempo in vantaggio per {hf}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} führte zur Pause mit {hf}."
+msgstr "{b} va al riposo in vantaggio per {hf}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Rot für {who} ({min}.)."
+msgstr "Rosso per {who} al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Gelb-Rot für {who} ({min}.)."
+msgstr "Doppio giallo per {who} al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Platzverweis für {b} ({min}.)."
+msgstr "Espulsione per {b} al {min}'."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Verletzung bei {a} ({min}., {who})."
+msgstr "Infortunio per {a} al {min}' ({who})."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Der Schiedsrichter musste oft Gelb zeigen."
+msgstr "Diversi i cartellini gialli."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} blieb ohne Karte."
+msgstr "Nessun cartellino per {a}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Der Sieg war verdient."
+msgstr "Vittoria meritata."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Ein Spiel auf Augenhöhe."
+msgstr "Gara molto equilibrata."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} hatte das Glück auf seiner Seite."
+msgstr "La fortuna sorride a {a}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{b} war die bessere Mannschaft."
+msgstr "Successo meritato per {b}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Das Spiel hätte auch anders ausgehen können."
+msgstr "La gara poteva finire diversamente."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} fehlte das Glück im Abschluss."
+msgstr "{a} meritava di più."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} ließ zwei Punkte liegen."
+msgstr "Due punti persi per {a}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Das Remis ging in Ordnung."
+msgstr "Pareggio giusto."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Ein glücklicher Punkt für {a}."
+msgstr "Un punto fortunato per {a}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{x} ragte heraus."
+msgstr "Spicca la prova di {x}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{x} erwischte einen schwachen Tag."
+msgstr "Giornata da dimenticare per {x}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} lobte die Mannschaft."
+msgstr "{t} elogia la squadra."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} atmete auf."
+msgstr "Sospiro di sollievo per {t}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} konnte mit dem Punkt leben."
+msgstr "{t} si accontenta del punto."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} ärgerte sich über den Ausgleich."
+msgstr "Amarezza per {t} dopo il pareggio subito."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} forderte eine Reaktion."
+msgstr "{t} chiede una reazione."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} fand deutliche Worte."
+msgstr "{t} non cerca scuse."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{n} Zuschauer sahen einen Heimsieg."
+msgstr "Vittoria in casa davanti a {n} spettatori."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{n} Zuschauer sahen ein Remis."
+msgstr "Pareggio davanti a {n} spettatori."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Enttäuschung bei den {n} Zuschauern."
+msgstr "Delusione in casa davanti a {n} spettatori."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Das Stadion war ausverkauft."
+msgstr "Tutto esaurito."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Gästefans feierten."
+msgstr "Festa nel settore ospiti."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Gäste nahmen einen Punkt mit."
+msgstr "Gli ospiti portano a casa un punto."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Gäste fuhren ohne Punkte heim."
+msgstr "Gli ospiti tornano a mani vuote."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steht an der Spitze."
+msgstr "{a} guida la classifica."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steht jetzt auf Rang {p}."
+msgstr "{a} occupa la posizione {p}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} belegt Platz {p}."
+msgstr "Posizione in classifica per {a}, {p}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steckt auf Platz {p} im Tabellenkeller."
+msgstr "{a} in pericolo in posizione {p}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KANTERSIEG"
+msgstr "TRIONFO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SIEG"
+msgstr "VITTORIA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KNAPPER SIEG"
+msgstr "DI MISURA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPIEL GEDREHT"
+msgstr "CHE RIMONTA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPÄTER SIEG"
+msgstr "GOL DECISIVO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "MIT GLÜCK"
+msgstr "CHE FORTUNA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "TORJÄGER"
+msgstr "BOMBER"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KEINE TORE"
+msgstr "SENZA GOL"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "REMIS"
+msgstr "PAREGGIO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "PUNKT GERETTET"
+msgstr "PARI SALVO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SIEG AUS DER HAND"
+msgstr "CHE BEFFA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KNAPP VERLOREN"
+msgstr "KO DI MISURA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "NIEDERLAGE"
+msgstr "SCONFITTA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "DEBAKEL"
+msgstr "DISFATTA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SIEG VERSPIELT"
+msgstr "VANTAGGIO PERSO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPÄTES AUS"
+msgstr "KO NEL FINALE"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "PECH GEHABT"
+msgstr "CHE SFORTUNA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "ROT UND AUS"
+msgstr "ROSSO E KO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "TROTZ ROT"
+msgstr "CON UN ROSSO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "TORFEST"
+msgstr "PIOGGIA DI GOL"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "ERSTER BESIEGT"
+msgstr "CADE LA PRIMA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "BLAMAGE"
+msgstr "TONFO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "AUSVERKAUFT"
+msgstr "TUTTO ESAURITO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "SPITZENREITER"
+msgstr "IN TESTA"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} ist Meister!"
+msgstr "{a} conquista il titolo!"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steigt als Meister auf."
+msgstr "{a} vince il campionato e sale di categoria."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steigt auf!"
+msgstr "Promozione per {a}!"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt in der Champions League."
+msgstr "{a} si qualifica per la Champions League."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt in der Europa League."
+msgstr "{a} si qualifica per l'Europa League."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt in der Conference League."
+msgstr "{a} si qualifica per la Conference League."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt um den Aufstieg."
+msgstr "{a} va allo spareggio per la promozione."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} spielt um den Klassenerhalt."
+msgstr "{a} va allo spareggio salvezza."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} steigt ab."
+msgstr "{a} retrocede."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{a} bleibt in der Liga."
+msgstr "{a} conquista la salvezza."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} widmete den Titel dem Team."
+msgstr "{t} dedica il titolo alla squadra."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} feierte mit den Spielern."
+msgstr "{t} festeggia con i giocatori."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} freut sich auf Europa."
+msgstr "{t} guarda già alle coppe europee."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} blickt schon auf die Relegation."
+msgstr "{t} pensa già allo spareggio."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} war am Boden zerstört."
+msgstr "Grande delusione per {t}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "{t} war die Erleichterung anzusehen."
+msgstr "{t} tira un sospiro di sollievo."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Fans feierten den Titel."
+msgstr "I tifosi festeggiano il titolo."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Fans jubelten nach Abpfiff."
+msgstr "Esplode la gioia dei tifosi al fischio finale."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Die Fans müssen weiter zittern."
+msgstr "Continua l'attesa dei tifosi."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Tränen auf den Rängen."
+msgstr "Lacrime sugli spalti."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "MEISTER!"
+msgstr "CAMPIONI!"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "MEISTER UND AUFSTIEG!"
+msgstr "CAMPIONI!"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "AUFSTIEG!"
+msgstr "PROMOZIONE!"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "KÖNIGSKLASSE"
+msgstr "CHAMPIONS"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "EUROPA LEAGUE"
+msgstr "EUROPA LEAGUE"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "CONFERENCE"
+msgstr "CONFERENCE"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "AUFSTIEGSSPIEL"
+msgstr "SPAREGGIO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "RELEGATION"
+msgstr "SPAREGGIO"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "ABSTIEG"
+msgstr "RETROCESSIONE"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "GERETTET!"
+msgstr "SALVEZZA!"
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Vorlage von {v}."
+msgstr "Assist di {v}."
+
+#. max: free | running text
+msgctxt "mod2026.report"
+msgid "Chancen {ch}."
+msgstr "Occasioni {ch}."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic verwalten"
+msgstr "Gestisci Classic"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Archive"
+msgstr "Archivi Classic"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Nur HD"
+msgstr "Solo HD"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Aktiv"
+msgstr "Attivo"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic, falls vorhanden"
+msgstr "Classic se disponibile"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Szenendaten"
+msgstr "Dati scene"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Bilder"
+msgstr "immagini"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Szenen"
+msgstr "scene"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Prüfung fehlgeschlagen"
+msgstr "Verifica fallita"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "altes Format"
+msgstr "vecchio formato"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Aktivieren"
+msgstr "Attiva"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Prüfen"
+msgstr "Verifica"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Konvertieren"
+msgstr "Converti"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Nur HD verwenden"
+msgstr "Usa solo HD"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Import aus deiner BMP-Installation"
+msgstr "Importa dalla tua installazione di BMP"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Grafiken und Szenen"
+msgstr "Grafica e scene"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Nur Vereinsdaten"
+msgstr "Solo dati dei club"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Beides importieren"
+msgstr "Importa entrambi"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "HD prüfen"
+msgstr "Test HD"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Schließen"
+msgstr "Chiudi"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Änderungen gelten ab dem nächsten Spielstart. Alte Archive und Spielstände bleiben erhalten. Mit Tab wechselst du im Spiel die Darstellung."
+msgstr "Le modifiche si applicano al prossimo avvio. Archivi e salvataggi restano invariati. Premi Tab per cambiare grafica durante il gioco."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Noch kein Classic-Archiv vorhanden."
+msgstr "Nessun archivio Classic disponibile."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "BMP-Originalinstallation auswählen"
+msgstr "Seleziona l'installazione originale di BMP"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Datenpakete"
+msgstr "Pacchetti dati"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Verwaltung"
+msgstr "Gestione Classic"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Dateiauswahl fehlgeschlagen"
+msgstr "Impossibile aprire la finestra di selezione"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Zusätzlich Vereine, Spieler und Wappen als eigenes Datenpaket übernehmen?\n\nDie Ligastruktur folgt dem Basispaket. Spielstände werden nicht importiert."
+msgstr "Importare anche club, giocatori e stemmi in un pacchetto separato?\n\nLa struttura dei campionati segue il pacchetto base. I salvataggi sono esclusi."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Auch die importierten Spielszenen verwenden? Mit Nein bleiben die HD-Szenendaten aktiv."
+msgstr "Usare anche le scene importate? Scegli No per mantenere le scene HD."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Vereinsdaten sind in der Paketauswahl verfügbar."
+msgstr "I dati dei club sono disponibili nella selezione dei pacchetti."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic ist aktiv. Mit Tab kannst du die Ansicht wechseln."
+msgstr "Classic attivo. Premi Tab per cambiare grafica."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Verwaltung konnte nicht geöffnet werden"
+msgstr "Impossibile aprire la gestione Classic"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Unbekannte Auswahl"
+msgstr "Scelta sconosciuta"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "HD-Dateien erfolgreich geprüft."
+msgstr "File HD verificati."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Das Archiv wurde erfolgreich geprüft."
+msgstr "Archivio verificato."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic-Grafiken aus einer eigenen BMP-Installation importieren?\n\nMit Nein startet das Spiel in HD. Über Classic verwalten kannst du später importieren."
+msgstr "Importare la grafica Classic dalla tua installazione di BMP?\n\nScegli No per avviare in HD. Puoi importare in seguito con Classic verwalten.cmd."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Der HD-Start bleibt verfügbar."
+msgstr "Puoi comunque avviare in HD."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic konnte nicht geladen werden."
+msgstr "Impossibile caricare Classic."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Classic deaktivieren und in HD starten? Das Archiv bleibt erhalten."
+msgstr "Disattivare Classic e avviare in HD? L'archivio verrà conservato."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Mit {name} ({id}) spielen?\n\nNein wechselt zu {next}."
+msgstr "Giocare con {name} ({id})?\n\nScegli No per passare a {next}."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Kein gültiges Datenpaket gefunden."
+msgstr "Nessun pacchetto dati valido."
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "Keine Classic-Szenen im aktiven Archiv"
+msgstr "L'archivio attivo non contiene scene Classic"
+
+#. max: free | running text
+msgctxt "bmp.package"
+msgid "HD-Prüfsummen stimmen nicht überein"
+msgstr "I codici di controllo dei file HD non corrispondono"
+
+#. max: free | running text
+msgctxt "match.image"
+msgid "TOR!"
+msgstr "GOL!"
+
+#. max: free | running text
+msgctxt "match.image"
+msgid "Foul!"
+msgstr "Fallo!"
+
+#. max: 24 px | about 5 characters | font micro4 | measured: age suffix in transfer hover line
+msgctxt "bmp::game::transfer_screen"
+msgid " J."
+msgstr " ANNI"
