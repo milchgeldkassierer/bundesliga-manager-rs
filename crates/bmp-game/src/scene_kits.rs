@@ -89,7 +89,7 @@ const KEEPER_COLOURS: [Rgb; 7] = [
 
 /// The kits of the clubs in the order of `clubs.json` and `foreign.json`: a German club's
 /// row is its identity ([`club_identity`]), a foreign club's its slot.
-pub(crate) fn parse_kits(json: &str) -> Result<Vec<Option<ClubKits>>, String> {
+pub fn parse_kits(json: &str) -> Result<Vec<Option<ClubKits>>, String> {
     let rows: Vec<Value> = serde_json::from_str(json).map_err(|e| format!("kits.json: {e}"))?;
     if rows.len() != bmp_formats::mana::CLUB_COUNT {
         return Err("kits.json: expected 200 rows".into());
@@ -253,7 +253,12 @@ pub fn match_colours(state: &GameState, home: u8, away: u8) -> Option<[Rgb; KIT_
 
 /// [`match_colours`] of the clubs in the rows `home` and `away` of `kits.json`.
 pub fn row_colours(home: usize, away: usize) -> Option<[Rgb; KIT_COLOUR_COUNT]> {
-    let kits = match_kits(&(*all_kits().get(home)?)?, &(*all_kits().get(away)?)?);
+    Some(pair_colours(&(*all_kits().get(home)?)?, &(*all_kits().get(away)?)?))
+}
+
+/// Resolve player and keeper colours for a pair in a dynamically opened package.
+pub fn pair_colours(home: &ClubKits, away: &ClubKits) -> [Rgb; KIT_COLOUR_COUNT] {
+    let kits = match_kits(home, away);
     let sides = [outfit(&kits[0]), outfit(&kits[1])];
     let keepers = keeper_outfits(&sides);
     let mut colours = [[0; 3]; KIT_COLOUR_COUNT];
@@ -261,7 +266,7 @@ pub fn row_colours(home: usize, away: usize) -> Option<[Rgb; KIT_COLOUR_COUNT]> 
         colours[OUTFIT_COLOURS * k..][..OUTFIT_COLOURS]
             .copy_from_slice(&[o.shirt, o.shade, o.shorts]);
     }
-    Some(colours)
+    colours
 }
 
 /// The two colours of the club in slot `club`: its shirt, and the first of the shirt's second

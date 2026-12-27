@@ -189,7 +189,8 @@ fn terraces(d: &mut Canvas, kits: &[Col; 12], venue: Venue, seats: &seating::Sea
         }
         d.rect(0, y - 5, 1280, 1, [118, 126, 133]);
     }
-    let stand = venue.profile().and_then(|p| p.stand.as_ref());
+    let profile = venue.profile();
+    let stand = profile.as_deref().and_then(|p| p.stand.as_ref());
     let spacing = stand.map_or(196, |g| g.aisle_spacing());
     let step = venue
         .profile()

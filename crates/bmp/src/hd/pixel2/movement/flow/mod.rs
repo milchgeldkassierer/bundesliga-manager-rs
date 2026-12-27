@@ -18,7 +18,7 @@ struct Path {
 }
 pub struct Flow {
     paths: Vec<Path>,
-    slots: Vec<[Option<usize>; 27]>,
+    pub(in crate::hd::pixel2) slots: Vec<[Option<usize>; 27]>,
     pub contacts: Vec<Option<&'static str>>,
 }
 
@@ -151,7 +151,7 @@ impl Flow {
         }
     }
 
-    fn sample(&self, timeline: &Motion, n: usize, t: f32) -> (Sample, [Option<Rig>; 27]) {
+    pub(in crate::hd::pixel2) fn sample(&self, timeline: &Motion, n: usize, t: f32) -> (Sample, [Option<Rig>; 27]) {
         let (n, t) = if t >= 1. {
             ((n + 1).min(self.slots.len() - 1), 0.)
         } else {

@@ -2,6 +2,11 @@
 //! (`assets/Classic/*.zip` / `settings.ini`), featuring the REAL BMP 2.0 Pixel-HD 2.0 engine
 //! (`crates/bmp/src/hd/pixel2`) and real Classic VGA renderer, inspired by `Spielszenen-Debug`.
 
+mod analysis;
+mod preview;
+#[cfg(test)]
+mod tests;
+
 use anyhow::{Result, ensure};
 use bmp_formats::{
     pal,
@@ -9,7 +14,9 @@ use bmp_formats::{
     vga,
 };
 use bmp_game::scene_kits::{self, KIT_COLOUR_FIRST};
-use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
+use eframe::egui::{
+    self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Stroke, Ui, pos2, vec2,
+};
 use std::{
     collections::BTreeMap,
     fs,
@@ -18,9 +25,9 @@ use std::{
 
 use crate::{
     assets_io::{active_classic_archive, read_zip_entries, save_zip_file_checked},
+    hd::pixel2::{Competition, Playback, Venue, Weather},
     i18n::Lang,
     packages::Package,
-    hd::pixel2::{Competition, Playback, Venue, Weather},
     theme,
 };
 
@@ -43,38 +50,66 @@ impl ClassicStage {
                 .map(|(_, v)| v)
         };
         let load_vga = |name: &str| -> Option<Bitmap> {
+            if let Some(bytes) = find(&format!("interface/0{}.png", &name[..2])) {
+                let mut reader = png::Decoder::new(std::io::Cursor::new(bytes))
+                    .read_info()
+                    .ok()?;
+                if reader.info().color_type != png::ColorType::Indexed
+                    || reader.info().bit_depth != png::BitDepth::Eight
+                {
+                    return None;
+                }
+                let mut pixels = vec![0; reader.output_buffer_size()];
+                let info = reader.next_frame(&mut pixels).ok()?;
+                return Some(Bitmap::from_pixels(
+                    info.width.try_into().ok()?,
+                    info.height.try_into().ok()?,
+                    pixels,
+                ));
+            }
             let img = vga::parse(find(name)?).ok()?;
             Some(Bitmap::from_pixels(img.width, img.height, img.pixels))
         };
-        let pal_bytes = find("1.PAL")?;
-        let pals = pal::PalFile::parse(pal_bytes).ok()?;
+        let dac = if let Some(bytes) = find("palettes.json") {
+            let rows: Vec<Vec<[u8; 3]>> = serde_json::from_slice(bytes).ok()?;
+            rows.into_iter().next()?.try_into().ok()?
+        } else {
+            pal::PalFile::parse(find("1.PAL")?)
+                .ok()?
+                .vram_palette(0)
+                .entries
+        };
         Some(Self {
             pitch: load_vga("26.VGA")?,
             sprites: load_vga("27.VGA")?,
             goals: load_vga("29.VGA")?,
-            dac: pals.vram_palette(0).entries,
+            dac,
         })
     }
 
-    fn render_rgba(&self, scene: &Scene, f: usize, mirror: bool, kits: Option<[usize; 2]>) -> Vec<u8> {
+    fn render_rgba(
+        &self,
+        scene: &Scene,
+        f: usize,
+        mirror: bool,
+        kits: Option<[[u8; 3]; 12]>,
+    ) -> Vec<u8> {
         let mut sc = scene.clone();
         tore::mirror_scene(&mut sc, mirror);
         let keepers = scene_kits::keeper_objects(&sc);
         let mut dac = self.dac;
         let mut sprites = self.sprites.clone();
         let mut keeper_sheet = None;
-        if let Some([home, away]) = kits {
-            if let Some(colours) = scene_kits::row_colours(home, away) {
-                for (k, c) in colours.iter().enumerate() {
-                    dac[KIT_COLOUR_FIRST + k] = c.map(|v| v >> 2);
-                }
-                let w = usize::from(sprites.width);
-                let entry = scene_kits::outfit_entry;
-                let mut ks = sprites.clone();
-                scene_kits::recolour_sheet(&mut ks.pixels, w, [entry(2), entry(3)]);
-                scene_kits::recolour_sheet(&mut sprites.pixels, w, [entry(0), entry(1)]);
-                keeper_sheet = Some(ks);
+        if let Some(colours) = kits {
+            for (k, c) in colours.iter().enumerate() {
+                dac[KIT_COLOUR_FIRST + k] = c.map(|v| v >> 2);
             }
+            let w = usize::from(sprites.width);
+            let entry = scene_kits::outfit_entry;
+            let mut ks = sprites.clone();
+            scene_kits::recolour_sheet(&mut ks.pixels, w, [entry(2), entry(3)]);
+            scene_kits::recolour_sheet(&mut sprites.pixels, w, [entry(0), entry(1)]);
+            keeper_sheet = Some(ks);
         }
         let mut canvas = self.pitch.clone();
         let frame = &sc.frames[f.min(sc.frames.len().saturating_sub(1))];
@@ -90,7 +125,11 @@ impl ClassicStage {
                 blit_transparent(&self.goals, sx, 0, &mut canvas, dx, 0x36, w, 0x14);
                 continue;
             }
-            let (ofs, w) = if id >= tore::BALL_FIRST_ID { (4, 4) } else { (0, 12) };
+            let (ofs, w) = if id >= tore::BALL_FIRST_ID {
+                (4, 4)
+            } else {
+                (0, 12)
+            };
             let sheet = match &keeper_sheet {
                 Some(s) if fk.contains(&Some(k)) => s,
                 _ => &sprites,
@@ -132,6 +171,8 @@ impl ClassicStage {
 }
 
 pub struct SceneEditorState {
+    analysis: analysis::Analysis,
+    preview: preview::Preview,
     pub source_mode: usize, // 0 = assets/General/scenes.zip, 1 = Classic archive scenes/
     pub zip_path: PathBuf,
     pub original_zip: Vec<u8>,
@@ -173,6 +214,8 @@ pub struct SceneEditorState {
 impl Default for SceneEditorState {
     fn default() -> Self {
         Self {
+            analysis: Default::default(),
+            preview: Default::default(),
             source_mode: 0,
             zip_path: PathBuf::new(),
             original_zip: Vec::new(),
@@ -222,11 +265,13 @@ impl SceneEditorState {
             .and_then(ClassicStage::from_classic_zip);
 
         let target = if self.source_mode == 1 {
-            classic_zip.unwrap_or_else(|| game_root.join("assets/General/scenes.zip"))
+            classic_zip.unwrap_or_default()
         } else {
             game_root.join("assets/General/scenes.zip")
         };
         if !target.is_file() {
+            self.zip_path.clear();
+            self.classic_tex = None;
             self.scene_names.clear();
             self.current = None;
             self.loaded_root = game_root.to_owned();
@@ -240,13 +285,25 @@ impl SceneEditorState {
                 let f = k.rsplit('/').next().unwrap_or(k);
                 f.contains('.')
                     && matches!(
-                        f.rsplit('.').next().unwrap_or("").to_ascii_uppercase().as_str(),
+                        f.rsplit('.')
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_uppercase()
+                            .as_str(),
                         "T" | "V" | "TE" | "VE" | "TJ" | "VJ"
                     )
             })
             .cloned()
             .collect();
-        names.sort();
+        names.sort_by_key(|n| {
+            let (id, kind) = n.rsplit('/').next().unwrap().rsplit_once('.').unwrap();
+            (
+                kind.to_ascii_uppercase(),
+                id.parse::<u32>().unwrap_or(u32::MAX),
+            )
+        });
+        self.analysis.pool = analysis::Pool::read(&names, &entries);
+        self.classic_tex = None;
         self.zip_path = target;
         self.original_zip = raw;
         self.entries = entries;
@@ -268,7 +325,7 @@ impl SceneEditorState {
         self.rendered_frame_sig = 0;
         if let Some(name) = self.scene_names.get(self.selected_scene) {
             if let Some(raw) = self.entries.get(name) {
-                self.current = Some(tore::parse_scene(raw)?);
+                self.current = tore::parse_scene(raw).ok().filter(|s| !s.frames.is_empty());
                 return Ok(());
             }
         }
@@ -284,7 +341,11 @@ impl SceneEditorState {
             ensure!(scene.frames.len() <= 127, "Maximal 127 Bilder pro Szene");
             let bytes = scene.to_bytes();
             let _ = tore::parse_scene(&bytes)?;
+            if self.entries.get(&name) == Some(&bytes) {
+                return Ok(());
+            }
             self.entries.insert(name, bytes);
+            self.analysis.pool = analysis::Pool::read(&self.scene_names, &self.entries);
             self.dirty = true;
             self.playback = None;
             self.playback_sig = 0;
@@ -294,8 +355,10 @@ impl SceneEditorState {
     }
 
     pub fn save_archive(&mut self) -> Result<()> {
-        self.stage_current()?;
-        ensure!(!self.zip_path.as_os_str().is_empty(), "Kein Szenenarchiv geladen");
+        ensure!(
+            !self.zip_path.as_os_str().is_empty(),
+            "Kein Szenenarchiv geladen"
+        );
         let updated = save_zip_file_checked(&self.zip_path, &self.original_zip, &self.entries)?;
         self.original_zip = updated;
         self.dirty = false;
@@ -325,72 +388,52 @@ impl SceneEditorState {
         };
         v.weather = Weather::ALL[self.weather_idx.min(4)];
         v.lights = Some(self.floodlights || v.competition.night());
+        self.preview.venue(&mut v, self.home_kit);
         v
     }
 
-    fn current_kits(&self, pkg: Option<&Package>) -> Option<[[u8; 3]; 12]> {
-        // Use package kits.json if available, else built-in scene_kits
-        if let Some(p) = pkg {
-            if let Ok(raw) = p.json("kits.json") {
-                if let Some(arr) = raw.as_array() {
-                    let h = arr.get(self.home_kit);
-                    let a = arr.get(self.away_kit);
-                    if let (Some(hk), Some(ak)) = (h, a) {
-                        let c = |v: &serde_json::Value, key: &str, fb: [u8; 3]| -> [u8; 3] {
-                            let s = v[key].as_str().unwrap_or("").trim_start_matches('#');
-                            if s.len() == 6 {
-                                if let (Ok(r), Ok(g), Ok(b)) = (
-                                    u8::from_str_radix(&s[0..2], 16),
-                                    u8::from_str_radix(&s[2..4], 16),
-                                    u8::from_str_radix(&s[4..6], 16),
-                                ) {
-                                    return [r, g, b];
-                                }
-                            }
-                            fb
-                        };
-                        let hs = c(&hk["home"], "shirt", [210, 24, 38]);
-                        let hp = c(&hk["home"], "shorts", [245, 245, 245]);
-                        let hso = c(&hk["home"], "socks", hs);
-                        let as_ = c(&ak["away"], "shirt", [28, 72, 185]);
-                        let ap = c(&ak["away"], "shorts", [20, 24, 42]);
-                        let aso = c(&ak["away"], "socks", as_);
-                        return Some([
-                            hs, hp, hso,
-                            as_, ap, aso,
-                            [240, 195, 35], [22, 24, 30], [240, 195, 35],
-                            [45, 190, 95], [22, 24, 30], [45, 190, 95],
-                        ]);
+    fn follow(&mut self, old: usize) {
+        let Some(pb) = &self.playback else { return };
+        let tracks = pb.tracks();
+        let Some(id) = tracks.get(old).and_then(|row| row[self.selected_obj]) else {
+            if let Some(sc) = &self.current {
+                if sc
+                    .frames
+                    .get(old)
+                    .is_some_and(|f| matches!(f.objects[self.selected_obj].sprite, 142..=144))
+                {
+                    if let Some(i) = sc.frames[self.frame_idx]
+                        .objects
+                        .iter()
+                        .position(|o| matches!(o.sprite, 142..=144))
+                    {
+                        self.selected_obj = i;
                     }
                 }
             }
+            return;
+        };
+        if let Some(i) = tracks[self.frame_idx].iter().position(|k| *k == Some(id)) {
+            self.selected_obj = i;
         }
-        scene_kits::row_colours(self.home_kit % 64, self.away_kit % 64)
     }
 
-    fn ensure_rendered(&mut self, ctx: &egui::Context, pkg: Option<&Package>) {
+    fn ensure_rendered(&mut self, ctx: &egui::Context) {
+        use std::hash::{Hash, Hasher};
         let Some(scene) = &self.current else { return };
-        if scene.frames.is_empty() {
-            return;
-        }
         let goal = self.is_goal_scene();
-        let pb_sig = ((self.selected_scene as u64) << 40)
-            ^ ((self.mirror as u64) << 39)
-            ^ ((self.venue_size as u64) << 34)
-            ^ ((self.venue_cond as u64) << 30)
-            ^ ((self.comp_idx as u64) << 26)
-            ^ ((self.weather_idx as u64) << 22)
-            ^ ((self.floodlights as u64) << 21)
-            ^ ((self.home_kit as u64) << 10)
-            ^ (self.away_kit as u64)
-            ^ (scene.frames.len() as u64 * 1_000_003);
-
+        let kits = self.preview.colours(self.home_kit, self.away_kit);
+        let venue = self.build_venue();
+        let mut hash = std::hash::DefaultHasher::new();
+        (format!("{venue:?}"), kits, self.mirror, goal).hash(&mut hash);
+        let pb_sig = hash.finish();
         if self.playback.is_none() || self.playback_sig != pb_sig {
+            self.analysis.stills.clear();
             let mut sc = scene.clone();
             tore::mirror_scene(&mut sc, self.mirror);
             let keepers = scene_kits::keeper_objects(&sc);
-            let kits = self.current_kits(pkg);
-            self.playback = Some(Playback::new(self.build_venue(), &sc, goal, kits, &keepers));
+
+            self.playback = Some(Playback::new(venue, &sc, goal, kits, &keepers));
             self.playback_sig = pb_sig;
             self.rendered_frame_sig = 0;
         }
@@ -400,47 +443,59 @@ impl SceneEditorState {
         } else {
             0
         };
-        let frame_sig = pb_sig ^ ((self.frame_idx as u64) << 48) ^ (phase_q << 15) ^ (self.smooth as u64);
+        let frame_sig = (((self.analysis.ghosts && !self.playing) as u64) << 60)
+            ^ pb_sig
+            ^ ((self.frame_idx as u64) << 48)
+            ^ (phase_q << 15)
+            ^ (self.smooth as u64);
         if self.rendered_frame_sig == frame_sig && self.pixel_tex.is_some() {
             return;
         }
         self.rendered_frame_sig = frame_sig;
 
+        self.preview.ghosts.clear();
+        if self.analysis.ghosts && !self.playing {
+            if let Some(pb) = &self.playback {
+                for i in [self.frame_idx.wrapping_sub(1), self.frame_idx + 1] {
+                    if i < scene.frames.len() {
+                        let img = pb.ghost(i, self.frame_idx);
+                        self.preview.ghosts.push(ctx.load_texture(
+                            "ghost",
+                            egui::ColorImage::from_rgba_premultiplied([728, 384], img.data()),
+                            egui::TextureOptions::NEAREST,
+                        ));
+                    }
+                }
+            }
+        }
         // Render real Pixel-HD 2.0 frame (728x384)
         if let Some(pb) = &mut self.playback {
             let n = self.frame_idx.min(scene.frames.len() - 1);
             pb.set_frame(n, 0, 100);
-            let now = if self.smooth { (self.sub_phase * 100.0) as f64 } else { 0.0 };
+            let now = if self.smooth {
+                (self.sub_phase * 100.0) as f64
+            } else {
+                0.0
+            };
             if let Some(pix) = pb.update(now, self.smooth) {
                 let img = egui::ColorImage::from_rgba_unmultiplied(
                     [pix.width() as usize, pix.height() as usize],
                     pix.data(),
                 );
-                self.pixel_tex = Some(ctx.load_texture(
-                    "scene_pixel_hd",
-                    img,
-                    egui::TextureOptions::NEAREST,
-                ));
+                self.pixel_tex =
+                    Some(ctx.load_texture("scene_pixel_hd", img, egui::TextureOptions::NEAREST));
             }
         }
 
         // Render real Classic 182x96 frame if Classic VGA assets exist
         if let Some(stage) = &self.classic_stage {
-            let rgba = stage.render_rgba(
-                scene,
-                self.frame_idx,
-                self.mirror,
-                Some([self.home_kit % 64, self.away_kit % 64]),
-            );
+            let rgba = stage.render_rgba(scene, self.frame_idx, self.mirror, kits);
             let img = egui::ColorImage::from_rgba_unmultiplied(
                 [tore::VIEW_WIDTH as usize, tore::VIEW_HEIGHT as usize],
                 &rgba,
             );
-            self.classic_tex = Some(ctx.load_texture(
-                "scene_classic_vga",
-                img,
-                egui::TextureOptions::NEAREST,
-            ));
+            self.classic_tex =
+                Some(ctx.load_texture("scene_classic_vga", img, egui::TextureOptions::NEAREST));
         }
     }
 
@@ -451,7 +506,7 @@ impl SceneEditorState {
         game_root: &Path,
         pkg: Option<&Package>,
     ) -> Result<Option<String>> {
-        if self.loaded_root != game_root {
+        if self.loaded_root != game_root && !self.dirty {
             self.load_for_root(game_root)?;
         }
         let mut status = None;
@@ -473,7 +528,10 @@ impl SceneEditorState {
                     self.source_mode = 1;
                 }
                 if self.source_mode != prev {
-                    self.load_for_root(game_root)?;
+                    if self.dirty{
+                        self.source_mode=prev;
+                        status=Some(lang.t("Bitte zuerst speichern.|Please save first.|Salva prima.").into());
+                    }else if let Err(e)=self.load_for_root(game_root){self.source_mode=prev;return Err(e)}
                 }
 
                 ui.separator();
@@ -517,12 +575,13 @@ impl SceneEditorState {
         if self.scene_names.is_empty() {
             theme::card_frame().show(ui, |ui| {
                 ui.label(lang.t(
-                    "Keine Szenen in assets/General/scenes.zip gefunden.|No scenes found in assets/General/scenes.zip.|Nessuna scena trovata.",
+                    "Keine Szenen in dieser Quelle gefunden.|No scenes found in this source.|Nessuna scena trovata.",
                 ));
             });
             return Ok(status);
         }
 
+        let previous = (self.selected_scene, self.frame_idx);
         // Smooth Playback Ticker (18.2 Hz / 2 ticks = 9.1 FPS base, scaled by speed)
         if self.playing {
             let now = ui.ctx().input(|i| i.time);
@@ -548,9 +607,9 @@ impl SceneEditorState {
             self.last_tick = 0.0;
         }
 
-        // Render live Pixel-HD 2.0 + Classic textures before drawing UI
-        self.ensure_rendered(ui.ctx(), pkg);
-
+        if self.preview.sync(pkg) {
+            self.playback = None;
+        }
         ui.horizontal_top(|ui| -> Result<()> {
             // Left Sidebar: Filterable Scene List (explicitly vertical!)
             ui.vertical(|ui| -> Result<()> {
@@ -574,11 +633,12 @@ impl SceneEditorState {
                                 .desired_width(182.0)
                                 .hint_text("Szene suchen ..."),
                         );
+                        self.analysis.pool.ui(ui,lang);
                         ui.add_space(4.0);
                         let q = self.search.to_uppercase();
                         egui::ScrollArea::vertical()
                             .id_salt("scenes_list")
-                            .max_height(520.0)
+                            .max_height(ui.available_height().max(80.))
                             .show(ui, |ui| -> Result<()> {
                                 for i in 0..self.scene_names.len() {
                                     let label = self.scene_names[i].clone();
@@ -603,7 +663,6 @@ impl SceneEditorState {
                                                 .color(if is_goal { theme::HD_GREEN } else { theme::HD_GOLD }),
                                         );
                                         if ui.selectable_label(sel, short).clicked() {
-                                            self.stage_current()?;
                                             self.selected_scene = i;
                                             self.open_selected()?;
                                         }
@@ -627,13 +686,13 @@ impl SceneEditorState {
             // Right Main Stage: ONE unified clean full-width HD royal-navy panel!
             let right_w = (ui.available_width() - 4.0).max(520.0);
             let avail_h = (ui.available_height() - 4.0).max(460.0);
-            ui.vertical(|ui| -> Result<()> {
-                ui.set_width(right_w);
-                let mut changed = false;
+            egui::ScrollArea::vertical().id_salt("sc_work").max_height(avail_h).show(ui,|ui| -> Result<()> {
+                ui.set_width(right_w-12.);
+                let mut changed = false;let mut transport=None;
 
                 theme::card_frame().show(ui, |ui| {
                     ui.vertical(|ui| {
-                        ui.set_width((right_w - 24.0).max(480.0));
+                        ui.set_width((right_w - 40.0).max(440.0));
                         ui.set_min_height(avail_h - 24.0);
 
                         // Match Context Strip (inline inside panel — no extra box!)
@@ -674,14 +733,18 @@ impl SceneEditorState {
                             ui.checkbox(&mut self.smooth, "Zwischenbilder");
                             ui.checkbox(&mut self.mirror, "Spiegeln");
                             ui.checkbox(&mut self.debug_overlay, "Edit-Overlay");
-                            ui.separator();
-                            ui.label(RichText::new("Trikots:").size(12.0).color(theme::HD_MUTED));
-                            ui.add(egui::DragValue::new(&mut self.home_kit).range(0..=63).prefix("H:"));
-                            ui.add(egui::DragValue::new(&mut self.away_kit).range(0..=63).prefix("A:"));
                         });
-
+                        self.preview.controls(ui,lang,&mut self.home_kit,&mut self.away_kit,self.comp_idx!=0);
+                        if !self.playing{self.sub_phase=0.;}
+                        self.preview.pack.clone().render(||self.ensure_rendered(ui.ctx()));
+                        if self.current.is_none(){ui.colored_label(theme::HD_GOLD,lang.t("Leere oder ungültige Szene|Empty or invalid scene|Scena vuota o non valida"));return}
+                        self.timeline(ui,lang);
+                        if previous.0==self.selected_scene && previous.1!=self.frame_idx {
+                            self.follow(previous.1);
+                            self.preview.pack.clone().render(||self.ensure_rendered(ui.ctx()));
+                        }
+                        let inspected=self.frame_idx;
                         theme::rule(ui);
-
                         // Real Preview Viewport
                         if let Some(scene) = &mut self.current {
                             let count = scene.frames.len().max(1);
@@ -708,21 +771,23 @@ impl SceneEditorState {
                             });
                             ui.add_space(4.0);
 
-                            let frame = &mut scene.frames[self.frame_idx];
+                            let overlay=analysis::Overlay{scene,index:self.frame_idx,tracks:self.playback.as_ref().unwrap().tracks(),mirror:self.mirror,options:&self.analysis,ghosts:&self.preview.ghosts};
+                            let mut frame=scene.frames[self.frame_idx].clone();
+                            let pane_w=(if self.view_layout==1{(ui.available_width()-ui.spacing().item_spacing.x)/2.}else{ui.available_width()}).min((avail_h*0.84).clamp(355.,900.));
                             let mirror = self.mirror;
                             let debug = self.debug_overlay;
                             let sel = &mut self.selected_obj;
 
                             ui.horizontal(|ui| {
                                 if self.view_layout == 1 || self.view_layout == 2 {
-                                    let cw = if self.view_layout == 1 { 420.0 } else { 700.0 };
+                                    let cw = pane_w;
                                     let ch = cw * (96.0 / 182.0);
                                     draw_preview_pane(
                                         ui,
                                         "Classic (182×96)",
                                         self.classic_tex.as_ref(),
                                         vec2(cw, ch),
-                                        frame,
+                                        &mut frame, &overlay, false, !self.playing,
                                         mirror,
                                         debug,
                                         sel,
@@ -731,14 +796,14 @@ impl SceneEditorState {
                                     );
                                 }
                                 if self.view_layout == 0 || self.view_layout == 1 {
-                                    let pw = if self.view_layout == 1 { 420.0 } else { 700.0 };
+                                    let pw = pane_w;
                                     let ph = pw * (384.0 / 728.0);
                                     draw_preview_pane(
                                         ui,
                                         "Pixel-HD 2.0 (728×384)",
                                         self.pixel_tex.as_ref(),
                                         vec2(pw, ph),
-                                        frame,
+                                        &mut frame, &overlay, true, !self.playing,
                                         mirror,
                                         debug,
                                         sel,
@@ -748,6 +813,7 @@ impl SceneEditorState {
                                 }
                             });
 
+                            if changed{scene.frames[self.frame_idx]=frame;}
                             ui.add_space(6.0);
                             theme::rule(ui);
                             ui.add_space(2.0);
@@ -765,7 +831,7 @@ impl SceneEditorState {
                                 }
                                 let play_btn = if self.playing { "Pause" } else { "Play" };
                                 if ui.add(theme::primary_button(play_btn)).clicked() {
-                                    self.playing = !self.playing;
+                                    self.playing = !self.playing;ui.ctx().request_repaint();
                                 }
                                 if ui.button(">").clicked() {
                                     self.playing = false;
@@ -777,7 +843,7 @@ impl SceneEditorState {
                                     egui::Slider::new(&mut self.frame_idx, 0..=count - 1)
                                         .text(lang.t("Bild|Frame|Frame")),
                                 );
-                                if self.frame_idx != prev_f {
+                                if self.frame_idx != prev_f {self.playing=false;
                                     self.sub_phase = 0.0;
                                 }
                                 ui.separator();
@@ -790,6 +856,7 @@ impl SceneEditorState {
 
                             ui.add_space(4.0);
 
+                            if inspected!=self.frame_idx{transport=Some(inspected);ui.ctx().request_repaint();}
                             // Frame manipulation & Selected Object Inspector
                             ui.horizontal_wrapped(|ui| {
                                 if ui.button(lang.t("Bild kopieren|Copy frame|Copia frame")).clicked() {
@@ -802,7 +869,7 @@ impl SceneEditorState {
                                         .clipboard
                                         .clone()
                                         .unwrap_or_else(|| scene.frames[self.frame_idx].clone());
-                                    scene.frames.insert(self.frame_idx + 1, f);
+                                    analysis::shift_sounds(scene,self.frame_idx+1,true);scene.frames.insert(self.frame_idx + 1, f);
                                     scene.last_frame = (scene.frames.len() - 1) as u8;
                                     self.frame_idx += 1;
                                     changed = true;
@@ -810,7 +877,7 @@ impl SceneEditorState {
                                 if ui.button(lang.t("- Entfernen|- Delete|- Elimina")).clicked()
                                     && scene.frames.len() > 1
                                 {
-                                    scene.frames.remove(self.frame_idx);
+                                    analysis::shift_sounds(scene,self.frame_idx,false);scene.frames.remove(self.frame_idx);
                                     scene.last_frame = (scene.frames.len() - 1) as u8;
                                     self.frame_idx = self.frame_idx.min(scene.frames.len() - 1);
                                     changed = true;
@@ -823,23 +890,23 @@ impl SceneEditorState {
                                 let idx = self.selected_obj.min(frame.objects.len().saturating_sub(1));
                                 if let Some(obj) = frame.objects.get_mut(idx) {
                                     ui.label("X");
-                                    if ui.add(egui::DragValue::new(&mut obj.x).range(0..=308)).changed() {
+                                    if ui.add(egui::DragValue::new(&mut obj.x).clamp_existing_to_range(false).range(0..=if obj.sprite>=142{316}else{308})).changed() {
                                         changed = true;
                                     }
                                     ui.label("Y");
-                                    if ui.add(egui::DragValue::new(&mut obj.y).range(0..=76)).changed() {
+                                    if ui.add(egui::DragValue::new(&mut obj.y).clamp_existing_to_range(false).range(0..=76)).changed() {
                                         changed = true;
                                     }
                                     ui.label("Sprite");
-                                    if ui.add(egui::DragValue::new(&mut obj.sprite).range(0..=1001)).changed() {
+                                    if ui.add(egui::DragValue::new(&mut obj.sprite).clamp_existing_to_range(false).range(0..=1024)).changed() {
                                         changed = true;
                                     }
                                     ui.label("CamX");
-                                    if ui.add(egui::DragValue::new(&mut frame.camera_x).range(0..=138)).changed() {
+                                    if ui.add(egui::DragValue::new(&mut frame.camera_x).clamp_existing_to_range(false).range(0..=138)).changed() {
                                         changed = true;
                                     }
                                     ui.label("CamY");
-                                    if ui.add(egui::DragValue::new(&mut frame.camera_y).range(0..=32)).changed() {
+                                    if ui.add(egui::DragValue::new(&mut frame.camera_y).clamp_existing_to_range(false).range(0..=32)).changed() {
                                         changed = true;
                                     }
                                 }
@@ -848,8 +915,9 @@ impl SceneEditorState {
                     });
                 });
 
+                if let Some(old)=transport{if !changed{self.follow(old);}}
                 if changed {
-                    self.stage_current()?;
+                    self.playing=false;ui.ctx().request_repaint();self.stage_current()?;
                 }
                 Ok(())
             })
@@ -869,6 +937,9 @@ fn draw_preview_pane(
     tex: Option<&egui::TextureHandle>,
     size: egui::Vec2,
     frame: &mut Frame,
+    overlay: &analysis::Overlay,
+    hd: bool,
+    paused: bool,
     mirror: bool,
     debug_overlay: bool,
     selected: &mut usize,
@@ -904,55 +975,58 @@ fn draw_preview_pane(
             egui::StrokeKind::Inside,
         );
 
-        // Optional interactive Edit/Debug overlay mapped directly into the 182x96 camera window!
+        if !paused || tex.is_none() {
+            return;
+        }
+        let cam = analysis::camera(frame, mirror, hd);
+        let scale = rect.width() / 182.;
+        let to_screen = |o: &tore::SceneObject| {
+            rect.min + (analysis::center(o, mirror) - cam).to_vec2() * scale
+        };
+        let drag_id = resp.id.with("actor");
+        if interactive && (resp.clicked() || resp.drag_started()) {
+            let pos = ui
+                .input(|i| i.pointer.press_origin())
+                .or(resp.interact_pointer_pos());
+            let hit = pos.and_then(|pt| {
+                frame
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, o)| o.sprite < 145)
+                    .map(|(i, o)| (i, to_screen(o).distance(pt)))
+                    .filter(|(_, d)| *d < 18.)
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+            });
+            ui.data_mut(|d| d.remove::<usize>(drag_id));
+            if let Some((i, _)) = hit {
+                *selected = i;
+                ui.data_mut(|d| d.insert_temp(drag_id, i));
+                ui.ctx().request_repaint();
+            }
+        }
+        if interactive && debug_overlay && resp.dragged() {
+            if let (Some(i), Some(pt)) = (
+                ui.data(|d| d.get_temp::<usize>(drag_id)),
+                resp.interact_pointer_pos(),
+            ) {
+                let o = &mut frame.objects[i];
+                let delta = (pt - to_screen(o)) / scale;
+                o.x = (o.x as f32 + if mirror { -delta.x } else { delta.x })
+                    .round()
+                    .clamp(0., if o.sprite >= 142 { 316. } else { 308. })
+                    as u16;
+                o.y = (o.y as f32 + delta.y).round().clamp(0., 76.) as u8;
+                *changed = true;
+            }
+        }
+        overlay.draw(&p, rect, *selected, hd);
         if debug_overlay {
-            let cam_x = frame.camera_x as f32;
-            let cam_y = frame.camera_y as f32;
-            let sx = rect.width() / tore::VIEW_WIDTH as f32;
-            let sy = rect.height() / tore::VIEW_HEIGHT as f32;
-            let to_screen = |x: u16, y: u8| -> Pos2 {
-                let wx = if mirror { 308.0 - x as f32 } else { x as f32 };
-                let vx = wx - cam_x;
-                let vy = (y as f32 + tore::PITCH_TOP as f32) - cam_y;
-                pos2(rect.left() + vx * sx, rect.top() + vy * sy)
-            };
-
-            if interactive && resp.clicked() {
-                if let Some(pos) = resp.interact_pointer_pos() {
-                    let mut best = None;
-                    for (i, obj) in frame.objects.iter().enumerate() {
-                        if obj.sprite == 0 || obj.sprite >= 1000 {
-                            continue;
-                        }
-                        let d = to_screen(obj.x, obj.y).distance(pos);
-                        if d < 20.0 && best.is_none_or(|(_, bd)| d < bd) {
-                            best = Some((i, d));
-                        }
-                    }
-                    if let Some((i, _)) = best {
-                        *selected = i;
-                    }
-                }
-            }
-            if interactive && resp.dragged() {
-                if let Some(pos) = resp.interact_pointer_pos() {
-                    if let Some(obj) = frame.objects.get_mut(*selected) {
-                        let vx = (pos.x - rect.left()) / sx;
-                        let vy = (pos.y - rect.top()) / sy;
-                        let wx = vx + cam_x;
-                        let gx = if mirror { 308.0 - wx } else { wx };
-                        obj.x = gx.round().clamp(0.0, 308.0) as u16;
-                        obj.y = (vy + cam_y - tore::PITCH_TOP as f32).round().clamp(0.0, 76.0) as u8;
-                        *changed = true;
-                    }
-                }
-            }
-
             for (i, obj) in frame.objects.iter().enumerate() {
-                if obj.sprite == 0 || obj.sprite >= 1000 {
+                if obj.sprite >= 145 {
                     continue;
                 }
-                let pt = to_screen(obj.x, obj.y);
+                let pt = to_screen(obj);
                 if !rect.contains(pt) {
                     continue;
                 }

@@ -18,6 +18,7 @@ Direktstart mit `BMP2026Eddi.exe --workshop`. [Vereinsprofil, Transfers, Ligapla
 - **Datenbearbeitung:** Vereine, Kader (inkl. festem Alter und festem starkem Fuß `L` / `R` / `L+R`), internationale Vereine, Trikots, Verbände, Wettbewerbe und Präsentationsdaten (Format 2).
 - **Managerporträts:** Bis zu 26 zusätzliche Porträts pro Paket (`managers/05.webp`..`30.webp`) mit Vorschau.
 - **Grafiken & Wappen:** Verein ↔ Wappen Navigation, PNG/WebP/SVG Import/Export, Atlas-Ausschnitt-Ersetzung, Classic-Paletten-Erhalt, automatische `bmp-assets/2` CRC32-Manifestpflege.
+- **Szenenanalyse** mit Filmstreifen, Spuren, Nachbarbildern, Kontakt- und Sprungmarken, Poolprüfung sowie Mannschafts- und Stadionwahl. Siehe [Handbuch, Kapitel 9](HANDBUCH.md#9-szeneneditor).
 - **Stadion- & Szeneneditor:** `Stadien.zip` v2 mit Live-Vorschau sowie `assets/General/scenes.zip` mit Classic/HD/Pixel-HD-Vergleich.
 - **Sprachen:** Deutsch, Englisch, Italienisch.
 

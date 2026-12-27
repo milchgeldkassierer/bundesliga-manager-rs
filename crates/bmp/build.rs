@@ -1,6 +1,7 @@
 use std::{env, fs, path::PathBuf};
 
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(bmp_editor)");
     // Only the file catalogue is compiled into bmp.exe.
     let mut index = String::new();
     println!("cargo:rerun-if-changed=hd-files.txt");

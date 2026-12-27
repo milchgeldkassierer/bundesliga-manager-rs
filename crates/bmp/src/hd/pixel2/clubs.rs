@@ -250,6 +250,7 @@ impl MatchContext {
     }
 }
 impl Venue {
+    #[cfg(not(bmp_editor))]
     pub fn profile(self) -> Option<&'static Profile> {
         let key = if self.arena().is_some() {
             200 + self.competition as u8
@@ -259,6 +260,9 @@ impl Venue {
         Some(&pack().get(&key)?.profile)
     }
 }
+#[cfg(bmp_editor)]
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/scenes/profiles.rs"));
+
 impl Profile {
     pub(super) fn paint(&self, d: &mut Canvas, v: Venue) {
         let (s, a, b) = (self.seat, self.accent, self.steel);

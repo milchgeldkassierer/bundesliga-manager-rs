@@ -132,6 +132,12 @@ In `squads.json` unterstützt jeder Spielereintrag neben `birth_date` (`YYYY-MM-
 - Live-Spielszenenvorschau (`640 × 180` Pixel-HD) sowie Import/Austausch eigener Stadionbilder (`stands-0.webp` .. `stands-3.webp`).
 
 ### 4.4 Szeneneditor (`assets/General/scenes.zip` & Classic-Szenen)
+
+- `src/scenes/analysis.rs` liest Ball-Sprites 142 bis 144 ohne den Schatten 145. Der Abstand zweier direkt benachbarter Positionen ist euklidisch und kameraunabhängig. Das Zielbild erhält die Warnung. Die Poolprüfung vergleicht Bilddaten ohne Ton und Autor sowie Folgen aus X/Y mit Lücken. Sie wertet keine Laufzeitwahrscheinlichkeiten aus.
+- `src/scenes/preview.rs` lädt Namen über die Slots aus `clubs.json` und `foreign.json`. `scene_kits::pair_colours` löst die Trikotpaare aus `kits.json` auf. Die Stadionwahl stammt aus `Stadien.zip`. Ein Paketwechsel verwirft die Vorschaucaches.
+- Nur der Editor setzt über `build.rs` das Rust-Flag `bmp_editor`. `profiles.rs` bindet das Paket für den jeweiligen Renderaufruf. `renderer.rs` liest die Track-Zuordnungen und zeichnet Einzelbilder und transparente Nachbarposen. Das Spiel behält seine statische Profilauswahl. Das Szenenformat bleibt unverändert.
+- `BMP_EDITOR_TEST_ROOT` aktiviert den Durchlauf mit dem Windows-Paket. `BMP_EDITOR_CLASSIC_TEST` verweist optional auf ein lokal importiertes Classic-ZIP. Die Tests schreiben keine Änderungen ins Quellarchiv.
+
 - Anbindung an `assets/General/scenes.zip` sowie die ausgewählten Classic-Szenen (`settings.ini, Bereich Assets`).
 - Vergleichsansichten für **Classic**, **Classic + Pixel-HD** und **Pixel-HD**.
 - Zeitleiste, Wiedergabe/Pause, FPS, Spiegeln, Frame kopieren/einfügen/löschen, interaktives Verschieben von Objekten und sicheres Zurückschreiben im unveränderten `BM-Ed1.3-WK`-Szenenformat (inkl. `.bak`-Sicherung und Validierung).

@@ -355,6 +355,9 @@ pub(crate) struct Playback {
     duration: u16,
     drawn: Option<(usize, f32)>,
 }
+#[cfg(bmp_editor)]
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/scenes/renderer.rs"));
+
 impl Playback {
     pub fn new(
         venue: Venue,

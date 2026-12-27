@@ -88,12 +88,27 @@ Für die Präsentation gehören Flagge, Farben, Überschrift und Trophäen zusam
 
 ## 9. Szeneneditor
 
-Wähle die Quelle bewusst. Die allgemeinen Bewegungen liegen in `assets/General/scenes.zip`. Für den echten Classic-Vergleich benötigt der Editor die importierten VGA-Grafiken. Die Ansichten sind Pixel-HD, Classic + Pixel-HD und Classic. Das sind Darstellungen derselben Bewegungsdaten.
+Öffne dein Datenpaket und die Registerkarte **Szenen**. Zum direkten Einstieg eignet sich `BMP2026Eddi.exe --scene`. Bei der Prüfung sind drei Einstellungen unabhängig voneinander.
 
-- Pausiere am Ballkontakt. Gehe je ein Einzelbild zurück und vor. Verschiebe zuerst nur ein Objekt. Prüfe danach Laufrichtung, Ballhöhe und Abstand zum Fuß in beiden Ansichten.
-- Kopieren, Einfügen und Löschen beeinflussen die Länge der Szene. Der Writer erlaubt höchstens 127 Bilder je Szene. Nutze Spiegelung und Wiedergabegeschwindigkeit zum Prüfen der Bewegung.
-- Achte beim Vergleich auf dieselbe Mannschaftszuordnung. Ein gespiegeltes Tor und die falsche Angriffsrichtung können im Einzelbild ähnlich wirken.
-- Verwende **Szenenarchiv speichern**. Die Ablage im Datenpaket allein sichert keine gemeinsame Szenendatei. Beim Speichern wird die aktuelle Szene serialisiert und erneut geparst. Öffne das Archiv danach erneut und prüfe den letzten Frame und den Übergang zurück zur Tafel.
+- **Quelle** bestimmt die Bewegungsdaten. `scenes.zip` verwendet `assets/General/scenes.zip`. Classic-Szenen stammen aus dem in `settings.ini` gewählten Import. Fehlt er, bleibt diese Liste leer.
+- **Darstellung** zeigt die gewählte Szene in Pixel-HD, Classic oder nebeneinander. Classic benötigt die Grafiken aus dem Classic-Import. Du kannst dieselbe Szene in beiden Ansichten prüfen.
+- **Vorschau** verwendet die Mannschaften des geöffneten Pakets. Wähle Heim und Gast oder tausche sie mit ↔. Für Pixel-HD stehen das Heimstadion, die weiteren Stadien aus `Stadien.zip` und ein generisches Stadion zur Wahl. Ohne Vereinsprofil greift die generische Darstellung. Im Pokalmodus kann man das Finale simulieren. Belegung, Wetter, Licht und Stadionzustand beeinflussen nur die Vorschau.
+
+### Einen Ballkontakt prüfen
+
+1. Wähle eine Szene. Die Zeitleiste zeigt ein Feld pro Originalbild. Die goldene Kurve zeigt die Y-Position des Balls im Spielfeld. Blau markiert Tonereignisse, Grün erkannte Kontakte und Rot auffällige Wege zwischen zwei Bildern. Fahre für Details mit der Maus über ein Feld.
+2. Klicke auf **Kontakte** oder **Sprünge**, um zur nächsten Markierung zu springen. Nach dem letzten Treffer beginnt die Suche wieder vorne. Ein Klick oder Ziehen auf der Zeitleiste pausiert. Der zuschaltbare **Filmstreifen** zeigt in Pause bis zu sieben anklickbare Pixel-HD-Bilder, auch bei Classic als Hauptansicht.
+3. Aktiviere **Spuren** und klicke in der pausierten Vorschau auf eine Figur. Im Doppelbild verwende die HD-Seite. Die Ballbahn ist goldgelb, die Bahn der gewählten Figur grün. Bis zu acht Bilder je Richtung werden gezeigt. Die Zuordnung folgt dem Bewegungsmodell, da Objektplätze mit der Zeichenreihenfolge wechseln. Verliert das Modell den Spieler, wähle ihn erneut.
+4. **Nachbarbilder** zeigt bei Pause die vorherige und folgende Pose halbtransparent aus der aktuellen Kameraposition. Classic verwendet Positionspunkte. Am Anfang und Ende gibt es jeweils nur einen Nachbarn.
+5. Die voreingestellte Warnschwelle beträgt 12 Originalpixel pro Bild. Ein Kameraschwenk zählt nicht mit. Bei fehlendem Ball wird die Messung unterbrochen. Kontakte beruhen auf erkannten Schuss- und Kopfballbewegungen. Ein schneller Schuss kann eine Warnung auslösen. Prüfe die Stelle, bevor du etwas änderst.
+
+### Szenenpool und Speichern
+
+Die linke Spalte zählt gültige Dateien nach Familie (T für Tore, V für Chancen, jeweils auch E und J), Einzelbilder und unterschiedliche Ballwege. **Pool prüfen** zeigt identische Bildfolgen, laut `ANZAHL` fehlende Einträge und ungültige Dateien. Die Statistik gilt für das gesamte gewählte Archiv, unabhängig von Suchfeld und Filter. Wie oft das Spiel eine Szene tatsächlich auswählt, lässt sich daraus nicht ableiten.
+
+Aktiviere zum Verschieben **Edit-Overlay** und ziehe die Figur in der pausierten Vorschau. Kopieren und Einfügen übernehmen das Bild, ohne Tonmarken zu verdoppeln. Einfügen und Löschen verschieben nachfolgende Tonmarken. Beim Löschen eines markierten Bilds entfällt dessen Ton. Der Editor schreibt bis zu 127 Bilder je Szene.
+
+Benutze **Szenenarchiv speichern** vor dem Quellenwechsel oder Beenden. Prüfe nach dem Speichern die Sicherung und öffne das Archiv erneut. Die allgemeine Szenendatei gilt für alle Pakete. Die Paket-Historie deckt sie nicht ab.
 
 ## 10. Classic importieren
 

@@ -4,6 +4,8 @@
 
 [Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
 
+- Der Szeneneditor zeigt eine grafische Zeitleiste, anklickbare Einzelbilder, Lauf- und Ballwege, halbtransparente Nachbarbilder und Sprung- und Kontaktmarkierungen. Die Poolprüfung vergleicht Bildfolgen und Ballwege. Die Vorschau verwendet die Vereine und Stadionprofile des gewählten Pakets.
+- Korrigiert wurden die gespiegelte Kamera im Editor, die Zuordnung der Trikotfarben, das Laden indizierter Classic-Grafiken und das Verschieben von Tonmarken. Reines Durchblättern markiert keine Änderungen. Eine fehlende Classic-Quelle öffnet nicht mehr versehentlich das allgemeine Archiv.
 - BMP2026Eddi erstellt im Paket-Assistenten anhand einer geöffneten Vorlage neue Pakete. Ein eigener Entwurf trennt diese Arbeit von der Vorlage. Der echte Paketlader prüft die Kopie vor dem Export. Paketdateien und vorhandene Spielstandordner sind gegen Wiederverwendung geschützt.
 - Unter Daten & CSV und in der Werkstatt lassen sich Kader der aufgeführten Vereine oder aller 64 Slots vollständig ersetzen. Die Vorschau nennt Namen und Spielerzahlen je Verein. Einzelkorrekturen behalten ihren eigenen Importmodus.
 - Die fünf Länderpakete, der Generator und der Classic-Import verwenden Datenformat 1.0 mit BMP2026 ab 2.0.0. Spiel und Editor prüfen beide Versionsangaben. Altarchive ohne diese Angaben bleiben lesbar.

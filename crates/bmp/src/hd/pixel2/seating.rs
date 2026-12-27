@@ -12,8 +12,9 @@ impl Seats {
     }
     fn available(v: Venue, x: i32, row: i32) -> bool {
         let y = 10 + row * 10;
-        let spacing = v
-            .profile()
+        let profile = v.profile();
+        let spacing = profile
+            .as_deref()
             .and_then(|p| p.stand.as_ref())
             .map_or(196, |g| g.aisle_spacing());
         let aisle = (x - 52)
@@ -22,7 +23,7 @@ impl Seats {
         if y >= 60 && aisle < if y <= 80 { 23 } else { 18 } {
             return false;
         }
-        if let Some(g) = v.profile().and_then(|p| p.stand.as_ref()) {
+        if let Some(g) = profile.as_deref().and_then(|p| p.stand.as_ref()) {
             return g.available(x, row);
         }
         if v.club.is_some() || v.arena().is_some() {
