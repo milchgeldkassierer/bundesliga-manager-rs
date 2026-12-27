@@ -37,7 +37,7 @@ if args.portraits:
 shutil.copyfile(args.exe,out/"bmp2026.exe")
 shutil.copyfile(args.editor,out/"BMP2026Eddi.exe")
 (out/"docs/editor").mkdir(parents=True)
-for name in ["README.md","interface.md","HANDBUCH.md"]:
+for name in ["README.md","interface.md","HANDBUCH.md","kader-beispiel.csv"]:
     shutil.copyfile(ROOT/"tools/editor"/name,out/"docs/editor"/name)
 shutil.copyfile(args.sdl/"SDL2.dll",out/"SDL2.dll")
 shutil.copyfile(args.sdl/"SDL2-LICENSE.txt",out/"SDL2-LICENSE.txt")

@@ -75,6 +75,7 @@ struct App {
     selected_pkg: Option<usize>,
     pkg: Option<Package>,
     studio:studio::Studio,
+    wizard: Option<studio::wizard::Wizard>,
     tab: usize,
     sub_tab_stadium_scene: usize, // 0 = Stadiums, 1 = Scenes
     data_ui: DataUiState,
@@ -226,6 +227,26 @@ impl eframe::App for App {
                     self.completed_dialog = Some(res);
                 }
             }
+        }
+
+        if let Some(wizard)=&mut self.wizard {
+            use studio::wizard::Outcome;
+            match wizard.run(ctx,&self.game_root,lang,&mut self.dialogs,&mut self.completed_dialog) {
+                Outcome::Stay=>{},
+                outcome=>{
+                    self.wizard=None;
+                    self.completed_dialog=None;
+                    self.error.clear();
+                    if let Outcome::Created(path)=outcome {
+                        self.refresh_summaries();
+                        if let Some(i)=self.summaries.iter().position(|s|s.path==path){
+                            self.open_package_idx(i);
+                        }
+                        self.status=format!("{} · {}",lang.t("Paket erstellt|Package created|Pacchetto creato"),path.display());
+                    }
+                }
+            }
+            return;
         }
 
         // Support dragging a BMP 2.0 game folder straight onto the window
@@ -459,6 +480,18 @@ impl eframe::App for App {
                     let res: anyhow::Result<()> = (|| {
                         match self.tab {
                             0 => {
+                                if let Some(p)=&self.pkg {
+                                    ui.horizontal_wrapped(|ui|{
+                                        if ui.add_enabled(!is_dirty && !self.scene_ui.dirty && !self.classic.busy(),theme::primary_button(lang.t("Neues Paket mit Assistent|New package wizard|Nuovo pacchetto guidato"))).clicked(){
+                                            match studio::wizard::Wizard::new(p){
+                                                Ok(w)=>{self.wizard=Some(w);self.error.clear();},
+                                                Err(e)=>self.error=format!("{e:#}"),
+                                            }
+                                        }
+                                        ui.label(format!("{} · {}",lang.t("Vorlage|Template|Modello"),p.name()));
+                                        if is_dirty || self.scene_ui.dirty {ui.label(lang.t("Zuerst speichern|Save first|Salva prima"));}
+                                    });
+                                }
                                 match ui_data::packages_tab(
                                     ui,
                                     lang,
@@ -609,6 +642,7 @@ impl eframe::App for App {
                                             p,
                                             &mut self.dialogs,
                                             &mut self.completed_dialog,
+                                            true,
                                         )? {
                                             self.status = s;
                                         }

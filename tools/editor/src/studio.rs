@@ -226,6 +226,7 @@ pub fn swap(p: &mut Package, a: usize, b: usize) -> Result<()> {
 mod tables;
 #[cfg(test)]
 mod tests;
+pub mod wizard;
 fn text(v: &Value) -> &str {
     v.as_str().unwrap_or("-")
 }
@@ -586,8 +587,8 @@ fn choose(ui: &mut Ui, c: &Value, id: &mut usize, salt: usize) {
         });
 }
 
-fn texture(ui: &Ui, img: image::RgbaImage) -> egui::TextureHandle {
-    ui.ctx().load_texture(
+fn texture(ctx: &egui::Context, img: image::RgbaImage) -> egui::TextureHandle {
+    ctx.load_texture(
         "workshop",
         egui::ColorImage::from_rgba_unmultiplied(
             [img.width() as usize, img.height() as usize],
@@ -669,14 +670,14 @@ impl Studio {
             } else {
                 render_crest_like_game(&name, &raw, 224)?
             };
-            self.cache.insert(key.clone(), texture(ui, image));
+            self.cache.insert(key.clone(), texture(ui.ctx(), image));
             if let Some(a) = StadiumArchive::from_package(p)?
                 && let Some(map) = a.info.clubs.iter().find(|r| r.club_id as usize == i)
                 && let Some(v) = a.venues.get(&map.venue_id)
             {
                 self.cache.insert(
                     format!("v{key}"),
-                    texture(ui, render_stadium_preview(v, 0.84, self.night, 0, 5)),
+                    texture(ui.ctx(), render_stadium_preview(v, 0.84, self.night, 0, 5)),
                 );
             }
         }
@@ -872,7 +873,90 @@ impl Studio {
 }
 
 impl Studio {
-    fn receive(&mut self, p: &mut Package, r: DialogResult) -> Result<()> {
+    fn pending_ui(&mut self, ui: &mut Ui, l: Lang, p: &mut Package) -> bool {
+        if let Some((_, s)) = &self.pending {
+            ui.label(l.t("Vorschau · Noch nicht übernommen|Preview · No changes yet|Anteprima · Nessuna modifica applicata"));
+            egui::ScrollArea::vertical()
+                .id_salt("csv-review")
+                .max_height((ui.available_height() - 84.).max(95.).min(420.))
+                .show(ui, |ui| {
+                    ui.monospace(s);
+                });
+            ui.horizontal(|ui| {
+                if ui.button(l.t("Übernehmen|Apply|Applica")).clicked() {
+                    self.pending.take().unwrap().0.apply(p);
+                    self.invalidate();
+                    self.report.clear();
+                }
+                if ui.button(l.t("Abbrechen|Cancel|Annulla")).clicked() {
+                    self.pending = None
+                }
+            });
+            return true;
+        }
+        false
+    }
+    fn csv_buttons(&mut self, ui: &mut Ui, l: Lang, d: &mut DialogManager, root: &Path) {
+        ui.label(l.t("UTF-8 · Semikolon · Slot ab 0|UTF-8 · semicolon · slots start at 0|UTF-8 · punto e virgola · slot da 0"));
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button(l.t("CSV-Vorlage speichern|Export CSV template|Esporta modello CSV"))
+                .clicked()
+            {
+                d.save_file(
+                    "studio_export",
+                    format!("{}.csv", tables::FILES[self.csv_idx]),
+                    Some(root),
+                )
+            }
+            if ui
+                .button(
+                    l.t("Bestehende Zeilen ändern|Update existing rows|Aggiorna righe esistenti"),
+                )
+                .clicked()
+            {
+                d.open_file("studio_csv", &["csv"], Some(root))
+            }
+        });
+        if self.csv_idx == 1 {
+            ui.separator();
+            ui.strong(
+                l.t("Komplette Kader importieren|Import complete squads|Importa rose complete"),
+            );
+            ui.label(l.t("Jeder aufgeführte Verein erhält eine neue Spielerliste. Nicht aufgeführte Spieler dieser Vereine entfallen.|Each listed club gets a new squad. Its omitted players are removed.|Ogni club elencato riceve una nuova rosa. I giocatori omessi vengono rimossi."));
+            ui.monospace("slot;index;name;position;market_value_eur;birth_date;age;foot");
+            ui.horizontal_wrapped(|ui| {
+                for (tag, key) in [
+                    (
+                        "studio_teams",
+                        "Nur enthaltene Vereine|Listed clubs only|Solo club elencati",
+                    ),
+                    ("studio_all", "Alle 64 Vereine|All 64 clubs|Tutti i 64 club"),
+                ] {
+                    if ui.button(l.t(key)).clicked() {
+                        d.open_file(tag, &["csv"], Some(root))
+                    }
+                }
+            });
+        }
+    }
+    fn poll(&mut self, ctx: &egui::Context) -> Result<()> {
+        if self.job.as_ref().is_some_and(|j| j.is_finished()) {
+            let (s, img) = self
+                .job
+                .take()
+                .unwrap()
+                .join()
+                .map_err(|_| anyhow::anyhow!("preview"))??;
+            if let Some(img) = img {
+                self.cache.insert("preview".into(), texture(ctx, img));
+            } else {
+                self.report = s
+            }
+        }
+        Ok(())
+    }
+    fn receive(&mut self, p: &mut Package, r: DialogResult, l: Lang) -> Result<()> {
         match r.kind {
             DialogKind::SaveFile { tag } if tag == "studio_export" => {
                 let bytes = tables::export(p, self.csv_idx)?;
@@ -881,8 +965,14 @@ impl Studio {
                 self.report = r.path.display().to_string();
             }
             DialogKind::PickFile { tag, .. } => {
+                if matches!(tag.as_str(), "studio_csv" | "studio_teams" | "studio_all") {
+                    ensure!(fs::metadata(&r.path)?.len() <= 8_000_000, "CSV > 8 MB");
+                }
                 let bytes = fs::read(&r.path)?;
-                if tag == "studio_csv" {
+                if tag == "studio_teams" || tag == "studio_all" {
+                    let (q, log) = tables::replace_squads(p, &bytes, tag == "studio_all", l)?;
+                    self.pending = Some((Snapshot::from(&q), log));
+                } else if tag == "studio_csv" {
                     let (q, log) = tables::import(p, self.csv_idx, &bytes)?;
                     self.pending = Some((Snapshot::from(&q), log));
                 } else if tag == "studio_flag" {
@@ -928,20 +1018,8 @@ impl Studio {
         d: &mut DialogManager,
         done: &mut Option<DialogResult>,
     ) -> Result<()> {
-        if done.as_ref().is_some_and(|r|matches!(&r.kind,DialogKind::SaveFile{tag}|DialogKind::PickFile{tag,..} if tag.starts_with("studio_"))){self.receive(p,done.take().unwrap())?;}
-        if self.job.as_ref().is_some_and(|j| j.is_finished()) {
-            let (s, img) = self
-                .job
-                .take()
-                .unwrap()
-                .join()
-                .map_err(|_| anyhow::anyhow!("preview"))??;
-            if let Some(img) = img {
-                self.cache.insert("preview".into(), texture(ui, img));
-            } else {
-                self.report = s
-            }
-        }
+        if done.as_ref().is_some_and(|r|matches!(&r.kind,DialogKind::SaveFile{tag}|DialogKind::PickFile{tag,..} if tag.starts_with("studio_"))){self.receive(p,done.take().unwrap(),l)?;}
+        self.poll(ui.ctx())?;
         ui.horizontal_wrapped(|ui| {
             for (i, key) in [
                 "Vereinsprofil|Club profile|Profilo",
@@ -966,12 +1044,7 @@ impl Studio {
         }
         egui::ScrollArea::vertical().id_salt(("studio",self.page)).show(ui,|ui|->Result<()>{
  let c=p.json("clubs.json")?;
- if let Some((_,s))=&self.pending{
- ui.monospace(s);
- if ui.button(l.t("Übernehmen|Apply|Applica")).clicked(){self.pending.take().unwrap().0.apply(p);self.invalidate()}
- if ui.button(l.t("Abbrechen|Cancel|Annulla")).clicked(){self.pending=None}
- return Ok(())
- }
+ if self.pending_ui(ui,l,p){return Ok(())}
  match self.page{
  0=>self.profile(ui,p,l,&c,club)?,
  1=>self.teams(ui,l,p,&c,club)?,
@@ -989,9 +1062,7 @@ impl Studio {
  }
  5=>{
  ui.horizontal_wrapped(|ui|{for (i,name) in tables::FILES.iter().enumerate(){ui.selectable_value(&mut self.csv_idx,i,*name);}});
- ui.label(l.t("UTF-8 · Semikolon · bestehende Zeilen über Slot und Index bearbeiten|UTF-8 · semicolon · edit existing rows by slot and index|UTF-8 · punto e virgola · modifica per slot e indice"));
- if ui.button("Export CSV").clicked(){d.save_file("studio_export",format!("{}-{}.csv",p.id(),tables::FILES[self.csv_idx]),Some(root))}
- if ui.button("Import CSV").clicked(){d.open_file("studio_csv",&["csv"],Some(root))}
+ self.csv_buttons(ui,l,d,root);
  ui.label(&self.report);
  }
  _=>{

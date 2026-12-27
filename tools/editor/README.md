@@ -4,6 +4,10 @@
 
 Paket-, Kader-, Grafik-, Stadion- und Szeneneditor für **Bundesliga Manager Professional 2.0** (`bmp-data/2` & `bmp-assets/2`).
 
+## Paket-Assistent
+
+Unter **Pakete** die Vorlage öffnen und **Neues Paket mit Assistent** wählen. Der [Assistent](HANDBUCH.md#13-paket-assistent) führt in sechs Schritten durch die Erstellung. [Komplette Kader](HANDBUCH.md#vollständige-kader-per-csv) lassen sich für einzelne Vereine oder alle 64 Slots per CSV ersetzen. Der Paketlader prüft den Entwurf vor der Installation.
+
 ## Werkstatt
 
 Direktstart mit `BMP2026Eddi.exe --workshop`. [Vereinsprofil, Transfers, Ligaplan, Spielvorschau, Prüfung, CSV und Sicherungen](HANDBUCH.md#12-werkstatt) verwenden den aktuellen Paketentwurf.

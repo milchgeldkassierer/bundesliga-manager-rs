@@ -4,6 +4,8 @@
 
 [Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
 
+- BMP2026Eddi erstellt im Paket-Assistenten anhand einer geöffneten Vorlage neue Pakete. Ein eigener Entwurf trennt diese Arbeit von der Vorlage. Der echte Paketlader prüft die Kopie vor dem Export. Paketdateien und vorhandene Spielstandordner sind gegen Wiederverwendung geschützt.
+- Unter Daten & CSV und in der Werkstatt lassen sich Kader der aufgeführten Vereine oder aller 64 Slots vollständig ersetzen. Die Vorschau nennt Namen und Spielerzahlen je Verein. Einzelkorrekturen behalten ihren eigenen Importmodus.
 - Die fünf Länderpakete, der Generator und der Classic-Import verwenden Datenformat 1.0 mit BMP2026 ab 2.0.0. Spiel und Editor prüfen beide Versionsangaben. Altarchive ohne diese Angaben bleiben lesbar.
 - Die Editor-Werkstatt ergänzt Vereinsprofile, Transfers mit zwei Kadern, einen Ligaplan zum Ziehen, Vorschauen aus dem Spiel, eine Paketprüfung, Testspiele in einem eigenen Ordner, CSV für sechs Tabellen, Rückgängig und Wiederherstellung.
 - Fehler beim Vereinetausch behoben. Wappen und Stadionzuordnung folgen jetzt dem Verein über Ligagrenzen hinweg.

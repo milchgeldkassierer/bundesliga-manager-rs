@@ -51,6 +51,12 @@ Spiel und Editor lesen den Kopf über `crates/bmp/src/package/compat.rs`. Vor de
 
 `BMP2026Eddi.exe --workshop` öffnet die Werkstatt. Die temporäre Installation übernimmt die Spielbinärdatei und SDL2 neben dem Editor, die gemeinsamen HD-Ressourcen, Texte und den aktuellen Entwurf. Die Paketprüfung verwendet `poc-check <id>`, der Testlauf `poc-run <id>`. Die Erweiterung `poc-check <id> --card <maske> "<titel>" wide` schreibt eine neue `editor-card.png` mit 1280 × 720 Pixeln. Für 960 × 720 den letzten Parameter weglassen. Die Masken 0, 1, 2, 4, 8, 16 und 28 stehen für Liga, Meister, nationalen Pokal, Champions League, Conference League, Europa League und die drei internationalen Pokale zusammen. Die Relegationsvorschau verwendet die Ligakarte mit eigener Beschriftung.
 
+### 2.1.2 Assistent und Kaderersatz
+
+`src/studio/wizard.rs` verwaltet eine isolierte Paketkopie. Der Assistent normalisiert die Vorlage, setzt eine neue Identität und übernimmt keine Spielstände. Abschlussprüfung und Kartenvorschau laufen in einer temporären Installation. Ein Wechsel zu früheren Schritten verwirft die Prüffreigabe. Die Ausgabe verwendet `Package::write_copy` mit Kollisionsschutz. Es entsteht kein eigener Dateityp.
+
+`src/studio/tables.rs` trennt das Bearbeiten vorhandener Zeilen vom vollständigen Ersetzen der Spielerlisten. Beim Ersetzen werden zuerst alle CSV-Zeilen nach Slot und Index gruppiert und geprüft. Erst danach wird der neue Entwurf zur Bestätigung angeboten. Der Vertrag von `squads.json` bleibt unverändert. [Spalten und Beispiele](HANDBUCH.md#vollständige-kader-per-csv)
+
 ### 2.2 Format-2-Normalisierung & Erhalt unbekannter Einträge
 - Bestehende Format-1-Pakete können eingelesen und beim Speichern automatisch nach **Format 2** überführt werden:
   - `manifest.json`: `"format": "bmp-data"`, `"version": 2`

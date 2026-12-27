@@ -156,5 +156,51 @@ Wähle Motiv, Sprache und 4:3 oder 16:9. „Vorschau rendern“ startet den echt
 
 1. Tabelle auswählen und in eine neue Datei exportieren. Verfügbar sind Vereine, Kader, Trikots, internationale Vereine, Verbandswerte und Vorjahrestabellen.
 2. In einer Tabellenkalkulation als UTF-8 mit Semikolon öffnen. Spalten als Text importieren, damit führende Nullen in Farben und Datumswerte erhalten bleiben. Die Überschriften unverändert lassen.
-3. Bestehende Datensätze anhand der nullbasierten Schlüssel `slot` und/oder `index` bearbeiten. Ausgelassene Zeilen bleiben bestehen. Die CSV-Funktion erstellt oder löscht keine Spieler. Für Wechsel die Transferansicht verwenden.
+3. Bestehende Datensätze anhand der nullbasierten Schlüssel `slot` und/oder `index` bearbeiten. Ausgelassene Zeilen bleiben bestehen. „Bestehende Zeilen ändern“ erstellt oder löscht keine Spieler. Für komplette Kader siehe [Kaderersatz](#vollständige-kader-per-csv). Für Wechsel die Transferansicht verwenden.
 4. Dieselbe Tabelle auswählen, CSV importieren und die Zahl der Änderungen sowie die ersten 40 Feldänderungen prüfen. Übernehmen, mit dem Paketlader testen und erst dann speichern.
+
+## 13. Paket-Assistent
+
+Unter **Pakete** die gewünschte Vorlage öffnen, zum Beispiel „Bundesliga 26-27“. Prüfe den Vorlagennamen neben **Neues Paket mit Assistent**. Vor dem Start ausstehende Änderungen speichern. Der Assistent hält eine unabhängige Kopie im Arbeitsspeicher. Abbrechen verwirft nach Bestätigung nur diesen Entwurf. Die CSV-Exportdateien auf der Festplatte bleiben bestehen.
+
+1. **Paket** · Eine freie ID wie `meine-liga-26`, einen Anzeigenamen und bei Bedarf Beschreibungen in DE, EN und IT eingeben. Englisch dient als Ersatztext. Bestehende Paket-IDs, Deaktivierungsmarker und Spielstandordner sind geschützt.
+2. **Ligen** · Land, Verband, Liganamen, Größe, Auf- und Abstieg und Pokal prüfen. Die drei Ligen mit je 18 oder 20 Vereinen sowie der Vereinspool belegen insgesamt 64 Plätze. Das Umschalten einer Ligagröße verändert die Grenzen zwischen den Ligen. Die Slotreihenfolge bleibt erhalten. Bei einem neuen Verband müssen auch die Verbandsliste und die internationalen Vereine passen.
+3. **Daten & CSV** · Eine Tabelle auswählen, eine Vorlage exportieren und Änderungen importieren. Die Liste unten zeigt die Zuordnung der nationalen Vereinsnummern. Ein Klick öffnet den Kader. Für den kompletten Kaderersatz siehe unten.
+4. **Wappen & Trikots** · Wappen nach Slot zuordnen und die Heim- und Auswärtsfarben prüfen. Hier lassen sich auch internationale Vereine und Verbände bearbeiten.
+5. **Stadion & Pokale** · Stadionprofile und Finalorte bearbeiten, Flagge und Pokale ersetzen und die Vorschau kontrollieren. Die gemeinsamen Stadionbilder der Installation werden im Assistenten ausgeblendet.
+6. **Abschluss** · Zusammenfassung prüfen und „Entwurf mit bmp2026.exe prüfen“ wählen. Diese Prüfung benötigt das Spiel und SDL2.dll neben dem Editor. Nach erfolgreicher Prüfung die Hinweise durchsehen und „Paket erstellen und öffnen“ anklicken. Das neue, aktive Paket liegt unter `data/packages/<id>.bmpdata`. Bei einem Wechsel zu früheren Schritten muss die Prüfung wiederholt werden.
+
+Du kannst Bearbeitungsschritte überspringen, um die Daten der Vorlage zu behalten. Datenformat und Mindestversion übernimmt der Entwurf aus dem Paket. Fehlen sie, gelten die Standardwerte des [Datenvertrags](../../DATAFORMAT.md#datenformat-und-mindestversion). Das Spiel nach dem Erstellen neu starten.
+
+### Vollständige Kader per CSV
+
+Im Assistenten unter **Daten & CSV → Kader** und im normalen Editor unter **Werkstatt → CSV → squads** stehen drei Aktionen bereit.
+
+| Aktion | Wirkung |
+|---|---|
+| Bestehende Zeilen ändern | Einzelne Spieler über Slot und Index ändern. Erfordert die vollständige Kopfzeile der exportierten Vorlage. Alle anderen Kaderplätze bleiben erhalten. |
+| Nur enthaltene Vereine | Für jeden genannten Verein die gesamte Spielerliste ersetzen. Alle übrigen Vereine bleiben unverändert. |
+| Alle 64 Vereine | Vollständiger Austausch einschließlich Pool. Fehlt ein Slot, wird die Datei abgelehnt. |
+
+**Achtung** · Eine einzelne Spielerzeile im Ersatzmodus erzeugt einen Ein-Mann-Kader. Vor dem Übernehmen immer die Vorher-/Nachher-Zahlen und Namen prüfen. Abbrechen lässt die vorherigen Listen unverändert.
+
+Für einen Test exportiere die Kader der Vorlage. Behalte alle Zeilen mit `slot` 0 und die Kopfzeile. Ersetze einen Namen, lösche den letzten Spieler, speichere als UTF-8 mit Semikolon und importiere mit „Nur enthaltene Vereine“. Bei der Bundesliga muss die Vorschau 20 → 19 für Slot 0 zeigen. Alle anderen Vereine bleiben erhalten.
+
+Die [vollständige Beispiel-CSV](kader-beispiel.csv) enthält 20 fiktive Spieler für Slot 0. Zum Ausprobieren im Entwurf „Nur enthaltene Vereine“ wählen. Für Excel beim Öffnen UTF-8 und Semikolon einstellen.
+
+Das folgende **gekürzte** Beispiel erläutert die Spalten. Als vollständiger Ersatz würde es nur drei Spieler für Slot 0 übernehmen.
+
+```csv
+slot;index;name;position;market_value_eur;birth_date;age;foot
+0;0;WEBER;TW;950000;2000-09-11;;R
+0;1;SCHULZ;AB;1200000;;24;L
+0;2;KÖHLER;MF;2300000;2002-03-19;;L+R
+```
+
+- Für den Ersatz sind nur `slot` und `name` Pflicht. Die Spaltenreihenfolge ist frei. Verwende die englischen Überschriften exakt wie im Beispiel. Maximale Dateigröße 8.000.000 Bytes.
+- `slot` ist die Vereinsnummer 0–63. Pro aufgeführtem Verein sind 1–20 Spieler erlaubt. Ein leerer Kader lässt sich durch Weglassen eines Vereins nicht erzeugen.
+- Ohne die Spalte `index` gilt je Verein die Reihenfolge der Zeilen. Mit dieser Spalte muss die Nummerierung je Verein bei 0 beginnen und lückenlos und eindeutig sein. Die Reihenfolge ist für die Spielerdaten relevant.
+- `name` umfasst höchstens 25 Zeichen der Spielkodierung. Die Vorschau markiert mögliche Darstellungsprobleme. Im Datenpaket bleiben die eingegebenen Sonderzeichen erhalten.
+- `position` akzeptiert TW, AB, MF und ST. `foot` akzeptiert L, R und L+R. Der Marktwert ist ein nichtnegativer ganzzahliger Eurobetrag ohne Tausendertrennzeichen. Geburtsdatum im Format JJJJ-MM-TT, optional festes Alter 15–55. Ein festes Alter hat Vorrang.
+- Im Ersatzmodus übernehmen leere optionale Felder keine Werte des Vorgängers. Die CSV ersetzt die Spielerobjekte vollständig. Bei veränderten Kadern entfernt der Editor die überholten Quellen- und Abrufangaben am Kader.
+- Fehlerhafte Nummerierungen, unbekannte Spalten, ungültige Daten oder zu große Kader verhindern die Übernahme der gesamten Datei. Fehlende Positionsangaben sind erlaubt. Vor dem Export insbesondere den Torwart und die Reihenfolge prüfen.

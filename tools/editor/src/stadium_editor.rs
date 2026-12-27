@@ -398,6 +398,7 @@ impl StadiumEditorState {
         pkg: &mut Package,
         dialogs: &mut DialogManager,
         completed: &mut Option<DialogResult>,
+        shared_assets:bool,
     ) -> Result<Option<String>> {
         self.ensure_loaded(pkg)?;
         let mut status = None;
@@ -405,7 +406,7 @@ impl StadiumEditorState {
         ui.horizontal(|ui| {
             ui.selectable_value(&mut self.selected_mode, 0, lang.t("Vereinsprofile|Club venues|Stadi club"));
             ui.selectable_value(&mut self.selected_mode, 1, lang.t("Finalstadien|Final venues|Stadi finali"));
-            ui.selectable_value(&mut self.selected_mode, 2, lang.t("Stadionbilder (HD/Classic)|Stadium images (HD/Classic)|Immagini stadio (HD/Classic)"));
+            if shared_assets {ui.selectable_value(&mut self.selected_mode, 2, lang.t("Stadionbilder (HD/Classic)|Stadium images (HD/Classic)|Immagini stadio (HD/Classic)"));}
             if self.archive.is_none()
                 && ui.button(lang.t("Stadien.zip neu anlegen|Create Stadien.zip|Crea Stadien.zip")).clicked()
             {

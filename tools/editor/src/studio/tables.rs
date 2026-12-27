@@ -187,3 +187,169 @@ pub fn import(p: &Package, i: usize, bytes: &[u8]) -> Result<(Package, String)> 
     q.validate()?;
     Ok((q, format!("Δ {count} · max. 40\n{log}")))
 }
+
+/// Replace the complete player lists of the clubs represented in this file.
+/// Keep the old edit-by-index importer separate, so sparse edits remain safe.
+pub fn replace_squads(p: &Package, bytes: &[u8], all: bool, l: Lang) -> Result<(Package, String)> {
+    ensure!(bytes.len() <= 8_000_000, "CSV > 8 MB");
+    let mut reader = csv::ReaderBuilder::new()
+        .delimiter(b';')
+        .trim(csv::Trim::All)
+        .from_reader(bytes);
+    let h = reader.headers()?.clone();
+    for (pos, k) in h.iter().enumerate() {
+        ensure!(
+            HEAD[1].split(';').any(|v| v == k) && !h.iter().take(pos).any(|v| v == k),
+            "CSV: {k} · {}",
+            HEAD[1]
+        );
+    }
+    for key in ["slot", "name"] {
+        ensure!(h.iter().any(|k| k == key), "CSV: {key} required")
+    }
+    let mut groups: BTreeMap<usize, BTreeMap<usize, Value>> = BTreeMap::new();
+    for row in reader.records() {
+        let r = row?;
+        let n = r.position().map_or(0, |p| p.line());
+        let cell = |key: &str| {
+            h.iter()
+                .position(|k| k == key)
+                .and_then(|i| r.get(i))
+                .unwrap_or("")
+        };
+        let slot = cell("slot")
+            .parse::<usize>()
+            .with_context(|| format!("CSV {n}: slot"))?;
+        ensure!(slot < 64, "CSV {n}: slot {slot} (0–63)");
+        let team = groups.entry(slot).or_default();
+        let idx = if h.iter().any(|k| k == "index") {
+            cell("index")
+                .parse::<usize>()
+                .with_context(|| format!("CSV {n}: index"))?
+        } else {
+            team.len()
+        };
+        ensure!(
+            idx < 20 && !team.contains_key(&idx),
+            "CSV {n}: #{slot} · index {idx} (0–19, unique)"
+        );
+        let name = cell("name");
+        ensure!(
+            !name.is_empty()
+                && !name.chars().any(char::is_control)
+                && bmp_formats::font::encode_cp437(name).len() < bmp_formats::mana::PLAYER_NAME_LEN,
+            "CSV {n}: name {name} (CP437, 1–25)"
+        );
+        let mut player = json!({"name":name});
+        for key in ["position", "foot", "birth_date", "market_value_eur", "age"] {
+            let s = cell(key);
+            if s.is_empty() {
+                continue;
+            }
+            player[key] = match key {
+                "position" => {
+                    ensure!(
+                        matches!(s, "TW" | "AB" | "MF" | "ST"),
+                        "CSV {n}: position {s} (TW/AB/MF/ST)"
+                    );
+                    json!(s)
+                }
+                "foot" => {
+                    ensure!(
+                        matches!(s, "L" | "R" | "L+R"),
+                        "CSV {n}: foot {s} (L/R/L+R)"
+                    );
+                    json!(s)
+                }
+                "birth_date" => {
+                    ensure!(
+                        s.as_bytes().get(4) == Some(&b'-')
+                            && s.as_bytes().get(7) == Some(&b'-')
+                            && valid_iso_date(s),
+                        "CSV {n}: birth_date {s} (YYYY-MM-DD)"
+                    );
+                    json!(s)
+                }
+                _ => {
+                    let v = s
+                        .parse::<u32>()
+                        .with_context(|| format!("CSV {n}: {key} {s}"))?;
+                    ensure!(
+                        key != "age" || (15..=55).contains(&v),
+                        "CSV {n}: age {s} (15–55)"
+                    );
+                    json!(v)
+                }
+            };
+        }
+        team.insert(idx, player);
+    }
+    ensure!(!groups.is_empty(), "CSV: 0");
+    ensure!(
+        !all || groups.len() == 64,
+        "CSV: {}/64 · slot {:?}",
+        groups.len(),
+        (0..64)
+            .filter(|i| !groups.contains_key(i))
+            .collect::<Vec<_>>()
+    );
+    let mut squads = p.json("squads.json")?;
+    let clubs = p.json("clubs.json")?;
+    let mut log = format!(
+        "{} · {}/64\n",
+        l.t("Kompletter Kaderersatz|Full squad replacement|Sostituzione rose"),
+        groups.len()
+    );
+    let mut total = (0, 0);
+    for (slot, team) in groups {
+        ensure!(
+            team.keys().copied().eq(0..team.len()),
+            "CSV #{slot}: index 0…{}",
+            &team.len() - 1
+        );
+        let row = squads.get_mut(slot).context("squads.json: slot")?;
+        ensure!(row["slot"] == slot, "squads.json #{slot}");
+        let old = row["players"].as_array().context("players")?.len();
+        let new: Vec<_> = team.into_values().collect();
+        total.0 += old;
+        total.1 += new.len();
+        let warning = if new.iter().any(|v| v["position"] == "TW") {
+            ""
+        } else {
+            l.t(" · kein TW angegeben| · no GK listed| · portiere assente")
+        };
+        log.push_str(&format!(
+            "#{slot:02}  {}    {old} → {}{warning}\n    {}\n",
+            text(&clubs[slot]["name"]),
+            new.len(),
+            new.iter()
+                .map(|x| text(&x["name"]))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+        for x in &new {
+            let name = text(&x["name"]);
+            if !valid_bmp_text(name, 25) {
+                log.push_str(&format!("    ! {} · {name}\n",l.t("Spiel kann Sonderzeichen ersetzen|Game may substitute characters|Il gioco può sostituire i caratteri")));
+            }
+        }
+        if row["players"].as_array() != Some(&new) {
+            row["players"] = Value::Array(new);
+            if let Some(obj) = row.as_object_mut() {
+                obj.remove("source");
+                obj.remove("fetched");
+            }
+        }
+    }
+    let mut q = p.clone();
+    q.set_json("squads.json", &squads)?;
+    Ok((
+        q,
+        format!(
+            "{}  {} → {}\n{log}",
+            l.t("Spieler|Players|Giocatori"),
+            total.0,
+            total.1
+        ),
+    ))
+}
