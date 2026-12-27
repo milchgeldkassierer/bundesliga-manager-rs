@@ -1,0 +1,77 @@
+name: BMP2026Eddi 2.0 CI
+
+on:
+  push:
+    paths:
+      - "tools/editor/**"
+      - "crates/bmp-formats/**"
+      - "crates/bmp-game/**"
+      - ".github/workflows/editor.yml"
+  pull_request:
+    paths:
+      - "tools/editor/**"
+      - "crates/bmp-formats/**"
+      - "crates/bmp-game/**"
+      - ".github/workflows/editor.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bin: BMP2026Eddi.exe
+            artifact: BMP2026Eddi-2.0-windows-x64
+          - os: ubuntu-latest
+            bin: BMP2026Eddi
+            artifact: BMP2026Eddi-2.0-linux-x64
+          - os: macos-latest
+            bin: BMP2026Eddi
+            artifact: BMP2026Eddi-2.0-macos
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libwayland-dev libxkbcommon-dev libgtk-3-dev \
+            libvulkan-dev pkg-config
+
+      - name: Test bmp-game (incl. fixed age & foot)
+        run: cargo test --release -p bmp-game --lib
+
+      - name: Test BMP2026Eddi
+        working-directory: tools/editor
+        run: cargo test --release --locked
+
+      - name: Build BMP2026Eddi release binary
+        working-directory: tools/editor
+        run: cargo build --release --locked
+
+      - name: Stage portable bundle (no game data, no saves)
+        shell: bash
+        run: |
+          mkdir -p dist/${{ matrix.artifact }}
+          cp tools/editor/target/release/${{ matrix.bin }} dist/${{ matrix.artifact }}/
+          cp tools/editor/interface.md dist/${{ matrix.artifact }}/
+          cp tools/editor/HANDBUCH.md dist/${{ matrix.artifact }}/
+          cp tools/editor/README.md dist/${{ matrix.artifact }}/
+          if [ -f LICENSE ]; then cp LICENSE dist/${{ matrix.artifact }}/; fi
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}

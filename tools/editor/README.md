@@ -1,0 +1,33 @@
+# BMP2026Eddi 2.0
+
+[Handbuch für Paketautoren](HANDBUCH.md)
+
+Paket-, Kader-, Grafik-, Stadion- und Szeneneditor für **Bundesliga Manager Professional 2.0** (`bmp-data/2` & `bmp-assets/2`).
+
+## Funktionen
+
+- **Paketverwaltung:** Alle `.bmpdata`-Pakete (aktiv, deaktiviert, fehlerhaft) auflisten, über `manifest.enabled` + `.disabled` umschalten, sicher speichern (`.bak` + Konfliktschutz) oder unter neuer ID kopieren.
+- **Datenbearbeitung:** Vereine, Kader (inkl. festem Alter und festem starkem Fuß `L` / `R` / `L+R`), internationale Vereine, Trikots, Verbände, Wettbewerbe und Präsentationsdaten (Format 2).
+- **Managerporträts:** Bis zu 26 zusätzliche Porträts pro Paket (`managers/05.webp`..`30.webp`) mit Vorschau.
+- **Grafiken & Wappen:** Verein ↔ Wappen Navigation, PNG/WebP/SVG Import/Export, Atlas-Ausschnitt-Ersetzung, Classic-Paletten-Erhalt, automatische `bmp-assets/2` CRC32-Manifestpflege.
+- **Stadion- & Szeneneditor:** `Stadien.zip` v2 mit Live-Vorschau sowie `assets/General/scenes.zip` mit Classic/HD/Pixel-HD-Vergleich.
+- **Sprachen:** Deutsch, Englisch, Italienisch.
+
+## Classic
+
+Mit `BMP2026Eddi.exe --classic` direkt zur Classic-Verwaltung wechseln. Der Editor muss neben `bmh.exe` und `bmp.exe` liegen. Als Quelle den Originalordner eintragen oder BMMAIN.EXE auswählen. Je nach Auswahl werden nur die Grafiken mit Schriften, zusätzlich die Vereinsdaten oder nur die Vereinsdaten importiert. Torszenen lassen sich getrennt umschalten. Archive werden erst bei Bedarf geprüft. Ergebnisse stehen nach dem Import im Reiter Pakete und unter Classic.
+
+## Verwendung
+
+1. `BMP2026Eddi.exe` starten (oder direkt mit Pfad: `BMP2026Eddi.exe "C:\Pfad\zum\BMP2-Ordner"`).
+2. Falls der Editor im Spielordner neben `data/packages` liegt, wird der Ordner automatisch geöffnet.
+3. Alle Details zu Dateiformaten, Validierung und Schnittstellen stehen in [`interface.md`](interface.md).
+
+## Bauen & Testen
+
+```bash
+cargo test --release --locked
+cargo build --release --locked
+```
+
+> Hinweis: Dieses Paket enthält keine Originalspieldaten und keine Spielstände.
