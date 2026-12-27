@@ -6,6 +6,12 @@ Vergleichsbasis ist **v1.4.0** (`8f3d1f39`). Die Zwischenstände unter 1.5.0 geh
 
 ## 1. Features
 
+### Grafik und Direktzugriffe
+
+**Randloses Vollbild** und **Scanlines** lassen sich unabhängig voneinander in Classic und HD verwenden. **16:9** ist eine zusätzliche HD-Ansicht. Sie ist über F8 und über das Grafikmenü erreichbar. Die Vorgabe bleibt 4:3. Im Büro öffnen ein Klick auf den Spieltag die Paarungen und ein Klick auf die Platzierungskurve die Gesamttabelle der Liga des aktiven Managers. Beide Wege funktionieren in Classic und HD.
+
+[Implementierung und Abnahme im Changelog](../CHANGELOG.md#features-seit-140)
+
 ### 1.1 Start, Installation und Trennung der Daten
 
 1.4 hatte bereits HD und einen Szenenpfad. Die portable Ausgabe von 2.0 bringt den HD-Bestand, eigene Bewegungsdaten, Texte und fünf spielbare Länderpakete mit. Sie startet ohne installierte DOS-Fassung. Wer Classic möchte, wählt beim ersten Start eine eigene Installation oder öffnet später die Verwaltung. Das Paket enthält weder private Spielstände noch importierte Classic-Archive oder Titelmusik.
@@ -125,7 +131,10 @@ Die Länderpakete liefern SVG-Flaggen und getrennte Pokalmotive. Liga und Relega
 | Füllzeichen vor einstelligen Zahlen | Darstellung von Zahlen und Leerstellen korrigiert | Kader, Gehälter, Statistiken und Vertragslaufzeiten vergleichen |
 | Zu ähnliche Positionsfarben und zu kräftiges Mittelfeld | Gedämpfte Abstufung in HD, hoher Einsatz rot | Mannschaft, Aufstellung und Einsatzschieber öffnen |
 | Transferdaten schwer vergleichbar | Stärke beim Überfahren in beiden Ansichten, hellere Angebotsnamen in HD | Spieler mit und ohne Angebot prüfen |
-| Fehlerhafte Jugendkosten und wechselnder Pokalhintergrund | HD-Zahlen und Neuzeichnung der Flächen überarbeitet | Zweite Saison, zweiter Spieltag sowie wiederholtes Blättern gezielt nachprüfen |
+| Jugendkosten in HD unleserlich | Schriftplatzversatz über hd::SLOTS in training_draw_cost_bar statt der Konstanten 96. Unveränderte Kostenberechnung. | Saison 2, Spieltag 2 bei gleicher Reglerstellung in beiden Ansichten prüfen. |
+| Gelbe Karte für „Ein Spieler“ beim Gegner | opponent_label berücksichtigt gleichnamige Spieler im anderen Ursprungskader. Bei fehlendem Namen oder erkanntem Abgang erscheinen Verein und Kaderplatz. Diese Darstellung gilt auch für Gelb-Rot, Rot und Verletzung. | Namensvetter, Abgang und leere Slots in game/live_match.rs getestet. Der Platz ist keine Trikotnummer. |
+| Falsche Farbrichtung beim Einsatz | Eigener HD-Verlauf von Grün für minimalen über Gelb zu Rot für maximalen Einsatz. | Beide Enden und Mittelstellung in der Mannschaftsansicht prüfen. |
+| Wechselnder Pokalhintergrund | Neuzeichnung der HD-Flächen überarbeitet | In den Pokalmenüs mehrfach vor- und zurückblättern. |
 | Schwarze Flächen bei Archiv und Verlauf | Hintergrund, Verlauf und Schatten an die Breite angepasst | Archivseiten und Managerdiagramm in beiden Verhältnissen öffnen |
 | Verkürzte Linien oder verrutschtes Guthaben | Trenner und Kontostand an die Panelgrenzen angepasst | Transfers, Verträge, Paarungen und Optionen vergleichen |
 | Text am Rand bei abgebrochener Schweigeminute | Abstand in den letzten Zeilen vergrößert | Früh abbrechen und beide Seitenverhältnisse prüfen |

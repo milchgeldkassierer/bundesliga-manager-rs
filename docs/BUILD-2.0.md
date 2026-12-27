@@ -22,7 +22,7 @@ Cargo erzeugt intern bmp.exe. Das Paketwerkzeug liefert sie als bmp2026.exe mit 
 cargo test --release --locked -p bmp-game --lib
 cargo test --release --locked -p bmp-formats preferences::
 $env:CARGO_ENCODED_RUSTFLAGS = "-L$([char]31)$PWD/windows-x64$([char]31)-Ctarget-feature=+crt-static"
-cargo test --release --locked -p bmp --bin bmp --features windows-portable -- settings:: hd::match_card:: package:: game::live_match:: game::home:: hd::wide:: game::disk:: lang::
+cargo test --release --locked -p bmp --bin bmp --features windows-portable -- settings:: hd::match_card:: package:: game::live_match:: game::home:: hd::wide:: game::disk:: lang:: game::office:: game::training:: game::squad_screen::
 Remove-Item Env:CARGO_ENCODED_RUSTFLAGS
 $env:BMP_EDITOR_TEST_ROOT = (Resolve-Path ../BMP-Windows).Path
 cargo test --release --locked --manifest-path tools/editor/Cargo.toml
@@ -37,7 +37,8 @@ Die Präsentationstests benötigen BMP_CARD_ROOT (Spielordner), BMP_CARD_ID (Pak
 | Prüfung | Beobachtung |
 |---|---|
 | bmp-game | 656 bestanden, ein manueller Balancing-Bericht ausgelassen |
-| Auswahl im Spielprogramm | 41 bestanden, zwei Bildexporttests separat ausgeführt |
+| Auswahl im Spielprogramm | 63 bestanden, zwei Bildexporttests separat ausgeführt |
+| Grafikausgabe | graphics_modes_sdl mit SDL_VIDEODRIVER=dummy separat bestanden. Fenster, Vollbild, Scanlines und 4:3 / 16:9. |
 | Präsentationen | Zwei Testprozesse pro Land, alle zehn erfolgreich |
 | Editor | 26 bestanden einschließlich Import, Wappenpalette, Sicherung und Paketkopien |
 | Rückwärtskompatibilität | Übernahme von Italien, Sprache, Scanlines und Breitbild aus den früheren Einstellungen. Beim zweiten Start hatte die zentrale Auswahl Vorrang. |

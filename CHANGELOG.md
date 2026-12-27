@@ -7,7 +7,48 @@
 - Einstellungen für Spiel, Grafik, Sprache, Classic-Quelle, Pixel-HD und letzte Paketwahl stehen zentral in settings.ini. Altwerte werden beim ersten Start übernommen.
 - Fünf Länderpakete. bundesliga-26-27.bmpdata behält die Kennung mod2026 und den bisherigen Spielstandordner. Die fiktive Liga wird nicht ausgeliefert.
 
-## 2.0.0 · POC gegenüber v1.4.0
+### Features seit 1.4.0
+
+| Funktion | Classic | HD | Bedienung und erwartetes Verhalten |
+|---|---|---|---|
+| **Vollbild** | Ja | Ja | Grafik → Vollbild schaltet zwischen Fenster und randlosem Desktop-Vollbild um. Das Seitenverhältnis bleibt erhalten. |
+| **Scanlines** | Ja | Ja | Grafik → Scanlines legt horizontale Abdunklungen über das fertige Bild. Unabhängig von Vollbild, Grafikstil und Szenenwahl einstellbar. |
+| **16:9** | Nein | Ja | Grafik → Ratio oder F8. Standard ist 4:3. In Classic ist der Schalter gesperrt. Beim Zurückwechseln zu HD gilt wieder die gespeicherte HD-Breite. |
+| **Paarungen der eigenen Liga** | Ja | Ja | Im Managerbüro auf die Spieltagsanzeige klicken. Die Paarungen öffnen sich in der Spielklasse des aktiven Managers. Das Kalenderblatt zum Weiterspielen bleibt separat. |
+| **Tabelle der eigenen Liga** | Ja | Ja | Auf die Platzierungskurve im Büro klicken. Die Gesamttabelle der aktuellen Liga öffnet sich ohne Umweg über das Tabellenmenü. |
+
+Die beiden Büroverknüpfungen gehören zum Mod-Spielbetrieb. „Classic“ bezeichnet hier die Oberfläche nach dem Import. Die Liga wird bei jedem Klick aus dem aktiven Manager gelesen. Das gilt auch bei einem Wechsel der Person im Hot Seat und nach einem Auf- oder Abstieg.
+
+**Technik für die Durchsicht**
+
+- `crates/bmp/src/game/graphics.rs` behandelt die Schalter. `host.rs` übernimmt die Wahl ins Fenster. `video.rs` setzt den Vollbildmodus und rendert die Scanlines. Die Speicherung liegt in `settings.ini` unter `[Grafik]` mit `vollbild`, `scanlines` und `ratio`.
+- `crates/bmp/src/hd/wide.rs`, `wide/pages.rs` und `wide/windows.rs` passen Positionen, Hintergründe, Tabellenbreiten und Trefferflächen an. Der 3×3-Block bleibt kompakt, die Live-Tafeln beginnen links. Dialoge und Mauskoordinaten wechseln gemeinsam. [QA nach Bildschirmgruppe](docs/qa/README.md)
+- `crates/bmp/src/game/office.rs` ordnet in `desk_link` die Anzeige den Paarungen und die Kurve der Tabelle zu. Die vorhandenen Ansichten aus `tables.rs` werden wiederverwendet. Der Rand zwischen beiden Zielen und der Postbereich bleiben frei.
+
+### UI und Bedienung seit 1.4.0
+
+- **Start und Karriere.** Gemeinsame Paketauswahl vor Neues Spiel und Laden, gelbe Auswahl, fünf sichtbare Zeilen, zweizeilige lokalisierte Beschreibungen. Ein Rechtsklick in der Vereinsauswahl führt zurück. Die Paket-ID bestimmt den Speicherordner für alle Manager derselben Karriere.
+- **Darstellung.** Tab wechselt die Oberfläche, N den Szenenstil und M die Zwischenbilder. Das Grafikmenü ist im Startbild und rechts von den bisherigen Einstellungen erreichbar. Classic verwendet die importierten Schalter, HD eigene skalierbare Varianten.
+- **Lesbarkeit.** Überarbeitete Rahmen für Porträts und Wappen, dezenteres Mittelfeld, hervorgehobene Angebote, sichtbare Gesamtstärke beim Überfahren der Transferliste, mehr Abstand hinter Tabellenplätzen. Texte und Bildbeschriftungen berücksichtigen DE, EN und IT.
+- **Live-Spiel.** Eigene Länderpräsentationen, Pokale, Flaggen und Szenenhintergründe. [Aktuelle Ansichten der fünf Länder](docs/qa/Final.md) und [technische Übersicht einschließlich Pixel-HD, Ton, Editor und Datenformat](docs/CHANGES-2.0.md).
+
+### Bugfixes aus den Meldungen seit 1.4.0
+
+| Meldung | Ursache und Änderung | Abnahme |
+|---|---|---|
+| **Jugendausgaben zeitweise unleserlich** · HD | Der Betrag wurde mit einem fest eingetragenen Versatz von 96 im Zeichensatz aufgebaut. `game/training.rs` verwendet in `training_draw_cost_bar` jetzt die tatsächliche Zahl der Schriftplätze `hd::SLOTS`. Die Kostenformel blieb gleich. Die Korrektur war im 2.0-Zweig bereits enthalten. | Den gemeldeten Fall in Saison 2 am 2. Spieltag aufrufen. Bei gleichem Reglerstand mit Tab wechseln und Betrag, Trennzeichen und Zentrierung vergleichen. Der konkrete Spielstand wurde für diese Nachprüfung nicht mitgeliefert. |
+| **Gelbe Karte beim Gegner meldet nur „Ein Spieler“** · Classic und HD | Der bisherige Namensvergleich wertete auch einen gleichnamigen Spieler in einem anderen Kader als Abgang. `game/live_match.rs` prüft jetzt zusätzlich den ursprünglichen Kader des anderen Vereins. Bei einem Namensvetter bleibt der Name sichtbar. Bei einem leeren Platz, fehlenden Daten oder einem erkannten Vereinswechsel erscheint der Gegner mit dem festen Kaderplatz, etwa „ABC (Kader 5)“. Der Platz ist keine Trikotnummer. | Namensgleichheit, Vereinswechsel, leerer letzter Platz und fehlender Kader sind als Testfälle erfasst. Gelb-Rot, Rot und Verletzungen verwenden dieselbe Zuordnung. Der Zufallszug und die Zuordnung der Karte in der Simulation bleiben unverändert. |
+| **Falsche Farbrichtung beim Einsatz** · HD | Der Einsatz hat in `HD/icons/quit.svg` einen eigenen Verlauf `effort`. Links steht Grün für niedrigen, in der Mitte Gelb für mittleren und rechts Rot für hohen Einsatz. Der Jugendbalken behält seine eigene Richtung. Die Korrektur war bereits enthalten. | In der Mannschaftsansicht Minimum, Mitte und Maximum anklicken. Den Marker in 4:3 und 16:9 prüfen. Classic verwendet die importierte Originalgrafik. |
+
+**Grenze der Namenszuordnung.** Die KI liefert einen Platz im Ausgangskader. Der Spielstand enthält keine durchgängige eindeutige Personen-ID für diese Ereignisse. Nach Transfers kann ein Name deshalb mehrdeutig bleiben. Die Anzeige zieht keinen zufälligen Ersatzspieler und ändert weder Kartenstatistik noch Spielstand.
+
+### Regression und Review
+
+- Die Tests `desk_links_leave_the_frame_and_mail_free` und `opponent_booking_distinguishes_namesakes_transfers_and_empty_slots` prüfen die Klickgrenzen und die Zuordnung gegnerischer Karten.
+- `video::tests::graphics_modes_sdl` prüft im SDL-Testfenster Fenster/Vollbild/Fenster, Scanlines an und aus sowie 640×480, 960×720 und 1280×720. Die manuelle Beobachtung auf einem echten Monitor bleibt ein separater Prüfschritt.
+- [Build und Testbefehle](docs/BUILD-2.0.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Details gegenüber 1.4.0](docs/CHANGES-2.0.md)
+
+## 2.0.0 · Weitere Änderungen nach Entwicklungsstand
 
 - BMP2026Eddi im Spielordner mit eigener Classic-Ansicht und Import im Hintergrund. Die Porträt- und Pokalvorschau nutzt einen Zwischenspeicher. Beim Ersetzen importierter Vereinswappen bleiben die indizierte Palette und 38 × 38 Pixel erhalten.
 - Konsolenimport direkt mit `bmp2026.exe --import-classic` und einem Pfad zur Originalinstallation. Optional Vereinsdaten und originale Torszenen übernehmen. JSON-Ausgabe und Rückgabecode für Skripte.
@@ -79,7 +120,7 @@
 
 - Im Mod-Büro öffnet der Spieltag die Paarungen und die Verlaufskurve die Gesamttabelle der eigenen Liga. Beide Direktzugriffe funktionieren mit Classic und HD.
 - HD unterscheidet Mittelfeld in gedecktem Sandton und Angriff in Gold. Bei offenen Angeboten erscheint der Spielername weiß auf Blau. Die bestehende Gesamtstärke beim Überfahren der Transferliste bleibt in beiden Ansichten verfügbar.
-- HD zeigt den Einsatz von Grün über Gelb zu Rot. Die Jugendförderung behält den umgekehrten Verlauf. Der Betrag verwendet den aktuellen Zeichenabstand der Schrift und zeigt wieder Ziffern.
+- HD zeigt den Einsatz von Grün über Gelb zu Rot. Die Jugendförderung behält den umgekehrten Verlauf. Die Ziffern verwenden den richtigen Startindex im HD-Zeichensatz.
 - Die Zeitung verwendet in Deutsch, Englisch und Italienisch dieselben 140 Spielsituationen für Schlagzeilen und Berichte. Englische und italienische Vorlagen berücksichtigen unter anderem Spielverlauf, Platzverweise, Verletzungen, Trainerreaktionen und Saisonentscheidungen. Die deutschen Textvarianten, der Zufallszustand und die Vorlagenhistorie bleiben erhalten.
 - Classic verwalten.cmd bietet die Sprachwahl vor dem Spielstart. Importdialoge und Paketauswahl verwenden die gespeicherte Sprache. Externe Kataloge ergänzen die eingebauten Übersetzungen.
 - HD zeichnet den Apostroph in italienischen Minutenangaben korrekt. Classic übersetzt beide Nein-Schaltflächen, Geschwindigkeitsregler, Tor- und Foulmotive und die Rekordliste. Die Beschriftung des DFB-Pokals berücksichtigt die gewählte Sprache.

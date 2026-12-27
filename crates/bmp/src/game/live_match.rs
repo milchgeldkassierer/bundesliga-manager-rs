@@ -1624,6 +1624,42 @@ pub fn goal_elsewhere(
     Ok(())
 }
 
+/// Opponent events refer to a fixed roster slot, not a transfer-pool index.
+/// A namesake in another club's original squad is not evidence of a transfer.
+/// If the source slot is vacant or the player has moved, identify the slot
+/// without attributing the event to a substitute or drawing another player.
+fn opponent_label(mana: Option<&ManaDat>, state: &GameState, club: u8, slot: u8) -> Vec<u8> {
+    let team = state.clubs[usize::from(club)].name();
+    if let Some(mana) = mana {
+        let name = mana_team_player_name_ptr(mana, state, club, usize::from(slot));
+        if !name.trim_ascii().is_empty() {
+            let moved = state.players[1..].iter().any(|p| {
+                if p.team == club || p.name() != name {
+                    return false;
+                }
+                let Some(other) = state.clubs.get(usize::from(p.team)) else {
+                    return false;
+                };
+                !mana.clubs.iter().any(|c| {
+                    c.name_bytes() == other.name()
+                        && c.players.iter().any(|n| bmp_formats::mana::c_str(n) == name)
+                })
+            });
+            if !moved {
+                return name.to_vec();
+            }
+        }
+    }
+    let mut label = team.to_vec();
+    let prefix = match bmp_i18n::language() {
+        "en" => " (slot ",
+        "it" => " (rosa ",
+        _ => " (Kader ",
+    };
+    label.extend_from_slice(format!("{prefix}{})", u16::from(slot) + 1).as_bytes());
+    label
+}
+
 /// MOD2026: the text of a computer club's card or injury (PRD R14): the event and the
 /// player's `name`.
 fn opponent_event_text(kind: OpponentEventKind, name: &[u8]) -> Vec<u8> {
@@ -1683,15 +1719,8 @@ pub fn opponent_event(
     if ui.live.mana.is_none() {
         ui.live.mana = super::load_mana(ui.host).ok();
     }
-    let name = ui.live.mana.as_ref().map_or(&[][..], |mana| {
-        mana_team_player_name_ptr(mana, state, e.club, usize::from(e.player))
-    });
-    // A player of that name who plays elsewhere by now (bought by a manager) is not named.
-    let moved = state.players[1..]
-        .iter()
-        .any(|p| p.name() == name && p.team != e.club);
-    let name = if moved { &[][..] } else { name };
-    let text = opponent_event_text(e.kind, name);
+    let label = opponent_label(ui.live.mana.as_ref(), state, e.club, e.player);
+    let text = opponent_event_text(e.kind, &label);
     let auto = ui.session.auto_play;
     let speed = i32::from(state.match_options);
     let (k, yb) = event_panel(&ui.live, e.home);
@@ -2099,6 +2128,29 @@ mod tests {
             goal_elsewhere_text(&s, [4, 70], [1, 0], fmt),
             b"DORTMUND - PARIS   1:0"
         );
+    }
+
+    #[test]
+    fn opponent_booking_distinguishes_namesakes_transfers_and_empty_slots() {
+        use bmp_formats::mana::FILE_SIZE;
+        let mut mana = ManaDat::parse(&vec![0; FILE_SIZE]).unwrap();
+        let mut state = GameState::zeroed();
+        for (i, club) in [(0, b"ABC"), (1, b"XYZ")] {
+            mana.clubs[i].name[..3].copy_from_slice(club);
+            state.clubs[i].name[..3].copy_from_slice(club);
+        }
+        mana.clubs[0].players[4][..4].copy_from_slice(b"MEER");
+        state.players[1].name[..4].copy_from_slice(b"MEER");
+        state.players[1].team = 1;
+        let label = |m: &ManaDat, slot| opponent_label(Some(m), &state, 0, slot);
+        assert_eq!(label(&mana, 4), b"ABC (Kader 5)");
+        mana.clubs[1].players[9][..4].copy_from_slice(b"MEER");
+        assert_eq!(
+            opponent_event_text(OpponentEventKind::YellowCard, &label(&mana, 4)),
+            b"Gelbe Karte: MEER"
+        );
+        assert_eq!(label(&mana, 19), b"ABC (Kader 20)");
+        assert_eq!(opponent_label(None, &state, 0, 4), b"ABC (Kader 5)");
     }
 
     /// MOD2026: the text of a computer club's event names the player.
