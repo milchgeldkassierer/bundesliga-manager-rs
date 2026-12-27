@@ -2,11 +2,44 @@
 
 Seit Version 1.3.0 gehört die HD-Ansicht von Weyoune zum Hauptprogramm (Linux und Windows). Sie ergänzt eine optionale HD-Darstellung für Mod 2026. Die Spielmechanik und das Format der Spielstände bleiben gleich.
 
-[Classic und HD vergleichen](docs/hd/README.md)
+[Classic und HD vergleichen](docs/qa/README.md)
 
 ## Ansicht wählen
 
-Standard ist die ursprüngliche Darstellung (Classic). **Tab** wechselt jederzeit zu HD und zurück. Auch der Auswahlbildschirm beim Start bietet „Original“ und „HD“ für Mod 2026 an. Die letzte Wahl steht in `Ansicht.ini` neben dem Datenordner. Nur das Titelbild erscheint immer in HD.
+Im Windows-Paket 2.0 startet HD in 4:3. Nach einem Classic-Import wechselt Tab die Darstellung. F8 schaltet das HD-Seitenverhältnis um.
+
+## Hauptmenü
+
+Nach dem Titelbild stehen links von oben nach unten Neues Spiel, Laden, Grafikeinstellungen und Beenden. Ein Klick in die Liste aktiviert ein Paket für neue Karrieren und den passenden Spielstandordner. Die gelbe Zeile zeigt die Auswahl. Die Pfeile verschieben die Liste ab sechs Paketen. Ein Rechtsklick in der Vereinsauswahl verwirft die Eingaben und kehrt zum Hauptmenü zurück. Das gewählte Paket bleibt aktiv. Sobald alle eingetragenen Manager einen Verein haben, geht es mit Weiter oder Enter zur Wahl des Spiellevels.
+
+## Grafikeinstellungen im 2.0-POC
+
+Die Schalter im Grafikmenü verwenden die gleichen Vorlagen wie die Spieleinstellungen. Für Grafikstil, Bildformat und Sprache werden die Beschriftungen der Schalter ersetzt.
+
+Im Büro die Diskette und dann den Monitor rechts neben dem Mischpult anklicken. Gold zeigt die aktive Wahl an. Grau markierte Felder sind gesperrt. Änderungen wirken sofort. Rechtsklick oder der Hauptmenü-Pfeil führen zurück.
+
+- **Oberfläche** wählt BMP oder HD. Nur HD bietet auch 16:9. Bei BMP bleibt die zuletzt verwendete HD-Breite für diese Sitzung erhalten. Jeder Neustart beginnt in 4:3.
+- **Vollbild** nutzt die aktuelle Desktop-Auflösung ohne Fensterrahmen. **Scanlines** legt ein dezentes Zeilenraster über die Ausgabe. Beides funktioniert in BMP und HD.
+- **Torszenen** lassen sich unabhängig von der Oberfläche wählen. BMP setzt einen Classic-Import voraus. **Stadion** wechselt bei Pixel-HD zwischen den individuellen Vereins- und Finalstadien und generischen Tribünen. Wetter, Zuschauer und Spielablauf bleiben erhalten. Die bisherigen Spieleinstellungen bestimmen weiterhin, ob Torszenen gezeigt werden.
+- **Sprache** schaltet zwischen Deutsch, Englisch und Italienisch um.
+
+Im portablen Spiel speichert settings.ini alle Präferenzen neben der EXE. [Felder und Migration](docs/CHANGES-2.0.md).
+
+## Bildformat im 2.0-POC
+
+Im Breitbild bleiben die Archivschaltflächen als Gruppe unter den Listen. Die beiden Transferlisten nutzen den zusätzlichen Platz unabhängig voneinander. Bei Sponsoren bleiben die sechs Werbeflächen und das Trikot unverzerrt. Beim Laden und Speichern trennt ein inaktiver Zwischenraum die beiden Dateispalten. Bestätigungen und Ladehinweise sind am Dateifenster ausgerichtet.
+
+**F8** schaltet in der HD-Spieloberfläche zwischen 4:3 und 16:9 um. Jeder Programmstart beginnt in 4:3. **Tab** wechselt zu Classic in 4:3. Bei der Rückkehr zu HD gilt wieder das zuvor gewählte Bildformat. Das Intro bleibt in 4:3.
+
+In 16:9 zeigt die Vereinsauswahl neun statt sieben Wappen. Der gewählte Verein bleibt in der Mitte. Im Bürokopf sind Porträt, Wappen und der mittlere Block vertikal zentriert. Porträt links und Wappen rechts haben denselben Abstand zum Außenrahmen. Dialoge mit gesichertem Hintergrund werden in 16:9 getrennt vom darunterliegenden Menü gezeichnet. Rückfragen stehen mittig, Detailfenster orientieren sich am rechten Rand. Die Maus wird zuerst im sichtbaren Fenster ausgewertet. Das Umschalten mit F8 verändert die Eingaben und die ursprünglichen Spielkoordinaten nicht.
+
+Die HD-Untermenüs lassen in 16:9 Platz an den Seiten und halten zusammengehörige Bedienfelder kompakt. Die Tabellen und Anzeigeflächen nutzen einen Teil der zusätzlichen Breite, etwa bei Transfers, Kader, Training, Stadion, Sponsoren, Finanzen und Einstellungen. Die neun mittleren Büroschaltflächen behalten ihre Abstände aus 4:3. Die beiden äußeren Spalten rücken an den Rand. Das Logo verwendet in beiden Formaten denselben Schriftzug. In 16:9 setzt die HD-Ansicht den Rasen und den Rahmen an beiden Seiten fort. In der Ligatabelle rücken die Spalten auseinander. Zusammenhängende Motive wie die Zeitung, Dialoge und Ansichten ohne eigenes Breitbildlayout bleiben mittig auf dem erweiterten Hintergrund. Die Spieldaten und die Koordinaten der Spielsimulation bleiben gleich.
+
+Die erste Live-Tafel beginnt in 16:9 immer links. Bis zu vier Partien nutzen zwei feste Spalten mit breiteren Rahmen und mehr Abstand zwischen den Statistikwerten. Das Vereinswappen bleibt der Zugang zur Mannschaft. Bei parallelen Partien bleiben die Plätze für weitere Tafeln erhalten. F8 wechselt auch während der Partie das Format. Die Szene behält ihr Seitenverhältnis. In den Wettbewerbsgrafiken werden die seitlichen Lichtstrahlen in der Ausgabeauflösung berechnet. Saisonmeldungen halten den Dialog in der Mitte und versetzen das Managerfeld nach rechts. Weihnachten und Geburtstage nutzen einen breiteren Rahmen.
+
+Im Saisonbericht bleiben Platzierung und Managerfeld nebeneinander. Die Vertragsliste hat auch ohne Zurück-Schaltfläche ein Breitbildlayout. Die Bank zeigt den Kreditbetrag, die Laufzeit und den Zinssatz jeweils auf einer durchgehenden Eingabezeile. Die Titelanimation hat eine Bildfläche von 728 × 384 Pixeln. Sie wird ohne Beschnitt in 728 × 546 (4:3) oder 736 × 414 (16:9) eingebettet und zusammen mit dem Rahmen auf die Fenstergröße skaliert.
+
+Die Zuordnung von Bildspalten und Mausklicks steht in `crates/bmp/src/hd/wide.rs`. Das Layout beschreibt zusätzliche Abstände als Anteile der verfügbaren Breite. `key f8` im Testskript schaltet denselben Modus. Die Skriptkoordinaten beziehen sich weiterhin auf die logischen Spielkoordinaten.
 
 ## Pixel-HD 2.0
 
@@ -62,7 +95,7 @@ Der Test office_assets exportiert bei gesetzter Umgebungsvariable BMP_EXPORT_OFF
 
 Tektur liegt unter HD/fonts. Die SIL Open Font License liegt in Lizenzen/Tektur-OFL.txt. hd::layout behält die ursprüngliche Breite eines Textblocks und gibt jedem Zeichen darin so viel Platz, wie es braucht. Alle Ziffern sind gleich breit. Führende Leerzeichen und Spaltenabstände bleiben erhalten. Die Tests columns_follow_the_letters und raster_dimensions prüfen die Aufteilung und die Masken der 288 Zeichenplätze.
 
-Die vier Motive in HD/managers/Manager-1.webp bis Manager-4.webp wurden anhand von PIC/0.VGA der Originalversion neu illustriert. office_art.rs setzt sie in die ersten vier Plätze des Porträtbogens. Die zusätzlichen Mod-Gesichter verwenden weiterhin die mitgelieferte Darstellung. tests/hd/portraits.txt schaltet im ersten Feld ein Gesicht weiter und zurück und wechselt dann zu Classic.
+Die vier Motive in HD/managers/Manager-1.webp bis Manager-4.webp wurden anhand von PIC/0.VGA der Originalversion neu illustriert. office_art.rs setzt sie in die ersten vier Plätze des Porträtbogens. Im 2.0-POC liefert das aktive Datenpaket die optionalen Plätze 5 bis 30 als WebP. Classic verwendet für diese Plätze eine verkleinerte Fassung desselben Motivs. tests/hd/portraits.txt schaltet im ersten Feld ein Gesicht weiter und zurück und wechselt dann zu Classic.
 
 ## Menügrafiken
 
@@ -84,7 +117,7 @@ Die Spielstärke (Einsatz) und das Jugendbudget verwenden dieselbe Skala in HD/i
 
 ## Spieltag und Zeitung
 
-HD/match/match.svg enthält die Zeitbalken. hd/facilities.rs entnimmt Karten, Foul und Tor aus HD/match/referee.webp und die Uhr aus HD/match/stadium-clock.webp. hd::sprite wählt die Ereignisse aus Bild 8 einzeln aus. Die Trage bleibt in der Originalgrafik. Das Spielfeld verwendet bereits im Vorlauf die über N gewählte Darstellung. HD/match/bild_38.webp liefert das originale Punktraster, die Ziffern und das grüne Statistikfeld. Die Beschriftungen werden in HD ergänzt. Der Zeitungskopf in HD/newspaper/masthead.svg erhält seine Schrift aus hd/facilities.rs und game/newspaper.rs. Der zugehörige Bericht liefert die Mannschaften und Tore aus Sicht des Managers. Das Datum stammt aus dem Spielkalender. Die Daten werden nur für die Anzeige gehalten und verändern das Speicherformat nicht.
+HD/match/match.svg enthält die Zeitbalken. hd/facilities.rs entnimmt Karten, Foul und Tor aus HD/match/referee.webp und die Uhr aus HD/match/stadium-clock.webp. hd::sprite wählt die Ereignisse aus Bild 8 einzeln aus. Die Trage bleibt in der Originalgrafik. Das Spielfeld verwendet bereits im Vorlauf die über N gewählte Darstellung. hd/scoreboard.rs zeichnet das Punktraster, die zehn Ziffern, die Wappenrahmen und das grüne Statistikfeld als Vektorrechtecke in der Zielauflösung. Das bisherige Bild bild_38.webp dient nur noch als Referenz. Die Beschriftungen werden in HD ergänzt. Der Zeitungskopf in HD/newspaper/masthead.svg erhält seine Schrift aus hd/facilities.rs und game/newspaper.rs. Der zugehörige Bericht liefert die Mannschaften und Tore aus Sicht des Managers. Das Datum stammt aus dem Spielkalender. Die Daten werden nur für die Anzeige gehalten und verändern das Speicherformat nicht.
 
 Das Skript [Spieltag.txt](tests/hd/Spieltag.txt) erfasst Tab, N und M während des Spieltags. Die [Übergabe](uebergabe.md#pixel-hd-20-im-live-spiel) beschreibt die erwarteten Bildpaare.
 

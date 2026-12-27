@@ -1,6 +1,108 @@
 # Changelog
 
-## 1.5.0 · In Entwicklung
+## 2.0.0 · Windows und Review von 1.4.0 aus
+
+[Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
+
+- Einstellungen für Spiel, Grafik, Sprache, Classic-Quelle, Pixel-HD und letzte Paketwahl stehen zentral in settings.ini. Altwerte werden beim ersten Start übernommen.
+- Fünf Länderpakete. bundesliga-26-27.bmpdata behält die Kennung mod2026 und den bisherigen Spielstandordner. Die fiktive Liga wird nicht ausgeliefert.
+
+## 2.0.0 · POC gegenüber v1.4.0
+
+- BMP2026Eddi im Spielordner mit eigener Classic-Ansicht und Import im Hintergrund. Die Porträt- und Pokalvorschau nutzt einen Zwischenspeicher. Beim Ersetzen importierter Vereinswappen bleiben die indizierte Palette und 38 × 38 Pixel erhalten.
+- Konsolenimport mit bmh.exe und einem Pfad zur Originalinstallation. Optional Vereinsdaten und originale Torszenen übernehmen. JSON-Ausgabe und Rückgabecode für Skripte.
+- Bundesliga 26-27 und die fiktive Oberliga 26-27 nutzen wie England, Italien, Spanien und Frankreich SVG-Flaggen und fünf getrennte WebP-Trophäen. Eigene Farbpaletten für Liga und Pokal. Spaniens Ligatitel liegt im unteren roten Streifen. Der vertikale Versatz ist mit `leagueTitleOffsetY` im Paket editierbar. Bei den beiden deutschen Paketen, England und Spanien erweitert 16:9 nur die Seiten (flagExtendEdges). Der Editor unterstützt beide Präsentationsformate.
+- Einheitliche Schriftgröße für die Paketliste in Classic und HD. Pro Paket eine Überschrift und zwei Beschreibungszeilen ohne Ligazahlen und Relegationsangabe.
+
+- Neues Hauptmenü nach dem Titelbild in Classic und HD. Vier Aktionen, fünf sichtbare Datenpakete, Blättern mit Bankpfeilen und gelbe Auswahl. Paketdaten liefern die Kurzbeschreibung in Deutsch, Englisch und Italienisch. Neue Karriere und Laden verwenden dieselbe Auswahl.
+
+- Version 2.0.0 für den Workspace und die Anzeige im Spiel. Das Grafikmenü verwendet die Schalter der Spieleinstellungen in Originalgröße. In Classic stammen die Schalter aus Bild 33 der importierten Ressourcen, in HD aus options.svg.
+
+- Neues Grafikmenü rechts neben den bisherigen Einstellungen im Diskettenmenü. BMP/HD, Bildformat, randloses Vollbild, Scanlines, Torszenenstil, individuelle Stadien und DE/EN/IT sind während der Karriere umschaltbar. Die BMP-Oberfläche kann jetzt auch Pixel-HD-Szenen anzeigen. Der Highscore bleibt am bisherigen Platz. Spielstände und Simulation bleiben unverändert.
+
+- HD 16:9. Archivnavigation unter die Daten gerückt und den Schatten durchgezogen. Kader und Transferangebote passen ihre Spalten getrennt an. Vertragsfenster am Kader ausgerichtet. Sponsorenangebot und Finanzübersicht teilen die Rahmenkanten. Die Dateiauswahl nutzt zwei getrennte Spalten mit Platz für die Markierung. Rückfragen und kurze Ladefehler erscheinen im Bereich der Dateiliste. In beiden Bildformaten mehr Abstand nach der Archivplatzierung und eine hellere Seitennummer in der Dateiauswahl.
+
+- HD 16:9. Kreditfragen und Eingabewerte bleiben zusammen. Die Zeilen der Bank und des Stadionausbaus reagieren auch in den verbreiterten Bereichen auf Klicks. Die Saisonbilanz und Vertragsliste erhalten mehr Platz. Der Titeljubel verwendet das aktive Seitenverhältnis, der Endbildschirm bleibt durchgehend schwarz hinter der Schrift. In Pixel-HD tragen Sanitäter den Spieler auf dem aktuellen Rasen. In beiden Ansichten folgt nach der Platzierung im Saisonbericht ein Abstand.
+
+- Bei vorzeitig beendeter Schweigeminute stehen die beiden letzten Zeilen in 4:3 und 16:9 mit Abstand zum Rahmen.
+
+- 16:9 in der HD-Karriere. Live-Tafeln links beginnend in zwei festen Spalten verbreitert, Wappen und Mauspositionen gemeinsam verschoben, Spieluhr und Ereignistext zusammengehalten. Wettbewerbsmotive setzen Lichtstrahlen und Linien fort. Weihnachts- und Geburtstagsrahmen verbreitert, Managerkopf und Wappen bei Sponsor- und Finanzmeldungen weiter rechts. Keine Änderungen an Spielsimulation, Matchablauf oder Speicherformat.
+
+- HD-Breitbild für weitere Dialoge und Detailansichten. Spieloptionen, Rückfragen, Spielerprofile, Gegnerinfos und Taktiktafel behalten ihre Proportionen über dem breiten Hintergrund. Eigene Aufteilung für Laden und Speichern, Post, Highscore, Kontoauszug, Ligaphase und Pokalauslosung. Die Maus berücksichtigt die Position des aktiven Fensters.
+
+- Kompaktere HD-Untermenüs mit seitlichen Rändern, durchgehenden Trennlinien und zentrierten Trainingslagern. Stadionansicht in 16:9 leicht verbreitert, Bankspalten weiter getrennt, Diagrammhintergrund im Managerverlauf verlängert. Tabellenplätze haben mehr Abstand zum Namen. Archiv und Ligastatistik verwenden in Classic und HD den Bürohintergrund unter den Schaltflächen.
+
+- HD-Breitbild für weitere Untermenüs, darunter Kader, Transfers, Training, Trainingslager, Stadion, Bank, Sponsoren, Wettbewerbe, Statistiken und Einstellungen. Porträt links und Wappen rechts mit gleichen Außenabständen. Lange Vereinsnamen bleiben in der Tabellenansicht zusammen.
+
+- HD-Büro mit vertikal zentrierten Anzeigen und angepassten Klickflächen. Die feine Linie neben dem Diagramm entfällt.
+
+- Optionales Breitbild in HD mit F8. 4:3 bleibt der Startwert und das feste Classic-Format. In 16:9 zeigt die Vereinsauswahl neun Wappen. Das Büro behält den kompakten 3×3-Block. Der Rasen des Logos reicht bis zum breiten Rahmen. Die Ligatabelle nutzt größere Spaltenabstände. Nicht angepasste Ansichten bleiben zentriert. Die Maus berücksichtigt die zusätzlichen Abstände.
+
+- Datenpakete lassen sich per `enabled` im Manifest oder über eine lokale `<id>.disabled`-Datei ausschalten. Spielstände bleiben erhalten.
+- Bundesliga 26-27 enthält 26 zusätzliche Managerporträts. Die vier gemeinsamen und die 26 zusätzlichen HD-Bilder verwenden WebP mit 621 × 621 Pixeln und Qualität 92. Classic verkleinert die zusätzlichen Motive auf 40 × 40 Pixel. Andere Pakete können eigene Porträts mitbringen.
+
+- Bundesliga 26-27 ist beim ersten Programmstart vorausgewählt. Gemeinsame HD-Grafiken bleiben beim Paketwechsel im Speicher.
+
+- Paketwahl ausschließlich im Hauptmenü. In der Vereinsauswahl führt Rechtsklick zurück. Weiter oder Enter öffnet nach der Vereinswahl die Spieleinstellungen.
+
+- Italien 2026 mit 200 SVG-Vereinswappen, italienischen Farben und eigenen Pokalgrafiken für Meisterschaft und Coppa Italia ergänzt.
+
+- Das Standardpaket heißt **Bundesliga 26-27**. Die ID `mod2026` und der Speicherort der Karrieren bleiben erhalten.
+- [Ligaprofil](DATAFORMAT.md#ligazusammenstellung) mit 18 oder 20 Vereinen je Liga, 0 bis 4 direkten Absteigern, entsprechend vielen Aufsteigern und zwei unabhängig schaltbaren Relegationen. Kalender, Stärkegruppen, Tabellenmarkierungen, Saisonübergänge und Import verwenden das Profil. Die eigentliche Matchsimulation bleibt unverändert. Gespeicherte Karrieren sind gegen einen Wechsel der Regeln unter derselben ID geschützt.
+
+- Pixel-HD glättet beim Dribbling in generierten Mod-2026-Szenen den wiederkehrenden Rücksprung von Ball und Schatten. Die Drehrichtung folgt der korrigierten Bewegung. Die Korrektur betrifft nur zwei Innenpositionen je erkanntem Dreierschritt. Originale TORE-Dateien, Classic, Spieltempo und Spielberechnung bleiben unverändert. Der Bewegungstest prüft beide Spielrichtungen, Tore und Fehlschüsse sowie die Zwischenbilder.
+
+- Eigenständiges Windows-Werkzeug [BMP-QA](tools/regression/README.md) für reproduzierbare Vergleiche mit v1.4.0 ergänzt. Es baut isolierte Testprogramme aus beiden Quellständen und schreibt HTML, JSON und komprimierte Verlaufsdaten. Die Spiel- und Matchlogik bleibt unverändert.
+- [Erster vollständiger QA-Vergleich](tools/regression/ERGEBNIS.md) vom 21.12.2026 mit sechs Karrieren je Version über je fünf Saisons. Alle 5.187 Zustandspaare stimmten bytegenau überein. Alle 16 Prüfungen bestanden, einschließlich Saisonwechsel, Wiederholung, Fortsetzen von 1.4.0-Spielständen, Classic-Import und Pakettrennung.
+
+- HD-Liveansicht mit skalierbarer Anzeigetafel einschließlich Punktmatrix, Ergebnisziffern, Wappenrahmen und Statistikfeldern. Die bisherige WebP-Datei entfällt als Laufzeitabhängigkeit. Classic bleibt unverändert.
+
+- [Ligastruktur](docs/mod2026/data/README.md#competitionsjson) ergänzt. Länderkennung, Anzeigenamen, Startplätze, Spieltage, Punkte, Auf- und Abstieg, Relegation, Aufstiegspool und nationaler Pokal stehen in `competitions.json`.
+- Der Mod-Generator prüft vor dem Schreiben die Liga-IDs und Startplätze aller 64 nationalen Vereine gegen das Mod-2026-Profil. Spielregeln, Matchengine und Spielstände bleiben unverändert.
+
+### Classic-Import und Grafikformat
+
+- Gemeinsames Manifest bmp-assets/2 für HD und Classic mit Dateigrößen und CRC32. Classic speichert indizierte PNGs, Paletten und Schriftmetriken. Bisherige Archive und VGA-Wappen bleiben lesbar.
+- Classic verwalten.cmd bietet getrennte Importe von Grafikressourcen und Vereinsdaten, Archivprüfung, Konvertierung, Aktivierung, HD-Prüfung und Szenenauswahl. Identische Importe werden wiederverwendet, beschädigte Archive bleiben erhalten.
+- Die Windows-Ausgabe enthält weiterhin nur die HD-Ressourcen und das allgemeine Material. Importierte Originaldaten und Spielstände werden nicht mitgeliefert.
+
+### Textbreiten in Classic und HD
+
+- 330 Hinweise in Englisch und Italienisch geprüft und 106 betroffene Übersetzungen angepasst. Die [Prüfliste](docs/i18n/textbreiten-poc2.tsv) enthält die bisherigen und die neuen Texte. Der Sprachtest meldet noch 94 englische und 148 italienische Hinweise. Er vergleicht unter anderem mit der deutschen Wortbreite und den ursprünglichen Spaltenanfängen.
+- In Tabellen, Vertragsangaben, Finanzen und Statuszeilen stehen bei Platzmangel Abkürzungen mit Punkt. Überlange übersetzte Spielereignisse und Spieltagsüberschriften wechseln für die betreffende Zeile zur kleinen Schrift.
+- Die Transferübersicht zeigt die Altersangabe in der gewählten Sprache. Bei Platzmangel kürzt die Anzeige den Herkunftsnamen mit Punkt. Das Spielbein erscheint auf Italienisch als S oder D.
+
+### Bedienung, Darstellung und Sprachen
+
+- In „Neues Spiel“ nutzen Wappen und Managerporträt denselben Rahmen und dieselbe quadratische Bildfläche mit 38 × 38 logischen Pixeln. Das Büro behält den bisherigen Ausschnitt.
+- Ohne Classic-Import bleiben die Symbole beim Wechsel des aktiven Rahmens sichtbar. Das Füllzeichen für Zahlen behält seine Breite und wird in der Ersatzschrift unsichtbar dargestellt.
+
+- Im Mod-Büro öffnet der Spieltag die Paarungen und die Verlaufskurve die Gesamttabelle der eigenen Liga. Beide Direktzugriffe funktionieren mit Classic und HD.
+- HD unterscheidet Mittelfeld in gedecktem Sandton und Angriff in Gold. Bei offenen Angeboten erscheint der Spielername weiß auf Blau. Die bestehende Gesamtstärke beim Überfahren der Transferliste bleibt in beiden Ansichten verfügbar.
+- HD zeigt den Einsatz von Grün über Gelb zu Rot. Die Jugendförderung behält den umgekehrten Verlauf. Der Betrag verwendet den aktuellen Zeichenabstand der Schrift und zeigt wieder Ziffern.
+- Die Zeitung verwendet in Deutsch, Englisch und Italienisch dieselben 140 Spielsituationen für Schlagzeilen und Berichte. Englische und italienische Vorlagen berücksichtigen unter anderem Spielverlauf, Platzverweise, Verletzungen, Trainerreaktionen und Saisonentscheidungen. Die deutschen Textvarianten, der Zufallszustand und die Vorlagenhistorie bleiben erhalten.
+- Classic verwalten.cmd bietet die Sprachwahl vor dem Spielstart. Importdialoge und Paketauswahl verwenden die gespeicherte Sprache. Externe Kataloge ergänzen die eingebauten Übersetzungen.
+- HD zeichnet den Apostroph in italienischen Minutenangaben korrekt. Classic übersetzt beide Nein-Schaltflächen, Geschwindigkeitsregler, Tor- und Foulmotive und die Rekordliste. Die Beschriftung des DFB-Pokals berücksichtigt die gewählte Sprache.
+- Übersetzte Bildbeschriftungen unter anderem für die Classic-Menüs, Einstellungen, Einsatz, Jugend, Anzeigetafel, Zeitung und Werbung. Der Classic-Import bleibt auf der Festplatte unverändert. Die HD-Tor- und Foulmotive erhalten sprachabhängige Beschriftungen. Der Zeitungstitel bleibt innerhalb seines Felds.
+- QA unter Windows mit dem Mod-2026-Paket. Beim Vor- und Zurückblättern in den vier Pokalansichten ließ sich die gemeldete Verdunklung nicht reproduzieren. Kein zusätzlicher Eingriff in die Paneldarstellung.
+
+### Datenformat bmp-data/2
+
+- Mod 2026 wird als vollständiges Datenarchiv mit Trikots, Verbandsdaten und europäischen Startfeldern ausgeliefert. Die eingebetteten Vorgaben bleiben für ältere Pakete und den bisherigen Port erhalten. Vereine verwenden `previousTable` statt eines auf eine Saison festgelegten Schlüssels.
+- Ligabezeichnungen, Kurztexte, Menü-Icons, nationaler Pokal und Titeljubel kommen aus dem Profil. Die Paketauswahl zeigt den Namen aus dem Manifest. Die Übernahme klassischer Vereinsdaten verwendet das zuletzt ausgewählte reguläre Paket als Vorlage und übernimmt dessen Slotzuordnungen.
+- Wappen in der HD- und Classic-Darstellung verwenden die Paketgrafiken. Stadionprofile sind optional. Der Lader prüft unter anderem die Startplätze, Verbände, Trikotfarben und Wappenzuordnung. `poc-check` rendert alle Paketwappen zur Kontrolle und schreibt keine Spielstände.
+- Neue Werkzeuge `tools/build_dataset.py` und `tools/test_dataset.py` für Erzeugung und Prüfung ohne Rust-Neubau. Der Paketwechsel erfordert einen Neustart. Das bisherige Speicherformat und die Berechnungen für Liga, Europapokal und Match bleiben erhalten.
+- Grenzen des Profils sind in DATAFORMAT.md beschrieben. Eine geänderte Länderbezeichnung allein erzeugt keine neue Liga mit eigenen Regeln. Das bestehende Startjahr und die slotgebundenen Ausgangswerte für das Vereinsrenommee bleiben fest.
+
+### Portable Daten und Ressourcen
+
+- [Datenvertrag und Build](DATAFORMAT.md) für ZIP-Datenpakete mit Vereins-, Spieler-, Liga-, Wappen- und Stadiondaten. Der Spielstart wählt ein Paket, merkt die ID und trennt Spielstände nach Paket.
+- Meisterschale und DFB-Pokal liegen mit den europäischen Trophäen im Paket. Die nationale Pre-Match-Gestaltung wird aus der Paketkonfiguration gelesen.
+- Eigenständiger HD-Start mit Tektur, HD-Intro, Stadionton, 94 generierten Szenen und 30 HD-Porträts. Für das HD-Porträt gilt ein eigener Bildausschnitt mit geschütztem Innenrand. Classic behält die bisherige Darstellung.
+- Optionaler Windows-Import aus der DOS-Installation. Grafiken, Schrift und Szenen werden separat von den optionalen Vereinen, Spielern und Wappen gespeichert. Keine importierten Spielstände, Programme oder Musik.
+- Unveränderte Spiel- und Matchregeln. Keine Änderungen an alten Windows-Ordnern. Die folgenden 1.5.0-Einträge dokumentieren den Zwischenstand.
+
+## 1.5.0 · Historischer Zwischenstand
 
 Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 

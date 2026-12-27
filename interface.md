@@ -1,8 +1,8 @@
-# Mod 2026 · 1.5.0 · Pixel-HD
+# Mod 2026 · 2.0.0 · Pixel-HD
 
 ## Bedienung
 
-Die Datei Pixel-HD.ini liegt neben dem Ordner data. Änderungen gelten beim nächsten Start. Ohne Datei gelten die mitgelieferten Standardwerte. Tab wechselt die gesamte Ansicht, N die Spielszenen in HD, M die Zwischenbilder. Bei der kurzen Titelfeier sind die Umschalter gesperrt.
+Im portablen Spiel stehen diese Werte in settings.ini unter [Pixel-HD]. Änderungen gelten beim nächsten Start. Ohne Datei gelten die mitgelieferten Standardwerte. Tab wechselt die gesamte Ansicht, N die Spielszenen in HD, M die Zwischenbilder. Bei der kurzen Titelfeier sind die Umschalter gesperrt.
 
 | build | Ab dieser Stufe verfügbar |
 | --- | --- |
@@ -58,3 +58,25 @@ hd/match_card.rs nutzt die freigestellten Ausschnitte aus trophies.webp und zeic
 Das vollständige HD-Verzeichnis mitliefern. HD/Wappen.zip enthält SVGs und einen Bitmap-Ersatz. Der Classic-Modus rastert die Wappen in kleiner Auflösung. HD/Stadien.zip folgt dem [Stadionformat](Stadionformat.md). HD/sound enthält optionale Geräusche mit Quellenangaben. Fehlen die Zusatzpakete, greifen bisherige Wappen, generische Stadien beziehungsweise bisheriger Ton. Originaldaten und Spielstände gehören ausschließlich ins lokale data-Verzeichnis.
 
 Beim Merge die Reihenfolge der Ergebnisprüfung vor dem Zurücksetzen der Spielrunde erhalten. Den Finalentscheid in bmp-game/src/archive.rs und die Anzeige gemeinsam testen. Es gibt keine zusätzlichen Felder im Spielstand. Für die Abnahme beide Seiten, Relegation, Auswärtspartien, ausverkaufte Finals, 53.999 und 54.000 Plätze sowie Tab, N und M prüfen.
+
+## Datenpakete im POC 2.0
+
+[DATAFORMAT.md](DATAFORMAT.md) beschreibt den portablen Start, Classic-Import und die Zuordnung der nationalen Trophäen und Pre-Match-Farben. Das Paket wird vor den Grafik- und Spielercaches gewählt und bleibt bis zum Programmende aktiv.
+
+
+### bmp-data/2 und Zuständigkeiten
+
+- `crates/bmp/src/package` lädt das Manifest, die Darstellungsprofile und die optionalen Classic-Daten. `poc-check` validiert im eigenen Prozess. Die Auswahl erfolgt vor der ersten Verwendung der Grafik- und Daten-Caches.
+- `mod2026::activate_dataset` veröffentlicht die Vereins- und Kaderdaten zusammen mit den geprüften Trikots und der Wertungsgrundlage. `scene_kits` und `euro_coeff` verwenden diese Eingaben vor dem eingebetteten Bestand. Auswahlalgorithmen, Länderindizes im Spielstand, Punktberechnung und Matchsimulation bleiben gleich.
+- `package::profile` liefert Menütexte und Überschriften. Das bisherige Liga- und Pokalprofil ist eine Kompatibilitätsgrenze. Inkompatible Startplätze oder Jahre führen zum Abbruch beim Laden. Bei neuen Datensätzen die Vereins- und Verbandsreihenfolge beibehalten oder eine eigene ID verwenden.
+- Regression unter Windows mit den Werkzeugen in [DATAFORMAT.md](DATAFORMAT.md). Das Testpaket ändert nur Eingabedaten. Es ist keine vollständige italienische Liga.
+
+## POC 2.0 · Classic-Verwaltung
+
+Das [Datenformat](DATAFORMAT.md#classic-verwalten) beschreibt bmp-assets/2 und die CLI. package/bundle.rs kapselt die Konvertierung, package/library.rs verwaltet unveränderliche ZIPs und die Auswahl in settings.ini unter [Assets]. Die Windows-Oberfläche ruft dieselben Aktionen wie poc-assets auf. list gibt JSON mit active, classicScenes und archives zurück. Bei ungültigen Archiven enthält der Eintrag valid=false und error. Die Darstellung liest die gewählte Quelle beim Start. Die Spiel- und Matchengine benötigt keine Kenntnis des Dateiformats.
+
+## POC 2.0 · Lokalisierung
+
+Die Windows-Verwaltung und die Paketwahl verwenden die Sprache in settings.ini unter [Start] sprache. Die Einstellungen --lang und BMP_LANG haben für den jeweiligen Start Vorrang. Die Kataloge unter data/texts ergänzen den eingebauten Bestand. Die UI-Kontexte stehen in translations/portable.pot. Bei Änderungen an den Schlüsseln auch de.pot und beide PO-Dateien aktualisieren.
+
+match_report/localized.rs erhält die bereits gezogene Situation und die vorhandenen Fakten. Das Modul stellt keine neuen Zufallsanfragen. Das Zeitungslayout prüft die Breite der Überschrift und den Platz für vollständige Sätze. Die Funktion captions::paint verändert nur Arbeitskopien der Classic-Grafiken. Die Texte der HD-Ebene werden bei der Erstellung der Bildflächen eingesetzt.

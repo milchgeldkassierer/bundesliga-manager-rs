@@ -1,9 +1,15 @@
 # Bundesliga Manager Professional (Rust Port)
 
-**1.5.0 · mod_Wey** — [Changelog](CHANGELOG.md) · [Pixel-HD integration](interface.md) · [Stadium format](Stadionformat.md)
+**2.0.0 · Mod_2026-2.0** — [Changelog](CHANGELOG.md) · [Pixel-HD integration](interface.md) · [Stadium format](Stadionformat.md)
+
+[Review ab v1.4.0](docs/CHANGES-2.0.md) · [Windows-Build](docs/BUILD-2.0.md) · [Editor](tools/editor/HANDBUCH.md) · [Alle QA-Vergleiche](docs/qa/README.md)
+
+[![Hauptmenü in HD 16:9](docs/qa/bilder/Home169.png)](docs/qa/Final.md)
+
+The portable 2.0 package includes five datasets and standalone HD resources. The original installation is optional for Classic. The upstream instructions below also cover the original DOS-data workflow.
 
 > **Disclaimer.** This project is not affiliated with Software 2000, the DFL, the DFB or
-> any football club. No original game data is included; you need your own copy of the game.
+> any football club. No original game data is included; you need your own copy for Classic.
 
 A faithful port of the DOS classic **Bundesliga Manager Professional** (Software 2000, first
 released in 1991) to Linux, written in Rust. The port follows version 2.0 of the game (1992),
@@ -67,8 +73,9 @@ play. A click on a tile starts it:
 
 The same screen sets the language: **Deutsch**, **Italiano** or **English**, for the original
 and for Mod 2026; the game remembers the choice. The Italian and English texts are drafts that
-no native speaker has reviewed yet; captions that are part of a picture and the newspaper
-reports of Mod 2026 stay German. Much of the Italian wording comes from TM2027, the Italian
+no native speaker has reviewed yet. The portable 2.0 build also translates the Mod 2026
+match reports, image captions and import dialogs. Open Classic verwalten.cmd to change
+the language in that build. Much of the Italian wording comes from TM2027, the Italian
 rework of the game by TheRuler76, who sent it to be built in. [`docs/i18n/TRANSLATING.md`](docs/i18n/TRANSLATING.md) shows how to
 improve a text or add a language.
 

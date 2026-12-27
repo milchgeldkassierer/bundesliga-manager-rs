@@ -1,0 +1,26 @@
+Bundesliga Manager Professional · 2.0.0 · Windows x64
+
+Den Ordner vollständig entpacken und bmp.exe starten.
+Die erste Frage mit Nein beantworten, um direkt in HD zu spielen.
+Classic lässt sich später aus einer eigenen Installation importieren.
+
+Im Hauptmenü rechts das Länderpaket auswählen. Links folgen von oben
+nach unten Neues Spiel, Laden, Grafik und Beenden.
+
+Tab   Classic / HD nach Import
+F8    4:3 / 16:9 in HD
+N     Szenenstil bei verfügbarem Classic-Material
+M     Zwischenbilder während einer Szene
+
+settings.ini entsteht neben dem Spiel. Die Einstellungen im Bereich
+Spiel werden beim Starten oder Laden einer Karriere übernommen.
+Die Karrieren liegen getrennt unter saves. Die Bundesliga verwendet
+weiterhin saves/mod2026.
+
+BMP2026Eddi.exe öffnet den Editor. Vor dem Bearbeiten eigene Kopien
+anlegen. bmh.exe --help zeigt die Importoptionen für die Konsole.
+
+docs/editor/HANDBUCH.md   Editor und Arbeitsabläufe
+docs/CHANGES-2.0.md       Änderungen gegenüber 1.4.0
+docs/qa/index.html        Bildvergleiche im Browser
+DATAFORMAT.md             Aufbau der Datenpakete
