@@ -28,7 +28,7 @@ pub fn begin(root: &Path, id: &str) -> Result<(), Box<dyn std::error::Error>> {
         ("Grafik", "stadion", "1"),
         ("Grafik", "zwischenbilder", "1"),
         ("Assets", "szenen", "HD"),
-        ("Pixel-HD", "build", "8"),
+        ("Pixel-HD", "build", "9"),
         ("Pixel-HD", "ki_los", "auto"),
         ("Pixel-HD", "licht", "auto"),
         ("Pixel-HD", "wetter", "auto"),

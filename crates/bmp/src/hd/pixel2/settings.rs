@@ -15,6 +15,7 @@ pub(crate) struct Settings {
     pub effects: bool,
 }
 impl Settings {
+    const CURRENT_BUILD: u8 = 9;
     pub fn read(data: &std::path::Path) -> Self {
         Self::parse(
             &std::fs::read_to_string(data.with_file_name("Pixel-HD.ini")).unwrap_or_default(),
@@ -23,7 +24,7 @@ impl Settings {
     pub fn parse(text: &str) -> Self {
         let mut s = Self {
             individual: true,
-            build: 8,
+            build: Self::CURRENT_BUILD,
             ai: AiCondition::ByTier,
             weather: None,
             lights: None,
@@ -41,7 +42,13 @@ impl Settings {
             let v = value.trim();
             let on = v != "0";
             match key.trim() {
-                "build" => s.build = v.parse().ok().filter(|n| (1..=8).contains(n)).unwrap_or(8),
+                "build" => {
+                    s.build = v
+                        .parse()
+                        .ok()
+                        .filter(|n| (1..=Self::CURRENT_BUILD).contains(n))
+                        .unwrap_or(Self::CURRENT_BUILD)
+                }
                 "ki_los" => {
                     s.ai = if v == "auto" {
                         AiCondition::ByTier
@@ -96,6 +103,7 @@ impl Settings {
             v.weather = Weather::Clear;
             v.derby = false
         }
+        v.supporter_blocks = self.build >= 9;
         v.fans = self.build >= 2 && self.fans;
         v.staff = self.build >= 2 && self.staff;
         v.effects = self.build >= 2 && self.effects;
@@ -128,7 +136,7 @@ mod tests {
     }
     #[test]
     fn stages() {
-        for i in 1..=8 {
+        for i in 1..=Settings::CURRENT_BUILD {
             let s = Settings::parse(&format!("build={i}"));
             let v = s.apply(Venue {
                 club: Some(63),
@@ -140,6 +148,7 @@ mod tests {
             assert_eq!(s.titles, i >= 5);
             assert_eq!(v.fill == 31, i >= 4);
             assert_eq!(v.fans, i >= 2);
+            assert_eq!(v.supporter_blocks, i >= 9);
         }
     }
 }

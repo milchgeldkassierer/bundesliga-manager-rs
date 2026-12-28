@@ -13,7 +13,10 @@ Im portablen Spiel stehen diese Werte in settings.ini unter [Pixel-HD]. Änderun
 | 005 | Meisterschaft, Pokale und Triple als Titelszenen |
 | 006 | Sechs Vereinsprofile mit IDs 0, 1, 10, 20, 24 und 65 |
 | 007 | Alle 64 deutschen Vereine und Real Madrid |
-| 008 | Jahreszeiten, gestaffelte KI-Rasenqualität und Abnutzung im Spiel, Standard |
+| 008 | Jahreszeiten, gestaffelte KI-Rasenqualität und Abnutzung im Spiel |
+| 009 | Bewegte Blockfahnen und Schals in Teamfarben, gestaffelter Torjubel im Fanblock, Standard |
+
+Mit `fans=1` folgen die Fahnen der Sitzbelegung. Der Jubel läuft vom äußeren Blockrand zur Mitte der Tribüne. Die Zuordnung folgt der Mannschaft, auch bei gespiegelter Kamera. Ohne bekannte Torschützenseite bleibt es bei der normalen Bewegung. Mit `fans=0` bleibt die Tribüne statisch. Zum Vergleich mit der bisherigen Darstellung in `settings.ini` unter `[Pixel-HD]` den Wert `build=8` setzen und das Spiel neu starten.
 
 Die Builds sind kumulative Funktionsstufen im aktuellen Renderer. Sie reproduzieren keine historischen Einzelbilder. Auch 006 verwendet die aktuellen Profile. Das separate Szenenlabor bleibt unabhängig.
 

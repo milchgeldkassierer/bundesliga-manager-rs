@@ -82,6 +82,9 @@ impl Seats {
                 }
             }
         }
+        if v.supporter_blocks {
+            seats.moving.sort_unstable_by_key(|&(_,y,_)| y);
+        }
         seats
     }
 }

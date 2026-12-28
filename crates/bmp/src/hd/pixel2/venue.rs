@@ -50,6 +50,7 @@ pub struct Venue {
     pub scoring_home: Option<bool>,
     pub staff: bool,
     pub fans: bool,
+    pub supporter_blocks: bool,
     pub effects: bool,
     pub branding: bool,
 }
@@ -70,6 +71,7 @@ impl Default for Venue {
             scoring_home: None,
             staff: true,
             fans: true,
+            supporter_blocks: true,
             effects: true,
             branding: true,
         }

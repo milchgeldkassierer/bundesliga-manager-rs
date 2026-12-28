@@ -176,6 +176,14 @@ Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 - Vier HD-Ankündigungen für Ligaspiel, DFB-Pokal, Europapokal und Relegation. Nachholspiele zählen zur Liga. Unter den europäischen Trophäen steht auch bei nur einem Wettbewerb „Europapokal“. Die Relegation zeigt Schwarz-Rot-Gold ohne Trophäe.
 - Winterpause, Saisonende und Classic bleiben unverändert.
 
+### Build 009 · Fanblöcke
+
+- Verletzungen und Karten übernehmen Stadion, Wettbewerb und Platzzustand der laufenden Partie. Bei Classic-Menüs mit HD-Spielszenen werden Gelb, Rot, Gelb-Rot, Foul, Tor und beide Uhren in HD dargestellt. Transparente Bereiche des Classic-Mauszeigers lassen die HD-Szene sichtbar.
+
+- Die Unterränge zeigen wehende Fahnen mit fünf Mustern und gestreifte Schals in den jeweiligen Trikotfarben. Belegte Plätze bestimmen die Standorte.
+- Nach einem Tor springt der zugehörige Block zeitversetzt auf. Die Bewegung folgt der Szenenzeit und benötigt keine Zufallszahlen aus der Simulation.
+- `fans=0` schaltet die Animation ab. Build 008 bleibt über `settings.ini` wählbar. Classic, Spielregeln, Ballbahn und Szenenformat bleiben unverändert.
+
 ### Build 008 · Rasen
 
 - Jahreszeit und Platzqualität bestimmen die Farbe und sichtbare Abnutzung in Pixel-HD. Regen und Schnee verstärken die Spuren mit zunehmender Spielzeit.
@@ -189,7 +197,7 @@ Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 
 ### Pixel-HD im Spiel
 
-- Die Szenen nutzen den aktuellen Renderer mit acht Funktionsstufen. Build 008 ist voreingestellt. Ältere Stufen sind für Vergleiche gedacht.
+- Die Szenen nutzen den aktuellen Renderer mit neun Funktionsstufen. Build 009 ist voreingestellt. Ältere Stufen sind für Vergleiche gedacht.
 - Spielpaarung, Trikots, Zuschauerzahl, Platzqualität, Wettbewerb und Heimverein steuern die Darstellung. Wetter, Flutlicht, Fanblöcke, Personal, Banden und Jubel ergänzen die Szenen.
 - 64 deutsche Vereine und Real Madrid haben Stadionprofile. Beim eigenen Verein schaltet das Profil ab 54.000 fertiggestellten Plätzen frei. Vier neutrale Finalstadien haben Vorrang.
 - Acht Titelfeiern für Meisterschaft, Pokale und Triple verwenden die tatsächlichen Ergebnisse. Die Szenen ändern weder Spielstände noch die Simulation.

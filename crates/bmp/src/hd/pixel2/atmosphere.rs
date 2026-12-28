@@ -275,7 +275,7 @@ mod tests {
     fn fixture_context() {
         assert_eq!(
             Settings::parse("build=007").apply(MatchContext::default().venue()),
-            Venue::default()
+            Venue { supporter_blocks: false, ..Default::default() }
         );
         let c = MatchContext {
             capacity: Some(14001),

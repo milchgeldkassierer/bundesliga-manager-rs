@@ -1272,6 +1272,16 @@ fn side_manager(state: &GameState, e: &TickerEvent) -> Option<usize> {
     (0..n).rev().find(|&j| state.managers[j].team == team)
 }
 
+// Chances carry the encoded competition. Cards and injuries have only
+// the raw row, and synthetic opponent events may not even have that.
+fn event_competition(kind: u8, comp: u8, panel_row: Option<u8>, cup: bool) -> u8 {
+    if matches!(kind, EVENT_GOAL | EVENT_CHANCE) {
+        return comp;
+    }
+    let row = panel_row.unwrap_or(comp);
+    if cup && row < 4 { 10 + row } else { row }
+}
+
 /// The event panel of a live ticker event before its logic: the panel with both crests, the
 /// managers' portraits and the pitch, the whistle of a card or the injury sound, and for a
 /// chance without goal scenes the blinking "Chance f]r ..." text and the goal or miss sound.
@@ -1354,20 +1364,13 @@ pub fn ticker_event_start(
     // viewport before any delay or sound can present the empty original pitch.
     if host.mod2026 && host.hd.available {
         let kits = bmp_game::scene_kits::match_colours(state, e.home, e.away);
-        host.hd.venue = if matches!(e.kind, EVENT_GOAL | EVENT_CHANCE) {
-            scene_venue(
-                state,
-                rt,
-                e.home,
-                e.away,
-                e.comp,
-                (e.kind == EVENT_GOAL).then_some(e.side),
-                host.hd.options,
-            )
-            .at_minute(minute)
-        } else {
-            Default::default()
-        };
+        let comp = event_competition(
+            e.kind, e.comp, rt.live_matches.get(k).map(|m| m.row), live.cup_mask != 0,
+        );
+        host.hd.venue = scene_venue(
+            state, rt, e.home, e.away, comp,
+            (e.kind == EVENT_GOAL).then_some(e.side), host.hd.options,
+        ).at_minute(minute);
         host.hd.show_midfield(kits);
         crate::hd::scene_region(&mut host.g, screen, yb + 5);
     }
@@ -1938,6 +1941,19 @@ mod tests {
             assert!(h.g.to_display(&mut frame));
             crate::video::write_rgb_png(&dir.join(format!("{id}-{mask}{lang}-classic.png")), 640, frame.height as u32, &frame.to_rgb24()).unwrap();
         }
+    }
+
+    #[test]
+    fn injury_and_card_use_the_same_competition_as_the_attack() {
+        for kind in [EVENT_INJURY, EVENT_RED_CARD, EVENT_YELLOW_CARD] {
+            for row in 0..=3 {
+                assert_eq!(event_competition(kind, 0, Some(row), true), 10 + row);
+                assert_eq!(event_competition(kind, row, None, true), 10 + row);
+                assert_eq!(event_competition(kind, 0, Some(row), false), row);
+            }
+        }
+        assert_eq!(event_competition(EVENT_GOAL, 11, Some(1), true), 11);
+        assert_eq!(event_competition(EVENT_CHANCE, 2, Some(2), false), 2);
     }
 
     #[test]

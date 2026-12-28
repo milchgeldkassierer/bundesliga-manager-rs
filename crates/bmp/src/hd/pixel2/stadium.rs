@@ -262,10 +262,13 @@ pub(super) fn crowd(
     cheer: Option<f32>,
     venue: Venue,
 ) {
-    let beat = (time * 0.55) as i32;
     if !venue.fans || venue.fill == 0 {
         return;
     }
+    if venue.supporter_blocks {
+        return supporters::draw(d, seats, kits, time, cheer, venue);
+    }
+    let beat = (time * 0.55) as i32;
     let big = venue.derby || venue.final_match;
     for &(x, y, q) in &seats.moving {
         if x < d.origin.0 - 25 || x > d.origin.0 + d.w + 25 {

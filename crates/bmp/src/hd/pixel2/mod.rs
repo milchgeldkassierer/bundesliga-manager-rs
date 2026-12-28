@@ -12,6 +12,7 @@ mod grass;
 mod seating;
 mod stadium;
 mod stands;
+mod supporters;
 mod venue;
 pub use venue::{Competition, Venue};
 
@@ -168,14 +169,20 @@ impl Renderer {
         if let Some((side, _)) = cheer {
             venue.scoring_home = Some(side == 0);
         }
+        // Keep the wave moving through the transition into the celebration.
+        let impact_age = goal.map(|v| time - v.0 as f32);
+        let celebration_age = cheer.map(|(_, age)| age);
+        let crowd_age = if venue.supporter_blocks {
+            impact_age.or(celebration_age)
+        } else {
+            celebration_age.or(impact_age)
+        };
         stadium::crowd(
             &mut canvas,
             &self.seats,
             &self.kits,
             time,
-            cheer
-                .map(|(_, age)| age)
-                .or_else(|| goal.map(|v| time - v.0 as f32)),
+            crowd_age,
             venue,
         );
         for right in [false, true] {
@@ -456,6 +463,58 @@ mod tests {
     use super::*;
     use bmp_formats::tore;
     use bmp_game::scene_gen::{self, Kind::*};
+
+    #[test]
+    fn supporter_blocks_are_local_and_replayable() {
+        let scene = scene_gen::scene(Cross, true, 45817);
+        let mut frames = Vec::new();
+        for build in [8, 9] {
+            let venue = Settings::parse(&format!("build={build}")).apply(Venue {
+                derby: true,
+                scoring_home: Some(true),
+                ..Default::default()
+            });
+            let mut p = Playback::new(venue, &scene, true, None, &scene_kits::keeper_objects(&scene));
+            p.set_frame(scene.frames.len() / 2, 100, tore::TICKS_NORMAL);
+            let img = p.update(101., true).unwrap();
+            #[cfg(not(bmp_editor))]
+            if let Some(dir) = std::env::var_os("BMP_PIXEL009_QA") {
+                let path = std::path::PathBuf::from(dir).join(format!("Build-00{build}.png"));
+                let rgb: Vec<_> = img.data().chunks_exact(4).flat_map(|p| p[..3].iter().copied()).collect();
+                crate::video::write_rgb_png(&path, 728, 384, &rgb).unwrap();
+                // Same camera and timing for a side-by-side goal comparison.
+                for i in 0..48 {
+                    let shot = p.renderer.backdrop((276, 0), i as f32 * 0.5, Some((4, true, (1200,240))), None);
+                    let strip: Vec<_> = shot.data().chunks_exact(4).take(728 * 144)
+                        .flat_map(|p| p[..3].iter().copied()).collect();
+                    crate::video::write_rgb_png(&path.with_file_name(format!("stand-{build}-{i}.png")), 728, 144, &strip).unwrap();
+                }
+            }
+            frames.push(img);
+        }
+        assert_ne!(frames[0].data(), frames[1].data());
+        let pitch = 126 * 728 * 4;
+        assert_eq!(&frames[0].data()[pitch..], &frames[1].data()[pitch..]);
+
+        for (fans, fill) in [(true,100), (false,100), (true,0)] {
+            let r = Renderer::at(None, Venue { fans, fill, ..Default::default() });
+            let draw = |side: Option<usize>| r.backdrop((276,0), 22., None, side.map(|s| (s, 8.)));
+            let quiet = draw(None);
+            for side in 0..2 {
+                let img = draw(Some(side));
+                assert_eq!(img.data(), draw(Some(side)).data());
+                let mut changed = false;
+                for (i,(a,b)) in img.data().iter().zip(quiet.data()).enumerate() {
+                    if a != b {
+                        assert_eq!((i/4%728)/364, side);
+                        assert!(i < pitch);
+                        changed = true;
+                    }
+                }
+                assert_eq!(changed, fans && fill > 0);
+            }
+        }
+    }
 
     #[test]
     fn generated_attacks_and_replays() {

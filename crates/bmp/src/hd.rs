@@ -294,6 +294,9 @@ pub(crate) const SWITCH_TEXT: [&str; 7] = ["BMP","HD","4:3","16:9","DE","EN","IT
 const SHEET_COUNT: usize = GRAPHICS_SWITCHES as usize + 1;
 const MOD_PHOTO: u8 = 230;
 const MATCH_SCENE: u8 = 231;
+// sprite() tags only the cards, foul, goal and clocks on this shared sheet.
+// The pitch and stretcher instead use MATCH_SCENE for the dynamic image.
+const EVENT_ART: u8 = 8;
 pub(crate) const END_SCREEN: u8 = 244;
 
 pub(crate) fn stretcher_cell(x:i16,y:i16,phase:i16)->Cell {
@@ -446,6 +449,110 @@ fn live_overlay_keeps_pitch_and_stretcher() {
         assert_eq!(sheet[y * 320 + x].sheet, 8);
     }
     assert_eq!(sheet[115 * 320 + 163].sheet, 0);
+}
+
+#[test]
+fn live_event_art_matches_hd_with_classic_menus() {
+    use crate::gfx::{Bitmap, Gfx};
+    let mut g = Gfx::new();
+    let screen = g.screen_open().bitmap;
+    g.display_on();
+    g.video_screen_on();
+    // Black Classic pixels make even partial fallback visible in the comparison.
+    let mut pic = Bitmap::new_mem(320, 174);
+    pic.art = sprite(8, 320, 174);
+    let src = g.alloc(pic);
+    let mut frame = DisplayFrame::new();
+    let mut view = View::new(std::path::Path::new("."), false);
+    view.available = true;
+    view.show_midfield(None);
+    let scale = 3;
+    for (yb, tile_x) in [(0, 20), (113, 261)] {
+        g.clear_bitmap(screen, 0);
+        scene_region(&mut g, screen, yb + 5);
+        for x in [115, 193] {
+            g.blit_bitmap(src, 163, 102, screen, x, yb + 108, 13, 13);
+        }
+        for (sx, width) in [(1, 40), (42, 40), (83, 40), (124, 39)] {
+            g.blit_bitmap(src, sx, 102, screen, tile_x, yb + 61, width, 40);
+            assert!(g.to_display(&mut frame));
+            frame.dac[1] = [63; 3];
+            view.modern = true;
+            view.last = None;
+            let expected = view.render(&frame, scale).to_vec();
+            view.modern = false;
+            view.last = None;
+            assert!(view.shows(&frame));
+            for x in [tile_x + 18, 150] {
+                let i = (yb + 72) as usize * WIDTH + x as usize;
+                frame.art[i] = frame.art[i].with_cursor(2, [0; 4]);
+            }
+            let mixed = view.render(&frame, scale);
+            for (x,y,w,h) in [(tile_x,61,width,40), (115,108,13,13), (193,108,13,13), (69,5,182,96)] {
+                let mut visible = false;
+                for line in 0..h as usize * scale {
+                    let start = (((yb+y) as usize * scale + line) * WIDTH + x as usize) * scale * 3;
+                    let range = start..start + w as usize * scale * 3;
+                    visible |= expected[range.clone()].iter().any(|&v| v != 0);
+                    assert!(mixed[range.clone()] == expected[range], "tile {sx} at {x},{y}, line {line}");
+                }
+                assert!(visible);
+            }
+            view.classic_scene = true;
+            assert!(!view.shows(&frame));
+            view.classic_scene = false;
+        }
+    }
+}
+
+#[test]
+fn injury_panel_preserves_hd_scene_and_foul_in_both_rows() {
+    use crate::gfx::{Bitmap, Gfx};
+    let mut g = Gfx::new();
+    let screen = g.screen_open().bitmap;
+    g.display_on();
+    g.video_screen_on();
+    let mut pic = Bitmap::new_mem(320, 174);
+    pic.art = sprite(8, 320, 174);
+    let src = g.alloc(pic);
+    let mut frame = DisplayFrame::new();
+    let mut view = View::new(std::path::Path::new("."), false);
+    view.available = true;
+    view.show_midfield(None);
+    let scale = 4;
+    for (yb, tile_x) in [(0, 20), (113, 261)] {
+        g.clear_bitmap(screen, 0);
+        g.blit_bitmap(src, 0, 0, screen, 66, yb+2, 188, 102);
+        scene_region(&mut g, screen, yb+5);
+        g.blit_bitmap(src, 83, 102, screen, tile_x, yb+61, 40, 40);
+        for phase in -1..4 {
+            // Most injuries go straight to substitutions without the stretcher.
+            if phase >= 0 {
+                g.blit_bitmap(src, 163+10*(phase%2), 115+10*(phase/2), screen, 220, yb+89, 10, 10);
+                g.hd_region(screen, [220,yb+89,10,10], |x,y| stretcher_cell(x,y,phase));
+            }
+            assert!(g.to_display(&mut frame));
+            frame.dac[1] = [63;3];
+            let pixel = |x: i16,y: i16| ((yb+y) as usize * scale * WIDTH + x as usize)*scale*3;
+            for modern in [false,true] {
+                view.modern = modern;
+                view.last = None;
+                let rgb = view.render(&frame,scale);
+                for (x,y) in [(160,50),(tile_x+20,81),(225,94)] {
+                    let i = pixel(x,y);
+                    assert_ne!(&rgb[i..i+3], &[0;3], "missing HD tile at {x},{y}");
+                }
+                if phase >= 0 {
+                    let i = pixel(225,94);
+                    assert_eq!(&rgb[i..i+3], &medics::pixel(20,20,phase as u8).unwrap());
+                }
+            }
+        }
+        view.classic_scene = true;
+        view.modern = false;
+        assert!(!view.shows(&frame));
+        view.classic_scene = false;
+    }
 }
 
 fn glyphs() -> &'static [Glyph] {
@@ -1194,7 +1301,7 @@ impl View {
             cell.cursor = frame.art[i].cursor;
             let offset = sy * 2 * DISPLAY_W + x * 2;
             if let Some(old) = previous
-                && cell.sheet != MATCH_SCENE
+                && !matches!(cell.sheet, MATCH_SCENE | EVENT_ART)
                 && old.art[source] == frame.art[source]
                 && old.art[i].cursor == cell.cursor
                 && old.pixels[offset..offset + 2] == frame.pixels[offset..offset + 2]
@@ -1203,8 +1310,12 @@ impl View {
             {
                 continue;
             }
-            if scene_only && (cell.sheet != MATCH_SCENE || cell.cursor != 0) {
-                // Sample the original 2x framebuffer for the entire surrounding UI.
+            // In mixed mode only opaque pixels of the Classic pointer cover the
+            // HD scene. Its transparent margins must not expose the VGA bitmap.
+            if scene_only && (!matches!(cell.sheet, MATCH_SCENE | EVENT_ART)
+                || (cell.cursor != 0 && crate::gfx::DEFAULT_POINTER[cell.cursor as usize - 1] != 0))
+            {
+                // Sample the original 2x framebuffer for the surrounding UI.
                 for dy in 0..s {
                     let start=(y*s+dy)*stride+x*s*3;
                     for dx in 0..s {
@@ -1435,7 +1546,7 @@ impl View {
                                     / 255) as u8;
                         }
                     }
-                    if cell.cursor != 0 && !(self.modern && self.wide.enabled) {
+                    if cell.cursor != 0 && !scene_only && !(self.modern && self.wide.enabled) {
                         let k = (cell.cursor - 1) as usize;
                         let cursor = atlas.sheets[CURSOR].as_ref().unwrap();
                         let j = (k / 11 * s + dy) * 11 * s + k % 11 * s + dx;
