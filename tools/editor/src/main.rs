@@ -98,10 +98,14 @@ fn config_ini_path() -> Option<PathBuf> {
         .map(|d| d.join("BMP2026Eddi.ini"))
 }
 
+fn is_game_root(p:&std::path::Path)->bool{
+    p.join("data/packages").is_dir() || (p.join("data/texts").is_dir() && p.join("assets/HD").is_dir())
+}
+
 fn load_saved_game_root() -> Option<PathBuf> {
     let raw = std::fs::read_to_string(config_ini_path()?).ok()?;
     let p = PathBuf::from(raw.trim());
-    p.join("data/packages").is_dir().then_some(p)
+    is_game_root(&p).then_some(p)
 }
 
 fn save_game_root_ini(root: &std::path::Path) {
@@ -112,7 +116,7 @@ fn save_game_root_ini(root: &std::path::Path) {
 
 fn resolve_game_root(input: &std::path::Path) -> PathBuf {
     // 1. Direct match: <dir>/data/packages
-    if input.join("data/packages").is_dir() {
+    if is_game_root(input) {
         return input.to_path_buf();
     }
     // 2. User picked <dir>/data
@@ -480,23 +484,39 @@ impl eframe::App for App {
                     let res: anyhow::Result<()> = (|| {
                         match self.tab {
                             0 => {
-                                if let Some(p)=&self.pkg {
-                                    ui.horizontal_wrapped(|ui|{
-                                        if ui.add_enabled(!is_dirty && !self.scene_ui.dirty && !self.classic.busy(),theme::primary_button(lang.t("Neues Paket mit Assistent|New package wizard|Nuovo pacchetto guidato"))).clicked(){
+                                let ready=!is_dirty && !self.scene_ui.dirty && !self.classic.busy();
+                                ui.horizontal_wrapped(|ui|{
+                                    if ui.add_enabled(ready,theme::primary_button(lang.t("Neu ohne Vorlage|New without template|Nuovo senza modello")))
+                                        .on_hover_text(lang.t("Mit eingebauten fiktiven Vereinen, Kadern, Wappen und Pokalen starten.|Start with built-in fictional clubs, squads, crests and trophies.|Inizia con club, rose, stemmi e trofei di fantasia integrati.")).clicked(){
+                                        match studio::wizard::Wizard::without_template(lang){
+                                            Ok(w)=>{self.wizard=Some(w);self.error.clear();},
+                                            Err(e)=>self.error=format!("{e:#}"),
+                                        }
+                                    }
+                                    if let Some(p)=&self.pkg {
+                                        if ui.add_enabled(ready,egui::Button::new(lang.t("Neu aus Vorlage|New from template|Nuovo da modello"))).clicked(){
                                             match studio::wizard::Wizard::new(p){
                                                 Ok(w)=>{self.wizard=Some(w);self.error.clear();},
                                                 Err(e)=>self.error=format!("{e:#}"),
                                             }
                                         }
-                                        if ui.add_enabled(!is_dirty && !self.scene_ui.dirty && !self.classic.busy(),egui::Button::new(lang.t("Saisonwechsel|New season|Cambio stagione"))).clicked(){
+                                        if ui.add_enabled(ready,egui::Button::new(lang.t("Saisonwechsel|New season|Cambio stagione"))).clicked(){
                                             match studio::wizard::Wizard::next_season(p){
                                                 Ok(w)=>{self.wizard=Some(w);self.error.clear();},
                                                 Err(e)=>self.error=format!("{e:#}"),
                                             }
                                         }
                                         ui.label(format!("{} · {}",lang.t("Vorlage|Template|Modello"),p.name()));
-                                        if is_dirty || self.scene_ui.dirty {ui.label(lang.t("Zuerst speichern|Save first|Salva prima"));}
+                                    }
+                                    if is_dirty || self.scene_ui.dirty {ui.label(lang.t("Zuerst speichern|Save first|Salva prima"));}
+                                });
+                                if self.summaries.is_empty(){
+                                    ui.add_space(12.);
+                                    theme::card_frame().show(ui,|ui|{
+                                        ui.heading(lang.t("Dein erstes Paket|Your first package|Il tuo primo pacchetto"));
+                                        ui.label(lang.t("Mit „Neu ohne Vorlage“ startest du mit 64 fiktiven Vereinen, 136 internationalen Gegnern und fünf Pokalen. Erst der fertige Entwurf wird installiert.|Use New without template to start with 64 fictional clubs, 136 international opponents and five trophies. Only the finished draft will be installed.|Scegli Nuovo senza modello per iniziare con 64 club di fantasia, 136 avversari internazionali e cinque trofei. Viene installata solo la bozza completata."));
                                     });
+                                    return Ok(());
                                 }
                                 match ui_data::packages_tab(
                                     ui,
@@ -751,11 +771,11 @@ fn main() -> eframe::Result {
     let initial = path_arg
         .or_else(|| {
             let exe_dir = std::env::current_exe().ok()?.parent()?.to_owned();
-            exe_dir.join("data/packages").is_dir().then_some(exe_dir)
+            is_game_root(&exe_dir).then_some(exe_dir)
         })
         .or_else(|| {
             let cwd = std::env::current_dir().ok()?;
-            cwd.join("data/packages").is_dir().then_some(cwd)
+            is_game_root(&cwd).then_some(cwd)
         })
         .or_else(load_saved_game_root);
     if let Some(root) = initial {

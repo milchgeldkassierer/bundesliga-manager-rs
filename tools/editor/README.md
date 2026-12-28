@@ -10,7 +10,7 @@ Unter **Pakete → Saisonwechsel** eine Folgesaison mit Abschlusstabellen, CSV-I
 
 ## Paket-Assistent
 
-Unter **Pakete** die Vorlage öffnen und **Neues Paket mit Assistent** wählen. Der [Assistent](HANDBUCH.md#13-paket-assistent) führt in sechs Schritten durch die Erstellung. [Komplette Kader](HANDBUCH.md#vollständige-kader-per-csv) lassen sich für einzelne Vereine oder alle 64 Slots per CSV ersetzen. Der Paketlader prüft den Entwurf vor der Installation.
+Unter **Pakete** entweder **Neu ohne Vorlage** mit den im Editor eingebauten fiktiven Daten wählen oder ein Paket öffnen und **Neu aus Vorlage** anklicken. Der [Assistent](HANDBUCH.md#13-paket-assistent) führt in sechs Schritten durch die Erstellung. [Komplette Kader](HANDBUCH.md#vollständige-kader-per-csv) lassen sich für einzelne Vereine oder alle 64 Slots per CSV ersetzen. Der Paketlader prüft den Entwurf vor der Installation.
 
 ## Werkstatt
 

@@ -145,3 +145,42 @@ fn wizard_detached_and_playable() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn fictional_draft_without_installed_packages() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    for path in ["assets/HD", "data/texts"] {
+        std::fs::create_dir_all(root.join(path))?;
+    }
+    assert!(discover_all(root)?.is_empty());
+    let mut w = Wizard::without_template(Lang::DE)?;
+    assert!(w.id.is_empty() && w.name.is_empty());
+    assert_eq!(w.draft.manifest["dataFormatVersion"], crate::compat::FORMAT);
+    assert_eq!(w.draft.manifest["minBmpVersion"], crate::compat::BASE);
+    assert_eq!(w.draft.json("clubs.json")?.as_array().unwrap().len(), 64);
+    assert_eq!(w.draft.json("foreign.json")?.as_array().unwrap().len(), 136);
+    let mut unique = std::collections::BTreeSet::new();
+    for key in ["league", "cup", "champions", "conference", "europa"] {
+        let raw = &w.draft.entries[&format!("presentation/trophies/{key}.webp")];
+        let img = image::load_from_memory(raw)?.to_rgba8();
+        assert_eq!(img.height(), 512);
+        assert!(img.width() <= img.height());
+        assert!(img.pixels().any(|p| p[3] == 0) && img.pixels().any(|p| p[3] == 255));
+        assert!(unique.insert(crc32fast::hash(raw)));
+    }
+    w.id = "new-fiction".into();
+    w.name = "Testliga".into();
+    let dst = w.identify(root)?;
+    assert!(!root.join("data/packages").exists());
+    if let Some(game) = std::env::var_os("BMP_EDITOR_TEST_ROOT") {
+        sandbox(Path::new(&game), &w.draft, false, None)?;
+    }
+    w.draft.write_copy(&dst, &w.id, &w.name)?;
+    assert_eq!(discover_all(root)?.len(), 1);
+    let saved = Package::open(&dst)?;
+    saved.validate()?;
+    assert_eq!(saved.name(), "Testliga");
+    assert_eq!(Package::fictional()?.id(), "fiktiv-2026");
+    Ok(())
+}

@@ -176,7 +176,12 @@ Wähle Motiv, Sprache und 4:3 oder 16:9. „Vorschau rendern“ startet den echt
 
 ## 13. Paket-Assistent
 
-Unter **Pakete** die gewünschte Vorlage öffnen, zum Beispiel „Bundesliga 26-27“. Prüfe den Vorlagennamen neben **Neues Paket mit Assistent**. Vor dem Start ausstehende Änderungen speichern. Der Assistent hält eine unabhängige Kopie im Arbeitsspeicher. Abbrechen verwirft nach Bestätigung nur diesen Entwurf. Die CSV-Exportdateien auf der Festplatte bleiben bestehen.
+Unter **Pakete** stehen zwei Wege zur Auswahl.
+
+- **Neu ohne Vorlage** beginnt mit den im Editor eingebauten fiktiven Daten. Diese Funktion ist auch verfügbar, wenn `data/packages` leer ist oder in einer Spielinstallation mit HD-Ressourcen und Texten fehlt. Das geöffnete Paket hat keinen Einfluss auf diesen Entwurf. Die Basis enthält 64 nationale Vereine, 136 internationale Gegner, Kader, Wappen, Trikots, eine SVG-Flagge und fünf eigene Trophäen. Die Stadien sind zunächst generisch. Du kannst im Schritt **Stadion & Pokale** eigene Profile und Grafiken hinzufügen. Vergib eine eigene ID und einen Anzeigenamen.
+- **Neu aus Vorlage** kopiert das geöffnete Paket, zum Beispiel „Bundesliga 26-27“. Prüfe den Vorlagennamen vor dem Start.
+
+Erst die Installation im letzten Schritt legt die neue Paketdatei an. Die fiktive Basis erscheint nicht als eigene Liga im Startmenü. Vor dem Start ausstehende Änderungen speichern. Der Assistent hält eine unabhängige Kopie im Arbeitsspeicher. Abbrechen verwirft nach Bestätigung nur diesen Entwurf. Die CSV-Exportdateien auf der Festplatte bleiben bestehen.
 
 1. **Paket** · Eine freie ID wie `meine-liga-26`, einen Anzeigenamen und bei Bedarf Beschreibungen in DE, EN und IT eingeben. Englisch dient als Ersatztext. Bestehende Paket-IDs, Deaktivierungsmarker und Spielstandordner sind geschützt.
 2. **Ligen** · Land, Verband, Liganamen, Größe, Auf- und Abstieg und Pokal prüfen. Die drei Ligen mit je 18 oder 20 Vereinen sowie der Vereinspool belegen insgesamt 64 Plätze. Das Umschalten einer Ligagröße verändert die Grenzen zwischen den Ligen. Die Slotreihenfolge bleibt erhalten. Bei einem neuen Verband müssen auch die Verbandsliste und die internationalen Vereine passen.

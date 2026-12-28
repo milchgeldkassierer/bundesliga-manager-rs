@@ -67,6 +67,12 @@ fn target(root: &Path, id: &str) -> Result<PathBuf> {
     Ok(path)
 }
 impl Wizard {
+    pub fn without_template(l:Lang) -> Result<Self> {
+        let mut wizard=Self::new(&Package::fictional()?)?;
+        wizard.source=l.t("Fiktive Basis|Fictional data|Dati di fantasia").to_owned();
+        Ok(wizard)
+    }
+
     pub fn new(template: &Package) -> Result<Self> {
         let mut draft = template.clone();
         draft.prepare_format2()?;

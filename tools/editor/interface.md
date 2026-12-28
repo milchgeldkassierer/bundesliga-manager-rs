@@ -59,6 +59,8 @@ Spiel und Editor lesen den Kopf über `crates/bmp/src/package/compat.rs`. Vor de
 
 ### 2.1.3 Assistent und Kaderersatz
 
+`Package::fictional()` liest `tools/editor/assets/fiktiv-2026.bmpdata` mit `include_bytes!` aus dem Editor. Der reguläre ZIP-Leser und die Versionsprüfung gelten auch für diese Daten. Die Normalisierung auf den aktuellen Container und die Paketvalidierung erfolgen vor dem Öffnen des Assistenten. Beim Wechsel der unterstützten Datenversion die eingebettete Datei zusammen mit dem Lader aktualisieren und `fictional_draft_without_installed_packages` mit einem aktuellen Spielverzeichnis als `BMP_EDITOR_TEST_ROOT` ausführen. Die Datei gehört zum Editor-Build und wird im Windows-Paket nicht als eigene Liga installiert.
+
 `src/studio/wizard.rs` verwaltet eine isolierte Paketkopie. Der Assistent normalisiert die Vorlage, setzt eine neue Identität und übernimmt keine Spielstände. Abschlussprüfung und Kartenvorschau laufen in einer temporären Installation. Ein Wechsel zu früheren Schritten verwirft die Prüffreigabe. Die Ausgabe verwendet `Package::write_copy` mit Kollisionsschutz. Es entsteht kein eigener Dateityp.
 
 `src/studio/tables.rs` trennt das Bearbeiten vorhandener Zeilen vom vollständigen Ersetzen der Spielerlisten. Beim Ersetzen werden zuerst alle CSV-Zeilen nach Slot und Index gruppiert und geprüft. Erst danach wird der neue Entwurf zur Bestätigung angeboten. Der Vertrag von `squads.json` bleibt unverändert. [Spalten und Beispiele](HANDBUCH.md#vollständige-kader-per-csv)

@@ -86,6 +86,9 @@ pub fn has_careers(game_root: &Path, id: &str) -> bool {
 
 pub fn discover_all(game_root: &Path) -> Result<Vec<PackageSummary>> {
     let pkg_dir = game_root.join("data/packages");
+    if !pkg_dir.try_exists()? && game_root.join("data/texts").is_dir() && game_root.join("assets/HD").is_dir(){
+        return Ok(Vec::new());
+    }
     ensure!(pkg_dir.is_dir(), "data/packages nicht gefunden / not found");
     let mut paths = Vec::new();
     for entry in fs::read_dir(&pkg_dir)? {
@@ -183,6 +186,18 @@ impl Package {
     }
     pub fn read_as(source:&Path,path:&Path) -> Result<Self> {
         let original_disk = fs::read(source).with_context(|| path.display().to_string())?;
+        Self::from_bytes(original_disk,path)
+    }
+
+    pub fn fictional() -> Result<Self> {
+        let bytes = include_bytes!("../assets/fiktiv-2026.bmpdata");
+        let mut package = Self::from_bytes(bytes.to_vec(), Path::new("fiktiv-2026.bmpdata"))?;
+        package.prepare_format2()?;
+        package.validate()?;
+        Ok(package)
+    }
+
+    fn from_bytes(original_disk: Vec<u8>, path:&Path) -> Result<Self> {
         let mut zip = ZipArchive::new(Cursor::new(&original_disk))?;
         ensure!(zip.len() <= MAX_ENTRIES, "zu viele Archiveinträge (> 2048)");
 
