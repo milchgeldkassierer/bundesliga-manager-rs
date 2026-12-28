@@ -5,6 +5,7 @@ use bmp_i18n::text_str;
 // 4 and 5 are reserved for dynamic panels and disabled buttons in Cell.
 pub(super) const TITLE: u8 = 6;
 pub(crate) const PORTRAITS: u8 = 7;
+pub(crate) const GALLERY_Y: i16 = 78;
 pub(super) const ORIGINAL_WIDTH: usize = 41 * 4 - 1;
 
 const FACES: [&str; 4] = [
@@ -22,7 +23,7 @@ pub(super) fn portraits(scale: usize) -> sk::Pixmap {
         ORIGINAL_WIDTH as u32
     };
     // Second row for the square new-game slots. The office retains its original crop.
-    let rows = if crate::package::active() { 78 } else { 40 };
+    let rows = if crate::package::active() { GALLERY_Y as u32 + 40 } else { 40 };
     let mut sheet = sk::Pixmap::new(width * s, rows * s).unwrap();
     // The slot blit starts at column 1 and transfers 39 x 40 cells.
     // Keep an opaque inner lip on all four sides, even at fractional window scales.
@@ -36,6 +37,15 @@ pub(super) fn portraits(scale: usize) -> sk::Pixmap {
 pub(super) fn put_face(sheet: &mut sk::Pixmap, s: u32, i: u32, portrait: &sk::Pixmap) {
     let inset = s.div_ceil(3);
     let rows = sheet.height()/s;
+    // Full 40-pixel square for the gallery, independent of the smaller slot crop.
+    if rows >= GALLERY_Y as u32 + 40 {
+        paint(
+            sheet,
+            portrait,
+            [0, 0, portrait.width(), portrait.height()],
+            [i * 41 * s, GALLERY_Y as u32 * s, 40 * s, 40 * s],
+        );
+    }
     if rows > 40 {
         paint(
             sheet,
@@ -309,14 +319,26 @@ fn caption(sheet: &mut sk::Pixmap, label: &str, x: u32, y: u32, s: u32) {
     }
 }
 
-pub(super) fn icons(scale: usize) -> sk::Pixmap {
+// Full button recess including the one-cell rim outside the DOS icon.
+pub(crate) const WEB_Y: usize = 192;
+
+pub(super) fn menu_web(scale: usize) -> sk::Pixmap {
+    let svg = resvg::usvg::Tree::from_str(include_str!("menu_web.svg"), &Default::default()).unwrap();
+    let mut web = sk::Pixmap::new(34 * scale as u32, 25 * scale as u32).unwrap();
+    resvg::render(&svg, sk::Transform::from_scale(scale as f32, scale as f32), &mut web.as_mut());
+    web
+}
+
+pub(super) fn icons(scale: usize, web: &sk::Pixmap) -> sk::Pixmap {
     let sheets = [
         &crate::assets::image("office.webp"),
         &crate::assets::image("actions.webp"),
     ];
     let s = scale as u32;
-    let mut atlas = sk::Pixmap::new(197 * s, 191 * s).unwrap();
+    let mut atlas = sk::Pixmap::new(197 * s, (WEB_Y as u32 + 25) * s).unwrap();
     atlas.fill(sk::Color::from_rgba8(0, 0, 81, 255));
+    atlas.draw_pixmap(0, (WEB_Y * scale) as i32, web.as_ref(),
+        &Default::default(), sk::Transform::identity(), None);
     // i18n: asked LABELS
     for (idx, &label) in LABELS.iter().enumerate() {
         let label = crate::package::profile::icon(idx).unwrap_or_else(|| text_str!(label));

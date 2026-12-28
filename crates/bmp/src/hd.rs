@@ -769,9 +769,11 @@ impl Atlas {
             }
             sheets[id] = Some(image);
         }
-        let icons = office_art::icons(scale);
+        let web = office_art::menu_web(scale);
+        let icons = office_art::icons(scale, &web);
         office_art::angry_manager(&icons, sheets[37].as_mut().unwrap(), scale as u32);
         sheets[3] = Some(icons);
+        sheets[5] = Some(web);
         sheets[office_art::PORTRAITS as usize] = Some(office_art::portraits(scale));
         sheets[office_art::TITLE as usize] = Some(office_art::title(scale));
 
@@ -1148,7 +1150,7 @@ impl View {
         // them until the office is actually shown after selecting a club.
         let package = bmp_game::mod2026::package_index();
         if (needed[3] || needed[5]) && atlas.icon_package != package {
-            atlas.sheets[3] = Some(office_art::icons(s));
+            atlas.sheets[3] = Some(office_art::icons(s, atlas.sheets[5].as_ref().unwrap()));
             atlas.icon_package = package;
         }
         for (id, used) in needed.into_iter().enumerate() {
@@ -1335,14 +1337,17 @@ impl View {
                                 }
                                 bg
                             } else if cell.sheet == 5 {
-                                let web_x = (165 + cell.x as usize % 33) * s + dx;
-                                let web_y = (144 + cell.y as usize % 24) * s + dy;
-                                let web = sheet.pixels()[web_y * sheet.width() as usize + web_x];
-                                let opacity = web.green() as u32;
-                                col.map(|v| {
-                                    ((v as u32 * 3 * (255 - opacity) / 5 + light * opacity) / 255)
-                                        as u8
-                                })
+                                // Composite premultiplied silk and spider over the dimmed icon.
+                                let web = atlas.sheets[5].as_ref().unwrap();
+                                let wx = (1 + cell.x as usize % 33) * s + dx;
+                                let wy = (1 + cell.y as usize % 24) * s + dy;
+                                let p = web.pixels()[wy * web.width() as usize + wx];
+                                let mut rgb = tint([p.red(), p.green(), p.blue()]);
+                                for (dst, src) in rgb.iter_mut().zip(col) {
+                                    let behind = src as u32 * 3 * (255 - p.alpha() as u32) / (5 * 255);
+                                    *dst = dst.saturating_add(behind as u8);
+                                }
+                                rgb
                             } else {
                                 col
                             }

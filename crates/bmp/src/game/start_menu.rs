@@ -18,6 +18,8 @@ use crate::gfx::{
 };
 use crate::host::{Host, LEFT_DOWN, LEFT_UP, RIGHT_DOWN, Run};
 
+mod portraits;
+
 /// Pictures `main` loads before the start menu.
 pub struct Pictures {
     /// `PIC\0.VGA`, manager portrait sheet (`FAR:2f24`).
@@ -168,7 +170,7 @@ impl Screen<'_> {
     }
 
     /// Â§4.2, label 18bc:22ca.
-    fn full_redraw(&mut self, n0: u8, session: &mut Session) -> Run<()> {
+    fn full_redraw(&mut self, n0: u8, session: &mut Session, from_home: bool) -> Run<()> {
         office_show_cached_background(self.host)?;
         let screen = self.host.screen();
         self.blit(self.frame, 0, 0, screen, 5, 0x28, 0x135, 0x41);
@@ -229,6 +231,9 @@ impl Screen<'_> {
         self.blit(screen, 0x11, 0x30, self.strip, 0, 0, 0x11f, 0x26);
         self.refresh_strip()?;
         self.label(3);
+        if from_home {
+            self.back_button();
+        }
         self.host.screen_fade(1)
     }
 
@@ -251,18 +256,16 @@ impl Screen<'_> {
         self.centered(&name, 85, 235, 98, 0, 0xff);
     }
 
-    fn continue_button(&mut self, visible: bool) {
-        let screen = self.host.screen();
-        self.blit(self.frame, 249, 49, screen, 254, 89, 57, 12);
-        if visible {
-            let text = match bmp_i18n::language() {
-                "en" => "NEXT",
-                "it" => "AVANTI",
-                _ => "WEITER",
-            };
-            super::widgets::TextButtons::default().register(self.host, 254, 89, text.as_bytes(), 0x13);
-            self.host.set_font(1);
-        }
+    fn back_button(&mut self) {
+        let lang = bmp_i18n::language();
+        let text = match lang {
+            "en" => "BACK",
+            "it" => "INDIETRO",
+            _ => "ZUR\u{00dc}CK",
+        };
+        let label = bmp_i18n::encode::encode(text, lang, false).0;
+        super::widgets::TextButtons::default().register(self.host, 254, 89, &label, 0x13);
+        self.host.set_font(1);
     }
 
     fn carousel_edges(&mut self, first:usize) {
@@ -482,10 +485,13 @@ impl Screen<'_> {
                     self.blit(screen, 0x8d, 0x30, screen, xl, 0x72, 0x26, 0x26);
                 }
             }
-            // (b) portrait: two clicks swap two portraits.
-            // MOD2026: with the mod's sheet a click chooses the slot's face instead, the
-            // next one on the right half of the portrait and the previous one on the left.
-            if xl < mx && my > 0x97 && my < 0xd2 && mx < xl + 0x29 {
+            // Package games share the same picker in Classic and HD.
+            if crate::package::active() {
+                if (xl..xl + 38).contains(&mx) && (170..210).contains(&my) {
+                    self.pick_face(m, n0)?;
+                    return Ok(());
+                }
+            } else if xl < mx && my > 0x97 && my < 0xd2 && mx < xl + 0x29 {
                 if self.faces != 0 {
                     self.change_face(m, if mx < xl + 0x14 { -1 } else { 1 })?;
                 } else if *pending_swap != 0 {
@@ -991,15 +997,14 @@ fn run_menu(
     let mut result = || -> Run<Option<Box<GameState>>> {
         s.host.screen_fade(0)?;
         s.host.g.palette_load_slot(0, 0x100);
-        s.full_redraw(n0, session)?;
+        s.full_redraw(n0, session, from_home)?;
         let mut pending_swap = 0i16;
-        let mut visible = false;
         loop {
             let ev = s.host.input_poll_mouse()?;
             let (mx,my) = s.host.mouse_xy();
             if from_home {
                 let key = s.host.read_key_nowait();
-                if ev == RIGHT_DOWN {
+                if ev == LEFT_DOWN && (254..311).contains(&mx) && (89..101).contains(&my) {
                     s.host.input_wait_release()?;
                     // Face selection modifies the shared portrait sheet in place.
                     let original = s.host.picture(0)?;
@@ -1008,9 +1013,7 @@ fn run_menu(
                     back = true;
                     return Ok(None);
                 }
-                if visible && (key == 13 || (ev == LEFT_DOWN
-                    && (254..311).contains(&mx) && (89..101).contains(&my)))
-                {
+                if (ev == RIGHT_DOWN || key == 13) && s.ready() {
                     s.host.input_wait_release()?;
                     return Ok(None);
                 }
@@ -1028,9 +1031,8 @@ fn run_menu(
                 {
                     return Ok(Some(state));
                 }
-                s.full_redraw(n0, session)?;
+                s.full_redraw(n0, session, from_home)?;
                 (pos,center) = (0,3);
-                if visible { s.continue_button(true); }
                 continue;
             }
             if my > 0x2e && my < 0x69 && (!from_home || my < 88) {
@@ -1042,10 +1044,6 @@ fn run_menu(
                 }
             }
             s.slot_clicks(n0, mx, my, center, &mut pending_swap)?;
-            if from_home && visible != s.ready() {
-                visible = s.ready();
-                s.continue_button(visible);
-            }
         }
     };
     let result = result();

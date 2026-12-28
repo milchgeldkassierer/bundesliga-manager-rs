@@ -1,6 +1,8 @@
 //! "Spielstand Laden": the file selector and loading a `.MAN` save game.
 //! Spec: `docs/re/logic/stats.md` §5.2 and the call traces of 422b:120c / 422b:2bbe.
 
+mod preview;
+
 use std::path::{Path, PathBuf};
 
 use bmp_formats::font::{decode_cp437, encode_cp437};
@@ -278,7 +280,7 @@ pub fn file_selector(
         0x10c,
         0xc1,
         0,
-        0x22 + i16::from(icon),
+        if crate::package::active() { 0x22 } else { 0x22 + i16::from(icon) },
         false,
         8,
     );
@@ -324,7 +326,22 @@ pub fn file_selector(
             let shown = fitting(g, rp, &name, NAME_WIDTH);
             ui_draw_text_at(g, rp, shown, 0x3f, 0xb4, 1);
         }
+        let dir = saves.path(&data);
         'page: loop {
+            let mut preview = preview::Preview::default();
+            if crate::package::active() {
+                let visible = files
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, f)| (first..first + PAGE).contains(&(dirs.len() + i)) && is_save_name(f))
+                    .map(|(_, f)| f.as_slice());
+                let initial = visible.clone().find(|&f| f == name).or_else(|| visible.into_iter().next());
+                if initial.is_some() {
+                    preview.select(host, &dir, initial);
+                } else {
+                    preview.draw(host);
+                }
+            }
             let mut hl_row: i16 = -1;
             let mut hl_col: i16 = -1;
             ui_fill_rect(&mut host.g, &mut host.rp, 0xd2, 0xaf, 0xf2, 0xb5, 8);
@@ -390,6 +407,25 @@ pub fn file_selector(
                 }
                 Gfx::rastport_set_draw_mode(&mut host.rp, 0);
                 let (px, py) = host.mouse_xy();
+                if crate::package::active() {
+                    if hl_row >= 0 {
+                        let idx = first + (hl_col * 18 + hl_row) as usize;
+                        if let Some(file) = idx.checked_sub(dirs.len()).and_then(|i| files.get(i))
+                            && is_save_name(file)
+                        {
+                            // Right click confirms a save, never an overwrite. The
+                            // empty area of the browser still advances the page.
+                            if icon == 1 && ev == RIGHT_DOWN {
+                                host.input_wait_release()?;
+                                return Ok(file.clone());
+                            }
+                            preview.select(host, &dir, Some(file));
+                        }
+                    }
+                    if ev == LEFT_DOWN {
+                        preview.cycle(host, px, py);
+                    }
+                }
                 let cancel = Ui::hit_test_buttons(&[cancel_rect], 1, px, py, None);
                 if v < 0xa5 && ev == RIGHT_DOWN && dirs.len() + files.len() > PAGE {
                     first += PAGE;

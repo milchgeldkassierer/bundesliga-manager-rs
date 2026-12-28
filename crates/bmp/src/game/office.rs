@@ -124,6 +124,29 @@ fn graphics_slot(menu:i16,slot:i16,mod2026:bool)->bool {
     mod2026 && menu==5 && slot==7
 }
 
+// The HD button well extends one cell beyond the DOS sprite on all sides.
+// Disabled actions keep the icon under the transparent silk in the centre.
+fn menu_web(host: &mut Host, x: i16, y: i16, disabled: bool) {
+    let screen = host.screen();
+    let mut web = |u: i16, v: i16, w: i16, h: i16| {
+        host.g.hd_region(screen, [x + 8 + u, y + 8 + v, w, h], |dx, dy| {
+            crate::hd::Cell::asset(
+                3,
+                (u + dx) as usize,
+                crate::hd::office_art::WEB_Y + (v + dy) as usize,
+            )
+        });
+    };
+    if disabled {
+        web(0, 0, 34, 1);
+        web(0, 1, 1, 23);
+        web(33, 1, 1, 23);
+        web(0, 24, 34, 1);
+    } else {
+        web(0, 0, 34, 25);
+    }
+}
+
 /// MOD2026: the button code of entry `cnt` of main icon `si`'s submenu when it is one of the
 /// mod's own entries. Their buttons are in an eighth row of the icon sheet; `rows` is the
 /// number of rows the loaded sheet has. Mod data built before that row existed shows the
@@ -773,11 +796,14 @@ pub fn office_menu_dispatcher(
                         .1;
                     if graphics_slot(si, col * 3 + row + 1, host.mod2026) {
                         super::graphics::icon(host, x + 9, y + 9);
+                    } else if cnt == 0x63 {
+                        menu_web(host, x, y, false);
                     }
                     rects[(col * 3 + row) as usize] = r;
                     if cnt != 0x63 && sub_icon_disabled(state, cur, si, cnt + 1) {
                         host.ui
                             .draw_button(&mut host.g, &mut host.rp, x, y, 0, 0x4029, false, 8);
+                        menu_web(host, x, y, true);
                     }
                     if cnt != 0x63 && sub_count(si, host.mod2026) - 1 > cnt {
                         cnt += 1;

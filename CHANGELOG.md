@@ -4,6 +4,9 @@
 
 [Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
 
+- In Classic und HD zeigt ein Klick auf den Managerkopf bei **Neues Spiel** alle Porträts des Pakets. Esc oder Rechtsklick schließt die Auswahl. **Zurück** führt ins Hauptmenü, ein Rechtsklick bei vollständiger Vereinswahl zur Levelauswahl.
+- Die Spielstandvorschau zeigt Wappen, Verein, Manager, Saison, Liga und Tabellenplatz. Bei mehreren Managern wechselt ein Klick auf die Vorschau den angezeigten Manager. Im Ladedialog des Hauptmenüs lädt ein Rechtsklick auf eine MAN-Datei den Spielstand direkt.
+- Die HD-Menüs zeigen größere Spinnweben bis an die innere Rahmenecke und eine kleine Spinne am Faden.
 - BMP2026Eddi legt im Saisonwechsel-Assistenten neue Pakete für die Folgesaison an. Die Abschlusstabellen lassen sich manuell oder per CSV erfassen. Auf- und Abstieg folgen den Paketregeln und gewählten Relegationssiegern. Die Vorschau enthält alle Ligen und den Pool. Der Entwurf unterstützt Transfers und wird vor dem Export durch das Spiel geprüft.
 - Für neue moderne Karrieren und die Altersberechnung verwenden Spiel und Editor das Paketjahr aus `competitions.json` (2026 bis 2099). Die bisherige Saison und der historische Start bleiben erhalten. Die Matchberechnung bleibt unverändert.
 - Im Stadioneditor und in der Vereinsvorschau zeichnet der Pixel-HD-Renderer die echten Stadionprofile einschließlich Dach, Tribünen und Banden. Die zwölf Ausbauansichten verwenden den Bildausschnitt und das Seitenverhältnis des Spiels. Die Classic-Zuordnung berücksichtigt Größe und Zustand.
