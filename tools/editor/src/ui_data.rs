@@ -334,6 +334,7 @@ pub fn clubs_and_leagues_tab(
     state: &mut DataUiState,
 ) -> Result<DataAction> {
     let mut action = DataAction::None;
+    let year=pkg.start_year();
     let has_save = crate::packages::has_careers(game_root, pkg.id());
     if has_save && pkg.structural_change {
         ui.colored_label(
@@ -482,7 +483,7 @@ pub fn clubs_and_leagues_tab(
                                     .as_u64()
                                     .map(|v| v as u8)
                                     .or_else(|| {
-                                        p["birth_date"].as_str().and_then(age_from_birth_date)
+                                        p["birth_date"].as_str().and_then(|date|age_from_birth_date(date, year))
                                     })
                                     .unwrap_or(24);
                                 let mv = p["market_value_eur"].as_u64().unwrap_or(1_000_000);
@@ -757,7 +758,7 @@ pub fn clubs_and_leagues_tab(
                                                             .or_else(|| {
                                                                 p["birth_date"]
                                                                     .as_str()
-                                                                    .and_then(age_from_birth_date)
+                                                                    .and_then(|date|age_from_birth_date(date, year))
                                                             })
                                                             .unwrap_or(24);
                                                         if ui
@@ -770,7 +771,7 @@ pub fn clubs_and_leagues_tab(
                                                         {
                                                             let existing_bd = p["birth_date"].as_str().map(str::to_owned);
                                                             p["age"] = json!(age);
-                                                            p["birth_date"] = json!(birth_date_for_age(age, existing_bd.as_deref()));
+                                                            p["birth_date"] = json!(birth_date_for_age(age, existing_bd.as_deref(), year));
                                                         }
 
                                                         // Market Value (€)
@@ -982,6 +983,7 @@ pub fn clubs_and_leagues_tab(
 }
 
 pub fn squads_tab(ui: &mut Ui, lang: Lang, pkg: &mut Package, state: &mut DataUiState) -> Result<()> {
+    let year=pkg.start_year();
     let clubs = pkg.json("clubs.json")?;
     let mut squads = pkg.json("squads.json")?;
     let before = squads.clone();
@@ -1070,12 +1072,12 @@ pub fn squads_tab(ui: &mut Ui, lang: Lang, pkg: &mut Package, state: &mut DataUi
                         let mut age = p["age"]
                             .as_u64()
                             .and_then(|v| u8::try_from(v).ok())
-                            .or_else(|| age_from_birth_date(&cur_bd))
+                            .or_else(|| age_from_birth_date(&cur_bd,year))
                             .unwrap_or(25);
                         ui.horizontal(|ui| {
                             ui.label(lang.t("Alter|Age|Età"));
                             if ui.add(egui::DragValue::new(&mut age).range(16..=45)).changed() {
-                                let new_bd = birth_date_for_age(age, Some(&cur_bd));
+                                let new_bd = birth_date_for_age(age, Some(&cur_bd), year);
                                 p["birth_date"] = json!(new_bd);
                                 p["age"] = json!(age);
                             }

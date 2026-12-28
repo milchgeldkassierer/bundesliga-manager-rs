@@ -4,6 +4,8 @@
 
 [Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
 
+- BMP2026Eddi legt im Saisonwechsel-Assistenten neue Pakete für die Folgesaison an. Die Abschlusstabellen lassen sich manuell oder per CSV erfassen. Auf- und Abstieg folgen den Paketregeln und gewählten Relegationssiegern. Die Vorschau enthält alle Ligen und den Pool. Der Entwurf unterstützt Transfers und wird vor dem Export durch das Spiel geprüft.
+- Für neue moderne Karrieren und die Altersberechnung verwenden Spiel und Editor das Paketjahr aus `competitions.json` (2026 bis 2099). Die bisherige Saison und der historische Start bleiben erhalten. Die Matchberechnung bleibt unverändert.
 - Im Stadioneditor und in der Vereinsvorschau zeichnet der Pixel-HD-Renderer die echten Stadionprofile einschließlich Dach, Tribünen und Banden. Die zwölf Ausbauansichten verwenden den Bildausschnitt und das Seitenverhältnis des Spiels. Die Classic-Zuordnung berücksichtigt Größe und Zustand.
 - Der Szeneneditor zeigt eine grafische Zeitleiste, anklickbare Einzelbilder, Lauf- und Ballwege, halbtransparente Nachbarbilder und Sprung- und Kontaktmarkierungen. Die Poolprüfung vergleicht Bildfolgen und Ballwege. Die Vorschau verwendet die Vereine und Stadionprofile des gewählten Pakets.
 - Korrigiert wurden die gespiegelte Kamera im Editor, die Zuordnung der Trikotfarben, das Laden indizierter Classic-Grafiken und das Verschieben von Tonmarken. Reines Durchblättern markiert keine Änderungen. Eine fehlende Classic-Quelle öffnet nicht mehr versehentlich das allgemeine Archiv.

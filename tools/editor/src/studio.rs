@@ -142,6 +142,21 @@ pub fn swap(p: &mut Package, a: usize, b: usize) -> Result<()> {
     if a == b {
         return Ok(());
     }
+    let mut order = std::array::from_fn(|i| i);
+    order.swap(a, b);
+    reorder(p, &order)
+}
+
+// order[new slot] = previous slot. Move every linked resource exactly once.
+fn reorder(p: &mut Package, order: &[usize; 64]) -> Result<()> {
+    let mut dest = [usize::MAX; 64];
+    for (new, &old) in order.iter().enumerate() {
+        ensure!(
+            old < 64 && dest[old] == usize::MAX,
+            "Ungültige Vereinsreihenfolge"
+        );
+        dest[old] = new;
+    }
     let mut q = p.clone();
     for key in ["clubs.json", "squads.json", "kits.json", "strength.json"] {
         if key == "strength.json" && !q.entries.contains_key(key) {
@@ -150,9 +165,10 @@ pub fn swap(p: &mut Package, a: usize, b: usize) -> Result<()> {
         let mut v = q.json(key)?;
         let rows = array(&mut v)?;
         ensure!(rows.len() >= 64, "{key}");
-        rows.swap(a, b);
-        if key != "strength.json" {
-            for i in [a, b] {
+        let mut old: Vec<_> = rows[..64].iter_mut().map(Value::take).collect();
+        for (i, &j) in order.iter().enumerate() {
+            rows[i] = old[j].take();
+            if key != "strength.json" {
                 ensure!(rows[i].is_object(), "{key}");
                 rows[i]["slot"] = json!(i);
                 if key == "clubs.json" {
@@ -165,31 +181,33 @@ pub fn swap(p: &mut Package, a: usize, b: usize) -> Result<()> {
     }
     if p.manifest["source"] == "classic" {
         for ext in ["png", "vga"] {
-            let x = format!("crests/{}.{ext}", 80 + a);
-            let y = format!("crests/{}.{ext}", 80 + b);
-            let old = q.entries.remove(&x);
-            if let Some(v) = q.entries.remove(&y) {
-                q.entries.insert(x, v);
-            }
-            if let Some(v) = old {
-                q.entries.insert(y, v);
+            let old: Vec<_> = (80..144)
+                .map(|id| q.entries.remove(&format!("crests/{id}.{ext}")))
+                .collect();
+            for (i, file) in old.into_iter().enumerate() {
+                if let Some(bytes) = file {
+                    q.entries
+                        .insert(format!("crests/{}.{ext}", 80 + dest[i]), bytes);
+                }
             }
         }
     } else {
         let mut files = read_zip_entries(q.entries.get("Wappen.zip").context("Wappen.zip")?)?;
         let mut info: Value = serde_json::from_slice(files.get("info.json").context("info.json")?)?;
         let rows = array(&mut info["clubs"])?;
-        let mut moves = vec![];
-        let ia = rows
-            .iter()
-            .position(|r| r["id"] == a)
-            .context("Wappen-ID")?;
-        let ib = rows
-            .iter()
-            .position(|r| r["id"] == b)
-            .context("Wappen-ID")?;
-        for (idx, j) in [(ia, b), (ib, a)] {
-            let r = &mut rows[idx];
+        let mut moves = Vec::new();
+        let mut seen = [false; 64];
+        for r in rows.iter_mut() {
+            let old = r["id"].as_u64().context("Wappen-ID")? as usize;
+            if old >= 64 {
+                continue;
+            }
+            ensure!(!seen[old], "Wappen-ID {old}");
+            seen[old] = true;
+            let j = dest[old];
+            if j == old {
+                continue;
+            }
             let from = r["file"].as_str().context("file")?;
             let to = format!(
                 "clubs/{j:03}.{}",
@@ -199,20 +217,22 @@ pub fn swap(p: &mut Package, a: usize, b: usize) -> Result<()> {
             r["id"] = json!(j);
             r["file"] = json!(to);
         }
+        ensure!(seen.iter().all(|v| *v), "Wappen fehlen");
         rows.sort_by_key(|r| r["id"].as_u64());
         files.extend(moves);
         files.insert("info.json".into(), serde_json::to_vec(&info)?);
         q.entries
             .insert("Wappen.zip".into(), write_zip_bytes(&files)?);
     }
-    if let Some(raw) = q.entries.get_mut("Stadien.zip") {
+    if let Some(raw) = q.manifest["stadiums"]
+        .as_str()
+        .and_then(|k| q.entries.get_mut(k))
+    {
         let mut files = read_zip_entries(raw)?;
         let mut info: Value = serde_json::from_slice(files.get("info.json").context("info.json")?)?;
         for r in array(&mut info["clubs"])? {
-            if r["club_id"] == a {
-                r["club_id"] = json!(b)
-            } else if r["club_id"] == b {
-                r["club_id"] = json!(a)
+            if let Some(id @ 0..=63) = r["club_id"].as_u64() {
+                r["club_id"] = json!(dest[id as usize]);
             }
         }
         files.insert("info.json".into(), serde_json::to_vec(&info)?);
@@ -236,7 +256,7 @@ fn players(s: &Value, i: usize) -> &[Value] {
         .map(Vec::as_slice)
         .unwrap_or_default()
 }
-fn stats(s: &Value, i: usize) -> String {
+fn stats(s: &Value, i: usize, year: u16) -> String {
     let ps = players(s, i);
     let avg = |v: Vec<u32>| {
         if v.is_empty() {
@@ -251,7 +271,7 @@ fn stats(s: &Value, i: usize) -> String {
             p["age"]
                 .as_u64()
                 .map(|n| n as u32)
-                .or_else(|| age_from_birth_date(text(&p["birth_date"])).map(u32::from))
+                .or_else(|| age_from_birth_date(text(&p["birth_date"]), year).map(u32::from))
         })
         .collect());
     let skill = avg(ps
@@ -522,7 +542,7 @@ impl Studio {
                 };
                 choose(ui, c, id, side);
                 let i = *id;
-                ui.label(stats(&s, i));
+                ui.label(stats(&s, i, p.start_year()));
                 let target =
                     ui.dnd_drop_zone::<(usize, usize), _>(egui::Frame::group(ui.style()), |ui| {
                         ui.set_min_width((ui.available_width() - 5.).max(60.));
@@ -701,7 +721,7 @@ impl Studio {
             }
             ui.vertical(|ui| {
                 ui.heading(text(&c[i]["name"]));
-                ui.label(stats(&s, i));
+                ui.label(stats(&s, i, p.start_year()));
                 ui.label(format!(
                     "{} · {} · #{}",
                     text(&c[i]["stadium"]["name"]),

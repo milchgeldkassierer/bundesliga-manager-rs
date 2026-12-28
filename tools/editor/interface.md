@@ -51,7 +51,13 @@ Spiel und Editor lesen den Kopf über `crates/bmp/src/package/compat.rs`. Vor de
 
 `BMP2026Eddi.exe --workshop` öffnet die Werkstatt. Die temporäre Installation übernimmt die Spielbinärdatei und SDL2 neben dem Editor, die gemeinsamen HD-Ressourcen, Texte und den aktuellen Entwurf. Die Paketprüfung verwendet `poc-check <id>`, der Testlauf `poc-run <id>`. Die Erweiterung `poc-check <id> --card <maske> "<titel>" wide` schreibt eine neue `editor-card.png` mit 1280 × 720 Pixeln. Für 960 × 720 den letzten Parameter weglassen. Die Masken 0, 1, 2, 4, 8, 16 und 28 stehen für Liga, Meister, nationalen Pokal, Champions League, Conference League, Europa League und die drei internationalen Pokale zusammen. Die Relegationsvorschau verwendet die Ligakarte mit eigener Beschriftung.
 
-### 2.1.2 Assistent und Kaderersatz
+### 2.1.2 Saisonwechsel
+
+`src/studio/wizard/season.rs` sortiert die bisherigen Slots nach Liga und Rang. Jede bestätigte Ligagrenze tauscht die direkte Zahl der Auf- und Absteiger plus gegebenenfalls den Relegationssieger. Die neue Slotfolge entsteht gleichzeitig für alle Ligen. `studio::reorder` führt diese Permutation in einer Kopie für Vereine, Kader, Trikots, Wappen, optionale Stärkedaten und Stadion-IDs aus. Internationale Slots bleiben bestehen.
+
+`competitions.startYear` wird pro Paket geladen. Der moderne Karrierestart und das Alter am 1. Juli beziehen sich auf dieses Jahr. `poc-check` gibt `startYear` und `age0` für die Kontrolle des ersten Spielerplatzes aus. Das CSV-Format für die Eingabe ist im [Handbuch](HANDBUCH.md#14-saisonwechsel) erläutert.
+
+### 2.1.3 Assistent und Kaderersatz
 
 `src/studio/wizard.rs` verwaltet eine isolierte Paketkopie. Der Assistent normalisiert die Vorlage, setzt eine neue Identität und übernimmt keine Spielstände. Abschlussprüfung und Kartenvorschau laufen in einer temporären Installation. Ein Wechsel zu früheren Schritten verwirft die Prüffreigabe. Die Ausgabe verwendet `Package::write_copy` mit Kollisionsschutz. Es entsteht kein eigener Dateityp.
 

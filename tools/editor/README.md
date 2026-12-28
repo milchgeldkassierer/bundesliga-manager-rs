@@ -4,6 +4,10 @@
 
 Paket-, Kader-, Grafik-, Stadion- und Szeneneditor für **Bundesliga Manager Professional 2.0** (`bmp-data/2` & `bmp-assets/2`).
 
+## Saisonwechsel
+
+Unter **Pakete → Saisonwechsel** eine Folgesaison mit Abschlusstabellen, CSV-Import, Auf- und Abstieg und Relegation vorbereiten. Anschließend Transfers bearbeiten und die Kopie mit dem Spiel prüfen. Siehe [Anleitung und CSV](HANDBUCH.md#14-saisonwechsel).
+
 ## Paket-Assistent
 
 Unter **Pakete** die Vorlage öffnen und **Neues Paket mit Assistent** wählen. Der [Assistent](HANDBUCH.md#13-paket-assistent) führt in sechs Schritten durch die Erstellung. [Komplette Kader](HANDBUCH.md#vollständige-kader-per-csv) lassen sich für einzelne Vereine oder alle 64 Slots per CSV ersetzen. Der Paketlader prüft den Entwurf vor der Installation.

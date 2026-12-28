@@ -61,16 +61,19 @@ const MARKET_SKILLS: [(u32, u8); 13] = [
     (200_000_000, 97),
 ];
 
-/// The day a new mod game counts the players' ages on (year, month, day): the first day of
-/// the season 2026/27.
-const AGE_DATE: (u16, u8, u8) = (2026, 7, 1);
+/// Supported first seasons of modern data packages.
+pub const PACKAGE_YEARS: std::ops::RangeInclusive<u16> = 2026..=2099;
+
+pub fn package_start_year() -> u16 {
+    PACKAGE.get().map_or(crate::newgame::MOD2026_START_YEAR, |d| d.start_year)
+}
 
 /// What a new mod game takes from the mod's squads, by club (the order of
 /// `docs/mod2026/data/clubs.json`, which is the club's crest number) and MANA.DAT name slot.
 struct SquadFacts {
     /// The market value in euros; 0 where the squad has no player or he has no value.
     values: [[u32; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
-    /// The age in years on [`AGE_DATE`]; 0 where the squad has no player.
+    /// The age in years on July 1 of the package year; 0 where the squad has no player.
     ages: [[u8; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
     /// The name field of MANA.DAT; empty where the squad has no player.
     names: [[[u8; PLAYER_NAME_LEN]; PLAYERS_PER_CLUB]; GERMAN_CLUB_COUNT],
@@ -80,6 +83,7 @@ struct SquadFacts {
 
 // A package is selected once, before the first career or any facts cache.
 struct Dataset {
+    start_year: u16,
     layout: crate::league_layout::LeagueLayout,
     clubs: Vec<Value>,
     squads: Vec<Value>,
@@ -144,6 +148,12 @@ pub fn activate_dataset(
     let clubs = dataset(clubs, "clubs.json")?;
     let squads = dataset(squads, "squads.json")?;
     let layout = competitions::parse(profile, &clubs)?;
+    let spec: Value = serde_json::from_str(profile).map_err(|e| e.to_string())?;
+    let start_year = match spec.get("startYear") {
+        None => crate::newgame::MOD2026_START_YEAR,
+        Some(year) => year.as_u64().and_then(|n| u16::try_from(n).ok())
+            .filter(|n| PACKAGE_YEARS.contains(n)).ok_or("invalid startYear")?,
+    };
     let mut mana =
         ManaDat::parse(&vec![0; bmp_formats::mana::FILE_SIZE]).map_err(|e| e.to_string())?;
     write_dataset(&mut mana, &clubs, &squads, foreign, &layout)?;
@@ -178,6 +188,7 @@ pub fn activate_dataset(
     };
     PACKAGE
         .set(Dataset {
+            start_year,
             layout,
             clubs,
             squads,
@@ -224,7 +235,7 @@ fn squad_facts() -> &'static SquadFacts {
                     .or_else(|| {
                         player["birth_date"]
                             .as_str()
-                            .and_then(|date| age_on(date, AGE_DATE))
+                            .and_then(|date| age_on(date, (package_start_year(), 7, 1)))
                     })
                     .unwrap_or(0);
                 facts.names[club][slot] = player["name"]
@@ -303,7 +314,7 @@ pub fn stadium_capacity(identity: u8) -> Option<u32> {
     (capacity != 0).then_some(capacity)
 }
 
-/// The real age on the first day of the season 2026/27 ([`AGE_DATE`]) of the player of
+/// The real age on July 1 of the package year of the player of
 /// MANA.DAT name slot `slot` of the club with crest number `identity`; `None` where the
 /// mod's squads have no such player.
 pub fn real_age(identity: u8, slot: usize) -> Option<u8> {

@@ -570,10 +570,10 @@ fn apply_game_options(state: &mut GameState, rt: &mut Runtime, options: &GameOpt
     if rt.modern_start {
         state.start_year = MODERN_START_YEAR;
     }
-    // MOD2026: a mod game's modern start is season 2026/27; "Histor. Start" keeps the
+    // MOD2026: a modern start uses the package year; "Histor. Start" keeps the
     // original's 1963/64 with the mod's clubs and rules (owner decision 2026-10-25).
     if rt.mod2026 && rt.modern_start {
-        state.start_year = MOD2026_START_YEAR;
+        state.start_year = crate::mod2026::package_start_year();
     }
     state.level = options.difficulty();
 }

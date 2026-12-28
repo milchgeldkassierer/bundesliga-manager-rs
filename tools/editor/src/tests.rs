@@ -27,11 +27,11 @@ fn trilingual_keys_have_three_languages() {
 
 #[test]
 fn age_and_foot_helpers_work() {
-    assert_eq!(age_from_birth_date("2000-06-15"), Some(26));
-    assert_eq!(age_from_birth_date("2000-07-02"), Some(25));
-    let bd = birth_date_for_age(22, Some("1999-03-10"));
+    assert_eq!(age_from_birth_date("2000-06-15", 2026), Some(26));
+    assert_eq!(age_from_birth_date("2000-07-02", 2026), Some(25));
+    let bd = birth_date_for_age(22, Some("1999-03-10"), 2026);
     assert_eq!(bd, "2004-03-10");
-    assert_eq!(age_from_birth_date(&bd), Some(22));
+    assert_eq!(age_from_birth_date(&bd, 2026), Some(22));
     assert!(market_value_to_skill(100_000_000) >= 90);
     assert!(valid_id("premier-league-26"));
     assert!(!valid_id("Bad_ID!"));
@@ -123,7 +123,7 @@ fn real_packages_roundtrip_copy_enable_disable_portraits_crests_and_poc_check() 
         let mut edit_pkg = Package::open(&dst)?;
         let mut sq = edit_pkg.json("squads.json")?;
         sq[0]["players"][0]["foot"] = json!("L+R");
-        sq[0]["players"][0]["birth_date"] = json!(birth_date_for_age(24, None));
+        sq[0]["players"][0]["birth_date"] = json!(birth_date_for_age(24, None, 2026));
         edit_pkg.set_json("squads.json", &sq)?;
 
         let sample_portrait = RgbaImage::from_pixel(64, 64, Rgba([40, 90, 160, 255]));

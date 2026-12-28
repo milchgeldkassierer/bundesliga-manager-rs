@@ -219,3 +219,33 @@ slot;index;name;position;market_value_eur;birth_date;age;foot
 - `position` akzeptiert TW, AB, MF und ST. `foot` akzeptiert L, R und L+R. Der Marktwert ist ein nichtnegativer ganzzahliger Eurobetrag ohne Tausendertrennzeichen. Geburtsdatum im Format JJJJ-MM-TT, optional festes Alter 15–55. Ein festes Alter hat Vorrang.
 - Im Ersatzmodus übernehmen leere optionale Felder keine Werte des Vorgängers. Die CSV ersetzt die Spielerobjekte vollständig. Bei veränderten Kadern entfernt der Editor die überholten Quellen- und Abrufangaben am Kader.
 - Fehlerhafte Nummerierungen, unbekannte Spalten, ungültige Daten oder zu große Kader verhindern die Übernahme der gesamten Datei. Fehlende Positionsangaben sind erlaubt. Vor dem Export insbesondere den Torwart und die Reihenfolge prüfen.
+
+## 14. Saisonwechsel
+
+Mit **Pakete → Saisonwechsel** erstellst du aus einer gespeicherten Vorlage das Datenpaket für die folgende Spielzeit. Aus Bundesliga 26-27 wird beispielsweise Bundesliga 27-28 mit der ID `bundesliga-27-28`. Ein vorhandenes Paket oder ein Spielstandordner mit derselben ID verhindert das Anlegen. Ändere in diesem Fall die vorgeschlagene ID. Der Assistent liest keine Karrieren und überschreibt die Vorlage nicht.
+
+### Abschlusstabellen vorbereiten
+
+1. Öffne das Paket, in dem die Vereine zu Beginn der abgeschlossenen Saison gespielt haben. Speichere vorher offene Änderungen.
+2. Prüfe jede der drei Ligen und den Pool. Die Liste beginnt in der Startreihenfolge des Pakets. Mit ↑ und ↓ verschiebst du einen Verein um einen Platz. Über das Auswahlfeld springst du direkt zum Zielrang. Im Pool kommen die gewünschten Aufsteiger nach oben.
+3. Alternativ speichere die **CSV-Vorlage**. Trage die Endplätze und optional die Bilanzen ein. Importiere die vollständige Tabelle über **Abschlusstabelle einlesen**.
+4. Bestätige jede Liste über **Reihenfolge geprüft**. Grün markiert direkte Aufstiegsplätze, Rot direkte Abstiegsplätze und R die Teilnehmer der Relegation.
+5. Wähle unter **Relegation & Vorschau** je Paarung den Sieger. Prüfe alle vier Spalten. Nur bei einem Sieg des unterklassigen Vereins wechseln beide die Liga. Änderungen an einer Tabelle setzen betroffene Entscheidungen zurück.
+6. **Saisonentwurf erstellen** übernimmt die neue Einteilung. Der Entwurf enthält die ursprünglichen Kader, Trikots, Wappen und Stadionzuordnungen der Vereine. Bei Spielern mit Geburtsdatum zählt der 1. Juli des neuen Startjahrs. Ein fest eingetragenes Alter erhöht sich um eins. Bei einem festen Wert von 55 ist vorher eine Kaderkorrektur nötig.
+7. Prüfe Paketname, ID und Beschreibungen. In **Daten & CSV → Transfers** kannst du Spieler suchen, wechseln oder tauschen. Prüfe vor dem Export insbesondere die internationalen Starter und die Kader. Europapokalqualifikation, tatsächliche Transfers und neue Saisonergebnisse werden nicht simuliert.
+8. Lass den Entwurf unter **Abschluss** durch das Spiel prüfen. Erst nach bestandener Prüfung kannst du ihn als eigenes Paket installieren. Wenn die Einteilung falsch ist, verwirf den Entwurf und starte mit der gespeicherten CSV erneut.
+
+### CSV für die Abschlusstabellen
+
+UTF-8 mit Semikolon als Trennzeichen. Eine Datei enthält alle 64 Vereine, einschließlich Pool. Die Spaltenüberschrift muss der Vorlage entsprechen.
+
+```csv
+season;slot;club;rank;wins;draws;losses;goals_for;goals_against
+2026;0;FC BAYERN MÜNCHEN;1;22;6;6;80;36
+```
+
+Die Beispielzeile ist fiktiv. Die Spalten `season`, `slot` und `club` identifizieren die Ausgangssaison und den Verein. Jeder Platz `rank` wird pro Liga genau einmal vergeben. Der Rang entscheidet auch bei Punktgleichheit. Der Assistent berechnet keine Tie-Breaker.
+
+Die letzten fünf Felder bleiben entweder gemeinsam leer oder enthalten Siege, Unentschieden, Niederlagen, Tore und Gegentore. Für 18 Vereine müssen die Spiele 34 ergeben, für 20 Vereine 38. Der Pool hat keine vorgegebene Spielzahl. Bei leeren Feldern bleiben bisherige Ergebnisse und Tore des Vereins erhalten. Diese können die Startstärke beeinflussen. Kontrolliere die angezeigte Anzahl fehlender Bilanzen.
+
+Ein fehlerhafter Import lässt den letzten gültigen Tabellenstand unangetastet. Nutze das zur Vorlage passende CSV. Die Nummern eines Vereins ändern sich beim Saisonwechsel.

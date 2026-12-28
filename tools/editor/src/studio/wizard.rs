@@ -1,5 +1,6 @@
 //! Detached package draft. Nothing is installed until the verified copy is committed.
 use super::*;
+mod season;
 #[cfg(test)]
 mod tests;
 use crate::{
@@ -24,6 +25,8 @@ const STEPS: [&str; 6] = [
     "Abschluss|Finish|Conferma",
 ];
 pub struct Wizard {
+    season: Option<season::Season>,
+    transfers: bool,
     draft: Package,
     source: String,
     id: String,
@@ -72,6 +75,8 @@ impl Wizard {
         studio.start(&draft);
         studio.csv_idx = 1;
         Ok(Self {
+            season: None,
+            transfers: false,
             draft,
             source: template.name().to_owned(),
             id: String::new(),
@@ -139,6 +144,11 @@ impl Wizard {
             });
         ui.label(l.t("Beschreibung optional · Englisch dient als Ersatztext.|Description optional · English is the fallback.|Descrizione facoltativa · Inglese come alternativa."));
         ui.label(l.t("Freie ID mit Kleinbuchstaben, Zahlen und Bindestrichen, z. B. meine-liga-26.|Use a new ID with lower-case letters, digits and hyphens, e.g. my-league-26.|ID nuovo con minuscole, numeri e trattini, es. lega-26."));
+        ui.strong(format!(
+            "{} · {}",
+            l.t("Startjahr|Start year|Anno iniziale"),
+            self.draft.start_year()
+        ));
         let path = self.identify(root)?;
         ui.colored_label(theme::HD_GOLD, path.display().to_string());
         Ok(())
@@ -225,6 +235,21 @@ impl Wizard {
         d: &mut DialogManager,
         done: &mut Option<DialogResult>,
     ) -> Result<Outcome> {
+        if let Some(plan) = &mut self.season {
+            if done.is_some() {
+                self.err.clear();
+            }
+            if plan.screen(ui, l, d, done)? {
+                self.draft = plan.apply(&self.draft)?;
+                self.studio.start(&self.draft);
+                self.studio.csv_idx = 1;
+                self.season = None;
+                self.transfers = true;
+                self.err.clear();
+                ui.ctx().request_repaint();
+            }
+            return Ok(Outcome::Stay);
+        }
         if done.as_ref().is_some_and(|r|matches!(&r.kind,DialogKind::SaveFile{tag}|DialogKind::PickFile{tag,..} if tag.starts_with("studio_"))){
  self.err.clear();self.studio.receive(&mut self.draft,done.take().unwrap(),l)?;
  }
@@ -249,6 +274,29 @@ impl Wizard {
                 }
             }
             2 => {
+                ui.horizontal(|ui| {
+                    ui.selectable_value(
+                        &mut self.transfers,
+                        true,
+                        l.t("Transfers|Transfers|Trasferimenti"),
+                    );
+                    ui.selectable_value(
+                        &mut self.transfers,
+                        false,
+                        l.t("Daten & CSV|Data & CSV|Dati e CSV"),
+                    );
+                });
+                if self.transfers {
+                    ui.small(l.t("Spieler auf einen anderen Spieler ziehen zum Tauschen oder auf eine freie Kaderfläche für einen Wechsel.|Drop onto a player to swap or onto free space in a squad to transfer.|Trascina su un giocatore per scambiarlo o in uno spazio libero per trasferirlo."));
+                    let c = p.json("clubs.json")?;
+                    egui::ScrollArea::vertical()
+                        .id_salt("wizard_transfers")
+                        .show(ui, |ui| {
+                            self.studio.teams(ui, l, p, &c, &mut self.data.club)
+                        })
+                        .inner?;
+                    return Ok(Outcome::Stay);
+                }
                 ui.horizontal_wrapped(|ui| {
                     for (i, key) in [
                         "Vereine|Clubs|Club",
@@ -275,7 +323,7 @@ impl Wizard {
                             format!(
                                 "#{i:02}   {:25} · {}",
                                 text(&clubs[i]["name"]),
-                                stats(&squads, i)
+                                stats(&squads, i, p.start_year())
                             ),
                             |ui| {
                                 for (j, x) in players(&squads, i).iter().enumerate() {
@@ -368,21 +416,32 @@ impl Wizard {
         }
         let busy = self.check.is_some() || self.studio.job.is_some();
         let incomplete = self.step == 0 && (self.id.is_empty() || self.name.trim().is_empty());
-        let locked =
-            busy || incomplete || self.studio.pending.is_some() || d.is_open() || done.is_some();
+        let locked = self.season.is_some()
+            || busy
+            || incomplete
+            || self.studio.pending.is_some()
+            || d.is_open()
+            || done.is_some();
         let start_step = self.step;
         let mut next = self.step;
         egui::TopBottomPanel::top("steps")
             .frame(theme::steel_plate_frame())
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.heading(l.t("Paket-Assistent|Package wizard|Creazione guidata"));
+                    ui.heading(if self.season.is_some() {
+                        l.t("Saisonwechsel|New season|Cambio stagione")
+                    } else {
+                        l.t("Paket-Assistent|Package wizard|Creazione guidata")
+                    });
                     ui.label(format!("{}  →  {}", self.source, self.name));
                     if busy {
                         ui.spinner();
                         ctx.request_repaint_after(std::time::Duration::from_millis(150));
                     }
                 });
+                if self.season.is_some() {
+                    return;
+                }
                 ui.add_enabled_ui(!locked, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         for (i, key) in STEPS.iter().enumerate() {
@@ -435,7 +494,7 @@ impl Wizard {
             .show(ctx, |ui| match self.body(ui, root, l, d, done) {
                 Ok(v) => {
                     result = v;
-                    if self.step == 0 {
+                    if self.step == 0 && self.season.is_none() {
                         self.err.clear()
                     }
                 }

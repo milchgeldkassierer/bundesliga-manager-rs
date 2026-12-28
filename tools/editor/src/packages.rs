@@ -173,6 +173,11 @@ pub fn set_package_enabled(path: &Path, enable: bool) -> Result<()> {
 }
 
 impl Package {
+    pub fn start_year(&self) -> u16 {
+        self.json("competitions.json").ok().and_then(|v|v["startYear"].as_u64())
+            .and_then(|n|u16::try_from(n).ok()).unwrap_or(2026)
+    }
+
     pub fn open(path: &Path) -> Result<Self> {
         Self::read_as(path,path)
     }
@@ -314,7 +319,7 @@ impl Package {
         ensure!(valid_name(self.name()), "Ungültiger Paketname");
 
         let comp = self.json("competitions.json")?;
-        ensure!(comp["startYear"].as_u64() == Some(2026), "competitions.startYear muss 2026 sein");
+        ensure!(comp["startYear"].as_u64().and_then(|n|u16::try_from(n).ok()).is_some_and(|n|bmp_game::mod2026::PACKAGE_YEARS.contains(&n)), "competitions.startYear 2026–2099");
         ensure!(comp["ruleset"].as_str() == Some("mod2026"), "competitions.ruleset muss mod2026 sein");
         let leagues = comp["leagues"].as_array().context("competitions.leagues fehlt")?;
         ensure!(leagues.len() == 3, "Genau 3 Ligen erforderlich");
@@ -520,7 +525,7 @@ pub fn valid_iso_date(s: &str) -> bool {
         return false;
     }
     let (y, m, d) = (parts[0], parts[1], parts[2]);
-    if !(1950..=2026).contains(&y) || !(1..=12).contains(&m) {
+    if !(1950..=2099).contains(&y) || !(1..=12).contains(&m) {
         return false;
     }
     let max_d = match m {
@@ -538,7 +543,7 @@ pub fn valid_iso_date(s: &str) -> bool {
     (1..=max_d).contains(&d)
 }
 
-pub fn age_from_birth_date(birth_date: &str) -> Option<u8> {
+pub fn age_from_birth_date(birth_date: &str, year:u16) -> Option<u8> {
     if !valid_iso_date(birth_date) {
         return None;
     }
@@ -547,11 +552,11 @@ pub fn age_from_birth_date(birth_date: &str) -> Option<u8> {
     let m: u8 = parts.next()?.parse().ok()?;
     let d: u8 = parts.next()?.parse().ok()?;
     let before = (7u8, 1u8) < (m, d);
-    let age = 2026u16.checked_sub(y)?.checked_sub(u16::from(before))?;
+    let age = year.checked_sub(y)?.checked_sub(u16::from(before))?;
     u8::try_from(age).ok()
 }
 
-pub fn birth_date_for_age(age: u8, existing: Option<&str>) -> String {
+pub fn birth_date_for_age(age: u8, existing: Option<&str>, start:u16) -> String {
     let (m, d) = existing
         .filter(|s| valid_iso_date(s))
         .and_then(|s| {
@@ -563,7 +568,8 @@ pub fn birth_date_for_age(age: u8, existing: Option<&str>) -> String {
         })
         .unwrap_or((6, 15));
     let before = (7u8, 1u8) < (m, d);
-    let year = 2026u16.saturating_sub(u16::from(age) + u16::from(before));
+    let year = start.saturating_sub(u16::from(age) + u16::from(before));
+    let d=if m==2 && d==29 && year%4!=0 {28}else{d};
     format!("{year:04}-{m:02}-{d:02}")
 }
 

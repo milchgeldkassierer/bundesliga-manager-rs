@@ -559,6 +559,8 @@ pub fn command(root: &Path, cmd: &str, args: &[String]) -> std::result::Result<(
                     serde_json::json!({"id":value,"format":2,
                     "dataFormatVersion":compat::FORMAT,
                     "minBmpVersion":asset("manifest.json").and_then(|raw|serde_json::from_slice::<serde_json::Value>(raw).ok()).and_then(|m|m.get("minBmpVersion").cloned()).unwrap_or_else(||serde_json::json!(compat::BASE)),
+                    "startYear":m::package_start_year(),
+                    "age0":m::real_age(0,0),
                     "portraitCount":portrait_count(),
                     "teams":m::package_layout().team_count,
                     "rounds":m::package_layout().round_count,

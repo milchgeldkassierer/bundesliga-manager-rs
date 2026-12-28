@@ -57,7 +57,7 @@ fn label(v: &Value, path: &str) -> Result<Label> {
 impl Profile {
     pub fn parse(data: &Files) -> Result<Self> {
         let v: Value = serde_json::from_str(text(data, "competitions.json")?)?;
-        if v["startYear"] != bmp_game::newgame::MOD2026_START_YEAR {
+        if !v["startYear"].as_u64().and_then(|n| u16::try_from(n).ok()).is_some_and(|n| bmp_game::mod2026::PACKAGE_YEARS.contains(&n)) {
             return Err("competitions.json: unsupported startYear for this ruleset".into());
         }
         let league = |i: usize| label(&v["leagues"][i], &format!("leagues[{i}]"));

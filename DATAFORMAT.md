@@ -308,7 +308,7 @@ Das Startmenü liest nur Manifeste bis einschließlich 65.536 Byte. Ein korrekte
 | name | Name des Spielers mit maximal 25 Byte in CP437. Die Reihenfolge der Spieler ist relevant für die Namensplätze bei Ereignissen. |
 | position | Redaktionelle Angabe wie TW, AB, MF oder ST. Das Feld sortiert die Spieler nicht automatisch. Die Reihenfolge der Vorlage übernehmen. |
 | market_value_eur | Optionaler Marktwert in ganzen Euro ohne Währungszeichen. Das Spiel leitet daraus einen Stärkewert ab. |
-| age, birth_date | Optionales festes Alter von 15 bis 55 hat Vorrang. Sonst dient das Geburtsdatum im Format JJJJ-MM-TT zur Altersberechnung am 1. Juli 2026. |
+| age, birth_date | Optionales festes Alter von 15 bis 55 hat Vorrang. Sonst dient das Geburtsdatum im Format JJJJ-MM-TT zur Altersberechnung am 1. Juli des Startjahrs aus `competitions.json`. |
 | foot | Optional `L`, `R` oder `L+R`. Für die automatische Vorgabe das Feld weglassen. |
 
 ### foreign.json · 136 internationale Mannschaften
@@ -410,7 +410,7 @@ Für eine Variante mit eigenen Karrieren die Datei kopieren und den Dateinamen, 
 
 ### Wechsel der Liga und Darstellung
 
-In competitions.json bezeichnet country das Land mit zwei Großbuchstaben und association den ersten Eintrag der Verbandsliste mit drei Großbuchstaben. Die Wettbewerbsstruktur wird gegen ruleset mod2026 geprüft. startYear muss 2026 sein. Die drei Ligen und nationalCup verwenden name für Überschriften (bis 18 Zeichen), shortName für schmale Flächen (bis 10) und icon für maximal zwei Zeilen mit je neun Zeichen. Für die erste Liga und den Pokal kann victory die drei kurzen Texte für den Titeljubel enthalten. Fehlen diese, gilt shortName. Vereins- und Wettbewerbsnamen müssen mit der BMP-Schrift darstellbar sein. Bei Wettbewerbsnamen führende und abschließende Leerzeichen sowie die reservierten Zeichen `[]{}|~^` vermeiden. Für die Jubeltexte unter `victory` je Sprache (`de`, `en`, `it`) höchstens 26 druckbare ASCII-Zeichen verwenden.
+In competitions.json bezeichnet country das Land mit zwei Großbuchstaben und association den ersten Eintrag der Verbandsliste mit drei Großbuchstaben. Die Wettbewerbsstruktur wird gegen ruleset mod2026 geprüft. `startYear` ist das ganzzahlige Startjahr der ersten modernen Saison von 2026 bis einschließlich 2099. Der historische Start bleibt bei 1963. Die ursprünglichen Pakete verwenden 2026. Für jede Folgesaison eine neue Paket-ID vergeben. Im Feld `table_league` steht nach dem Saisonwechsel die bisherige Liga. Die neue Liga folgt aus der Position in der Slotfolge. Die drei Ligen und nationalCup verwenden name für Überschriften (bis 18 Zeichen), shortName für schmale Flächen (bis 10) und icon für maximal zwei Zeilen mit je neun Zeichen. Für die erste Liga und den Pokal kann victory die drei kurzen Texte für den Titeljubel enthalten. Fehlen diese, gilt shortName. Vereins- und Wettbewerbsnamen müssen mit der BMP-Schrift darstellbar sein. Bei Wettbewerbsnamen führende und abschließende Leerzeichen sowie die reservierten Zeichen `[]{}|~^` vermeiden. Für die Jubeltexte unter `victory` je Sprache (`de`, `en`, `it`) höchstens 26 druckbare ASCII-Zeichen verwenden.
 
 ```json
 {

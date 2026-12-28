@@ -488,6 +488,12 @@ impl eframe::App for App {
                                                 Err(e)=>self.error=format!("{e:#}"),
                                             }
                                         }
+                                        if ui.add_enabled(!is_dirty && !self.scene_ui.dirty && !self.classic.busy(),egui::Button::new(lang.t("Saisonwechsel|New season|Cambio stagione"))).clicked(){
+                                            match studio::wizard::Wizard::next_season(p){
+                                                Ok(w)=>{self.wizard=Some(w);self.error.clear();},
+                                                Err(e)=>self.error=format!("{e:#}"),
+                                            }
+                                        }
                                         ui.label(format!("{} · {}",lang.t("Vorlage|Template|Modello"),p.name()));
                                         if is_dirty || self.scene_ui.dirty {ui.label(lang.t("Zuerst speichern|Save first|Salva prima"));}
                                     });
