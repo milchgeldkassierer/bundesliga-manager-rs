@@ -416,7 +416,7 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
             8 => {
                 let events = &crate::assets::image("referee.webp");
                 // Sample inside each tile, excluding the white gutters and rounded corners.
-                for (left, x, w) in [(6, 1, 40), (549, 42, 40), (1092, 83, 40), (1635, 124, 39)] {
+                for (left, x, w) in [(6, 1, 40), (549, 42, 40)] {
                     paint(
                         &mut img,
                         events,
@@ -424,31 +424,7 @@ fn menu(sheets: &mut [Option<Image>], s: u32, wanted: usize) {
                         [x * s, 102 * s, w * s, 40 * s],
                     );
                 }
-                for (german, rect, rgb) in [
-                    ("TOR!", [129., 111., 29., 12.], 0xbbf6ff),
-                    ("Foul!", [85., 103., 36., 13.], 0xff6952),
-                ] {
-                    let shown = bmp_i18n::tr_str("match.image", german);
-                    if shown == german {
-                        continue;
-                    }
-                    let [x, y, w, h] = rect;
-                    let mut paint = sk::Paint::default();
-                    paint.set_color_rgba8(4, 23, 42, 255);
-                    img.fill_rect(
-                        sk::Rect::from_xywh(x, y, w, h).unwrap(),
-                        &paint,
-                        sk::Transform::from_scale(s as f32, s as f32),
-                        None,
-                    );
-                    label(
-                        &mut img,
-                        shown,
-                        [x + w / 2., y + h / 2., w - 2., h - 2.],
-                        rgb,
-                        s,
-                    );
-                }
+                super::event_board::install(&mut img, s);
                 let clock = &crate::assets::image("stadium-clock.webp");
                 paint(
                     &mut img,

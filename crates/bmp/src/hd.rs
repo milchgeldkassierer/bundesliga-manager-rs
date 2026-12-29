@@ -1,6 +1,7 @@
 //! Screen-space artwork follows the game's blits, including offscreen pages and cursor backups.
 pub(crate) mod charts;
 pub(crate) mod crests;
+mod event_board;
 mod facilities;
 pub(crate) mod match_card;
 pub(crate) mod office_art;
