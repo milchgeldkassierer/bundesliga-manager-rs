@@ -311,6 +311,7 @@ impl Host {
     pub(crate) fn refresh_graphics(&mut self, resize:bool) {
         if let Backend::Window{win,..}=&mut self.backend {
             win.scanlines=self.hd.scanlines;
+            win.crt=self.hd.crt;
             if let Err(e)=win.fullscreen(self.hd.fullscreen){
                 eprintln!("Fullscreen: {e}");
                 self.hd.fullscreen=!self.hd.fullscreen;

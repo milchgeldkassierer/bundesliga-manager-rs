@@ -28,6 +28,7 @@
 | Funktion | Classic | HD | Bedienung und erwartetes Verhalten |
 |---|---|---|---|
 | **Vollbild** | Ja | Ja | Grafik → Vollbild schaltet zwischen Fenster und randlosem Desktop-Vollbild um. Das Seitenverhältnis bleibt erhalten. |
+| **CRT** | Ja | Ja | Die RGB-Maske mit weicher Lichtstreuung und dunkleren Rändern ist separat zuschaltbar. Standardmäßig aus. |
 | **Scanlines** | Ja | Ja | Grafik → Scanlines legt horizontale Abdunklungen über das fertige Bild. Unabhängig von Vollbild, Grafikstil und Szenenwahl einstellbar. |
 | **16:9** | Nein | Ja | Grafik → Ratio oder F8. Standard ist 4:3. In Classic ist der Schalter gesperrt. Beim Zurückwechseln zu HD gilt wieder die gespeicherte HD-Breite. |
 | **Paarungen der eigenen Liga** | Ja | Ja | Im Managerbüro auf die Spieltagsanzeige klicken. Die Paarungen öffnen sich in der Spielklasse des aktiven Managers. Das Kalenderblatt zum Weiterspielen bleibt separat. |

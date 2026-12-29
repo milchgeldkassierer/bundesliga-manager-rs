@@ -24,6 +24,7 @@ pub fn begin(root: &Path, id: &str) -> Result<(), Box<dyn std::error::Error>> {
         ("Grafik", "ratio", "4:3"),
         ("Grafik", "vollbild", "0"),
         ("Grafik", "scanlines", "0"),
+        ("Grafik", "crt", "0"),
         ("Grafik", "szenen", "HD"),
         ("Grafik", "stadion", "1"),
         ("Grafik", "zwischenbilder", "1"),
@@ -195,11 +196,16 @@ fn legacy_import_and_package_priority() {
         ("Start", "paket", "italien-2026"),
         ("Grafik", "ratio", "16:9"),
         ("Grafik", "scanlines", "1"),
+        ("Grafik", "crt", "0"),
         ("Grafik", "vollbild", "0"),
         ("Assets", "classic", "off"),
         ("Assets", "szenen", "Classic"),
     ] {
         assert_eq!(i.get(s, k), Some(v));
     }
+    update(&dir, "Grafik", "crt", "1").unwrap();
+    let saved = Ini::read(&dir).unwrap();
+    assert_eq!(saved.get("Grafik","crt"), Some("1"));
+    assert_eq!(saved.get("Grafik","scanlines"), Some("1"));
     fs::remove_dir_all(&dir).unwrap();
 }

@@ -19,6 +19,7 @@ Die Schalter im Grafikmenü verwenden die gleichen Vorlagen wie die Spieleinstel
 Im Büro die Diskette und dann den Monitor rechts neben dem Mischpult anklicken. Gold zeigt die aktive Wahl an. Grau markierte Felder sind gesperrt. Änderungen wirken sofort. Rechtsklick oder der Hauptmenü-Pfeil führen zurück.
 
 - **Oberfläche** wählt BMP oder HD. Nur HD bietet auch 16:9. Bei BMP bleibt die zuletzt verwendete HD-Breite für diese Sitzung erhalten. Jeder Neustart beginnt in 4:3.
+- **CRT** simuliert die RGB-Maske und Lichtstreuung eines Röhrenbildschirms. Die Option ist unabhängig von Scanlines in beiden Grafikmodi verfügbar.
 - **Vollbild** nutzt die aktuelle Desktop-Auflösung ohne Fensterrahmen. **Scanlines** legt ein dezentes Zeilenraster über die Ausgabe. Beides funktioniert in BMP und HD.
 - **Torszenen** lassen sich unabhängig von der Oberfläche wählen. BMP setzt einen Classic-Import voraus. **Stadion** wechselt bei Pixel-HD zwischen den individuellen Vereins- und Finalstadien und generischen Tribünen. Wetter, Zuschauer und Spielablauf bleiben erhalten. Die bisherigen Spieleinstellungen bestimmen weiterhin, ob Torszenen gezeigt werden.
 - **Sprache** schaltet zwischen Deutsch, Englisch und Italienisch um.

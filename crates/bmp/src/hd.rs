@@ -1011,6 +1011,7 @@ pub struct View {
     pub(crate) smooth: bool,
     pub(crate) fullscreen:bool,
     pub(crate) scanlines:bool,
+    pub(crate) crt:bool,
     pub(crate) classic_scene: bool,
     scene_image: Option<sk::Pixmap>,
     card: Option<match_card::Card>,
@@ -1062,7 +1063,7 @@ impl View {
             options: crate::settings::current().map(|i|pixel2::Settings::parse(&i.section("Pixel-HD"))).unwrap_or_else(||pixel2::Settings::read(data)),
             playback: None,
             smooth: true,
-            fullscreen:false,scanlines:false,
+            fullscreen:false,scanlines:false,crt:false,
             classic_scene: false,
             scene_image: None,
             card: None,
@@ -1130,6 +1131,7 @@ impl View {
                 "zwischenbilder=0"=>self.smooth=false,
                 "vollbild=1"=>self.fullscreen=true,
                 "scanlines=1"=>self.scanlines=true,
+                "crt=1"=>self.crt=true,
                 "stadion=0"=>self.options.individual=false,
                 "szenen=BMP" if !crate::package::hd_only()=>self.classic_scene=true,
                 _=>{}
@@ -1139,8 +1141,8 @@ impl View {
 
     pub(crate) fn save_graphics(&self){
         let Some(path)=&self.settings else{return};
-        let content=format!("vollbild={}\nscanlines={}\nstadion={}\nszenen={}\n",
-            self.fullscreen as u8,self.scanlines as u8,self.options.individual as u8,
+        let content=format!("vollbild={}\nscanlines={}\ncrt={}\nstadion={}\nszenen={}\n",
+            self.fullscreen as u8,self.scanlines as u8,self.crt as u8,self.options.individual as u8,
             if self.classic_scene {"BMP"} else {"HD"});
         if crate::settings::change(|i|{
             for (k,v) in content.lines().filter_map(|l|l.split_once('=')){i.set("Grafik",k,v);}
@@ -1181,10 +1183,12 @@ impl View {
         let h = frame.height * s / 2;
         if self.shows(frame) {
             let lines=self.scanlines;
+            let crt=self.crt;
             let image=self.render(frame,s);
-            if !lines {return write_rgb_png(&dest,w as u32,h as u32,image);}
+            if !lines && !crt {return write_rgb_png(&dest,w as u32,h as u32,image);}
             let mut rgb=image.to_vec();
-            scanline_preview(&mut rgb,w,s);
+            if crt {crate::video::crt_filter(&mut rgb,w);}
+            if lines {scanline_preview(&mut rgb,w,s);}
             return write_rgb_png(&dest,w as u32,h as u32,&rgb);
         }
         let mut rgb = Vec::with_capacity(w * h * 3);
@@ -1195,6 +1199,7 @@ impl View {
                 rgb.extend_from_slice(&colours[pixel as usize]);
             }
         }
+        if self.crt {crate::video::crt_filter(&mut rgb,w);}
         if self.scanlines {scanline_preview(&mut rgb,w,s);}
         write_rgb_png(&dest, w as u32, h as u32, &rgb)
     }

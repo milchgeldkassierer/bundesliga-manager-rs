@@ -107,6 +107,48 @@ pub fn write_rgb_png(path: &Path, width: u32, height: u32, rgb24: &[u8]) -> std:
     writer.finish().map_err(std::io::Error::other)
 }
 
+// Soft horizontal phosphor bleed, RGB grille and edge falloff. No geometry
+// change, so the existing logical mouse coordinates and letterboxing still fit.
+pub(crate) fn crt_filter(rgb: &mut [u8], width: usize) {
+    let height = rgb.len() / (width * 3);
+    let distance = |p: usize, n: usize| {
+        let v = (2 * p + 1).abs_diff(n) * 256 / n;
+        (v * v / 256) as u32
+    };
+    let xs: Vec<_> = (0..width).map(|x| distance(x, width)).collect();
+    for (y, row) in rgb.chunks_exact_mut(width * 3).enumerate() {
+        let dy = distance(y, height);
+        let pixels = row.as_chunks_mut::<3>().0;
+        let mut left = pixels[0];
+        for x in 0..width {
+            let center = pixels[x];
+            let right = pixels[(x + 1).min(width - 1)];
+            let radius = xs[x] + dy;
+            let gain = 265 - (radius * radius >> 12);
+            for c in 0..3 {
+                let glow = (u32::from(left[c]) + u32::from(right[c]) + 14 * u32::from(center[c]) + 8) >> 4;
+                let mask = if x % 3 == c { 270 } else { 243 };
+                pixels[x][c] = ((glow * gain * mask + 32768) >> 16).min(255) as u8;
+            }
+            left = center;
+        }
+    }
+}
+
+#[test]
+fn crt_keeps_black_and_softens_the_edges() {
+    for w in [320, 640, 728, 1280] {
+        let mut rgb = vec![0; w * 240 * 3];
+        crt_filter(&mut rgb, w);
+        assert!(rgb.iter().all(|&c| c == 0));
+        rgb.fill(160);
+        crt_filter(&mut rgb, w);
+        let mid = (120 * w + w / 2) * 3;
+        assert!(rgb[0] < rgb[mid]);
+        assert_ne!(rgb[mid..mid+3], rgb[mid+3..mid+6]);
+    }
+}
+
 /// Window presenting a [`Vga`] (or the Mod 2026 [`DisplayFrame`]) with integer scaling
 /// and 4:3 aspect correction.
 pub struct Window {
@@ -114,6 +156,8 @@ pub struct Window {
     creator: sdl2::render::TextureCreator<sdl2::video::WindowContext>,
     pub events: sdl2::EventPump,
     pub(crate) scanlines: bool,
+    pub(crate) crt: bool,
+    crt_buffer: Vec<u8>,
     mouse: sdl2::mouse::MouseUtil,
     sdl: sdl2::Sdl,
     /// The frame the window shows: its width, indexed pixels and DAC. A frame equal to it
@@ -152,6 +196,8 @@ impl Window {
             creator,
             events,
             scanlines: false,
+            crt: false,
+            crt_buffer: Vec::new(),
             mouse: sdl.mouse(),
             sdl,
             shown: None,
@@ -347,6 +393,12 @@ impl Window {
                 height as u32,
             )
             .map_err(|e| e.to_string())?;
+        let rgb = if self.crt {
+            self.crt_buffer.resize(rgb.len(), 0);
+            self.crt_buffer.copy_from_slice(rgb);
+            crt_filter(&mut self.crt_buffer, width);
+            self.crt_buffer.as_slice()
+        } else { rgb };
         tex.update(None, rgb, width * 3)
             .map_err(|e| e.to_string())?;
         // SDL reports mouse events in this same coordinate space.
@@ -400,8 +452,9 @@ mod tests {
                 fullscreen
             );
             for (w, h, wide) in [(640, 480, false), (960, 720, false), (1280, 720, true)] {
-                for lines in [true, false] {
+                for (lines,crt) in [(true,false),(false,false),(false,true),(true,true)] {
                     win.scanlines = lines;
+                    win.crt = crt;
                     win.present_format(w, h, &vec![255; w * h * 3], wide)
                         .unwrap();
                     let rgb = win
@@ -410,7 +463,7 @@ mod tests {
                         .unwrap();
                     let center = rgb.len() / 2;
                     let slice = &rgb[center..center + rgb.len() / 4];
-                    assert_eq!(slice.iter().any(|&v| v > 160 && v < 250), lines);
+                    assert_eq!(slice.iter().any(|&v| v > 160 && v < 250), lines || crt);
                 }
             }
         }

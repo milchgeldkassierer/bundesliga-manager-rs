@@ -53,7 +53,7 @@ Die portable Sitzung legt `settings.ini` neben der EXE an. Der erste Start über
 | Bereich | Felder und Wirkung |
 |---|---|
 | Start | paket, sprache (de, en, it) |
-| Grafik | ansicht (Modern oder Classic), ratio (4:3 oder 16:9), vollbild, scanlines, szenen (HD oder BMP), stadion, zwischenbilder |
+| Grafik | ansicht (Modern oder Classic), ratio (4:3 oder 16:9), vollbild, scanlines, crt, szenen (HD oder BMP), stadion, zwischenbilder |
 | Spiel | halbzeit1 bis 3, ergebnisse1 bis 3, tabelle1 bis 3, torszenen, pokal, europa, nachholspiele, zeitung, blenden |
 | Spiel | tempo von 0 bis 70, sponsoren, transfers, rekorde, negativzins |
 | Assets | classic (Archivname oder off), szenen (HD oder Classic als Quelle der Bewegungsdaten) |
@@ -105,7 +105,7 @@ Vier Schaltflächen öffnen Neues Spiel, Laden, Grafik und Beenden. Rechts stehe
 | Spieltag im Büro | Paarungen der eigenen Liga |
 | Verlauf im Büro | Eigene Tabelle |
 
-Vollbild und Scanlines stehen beiden Ansichten zur Verfügung. Classic bleibt bei 4:3. Die HD-Breitbildwahl bleibt beim Wechsel gespeichert. Die Schalter folgen dem Einstellungsmenü, in Classic mit importierten Schaltflächen. Die Sprache ist während der Karriere änderbar.
+Vollbild, CRT und Scanlines stehen beiden Ansichten zur Verfügung. Classic bleibt bei 4:3. Die HD-Breitbildwahl bleibt beim Wechsel gespeichert. Die Schalter folgen dem Einstellungsmenü, in Classic mit importierten Schaltflächen. Die Sprache ist während der Karriere änderbar.
 
 ### Breitbild nach Bildschirmgruppe
 

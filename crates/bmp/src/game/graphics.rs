@@ -36,9 +36,9 @@ pub(super) fn icon(host: &mut Host, x: i16, y: i16) {
     });
 }
 
-const ROWS: [i16; 7] = [27, 46, 65, 84, 119, 138, 165];
+const ROWS: [i16; 8] = [27, 46, 65, 84, 138, 157, 205, 103];
 const LANGS: [&str; 3] = ["de", "en", "it"];
-fn labels() -> [&'static str; 9] {
+fn labels() -> [&'static str; 10] {
     match bmp_i18n::language() {
         "it" => [
             "INTERFACCIA",
@@ -50,6 +50,7 @@ fn labels() -> [&'static str; 9] {
             "Stile",
             "Stadio",
             "Lingua",
+            "CRT",
         ],
         "en" => [
             "INTERFACE",
@@ -61,6 +62,7 @@ fn labels() -> [&'static str; 9] {
             "Style",
             "Stadium",
             "Language",
+            "CRT",
         ],
         _ => [
             "OBERFL[CHE",
@@ -72,10 +74,11 @@ fn labels() -> [&'static str; 9] {
             "Stil",
             "Stadion",
             "Sprache",
+            "CRT",
         ],
     }
 }
-fn state(h: &Host) -> [usize; 7] {
+fn state(h: &Host) -> [usize; 8] {
     [
         usize::from(h.hd.modern),
         usize::from(h.hd.widescreen()),
@@ -87,6 +90,7 @@ fn state(h: &Host) -> [usize; 7] {
             .iter()
             .position(|&s| s == bmp_i18n::language())
             .unwrap_or(0),
+        usize::from(!h.hd.crt),
     ]
 }
 fn enabled(h: &Host, row: usize, col: usize) -> bool {
@@ -112,6 +116,7 @@ fn choose(h: &mut Host, row: usize, col: usize) {
         1 => h.hd.toggle_aspect(),
         2 => h.hd.fullscreen = col == 0,
         3 => h.hd.scanlines = col == 0,
+        7 => h.hd.crt = col == 0,
         4 => h.hd.classic_scene = col == 0,
         5 => h.hd.options.individual = col == 0,
         6 => match crate::lang::choose(LANGS[col]) {
@@ -169,15 +174,15 @@ fn draw(h: &mut Host, pic: crate::gfx::BitmapId) {
     let t = labels();
     let values = state(h);
     h.set_font(1);
-    for (title, y) in [(t[0], 20), (t[5], 112)] {
+    for (title, y) in [(t[0], 20), (t[5], 131)] {
         ui_draw_text_centered_shadow(&mut h.g, &mut h.rp, title.as_bytes(), 16, 302, y, 0x13, 0);
     }
-    for y in [24, 116, 159] {
+    for y in [24, 135] {
         ui_draw_line(&mut h.g, &mut h.rp, 16, y, 303, y, 0xb);
     }
     for (row, y) in ROWS.into_iter().enumerate() {
         h.set_font(1);
-        let label = t[[1, 2, 3, 4, 6, 7, 8][row]];
+        let label = t[[1, 2, 3, 4, 6, 7, 8, 9][row]];
         let color = if enabled(h, row, 1) { 0x1d } else { 3 };
         ui_draw_text_at(&mut h.g, &mut h.rp, label.as_bytes(), 65, y + 11, color);
         let base = match row {
@@ -211,6 +216,7 @@ pub(super) fn screen(h: &mut Host, session: &Session) -> Run<()> {
     let mut first = true;
     loop {
         h.ui.draw_button(&mut h.g, &mut h.rp, 13, 7, 293, 179, false, 8);
+        h.ui.draw_button(&mut h.g, &mut h.rp, 13, 193, 247, 41, false, 8);
         let exit =
             h.ui.draw_button(&mut h.g, &mut h.rp, 268, 193, 0, 0x22, false, 8)
                 .1;
