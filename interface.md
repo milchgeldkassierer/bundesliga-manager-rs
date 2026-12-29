@@ -27,6 +27,12 @@ Die Builds sind kumulative Funktionsstufen im aktuellen Renderer. Sie reproduzie
 | licht | auto nach Wettbewerb, 0 Tag, 1 Flutlicht |
 | jubel, titel, fans, personal, banden, effekte | je 0 aus oder 1 an, innerhalb der gewählten Stufe |
 
+## Saisonabschluss
+
+Der Saisonrückblick in `hd/review.rs` nutzt gemeinsame Daten für Classic und HD. Classic zeichnet die geladenen Bitmap-Schriften auf 640 × 480 Pixeln, HD nutzt 960 × 720 oder 1280 × 720. Ohne HD-Archiv ersetzt eine Meistertafel das Zeitungsfoto. Die manuellen Karrieren verwenden sie unabhängig vom Torszenenstil. Das Archiv liefert die Abschlusstabellen, Torjäger, Zuschauer und Pokalsieger. Die Zuordnung nach der Relegation erfolgt über Vereinsnamen und die im jeweiligen Paket definierten Ligagrenzen.
+
+`ScreenSeason::highscore_insert` öffnet die Ausgabe beim ersten Manager. Bei einer befristeten Karriere ohne weiteren Saisonstart dient `highscores` als Einstieg. Dort steht nur der im letzten Büro erfasste Datenstand zur Verfügung. Die Finanzkurve zeigt den ersten erfassten Kontostand, die Monatsstände des Kassenbuchs und den Stand zum Zeitpunkt der Auswertung. Spätere Prämien und Vertragsänderungen sind nicht enthalten. Die Anzeige verändert weder Spielstand noch Zufallsfolge.
+
 ## Rasen ab Build 008
 
 In hd/pixel2/grass.rs bestimmt der Kalendermonat die Grundfarbe. März bis Mai sind frischgrün, Juni bis August wärmer, September bis November olivgrün und Dezember bis Februar kühler. Wetter und Beleuchtung kommen darüber. Die Abnutzung steigt mit der Spielminute bis zur 120. Minute. Nässe verstärkt die Spuren vor den Toren, am Elfmeterpunkt und im Mittelfeld.

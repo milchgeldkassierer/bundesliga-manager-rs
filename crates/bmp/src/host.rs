@@ -781,7 +781,43 @@ impl Host {
         hit
     }
 
-    /// HD-only title insert. Keep the 182:96 field aspect on a 4:3 screen.
+    /// Manual season issue in the current menu style.
+    pub(crate) fn season_review(&mut self, mut review: crate::hd::review::Review, state: &bmp_game::state::GameState) -> Run<()> {
+        use sdl2::{event::Event, keyboard::Keycode, mouse::MouseButton};
+        if self.auto_play { return Ok(()); }
+        let Backend::Window { win, composed, .. } = &mut self.backend else { return Ok(()) };
+        review.promotions(state);
+        let wide = self.hd.widescreen();
+        let mut index = 0usize;
+        *composed = None;
+        win.invalidate();
+        'pages: while index < review.pages() {
+            let img = review.draw(index, wide, (!self.hd.modern).then_some(&self.g));
+            let rgb: Vec<_> = img.data().chunks_exact(4).flat_map(|p| p[..3].iter().copied()).collect();
+            win.present_format(img.width() as usize,img.height() as usize,&rgb,wide).map_err(|_| Quit)?;
+            loop {
+                match win.events.wait_event() {
+                    Event::Quit { .. } => return Err(Quit),
+                    Event::KeyDown { keycode: Some(Keycode::Escape), .. } => break 'pages,
+                    Event::KeyDown {keycode:Some(Keycode::Left | Keycode::Backspace),repeat:false,..}
+                    | Event::MouseButtonUp { mouse_btn: MouseButton::Right,.. } => {
+                        index = index.saturating_sub(1);
+                        break;
+                    }
+                    Event::KeyDown {keycode:Some(Keycode::Right | Keycode::Return | Keycode::Space),repeat:false,..}
+                    | Event::MouseButtonUp { mouse_btn: MouseButton::Left,.. } => {
+                        index += 1;
+                        break;
+                    }
+                    Event::Window { .. } => break,
+                    _ => {}
+                }
+            }
+        }
+        win.invalidate();
+        Ok(())
+    }
+
     /// No game timer, input queue or simulation RNG drives the animation.
     pub(crate) fn celebrate_title(
         &mut self,

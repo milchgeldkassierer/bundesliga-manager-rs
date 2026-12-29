@@ -178,6 +178,12 @@ Basis ist das Release v1.4.0 (8f3d1f39). Die Änderungen gelten für Mod 2026.
 - Vier HD-Ankündigungen für Ligaspiel, DFB-Pokal, Europapokal und Relegation. Nachholspiele zählen zur Liga. Unter den europäischen Trophäen steht auch bei nur einem Wettbewerb „Europapokal“. Die Relegation zeigt Schwarz-Rot-Gold ohne Trophäe.
 - Winterpause, Saisonende und Classic bleiben unverändert.
 
+### Saisonabschluss
+
+- Classic und HD zeigen einmal pro Saison eine blätterbare Sonderausgabe mit Meister, Pokalsiegern und Ligabilanzen. Es folgen Auf- und Absteiger nach der Relegation sowie der Goldene Schuh für die Torschützenkönige der drei Ligen.
+- Jeder Manager erhält einen persönlichen Rückblick mit Rang, Punkten, Toren und Zuschauerschnitt sowie eine Übersicht über gewonnene Titel und den Kontoverlauf bis zur Saisonabrechnung. Bei älteren Spielständen mit lückenhaftem Kassenbuch gilt der erste erfasste Stand.
+- Linksklick oder Pfeil rechts blättert weiter, Rechtsklick oder Pfeil links zurück. Esc beendet den Rückblick. Die Darstellung ist unabhängig vom Torszenenstil. Die Seiten folgen dem Layout der Statistiken. Classic verwendet die Bitmap-Schriften in 4:3 und ein eigenes Pixelsymbol für den Goldenen Schuh. Automatisches Spiel überspringt die Seiten. Es gibt keine zusätzliche Spielszene oder Meisterfeier.
+
 ### Build 009 · Fanblöcke
 
 - Verletzungen und Karten übernehmen Stadion, Wettbewerb und Platzzustand der laufenden Partie. Bei Classic-Menüs mit HD-Spielszenen werden Gelb, Rot, Gelb-Rot, Foul, Tor und beide Uhren in HD dargestellt. Transparente Bereiche des Classic-Mauszeigers lassen die HD-Szene sichtbar.

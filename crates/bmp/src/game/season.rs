@@ -49,6 +49,7 @@ pub struct ScreenSeason<'a> {
     headline_width: Box<TextWidth>,
     pub(crate) live: LiveView,
     already_decided: bool,
+    last_review: Option<crate::hd::review::Review>,
     /// The cup draw screen.
     draw: DrawBoard,
 }
@@ -83,6 +84,7 @@ impl<'a> ScreenSeason<'a> {
             headline_width,
             live: LiveView::default(),
             already_decided: false,
+            last_review: None,
             draw: DrawBoard::default(),
         }
     }
@@ -158,7 +160,17 @@ impl SeasonUi for ScreenSeason<'_> {
         self.lend(rng, rt, |ui| {
             ui.host.input_wait_release()?;
             office::office_menu_dispatcher(ui.host, ui.session, pics, bitmaps, state, arg)
-        })
+        })?;
+        // A fixed-length career ends before highscore_insert. Retain the final
+        // office snapshot because highscores() has no runtime argument.
+        if self.host.mod2026 && !self.session.auto_play && state.day_counter > 0x140
+            && bmp_game::newgame::game_end_year(state, true).map(i32::from) == Some(state.year)
+        {
+            let mut archive = rt.archive.clone();
+            archive.close_season(state, &rt.cup_history);
+            self.last_review = crate::hd::review::Review::read(state, &archive, rt);
+        }
+        Ok(())
     }
 
     /// Origin: BMMAIN.EXE 1310:01f2 (matchday_show_title)
@@ -218,10 +230,24 @@ impl SeasonUi for ScreenSeason<'_> {
     }
 
     fn highscores(&mut self, state: &GameState) -> HighScoreTable {
+        if let Some(review) = self.last_review.take() {
+            let result = self.host.season_review(review, state);
+            self.keep(result);
+        }
         highscore_load(&self.host.data, state).0
     }
 
     fn highscore_insert(&mut self, state: &GameState, rt: &mut Runtime, rng: &mut Rng) {
+        // The archive is complete and the club slots now reflect the play-offs.
+        // Show the common issue only once, including all hot-seat managers.
+        if state.current_manager == 0 && self.host.mod2026
+            && !self.session.auto_play && !self.quitting()
+            && let Some(review) = crate::hd::review::Review::read(state, &rt.archive, rt)
+        {
+            let result = self.host.season_review(review, state);
+            self.keep(result);
+            if self.quitting() { return; }
+        }
         let mut st = state.clone();
         let r = self.lend(rng, rt, |ui| {
             highscore_screen(ui.host, ui.session, &mut st, HighscoreMode::Insert)

@@ -644,7 +644,7 @@ impl Gfx {
     }
 
     /// The glyph of byte `c` in font `font` (see [`Gfx::glyph_slot`]).
-    fn glyph<'a>(&'a self, font: u16, f: &'a Font, c: u8) -> &'a Glyph {
+    pub(crate) fn glyph<'a>(&'a self, font: u16, f: &'a Font, c: u8) -> &'a Glyph {
         match (self.glyph_slot(font, c), self.accent(font, c)) {
             (Some(i), _) => &f.glyphs[i],
             (None, Some((_, g, _))) => g,

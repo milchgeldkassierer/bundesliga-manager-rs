@@ -7,6 +7,7 @@ pub(crate) mod match_card;
 pub(crate) mod office_art;
 pub(crate) mod pixel2;
 mod scoreboard;
+pub(crate) mod review;
 pub(crate) mod celebration;
 mod medics;
 pub(crate) mod wide;
