@@ -4,6 +4,8 @@ Vergleichsbasis ist **v1.4.0** (`8f3d1f39`). Die Zwischenstände unter 1.5.0 geh
 
 [Alle Bildvergleiche](qa/README.md) · [Hauptmenü](qa/Final.md) · [Editorhandbuch](../tools/editor/HANDBUCH.md) · [Paketformat](../DATAFORMAT.md) · [Szenenschnittstelle](../interface.md) · [Detailchronik](../CHANGELOG.md)
 
+[CRT-Effekt im Vergleich](qa/Rueckblick.md#crt-effekt) · [Saisonabschluss in drei Ansichten](qa/Rueckblick.md#saisonabschluss) · [Tor und Foul in drei Sprachen](qa/Rueckblick.md#hd-anzeigetafeln)
+
 ## 1. Features
 
 ### Grafik und Direktzugriffe

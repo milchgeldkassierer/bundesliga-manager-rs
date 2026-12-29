@@ -4,6 +4,8 @@
 
 [Features, UI und Bugfixes](docs/CHANGES-2.0.md) · [Datenpakete erstellen](DATAFORMAT.md) · [Editorhandbuch](tools/editor/HANDBUCH.md) · [Bilder](docs/qa/README.md) · [Build](docs/BUILD-2.0.md)
 
+[Bildvergleich für CRT, Saisonabschluss und die neuen Anzeigetafeln](docs/qa/Rueckblick.md)
+
 - HD zeigt Tore auf einer grünen und Fouls auf einer roten SVG-Anzeigetafel unter dem Stadiondach. Die Tafel setzt den Schriftzug direkt in der gewählten Sprache. Die Classic-Grafiken bleiben unverändert.
 - In Classic und HD zeigt ein Klick auf den Managerkopf bei **Neues Spiel** alle Porträts des Pakets. Esc oder Rechtsklick schließt die Auswahl. **Zurück** führt ins Hauptmenü, ein Rechtsklick bei vollständiger Vereinswahl zur Levelauswahl.
 - Die Spielstandvorschau zeigt Wappen, Verein, Manager, Saison, Liga und Tabellenplatz. Bei mehreren Managern wechselt ein Klick auf die Vorschau den angezeigten Manager. Im Ladedialog des Hauptmenüs lädt ein Rechtsklick auf eine MAN-Datei den Spielstand direkt.
