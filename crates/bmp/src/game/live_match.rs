@@ -1917,6 +1917,64 @@ pub fn screen_title_winner(
 mod tests {
     use super::*;
 
+    /// Run separately with BMP_CARD_ROOT (portable game) and BMP_CARD_EXPORT (screenshots).
+    /// The script supplies no input until Quit. A missing pause would return before it.
+    #[test]
+    #[ignore]
+    fn injury_waits_in_lineup() {
+        use crate::game::{Session, office::OfficeBitmaps, start_menu::Pictures};
+        use crate::host::ScriptStep;
+        let root = std::path::PathBuf::from(std::env::var_os("BMP_CARD_ROOT").unwrap());
+        let dir = std::path::PathBuf::from(std::env::var_os("BMP_CARD_EXPORT").unwrap());
+        crate::package::command(&root, "poc-check", &["mod2026".to_owned()]).unwrap();
+        for modern in [false, true] {
+            for side in [0, 1] {
+                let name = format!("injury-{}-{side}", if modern { "hd" } else { "classic" });
+                let steps = vec![ScriptStep::Wait(10000), ScriptStep::Shot(name.clone()),
+                                 ScriptStep::Wait(5000), ScriptStep::Shot(format!("{name}-later")), ScriptStep::Quit];
+                let mut h = Host::with_script(&root, steps, &dir, false).unwrap();
+                h.mod2026 = true;
+                h.enable_display_layer();
+                h.hd.modern = modern;
+                h.load_palette_slots().unwrap();
+                h.g.palette_load_slot(0, 256);
+                h.g.video_screen_on();
+                crate::game::load_main_pictures(&mut h).unwrap();
+                let pics = Pictures::load(&mut h).unwrap();
+                let bitmaps = OfficeBitmaps::load(&mut h, 0).unwrap();
+                let mut session = Session::new(Rng::new(1));
+                let mut ui = ScreenSeason::new(&mut h, &mut session, &pics, &bitmaps);
+                ui.live.sprites = Some(ui.host.load_picture(8).unwrap());
+                ui.live.slots = [3, 255, 255, 255];
+                let mut s = GameState::zeroed();
+                s.manager_count = 1;
+                s.managers[0].team = if side == 0 { 3 } else { 5 };
+                for i in 0..15 {
+                    let p = &mut s.squads[0][i];
+                    p.player_id = i as u8 + 1;
+                    p.lineup_position = i as u8 + 1;
+                    p.skills = [50, 60, 50];
+                    p.board_row = (i % 8) as i8;
+                    p.board_col = 3;
+                    s.players[i + 1].position_value = if i == 0 { 0 } else { 60 };
+                }
+                let mut rt = Runtime::default();
+                rt.mod2026 = true;
+                rt.players_on_pitch[0] = 11;
+                rt.substitutions_left[0] = [3, 0];
+                let event = TickerEvent {kind: EVENT_INJURY, comp: 0, slot: 0, home: 3, away: 5,
+                    arg6: 0, player_or_minute: 6, manager_or_kind: 0, side, arg10: 0};
+                ticker_event_start(&mut ui, &s, &rt, &event).unwrap();
+                bmp_game::season::match_ticker_events(&mut s, &mut rt, &mut Rng::new(38), event, &mut ui);
+                assert!(ui.quitting(), "match continued without a lineup decision");
+                assert_eq!(s.squads[0][6].lineup_position, 0);
+                assert_eq!(rt.match_log[0].injuries.len(), 1);
+                let shot = |suffix: &str| std::fs::read(dir.join(format!("{name}{suffix}.png"))).unwrap();
+                assert_eq!(shot(""), shot("-later"));
+            }
+        }
+    }
+
     #[test]
     #[ignore]
     fn package_cards_classic() {
